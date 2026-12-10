@@ -34,6 +34,7 @@ import {
 import { deliverFinishedShells } from "../../computers/sandbox/shell-command-stream.js";
 import { withAutomatedLabels } from "../../messaging/automated-messages.js";
 import { withCloudflareAuth } from "../../models/endpoints/cloudflare-ai-gateway.js";
+import type { ModelEgressEvent } from "../../privacy/privacy-guard.js";
 import {
   CUT_REPLY_CONTINUATION_PROMPT,
   cutReplyAtLimitPrompt,
@@ -147,6 +148,8 @@ export interface PiAgentRuntimeOptions {
   /** Explicit transport for tests and synthetic wire diagnostics. */
   modelFetch?: typeof globalThis.fetch;
   modelCallObserver?: ModelCallObserver;
+  /** Each request sent to a model provider, without content, for the audit trail. */
+  onModelEgress?: (event: ModelEgressEvent, context: Partial<AdapterContext> | undefined) => void;
   /** Sanitized per-call selection telemetry; never includes prompt or credentials. */
   onContextDecision?: (
     decision: RuntimeContextDecision & {
@@ -162,6 +165,7 @@ export class PiAgentRuntime implements AgentRuntime {
   private readonly modelFetch?: typeof globalThis.fetch;
   private readonly modelCallObserver?: ModelCallObserver;
   private readonly onContextDecision?: PiAgentRuntimeOptions["onContextDecision"];
+  private readonly onModelEgress?: PiAgentRuntimeOptions["onModelEgress"];
 
   constructor(options: PiAgentRuntimeOptions = {}) {
     // A mistyped cap fails when the worker or API starts, not on the first tool call.
@@ -169,6 +173,7 @@ export class PiAgentRuntime implements AgentRuntime {
     this.modelFetch = options.modelFetch;
     this.modelCallObserver = options.modelCallObserver;
     this.onContextDecision = options.onContextDecision;
+    this.onModelEgress = options.onModelEgress;
     this.sessionRecorder = options.sessionRoot
       ? new PiJsonlSessionRecorder(options.sessionRoot)
       : undefined;
@@ -520,6 +525,12 @@ export class PiAgentRuntime implements AgentRuntime {
                     {
                       ...usageHooks,
                       prepareContext,
+                      privacy: {
+                        secrets: request.secrets,
+                        onEgress: this.onModelEgress
+                          ? (event) => this.onModelEgress?.(event, context)
+                          : undefined,
+                      },
                       onProviderError: (message) => providerFailures.set(message.content, accepted),
                       onRejectedRequest: (rejection, model) => {
                         accepted = !rejection;

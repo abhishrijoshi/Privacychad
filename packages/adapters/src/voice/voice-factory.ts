@@ -1,5 +1,6 @@
 import type { VoiceProvider, VoiceUsage } from "@rakazo/adapter-kit";
 import type { VoiceCatalogEntry } from "@rakazo/contracts";
+import { assertGuardedEgress } from "../privacy/privacy-config.js";
 import type { VoiceConnectionFields, VoiceProviderOptions } from "./voice-provider-descriptor.js";
 import type { VoiceProviderId } from "./voice-providers.js";
 import { knownVoiceProvider, voiceProviders } from "./voice-providers.js";
@@ -22,11 +23,17 @@ export function isVoiceProviderId(value: string): value is VoiceProviderId {
   return !!provider && (provider.available?.() ?? true);
 }
 
+/** Voices that run on this machine and send nothing out. */
+const LOCAL_VOICE_PROVIDERS = new Set<string>(["macos", "scripted"]);
+
 export function createVoiceProvider(
   kind: string,
   options: VoiceProviderOptions = {},
 ): VoiceProvider {
-  if (isVoiceProviderId(kind)) return voiceProviders[kind].create(options);
+  if (isVoiceProviderId(kind)) {
+    if (!LOCAL_VOICE_PROVIDERS.has(kind)) assertGuardedEgress(`voice provider ${kind}`);
+    return voiceProviders[kind].create(options);
+  }
   throw new Error(
     `Unknown voice provider "${kind}". Use ${Object.keys(voiceProviders).filter(isVoiceProviderId).join(" | ")}.`,
   );

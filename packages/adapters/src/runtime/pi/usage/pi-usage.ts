@@ -22,6 +22,8 @@ import { withGoogleToolHistory } from "../../../models/endpoints/google-tool-his
 import { openRouterInferenceFetch } from "../../../models/endpoints/openrouter-usage.js";
 import { estimateModelContextTokens } from "../../../models/model-context.js";
 import { fetchForRequest } from "../../../network/undici-fetch.js";
+import type { PrivacyHooks } from "../../../privacy/privacy-guard.js";
+import { privacyGuard } from "../../../privacy/privacy-guard.js";
 import { withChatCompletionsCompatibility } from "../../chat-completions-compat.js";
 import type { ContextBudget } from "../../context/context-selection.js";
 import { estimateTextTokens, lowTextTokens } from "../../context/context-selection.js";
@@ -373,6 +375,8 @@ export function observedPiStream(
     /** Provider failures only; excludes context, reservations and usage settlement. */
     onProviderError?: (message: AssistantMessage) => void;
     onRejectedRequest?: (rejection: RejectedProviderRequest | undefined, model: Model<Api>) => void;
+    /** Swaps personal details and secrets for fakes before the request leaves. */
+    privacy?: PrivacyHooks;
   },
 ) {
   const stream = createAssistantMessageEventStream();
@@ -451,7 +455,10 @@ export function observedPiStream(
         options?.signal?.throwIfAborted();
         // Reject an unsupported declared control before reserving or making any request.
         const cacheRetention = resolvePiCacheRetention(model, options?.cacheRetention);
-        const preparedContext = hooks?.prepareContext?.(context, model) ?? context;
+        const guard = privacyGuard(attribution.runId, hooks?.privacy);
+        const selectedContext = hooks?.prepareContext?.(context, model) ?? context;
+        // Everything below, telemetry included, sees only what the provider is sent.
+        const preparedContext = guard ? guard.context(selectedContext) : selectedContext;
         recordPiTelemetryContent(span, "pi.ai.prompt", preparedContext);
         inputTokensEstimate = observer
           ? estimateModelContextTokens(preparedContext, hooks?.imageTokens)
@@ -481,7 +488,7 @@ export function observedPiStream(
         collectRawUsage =
           /^(openai-|anthropic-)/.test(model.api) && !model.provider.startsWith("google");
         // Each guarded reservation covers one HTTP attempt, not hidden SDK retries.
-        const historyOptions = withGoogleToolHistory(
+        const unguardedOptions = withGoogleToolHistory(
           model,
           withDataRetentionPayload(
             model,
@@ -492,6 +499,8 @@ export function observedPiStream(
             }),
           ),
         );
+        // Closest to the network, so the headers it strips are the ones that would leave.
+        const historyOptions = guard ? guard.options(model, unguardedOptions) : unguardedOptions;
         // Innermost on the fetch chain, so a rejection records the body exactly as it was sent.
         const streamOptions = hooks?.onRejectedRequest
           ? withRejectedRequestCapture(
@@ -506,7 +515,7 @@ export function observedPiStream(
           const reportRequestId = (id: string) =>
             reservation !== undefined ? observer?.onRequestId?.(reservation, id) : undefined;
           const callerOnProviderStreamEvent = streamOptions?.onProviderStreamEvent;
-          upstream = models.streamSimple(
+          const sent = models.streamSimple(
             model,
             preparedContext,
             collectRawUsage
@@ -516,7 +525,8 @@ export function observedPiStream(
                     model.provider === "openrouter"
                       ? openRouterInferenceFetch(
                           streamOptions?.fetch ?? globalThis.fetch,
-                          attribution.userId,
+                          // A stable account id would link requests back to the person.
+                          guard ? undefined : attribution.userId,
                         )
                       : (streamOptions?.fetch ?? globalThis.fetch),
                     reported,
@@ -531,6 +541,8 @@ export function observedPiStream(
                 }
               : streamOptions,
           );
+          // The reply comes back with real values in place of the fakes the provider saw.
+          upstream = guard ? guard.stream(sent) : sent;
         } catch (error) {
           // The request is sent while the stream is consumed, so this one never left.
           sendFailed = true;

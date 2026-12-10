@@ -989,46 +989,59 @@ describe("Pi usage accounting", () => {
       await once(server, "close");
     }
   });
-  it("records a rejected request's body as sent, after every rewrite on the way out", async () => {
-    const sent: string[] = [];
-    const fetcher = vi.fn(async (_input: RequestInfo | URL, init?: RequestInit) => {
-      sent.push(String(init?.body));
-      return new Response('{"detail":"Bad Request"}', { status: 400 });
-    });
-    const streamSimple = (_model: Model<Api>, _context: Context, options?: SimpleStreamOptions) => {
-      const stream = new AssistantMessageEventStream();
-      void (async () => {
-        const body = { model: "fixture", messages: [{ role: "user", content: "test" }] };
-        await options?.onPayload?.(body, model);
-        const response = await options!.fetch!("https://openrouter.ai/api/v1/chat/completions", {
-          method: "POST",
-          body: JSON.stringify(body),
-        });
-        await options?.onResponse?.({ status: response.status, headers: {} }, model);
-      })();
-      return stream;
-    };
-    const rejections: (RejectedProviderRequest | undefined)[] = [];
-    observedPiStream(
-      { streamSimple } as unknown as Models,
-      model,
-      { messages: [{ role: "user", content: "test", timestamp: 1 }] },
-      { fetch: fetcher, transport: "sse" },
-      () => {},
-      undefined,
-      { operationKind: "answer", userId: "user-fixture" },
-      { onRejectedRequest: (rejection) => rejections.push(rejection) },
-    );
-    await vi.waitFor(() => expect(rejections).toHaveLength(1));
-    expect(JSON.parse(sent[0]!)).toMatchObject({ user: "user-fixture" });
-    expect(rejections).toEqual([
-      expect.objectContaining({
-        status: 400,
-        transport: "sse",
-        sent: { bytes: Buffer.byteLength(sent[0]!), contentEncoding: "identity" },
-      }),
-    ]);
-  });
+  it.each([
+    ["off", "user-fixture"],
+    // The account id would link requests back to the person.
+    ["redact", undefined],
+  ])(
+    "records a rejected request's body as sent, after every rewrite on the way out (privacy guard %s)",
+    async (guard, user) => {
+      vi.stubEnv("PRIVACY_GUARD", guard);
+      const sent: string[] = [];
+      const fetcher = vi.fn(async (_input: RequestInfo | URL, init?: RequestInit) => {
+        sent.push(String(init?.body));
+        return new Response('{"detail":"Bad Request"}', { status: 400 });
+      });
+      const streamSimple = (
+        _model: Model<Api>,
+        _context: Context,
+        options?: SimpleStreamOptions,
+      ) => {
+        const stream = new AssistantMessageEventStream();
+        void (async () => {
+          const body = { model: "fixture", messages: [{ role: "user", content: "test" }] };
+          await options?.onPayload?.(body, model);
+          const response = await options!.fetch!("https://openrouter.ai/api/v1/chat/completions", {
+            method: "POST",
+            body: JSON.stringify(body),
+          });
+          await options?.onResponse?.({ status: response.status, headers: {} }, model);
+        })();
+        return stream;
+      };
+      const rejections: (RejectedProviderRequest | undefined)[] = [];
+      observedPiStream(
+        { streamSimple } as unknown as Models,
+        model,
+        { messages: [{ role: "user", content: "test", timestamp: 1 }] },
+        { fetch: fetcher, transport: "sse" },
+        () => {},
+        undefined,
+        { operationKind: "answer", userId: "user-fixture" },
+        { onRejectedRequest: (rejection) => rejections.push(rejection) },
+      );
+      await vi.waitFor(() => expect(rejections).toHaveLength(1));
+      expect(JSON.parse(sent[0]!).user).toBe(user);
+      vi.unstubAllEnvs();
+      expect(rejections).toEqual([
+        expect.objectContaining({
+          status: 400,
+          transport: "sse",
+          sent: { bytes: Buffer.byteLength(sent[0]!), contentEncoding: "identity" },
+        }),
+      ]);
+    },
+  );
   it("preserves an injected compatible fetch, its pinned dispatcher, and raw usage", async () => {
     const models = registerOpenAiCompatibleRuntime(builtinModels(), {
       modelId: "fixture",

@@ -22,6 +22,7 @@ import {
   resolveSandboxProvider,
   sandboxProviderOptionsFromEnv,
   secretStoreOptionsFromEnv,
+  warnAboutTelemetry,
   webOriginFromEnv,
   workspaceSaveLimits,
 } from "@rakazo/adapters";
@@ -282,6 +283,8 @@ export function loadEnv(source: NodeJS.ProcessEnv = process.env): AppEnv {
   // Fail at boot rather than on the first review, which would quietly ask every time.
   autoReviewMinConfidence(source);
   liveModelCatalogEnabled(source);
+  // A bad PRIVACY_GUARD fails at boot; telemetry left on while it guards is named in the log.
+  warnAboutTelemetry(source);
   const passwordAuth = source.AUTH_PASSWORD_ENABLED !== "false";
   const firstAccountSetup = source.RAKAZO_FIRST_ACCOUNT_SETUP === "true";
   if (

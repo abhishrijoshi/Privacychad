@@ -209,6 +209,10 @@ export {
   PhoneCallService,
 } from "./phone-calls/phone-call-service.js";
 export { configuredPhoneCalls } from "./phone-calls/telephony-provider.js";
+export * from "./privacy/model-egress-audit.js";
+export { modelEgressRecorder } from "./privacy/privacy-activity-record.js";
+export { assertGuardedEgress, privacyMode, warnAboutTelemetry } from "./privacy/privacy-config.js";
+export type { ModelEgressEvent, PrivacyHooks } from "./privacy/privacy-guard.js";
 export * from "./providers/billing/stripe/stripe-billing.js";
 export * from "./providers/cloud-agent/cursor/cursor-cloud-agent.js";
 export { T3CodeConnections } from "./providers/cloud-agent/t3code/t3code-connections.js";

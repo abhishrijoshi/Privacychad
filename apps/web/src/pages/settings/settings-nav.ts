@@ -13,6 +13,7 @@ import {
   Monitor,
   Settings,
   ShieldCheck,
+  ShieldEllipsis,
   Volume2,
   Wallet,
 } from "lucide-react";
@@ -35,6 +36,7 @@ export function useSettingsNavItems(available: {
   billing: boolean;
   updates: boolean;
   labs: boolean;
+  privacyActivity: boolean;
 }): SettingsNavItem[] {
   const { t } = useLingui();
   return [
@@ -98,6 +100,16 @@ export function useSettingsNavItems(available: {
       : []),
     { id: "usage", label: t`Usage`, icon: Gauge },
     ...(available.billing ? [{ id: "billing" as const, label: t`Billing`, icon: CreditCard }] : []),
+    ...(available.privacyActivity
+      ? [
+          {
+            id: "privacy" as const,
+            label: t`Privacy activity`,
+            icon: ShieldEllipsis,
+            description: t`What each model request hid from its provider, for the last 7 days.`,
+          },
+        ]
+      : []),
     ...(available.labs ? [{ id: "labs" as const, label: t`Labs`, icon: FlaskConical }] : []),
     ...(available.updates
       ? [{ id: "updates" as const, label: t`Updates`, icon: CloudDownload }]

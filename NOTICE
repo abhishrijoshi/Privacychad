@@ -1,3 +1,9 @@
+privacychad is a modified version of Rakazo (https://github.com/elie222/rakazo),
+Copyright 2026 Rakazo contributors, used under the Apache License, Version 2.0.
+privacychad adds a privacy layer: personal-detail and secret swapping before
+model requests, fingerprint-header stripping, an egress audit, and a Privacy
+activity page. See README.md for the full list of changes.
+
 Rakazo includes third-party code under the notices below.
 
 Importing a Grok Bot (packages/core/src/agent-import/grok-bot.ts) adapts the

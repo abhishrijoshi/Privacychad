@@ -3,7 +3,7 @@ import type { ApiKey } from "@rakazo/contracts";
 import { API_KEYS_PAGE_PATH } from "@rakazo/contracts";
 import { mcpClientLabel } from "@rakazo/contracts/mcp-paths";
 import { ClientError } from "@rakazo/core";
-import { accountPreferencesChangesScope } from "@rakazo/db";
+import { accountPreferencesChangesScope, listPrivacyActivity } from "@rakazo/db";
 import { requireIdentityConfirmation } from "../auth/identity-confirmation.js";
 import type { RouterContext } from "../routes/context.js";
 
@@ -44,6 +44,15 @@ export function apiKeysRoutes(ctx: RouterContext) {
       if (input.accept) await notify(context.actor.userId);
       return result;
     }),
+    privacy: {
+      activity: authed.privacy.activity.handler(({ context, input }) =>
+        listPrivacyActivity(
+          deps.prisma,
+          { spaceId: context.actor.spaceId, userId: context.actor.userId },
+          input,
+        ),
+      ),
+    },
     mcpClients: {
       list: authed.mcpClients.list.handler(async ({ context }) => {
         const consents = await deps.prisma.oauthConsent.findMany({

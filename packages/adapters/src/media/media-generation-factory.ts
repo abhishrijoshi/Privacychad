@@ -1,4 +1,5 @@
 import type { MediaGenerationProvider } from "@rakazo/adapter-kit";
+import { allowUnguardedEgress } from "../privacy/privacy-config.js";
 import { OpenAIMediaGenerationProvider } from "../providers/media/openai/openai-media.js";
 import { OpenRouterMediaGenerationProvider } from "../providers/media/openrouter/openrouter-media.js";
 import {
@@ -14,6 +15,7 @@ export function createMediaGenerationProvider(
   if (kind === "fake") return new FakeMediaGenerationProvider();
   if (kind !== "fal" && kind !== "openai" && kind !== "openrouter")
     throw new Error("Unknown media generation provider");
+  if (!allowUnguardedEgress("media generation", env)) return undefined;
   const apiKey = env.MEDIA_GENERATION_API_KEY?.trim();
   const imageModel = env.MEDIA_GENERATION_IMAGE_MODEL?.trim();
   const videoModel = env.MEDIA_GENERATION_VIDEO_MODEL?.trim();

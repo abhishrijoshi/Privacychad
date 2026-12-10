@@ -1,4 +1,5 @@
 import type { AgentRuntime } from "@rakazo/adapter-kit";
+import { assertGuardedEgress } from "../privacy/privacy-config.js";
 import {
   CLAUDE_CODE_PROVIDER_ID,
   registerClaudeCodeProvider,
@@ -37,6 +38,10 @@ export function personalCliRuntime(
   if (Object.hasOwn(routes, provider)) return routes[provider]!(modelId, accessCheck);
   const descriptor = agentCli(provider);
   return descriptor
-    ? (runtime) => acpAgentRuntime(runtime, descriptor, { accessCheck })
+    ? (runtime) => {
+        // The agent CLI calls its provider itself, out of the guard's reach.
+        assertGuardedEgress(`agent CLI ${provider}`);
+        return acpAgentRuntime(runtime, descriptor, { accessCheck });
+      }
     : undefined;
 }

@@ -41,6 +41,7 @@ import {
   InMemoryJobQueue,
   machineCleanupRecords,
   messagingEnvFromProcess,
+  modelEgressRecorder,
   openAiCompatAllowPublicHosts,
   PiAgentRuntime,
   PostgresRealtimeFanout,
@@ -58,6 +59,7 @@ import {
   startServerFoundation,
   UserDevices,
   userDeviceForwardSecret,
+  warnAboutTelemetry,
   withHostComputerScreen,
   withRunWorker,
 } from "@rakazo/adapters";
@@ -121,11 +123,16 @@ async function main() {
   const env = runRuntimeEnvFromProcess(process.env);
   // Read per request by model connections; refuse a bad value at boot like the API does.
   openAiCompatAllowPublicHosts();
+  // A bad PRIVACY_GUARD fails at boot; telemetry left on while it guards is named in the log.
+  warnAboutTelemetry();
   const boardEvents = createBoardEvents(realtime);
   const runtime =
     process.env.AGENT_RUNTIME === "scripted"
       ? new ScriptedAgentRuntime()
-      : new PiAgentRuntime({ sessionRoot: resolvePiSessionRoot(env.dataDir) });
+      : new PiAgentRuntime({
+          sessionRoot: resolvePiSessionRoot(env.dataDir),
+          onModelEgress: modelEgressRecorder(prisma),
+        });
   const sandboxProvider = resolveSandboxProvider(process.env);
   const sandboxOptions = sandboxProviderOptionsFromEnv(process.env);
   const memoryProviders = new SpaceMemoryProviderResolver(prisma, secrets);

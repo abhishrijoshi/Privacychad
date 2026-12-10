@@ -1,0 +1,109 @@
+# Privacy guard: threat model
+
+The privacy guard hides **who you are** from model providers. It does **not** hide **what you
+ask**. This page says exactly what each side can see.
+
+Turn it on with `PRIVACY_GUARD=redact` (the default) or `strict`. `infra/privacy/.env.privacy` is a
+preset that also turns off telemetry and turns on encryption at rest.
+
+## How it works
+
+Every bot model call passes through one function, `observedPiStream`
+(`packages/adapters/src/runtime/pi/usage/pi-usage.ts`). Before a request leaves, the guard:
+
+1. **Finds personal details and secrets** in the system prompt, messages, tool results and
+   tool-call arguments, using rules in `packages/adapters/src/privacy/pii-detect.ts`.
+   - **Contact:** emails, phone numbers, street addresses, postal codes.
+   - **Identity:** Aadhaar, PAN, SSN, passport and driving-licence numbers, vehicle
+     registrations, dates of birth.
+   - **Financial:** card numbers (Luhn-checked), IBANs (checksum-checked), bank account and IFSC
+     codes, UPI IDs.
+   - **Device and location:** IP addresses, MAC addresses, GPS coordinates.
+   - **Names:** the people and places listed in `PRIVACY_KNOWN_NAMES`.
+   - **Secrets:**
+     - API keys in known formats: Anthropic, OpenAI, OpenRouter, GitHub, GitLab, AWS, Google,
+       Slack, Stripe, Hugging Face.
+     - JWTs, private keys, bearer tokens, and passwords in URLs or query strings.
+     - `password=` / `api_key=`-style assignments.
+     - Every secret value the run already knows, matched exactly: model keys, bot secrets and
+       vault items.
+2. **Swaps each one for a realistic fake** that stays the same for the whole run.
+   - The fakes come from reserved ranges where they exist, so a fake can never be a real
+     person's: `example.com` emails, `555-01xx` phone numbers, documentation IP and MAC ranges,
+     and IDs from invalid ranges.
+   - Secrets become keys of the same shape, such as `sk-ant-…FAKE…`.
+3. **Strips fingerprint headers** from the request: the SDK's `x-stainless-*` headers (OS,
+   architecture, runtime and SDK versions), `x-forwarded-*`, `via`, and the user agent. The
+   OpenRouter integration also stops sending your account id.
+4. **Records the request in the audit log** as a `model.request` event: the provider, host and
+   model, how many details of each kind were swapped, and how many headers were stripped. It never
+   records content.
+
+When the reply streams back, the guard swaps the real values back in:
+
+- **What you read** gets your real details back. Secrets stay as fakes in chat text.
+- **Tool calls** get the real values, secrets included, because tools run locally and need them.
+  In `strict` mode, secrets are sent as `[REDACTED_SECRET_n]` and never restored.
+
+The swap table lives only in the process's memory. It is never written to disk, logs or the
+database, and it expires six hours after the run last used it.
+
+To see what a request swapped, set `PRIVACY_SHOW_SWAPS=true`. Each request then prints its swaps to
+the server's terminal, with real values masked (`al••••••om`, `ghp_…6789`) next to the fakes the
+provider got. This goes straight to the terminal, not through the logger, so no log or telemetry
+sink receives it.
+
+In the app, turn on **Settings → Labs → Privacy activity** for a page that lists your own model
+requests in the open Space, with the same masked values and fakes. While the lab is on, each request
+saves one row in `privacy_activity`. The swap list in that row is encrypted with the Space's
+content key, and only you can read it (row-level security checks both the Space and the user). Rows
+are deleted after 7 days. Nothing is saved while the lab is off.
+
+## What the provider can still see
+
+| What | Hidden? | Why |
+|---|---|---|
+| Details the rules match | Yes | Swapped for fakes |
+| Client fingerprints (OS, runtime, SDK versions) | Yes | Headers stripped |
+| Your account id (OpenRouter) | Yes | No longer sent |
+| **The rest of the prompt text** | **No** | The model needs it to answer |
+| **Details the rules miss** | **No** | Rules miss things a person would spot: a name not in the list, an address in an unusual format, details described in words. A local detection model is planned |
+| **Which account pays** | **No** | The API key identifies the account |
+| **Your IP address** | **No**, unless you use a relay | Set `HTTPS_PROXY` to a relay you run elsewhere |
+| A conversation's requests belong together | No | A per-thread cache key and the run's consistent fakes link them, by design |
+| Thinking text from earlier turns | Holds fakes only | Signed by the provider, so it is resent unchanged |
+
+## Requests the guard does not cover
+
+These send content to an outside service without passing `observedPiStream`:
+
+| Path | `redact` | `strict` |
+|---|---|---|
+| Decision models (auto-review via OpenRouter or Typesafe) | Allowed, logged once | Request refused |
+| Voice (except macOS and scripted voices) | Allowed, logged once | Provider refused |
+| External memory providers | Allowed, logged once | Provider refused |
+| Media generation | Allowed, logged once | Turned off at startup |
+| Cloud agents | Allowed, logged once | Turned off at startup |
+| Agent CLIs run as separate processes (ACP) | Allowed, logged once | Refused |
+| Integrations, MCP servers, and the bot's own browser and shell | Not covered | Not covered |
+
+The Claude Code provider does go through the guard, so its prompt is swapped before the CLI sees
+it. The CLI still sends its own headers and telemetry.
+
+## What stays on your machine
+
+- **Encrypted at rest** (`CONTENT_ENCRYPTION=on`): chats, events, memory, files and vault items.
+  Encryption is AES-256-GCM, with keys under `ENCRYPTION_KEY` or a key manager. See
+  [content-encryption.md](./content-encryption.md).
+- **Credentials:** stored encrypted (`SECRET_STORE=encrypted`).
+- **Telemetry:** every sink is off unless configured. With the guard on, the API and worker log a
+  warning at startup naming any telemetry, audit webhook or session recording that is switched
+  on.
+- **Not encrypted:** metadata such as names, timestamps and ids; anything listed as "planned" in
+  `content-encryption.md`; and Pi session transcripts if `PI_SESSION_RECORDING=true`.
+
+## Out of scope
+
+- An attacker on the machine itself, or with the database and `ENCRYPTION_KEY`.
+- A provider that works out who you are from what you write.
+- Prompt injection, which the planned tool-call reviewer will address.

@@ -10,6 +10,7 @@ import type {
 import { DecisionProviderError } from "@rakazo/adapter-kit";
 import { bestEffort } from "@rakazo/logging";
 import { z } from "zod";
+import { assertGuardedEgress } from "../privacy/privacy-config.js";
 import { estimateTextTokens, lowTextTokens } from "../runtime/context/context-selection.js";
 import { readBodyCapped } from "../web/web-ssrf.js";
 import { decisionInputCost, decisionModel } from "./decision-models.js";
@@ -84,6 +85,7 @@ export class HttpDecisionProvider implements DecisionProvider {
     let sent = false;
     try {
       context.signal.throwIfAborted();
+      assertGuardedEgress("decision model");
       sent = true;
       const response = await (this.options.fetch ?? fetch)(
         this.provider === "openrouter"

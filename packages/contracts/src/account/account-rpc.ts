@@ -17,6 +17,7 @@ import {
   AvatarStyleSchema,
   TimeZoneSchema,
 } from "./preferences.js";
+import { PrivacyActivityListInputSchema, PrivacyActivityPageSchema } from "./privacy-activity.js";
 import { SecurityEventListInputSchema, SecurityEventSchema } from "./security-events.js";
 
 export const accountRpc = {
@@ -120,6 +121,10 @@ export const accountRpc = {
   /** The organization's audit log, newest first: everyone's for owners and admins, a member's own otherwise. */
   audit: {
     events: oc.input(AuditEventListInputSchema).output(AuditEventPageSchema),
+  },
+  /** The signed-in person's recent model requests in this Space and what each hid (Labs). */
+  privacy: {
+    activity: oc.input(PrivacyActivityListInputSchema).output(PrivacyActivityPageSchema),
   },
   onboarding: {
     /** Record the optional signup survey; an empty submission marks it skipped. */

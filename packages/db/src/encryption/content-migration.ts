@@ -28,6 +28,7 @@ interface TableSpec {
     | "nativeCalendarRequest"
     | "routineItem"
     | "pageReaderState"
+    | "privacyActivity"
     | "task";
   /** Scans return them in this order as `values`. */
   columns: string[];
@@ -81,6 +82,17 @@ const TABLES: TableSpec[] = [
       FROM page_reader_states WHERE id > ${cursor} ORDER BY id LIMIT ${limit}`,
     writePlaintext: (id, row) => Prisma.sql`
       UPDATE page_reader_states SET "values" = ${JSON.stringify(row.values)}::jsonb WHERE id = ${id}`,
+  },
+  {
+    model: "PrivacyActivity",
+    delegate: "privacyActivity",
+    columns: ["swaps"],
+    json: true,
+    scan: (cursor, limit) => Prisma.sql`
+      SELECT id, jsonb_build_array(swaps) AS values, "spaceId", "userId" AS owner
+      FROM privacy_activity WHERE id > ${cursor} ORDER BY id LIMIT ${limit}`,
+    writePlaintext: (id, row) => Prisma.sql`
+      UPDATE privacy_activity SET swaps = ${JSON.stringify(row.swaps)}::jsonb WHERE id = ${id}`,
   },
   {
     model: "MeetingSession",
@@ -523,6 +535,10 @@ export async function contentEncryptionStatus(
     SELECT 'page_reader_states', count(*), count(*) FILTER (WHERE jsonb_array_length("values") > 0
       AND NOT jsonb_exists("values"->0, '$sealed'))
       FROM page_reader_states
+    UNION ALL
+    SELECT 'privacy_activity', count(*), count(*) FILTER (WHERE jsonb_array_length(swaps) > 0
+      AND NOT jsonb_exists(swaps->0, '$sealed'))
+      FROM privacy_activity
     UNION ALL
     SELECT 'phone_calls', count(*), count(*) FILTER (WHERE "toNumber" NOT LIKE 'rkz1:%'
       OR "toLabel" NOT LIKE 'rkz1:%' OR goal NOT LIKE 'rkz1:%' OR outcome NOT LIKE 'rkz1:%'

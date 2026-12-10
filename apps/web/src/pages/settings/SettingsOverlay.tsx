@@ -24,6 +24,7 @@ import {
 } from "../../components/computers/ComputerDeviceSettings";
 import { computersAreUnavailable } from "../../components/computers/ComputersUnavailableHint";
 import { DesktopUpdateSection } from "../../components/DesktopUpdates";
+import { PrivacyActivityLog } from "../../components/privacy/PrivacyActivityLog";
 import { ApprovalRulesSettings } from "../../components/settings/ApprovalRulesSettings";
 import { SETTINGS_CONTENT_WIDTH } from "../../components/settings/SettingsRows";
 import { VaultSettings } from "../../components/vault/VaultSettings";
@@ -154,6 +155,7 @@ export function SettingsOverlay({
     thisComputer !== null ||
     plainHttp;
   const showUpdates = Boolean(desktopBridge()?.update);
+  const privacyActivity = labs.includes("privacy_activity");
   // A section that isn't available yet (billing before its flag loads) shows General until it is.
   const section =
     (requestedSection === "computer" && !showComputer) ||
@@ -161,7 +163,8 @@ export function SettingsOverlay({
     (requestedSection === "messaging" && !messagingEnabled) ||
     (requestedSection === "wallet" && !paymentWalletProvider) ||
     (requestedSection === "updates" && !showUpdates) ||
-    (requestedSection === "labs" && labsAvailable.length === 0)
+    (requestedSection === "labs" && labsAvailable.length === 0) ||
+    (requestedSection === "privacy" && !privacyActivity)
       ? "general"
       : requestedSection;
   const panelBusy = memoryBusy || voiceBusy;
@@ -196,6 +199,7 @@ export function SettingsOverlay({
     billing: billingEnabled,
     updates: showUpdates,
     labs: labsAvailable.length > 0,
+    privacyActivity,
   });
 
   const measureNav = () => {
@@ -490,6 +494,7 @@ export function SettingsOverlay({
                       <ComputerDeviceSettings />
                     </div>
                   ) : null}
+                  {section === "privacy" && privacyActivity ? <PrivacyActivityLog /> : null}
                   {section === "labs" ? (
                     <LabsSettingsPanel
                       labs={labs}

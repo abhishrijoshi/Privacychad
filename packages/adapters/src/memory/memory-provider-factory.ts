@@ -5,6 +5,7 @@ import { settingsFieldProblem, visibleSettingsFields } from "@rakazo/core";
 import type { PrismaClient } from "@rakazo/db";
 import { isOwnerRole, runAsSystem } from "@rakazo/db";
 import { getLogger } from "@rakazo/logging";
+import { assertGuardedEgress } from "../privacy/privacy-config.js";
 import {
   isUnreadableAccountMemoryProvider,
   loadAccountMemoryProvider,
@@ -143,6 +144,7 @@ export function createMemoryProvider(
   credentials: Record<string, string>,
   connectionVersion?: string,
 ): SemanticMemoryProvider {
+  assertGuardedEgress(`memory provider ${provider}`);
   return memoryProviderAdapter(provider).create(settings, credentials, connectionVersion);
 }
 

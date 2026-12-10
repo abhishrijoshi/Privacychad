@@ -50,6 +50,7 @@ import {
   InMemoryJobQueue,
   InMemoryRealtimeFanout,
   machineCleanupRecords,
+  modelEgressRecorder,
   ObjectAgentHomeStore,
   PiAgentRuntime,
   PiOAuthLogins,
@@ -422,6 +423,7 @@ async function buildApp(overrides: CreateAppOverrides): Promise<AppHandles> {
       ? new ScriptedAgentRuntime()
       : new PiAgentRuntime({
           sessionRoot: env.piSessionRecording ? piSessionsRoot(env.dataDir) : undefined,
+          onModelEgress: modelEgressRecorder(prisma),
         }));
   const { pushTokens, notifications, workActivities } = await createPushDelivery({
     prisma,

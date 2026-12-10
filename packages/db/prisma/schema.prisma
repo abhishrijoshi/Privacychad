@@ -147,6 +147,7 @@ model User {
   devices                     UserDevice[]
   phoneLines                  PhoneLine[]
   phoneCalls                  PhoneCall[]
+  privacyActivity             PrivacyActivity[]
 
   @@unique([email])
   @@map("user")
@@ -1036,6 +1037,7 @@ model Space {
   capabilityInstallSpaces     CapabilityInstallSpace[]
   phoneLines                  PhoneLine[]
   phoneCalls                  PhoneCall[]
+  privacyActivity             PrivacyActivity[]
 
   @@unique([id, organizationId])
   @@index([organizationId, createdAt])
@@ -2684,6 +2686,28 @@ model PageReaderState {
   @@unique([pageId, userId])
   @@index([userId])
   @@map("page_reader_states")
+}
+
+/// What the privacy guard hid from one model request (Labs): real values masked, beside the fakes
+/// the provider got. Kept for PRIVACY_ACTIVITY_RETENTION_DAYS, and only while its owner has the
+/// lab on.
+model PrivacyActivity {
+  id        String   @id @default(cuid())
+  spaceId   String
+  space     Space    @relation(fields: [spaceId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  botId     String?
+  runId     String?
+  provider  String
+  model     String
+  host      String
+  swaps     Json
+  createdAt DateTime @default(now())
+
+  @@index([userId, spaceId, createdAt])
+  @@index([createdAt])
+  @@map("privacy_activity")
 }
 
 /// A page installed as its own app on one of the owner's devices, reading it with its own token.

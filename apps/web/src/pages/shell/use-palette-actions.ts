@@ -18,6 +18,7 @@ import { desktopBridge } from "../../lib/platform/desktop";
 import type { AppearancePreference } from "../../lib/preferences/ui-appearance";
 import { uiAppearancePreference } from "../../lib/preferences/ui-appearance";
 import { useMemberLimits } from "../../lib/spaces/space-policy";
+import { useLab } from "../../lib/use-lab";
 import { useSettingsNavItems } from "../settings/settings-nav";
 import type { CommandPaletteAction } from "./command-palette";
 import type { SettingsSection, ShellOverlay } from "./shell-overlay-url";
@@ -50,6 +51,7 @@ export function usePaletteActions({
     billing: me?.billingEnabled === true,
     updates: Boolean(desktopBridge()?.update),
     labs: Boolean(me?.labsAvailable.length),
+    privacyActivity: useLab("privacy_activity"),
   });
   // The sidebar disables the same choice where only the Space's owner can create bots.
   const { botsLocked } = useMemberLimits();

@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import type { CloudAgentProvider } from "@rakazo/adapter-kit";
+import { allowUnguardedEgress } from "../privacy/privacy-config.js";
 import { CursorCloudAgentProvider } from "../providers/cloud-agent/cursor/cursor-cloud-agent.js";
 import { EmulatorCloudAgentProvider } from "./cloud-agent-emulator.js";
 import { resolveCloudAgentProvider } from "./cloud-agent-provider-env.js";
@@ -54,7 +55,7 @@ export function createCloudAgentConnection(
   if (kind === "emulator") {
     return { provider: new EmulatorCloudAgentProvider(), key: "emulator" };
   }
-  if (kind !== "cursor") return null;
+  if (kind !== "cursor" || !allowUnguardedEgress("cloud agents", source)) return null;
   const apiKey = source.CURSOR_API_KEY!.trim();
   const spaceId = source.CLOUD_AGENT_SPACE_ID!.trim();
   return {

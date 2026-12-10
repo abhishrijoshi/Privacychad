@@ -26,6 +26,7 @@ import {
   createChatHistoryPruner,
   createRetentionPruner,
   createSecurityEventPruner,
+  prunePrivacyActivity,
   pruneRoutineItems,
   securityEventRetentionDays,
 } from "@rakazo/db";
@@ -511,6 +512,9 @@ export function createRunReconciler(
       "routine_items",
       (now) => pruneRoutineItems(prisma, now),
       { intervalMs: 60_000 },
+    ),
+    reconcilePrivacyActivityRetention: createRetentionPruner("privacy_activity", (now) =>
+      prunePrivacyActivity(prisma, now),
     ),
     reconcileIdleComputers: createIdleComputerSweeper({ prisma, jobs }),
     reconcileEndedRoutines: () => deleteStrandedEndedRoutines({ prisma, events: deps.events }),
