@@ -110,7 +110,7 @@ export function mountMeetingCalendarHttp(
     const target = await service.authorization.launchDesktop(state);
     return target
       ? c.redirect(target, 303)
-      : c.text("Return to Rakazo and start calendar sign-in again.", 400);
+      : c.text("Return to privacychad and start calendar sign-in again.", 400);
   });
 
   app.get(MEETING_CALENDAR_CALLBACK_PATH, async (c) => {
@@ -151,7 +151,10 @@ export function mountMeetingCalendarHttp(
     if (!code || failure) return c.text("Calendar authorization did not complete.", 400);
     const actor = await sessionActor(c.req.raw);
     if (!actor)
-      return c.text("Open Rakazo in this browser and sign in, then connect your calendar.", 401);
+      return c.text(
+        "Open privacychad in this browser and sign in, then connect your calendar.",
+        401,
+      );
     try {
       const botId = await service.authorization.completeFromBrowser(actor.userId, state, code);
       return c.redirect(

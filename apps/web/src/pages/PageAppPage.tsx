@@ -182,7 +182,7 @@ function PageApp({
 }
 
 /**
- * Points the document at this page's own manifest and icons in place of Rakazo's, so the browser
+ * Points the document at this page's own manifest and icons in place of privacychad's, so the browser
  * installs the page rather than the whole app, and puts them back when the page closes.
  */
 function usePageAppHead(

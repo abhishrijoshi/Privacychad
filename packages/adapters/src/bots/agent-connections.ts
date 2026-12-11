@@ -167,7 +167,7 @@ async function requestConnection(
         }
       }
       // Fresh approval cycle: the old invite row would swallow the new request.
-      // Reply-only channels keep the approval prompt inside Rakazo.
+      // Reply-only channels keep the approval prompt inside privacychad.
       if (sendInviteDm) {
         await delivery.recordIn(
           tx,

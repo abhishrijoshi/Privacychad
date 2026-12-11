@@ -160,7 +160,7 @@ it.each([
   const { client } = meDeps(stored);
   await expect(client.me()).resolves.toMatchObject({
     labs,
-    labsAvailable: ["board", "brief_updates"],
+    labsAvailable: ["board", "brief_updates", "privacy_activity"],
     ticketBoardEnabled,
   });
 });
@@ -169,7 +169,7 @@ it("reports a feature the deployment turns on as on and not switchable", async (
   const { client } = meDeps([], ["board"]);
   await expect(client.me()).resolves.toMatchObject({
     labs: ["board"],
-    labsAvailable: ["brief_updates"],
+    labsAvailable: ["brief_updates", "privacy_activity"],
     ticketBoardEnabled: true,
   });
 });

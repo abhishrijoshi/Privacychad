@@ -147,7 +147,7 @@ it("draws an ordinary avatar static while its bot writes, so it stays a picture"
   expect(avatar()?.getAttribute("data-motion")).toBe("static");
 });
 
-it("draws a Rakazo logo avatar static while its bot writes, so its clock never starts", () => {
+it("draws a privacychad logo avatar static while its bot writes, so its clock never starts", () => {
   const logoBot = { ...helper, color: "#10B981", avatarSet: "rakazo" } as MobileBot;
   setSearchInbox([space("space-1", [logoBot], true)]);
   render(undefined, { status: "running", composing: true });

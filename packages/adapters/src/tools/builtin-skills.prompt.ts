@@ -1,7 +1,7 @@
 import { buildSkillMd } from "@rakazo/core";
 
 const RAKAZO_DOCS: ReadonlyArray<readonly [topics: string, url: string]> = [
-  ["Getting started, first bot, what Rakazo does", "https://rakazo.com/docs.md"],
+  ["Getting started, first bot, what privacychad does", "https://rakazo.com/docs.md"],
   [
     "Creating bots, chatting, bot settings, sidebar, search",
     "https://rakazo.com/docs/bots-and-chats.md",
@@ -63,15 +63,15 @@ const SKILLS: Array<{ name: string; description: string; body: string }> = [
 4. Synthesize a verdict: ship, ship after fixes, or do not ship. List the confirmed findings ordered by severity, each with its location and failure scenario, then any open questions. If nothing survived verification, say so plainly instead of inventing nitpicks.`,
   },
   {
-    name: "Rakazo",
-    description: "What Rakazo is and how to use it: chat apps, computers, billing, hosting",
-    body: `Answer questions about Rakazo itself from its docs. Fetch the matching page with web_fetch before answering, then answer briefly in your own words and link the page. If fetching fails or is unavailable, answer only what this index says and link the page. Never invent menus, buttons, or steps the page doesn't show. Account-specific facts (credit balance, plan, usage) aren't in the docs: point to the screen that shows them.
+    name: "privacychad",
+    description: "What privacychad is and how to use it: chat apps, computers, billing",
+    body: `Answer questions about privacychad itself from its docs. Fetch the matching page with web_fetch before answering, then answer briefly in your own words and link the page. If fetching fails or is unavailable, answer only what this index says and link the page. Never invent menus, buttons, or steps the page doesn't show. Account-specific facts (credit balance, plan, usage) aren't in the docs: point to the screen that shows them.
 
 ${RAKAZO_DOCS.map(([topics, url]) => `- ${topics}: ${url}`).join("\n")}
 
 In the release notes, entries under Unreleased are not in a release yet, and a self-hosted server may run an older release than the newest one listed.
 
-Rakazo is open source; its code is at github.com/elie222/rakazo.`,
+privacychad is open source; its code is at github.com/elie222/rakazo.`,
   },
 ];
 

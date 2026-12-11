@@ -6,7 +6,7 @@ export const PHONE_UNAVAILABLE = {
 };
 export const NOT_STARTED = {
   error:
-    "The phone did not pick up the request in time. Rakazo must be open on it; ask the user to open it and try again.",
+    "The phone did not pick up the request in time. privacychad must be open on it; ask the user to open it and try again.",
 };
 export const NO_ANSWER = { error: "The phone started but did not answer in time. Try again." };
 
@@ -20,7 +20,7 @@ export function deviceToolResult<A extends DeviceActionId>(
       if (result.status === "permission_required")
         return {
           error:
-            "Usage access is off on that phone. Ask the user to allow it from Rakazo's settings on the phone.",
+            "Usage access is off on that phone. Ask the user to allow it from privacychad's settings on the phone.",
         };
       if (result.status === "unavailable")
         return { error: "The phone could not read its app usage just now." };

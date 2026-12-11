@@ -1,70 +1,71 @@
 export const ES_MESSAGES: Record<string, string> = {
   "Hi {name},": "Hola, {name}:",
   "Hi there,": "Hola:",
-  "Verify your Rakazo email": "Verifica tu correo para Rakazo",
+  "Verify your privacychad email": "Verifica tu correo para privacychad",
   "Verify email": "Verificar correo",
-  "Then return to Rakazo to sign in.": "Luego vuelve a Rakazo para iniciar sesión.",
+  "Then return to privacychad to sign in.": "Luego vuelve a privacychad para iniciar sesión.",
   "This link expires in one hour. If you did not register, ignore this email.":
     "Este enlace vence en una hora. Si no te registraste, ignora este correo.",
-  "Your Rakazo sign-in code": "Tu código para iniciar sesión en Rakazo",
-  "Enter this code to sign in to Rakazo:": "Introduce este código para iniciar sesión en Rakazo:",
+  "Your privacychad sign-in code": "Tu código para iniciar sesión en privacychad",
+  "Enter this code to sign in to privacychad:":
+    "Introduce este código para iniciar sesión en privacychad:",
   "This code expires in ten minutes. If you did not request it, ignore this email.":
     "Este código vence en diez minutos. Si no lo pediste, ignora este correo.",
-  "Reset your Rakazo password": "Restablece tu contraseña de Rakazo",
-  "Reset your Rakazo password:": "Restablece tu contraseña de Rakazo:",
+  "Reset your privacychad password": "Restablece tu contraseña de privacychad",
+  "Reset your privacychad password:": "Restablece tu contraseña de privacychad:",
   "Reset password": "Restablecer contraseña",
   "This link expires in one hour. If you did not request this, you can ignore this email.":
     "Este enlace vence en una hora. Si no lo pediste, puedes ignorar este correo.",
-  "Confirm Rakazo account deletion": "Confirma la eliminación de tu cuenta de Rakazo",
-  "Enter this code in Rakazo to delete your account:":
-    "Introduce este código en Rakazo para eliminar tu cuenta:",
+  "Confirm privacychad account deletion": "Confirma la eliminación de tu cuenta de privacychad",
+  "Enter this code in privacychad to delete your account:":
+    "Introduce este código en privacychad para eliminar tu cuenta:",
   "This code expires in ten minutes. If you did not request deletion, ignore this email.":
     "Este código vence en diez minutos. Si no pediste eliminar tu cuenta, ignora este correo.",
-  "Your Rakazo confirmation code": "Tu código de confirmación de Rakazo",
-  "Enter this code in Rakazo to confirm it's you:":
-    "Introduce este código en Rakazo para confirmar que eres tú:",
+  "Your privacychad confirmation code": "Tu código de confirmación de privacychad",
+  "Enter this code in privacychad to confirm it's you:":
+    "Introduce este código en privacychad para confirmar que eres tú:",
   Unsubscribe: "Cancelar suscripción",
-  "Open Rakazo": "Abre Rakazo",
-  "We received your Rakazo plugin": "Recibimos tu plugin de Rakazo",
-  "Confirm your Rakazo page claim": "Confirma tu solicitud de página en Rakazo",
+  "Open privacychad": "Abre privacychad",
+  "We received your privacychad plugin": "Recibimos tu plugin de privacychad",
+  "Confirm your privacychad page claim": "Confirma tu solicitud de página en privacychad",
   "Confirm claim": "Confirmar solicitud",
   "We review every claim once it's confirmed and will email you when it's done.":
     "Revisamos cada solicitud una vez confirmada y te escribiremos cuando terminemos.",
   "This link expires in one day. If you did not claim a page, ignore this email.":
     "Este enlace vence en un día. Si no reclamaste ninguna página, ignora este correo.",
-  "Your Rakazo page claim: {name}": "Tu solicitud de página en Rakazo: {name}",
+  "Your privacychad page claim: {name}": "Tu solicitud de página en privacychad: {name}",
   "Your changes to the {name} page are approved.":
     "Tus cambios en la página de {name} están aprobados.",
   "We couldn't approve your changes to the {name} page.":
     "No pudimos aprobar tus cambios en la página de {name}.",
-  "Thanks for submitting a plugin to the Rakazo marketplace.":
-    "Gracias por enviar un plugin al marketplace de Rakazo.",
+  "Thanks for submitting a plugin to the privacychad marketplace.":
+    "Gracias por enviar un plugin al marketplace de privacychad.",
   "We review every submission and will email you when it's done.":
     "Revisamos cada envío y te escribiremos cuando terminemos.",
   "If you did not submit a plugin, ignore this email.":
     "Si no enviaste ningún plugin, ignora este correo.",
-  "{name} is in the Rakazo marketplace": "{name} ya está en el marketplace de Rakazo",
-  "Your Rakazo plugin submission: {name}": "Tu envío de plugin a Rakazo: {name}",
-  "{name} is now listed in the Rakazo plugin marketplace.":
-    "{name} ya aparece en el marketplace de plugins de Rakazo.",
-  "We couldn't list {name} in the Rakazo plugin marketplace.":
-    "No pudimos publicar {name} en el marketplace de plugins de Rakazo.",
+  "{name} is in the privacychad marketplace": "{name} ya está en el marketplace de privacychad",
+  "Your privacychad plugin submission: {name}": "Tu envío de plugin a privacychad: {name}",
+  "{name} is now listed in the privacychad plugin marketplace.":
+    "{name} ya aparece en el marketplace de plugins de privacychad.",
+  "We couldn't list {name} in the privacychad plugin marketplace.":
+    "No pudimos publicar {name} en el marketplace de plugins de privacychad.",
   "Your saved computer files will be deleted":
     "Se eliminarán los archivos guardados de tu ordenador",
   "Your saved computer files will be deleted on {date} unless you resubscribe.":
     "Los archivos guardados de tu ordenador se eliminarán el {date} a menos que vuelvas a suscribirte.",
   "Your saved computer files will be deleted on {date} unless you choose a plan.":
     "Los archivos guardados de tu ordenador se eliminarán el {date} a menos que elijas un plan.",
-  "{inviter} invited you to {organization} on Rakazo":
-    "{inviter} te invitó a {organization} en Rakazo",
-  "{inviter} invited you to join {organization} on Rakazo.":
-    "{inviter} te invitó a unirte a {organization} en Rakazo.",
+  "{inviter} invited you to {organization} on privacychad":
+    "{inviter} te invitó a {organization} en privacychad",
+  "{inviter} invited you to join {organization} on privacychad.":
+    "{inviter} te invitó a unirte a {organization} en privacychad.",
   "Join {organization}": "Unirte a {organization}",
   "This invitation expires in 7 days. Sign in with this email address to accept it.":
     "Esta invitación caduca en 7 días. Inicia sesión con esta dirección de correo para aceptarla.",
-  "{inviter} invited you to {space} on Rakazo": "{inviter} te invitó a {space} en Rakazo",
-  "{inviter} invited you to join {space} on Rakazo.":
-    "{inviter} te invitó a unirte a {space} en Rakazo.",
+  "{inviter} invited you to {space} on privacychad": "{inviter} te invitó a {space} en privacychad",
+  "{inviter} invited you to join {space} on privacychad.":
+    "{inviter} te invitó a unirte a {space} en privacychad.",
   "Join {space}": "Unirte a {space}",
   "This invitation expires in 7 days.": "Esta invitación caduca en 7 días.",
 };

@@ -1,5 +1,5 @@
 import { FakeSandboxProvider } from "@rakazo/adapters";
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { computerReplayContext, controlsInTree, runComputerReplay } from "./computer-replay.js";
 import {
   CONTACTS_CSV,
@@ -8,6 +8,14 @@ import {
   EXPORT_FIXTURE_URL,
   EXPORT_RECEIPT_PATH,
 } from "./computer-replay-fixture.js";
+
+// The recordings are replayed byte for byte, and the privacy guard would swap the details in them.
+beforeEach(() => {
+  vi.stubEnv("PRIVACY_GUARD", "off");
+});
+afterEach(() => {
+  vi.unstubAllEnvs();
+});
 
 describe("computer replay with real Pi and stateful offline computer", () => {
   it("exports contacts through fresh page refs and verifies the resulting artifact", async () => {

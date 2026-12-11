@@ -495,7 +495,7 @@ export default function Account() {
               <SettingsRow
                 accessibilityRole="button"
                 leading={icon({ ios: "heart", android: "heart-outline" })}
-                title={t`Support Rakazo`}
+                title={t`Support privacychad`}
                 onPress={showSelfHostedSupport}
               />
             ) : null}
@@ -503,7 +503,7 @@ export default function Account() {
               <SettingsRow
                 accessibilityRole="button"
                 leading={icon({ ios: "star", android: "star-outline" })}
-                title={t`Rate Rakazo`}
+                title={t`Rate privacychad`}
                 onPress={openWriteReview}
               />
             ) : null}

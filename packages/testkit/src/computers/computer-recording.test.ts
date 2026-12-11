@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 import type { PortableFile } from "@rakazo/adapter-kit";
 import { FakeSandboxProvider } from "@rakazo/adapters";
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { startModelEmulator } from "../model-emulator.js";
 import type { ContactsRecordedStep, ContactsRecording } from "./computer-recording.js";
 import {
@@ -20,6 +20,14 @@ import {
   EXPORT_FIXTURE_URL,
   EXPORT_RECEIPT_PATH,
 } from "./computer-replay-fixture.js";
+
+// The recordings are replayed byte for byte, and the privacy guard would swap the details in them.
+beforeEach(() => {
+  vi.stubEnv("PRIVACY_GUARD", "off");
+});
+afterEach(() => {
+  vi.unstubAllEnvs();
+});
 
 const openDialog: ContactsRecordedStep[] = [
   { op: "navigate", outcome: "ok" },

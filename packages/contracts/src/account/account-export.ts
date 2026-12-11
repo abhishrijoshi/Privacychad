@@ -7,7 +7,7 @@ import { RoutineEventFiltersSchema, RoutineSchema } from "../routines/routine.js
 import { ReplyQuotesSchema, ThreadMessageSchema } from "../threads/thread-message.js";
 
 /**
- * A whole account as one zip, to move between Rakazo installs (Cloud to self-hosted and back).
+ * A whole account as one zip, to move between privacychad installs (Cloud to self-hosted and back).
  *
  * - `manifest.json` comes first: the format, version and the exported spaces.
  * - `spaces/<spaceId>/records.jsonl`: one `AccountExportRecord` per line. A record only refers to

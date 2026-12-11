@@ -1,28 +1,19 @@
-// Embedded from the public Rakazo brand mark so the camera tile needs only the API host.
+// Embedded from the public privacychad brand mark so the camera tile needs only the API host.
 export const meetingBrand = Uint8Array.from(
   Buffer.from(
-    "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" +
-      "fOO9U6+36FGmlqlNBH3obgAAAA==",
+    "UklGRroDAABXRUJQVlA4IK4DAADQEQCdASpIAEgAPjEWiUMiISEXCXRIIAMEsrTnLNUMB9vgAtsDqAP1m4CbBlJrxvmfby83Pnrf" +
+      "6Xl9+evYC/V/qo+iJ+0hMWHMEVftEz7/dgUBooR+JKjcG2HgtY8tNNFhZCTR7v3RBvatwgfv4Mo84lIjBIrD7OhQyqmK8HDNo9zV" +
+      "BGmU88okf7cwEIfqnMGWA6LNd/AAAP76MEsKI/5KfeVqKz6/+Obf4cp/it//BXeAQp/AIICXW2MEa9hy6o5AMVc4aHJsVcoKgSSv" +
+      "HoxQNjJDzAQ58GRjhIAGW0tsbh1RZiU3FQ0e1x3kfp1vb8P/bHk1ZxOxZ+jHblULXpaDxnfhmLwalb1WvCR7DqyrzZaB+mnAdW1s" +
+      "552V5rwsiGXidXH64zYRHUAMpEt1KmcKEGCwj85KdvJykCyY3ysywfcCpgpQNKDQtXdf3U/CTBpfDE9V9CJUE96dUHq3RbX/Qbc4" +
+      "UvRGO89unKyTbCLJjX8JgjgDTeDte4/MUplsBwpzNtcgnl+oW4Q94KkiPX7tu0CXnqydSYsGzh+tdvs6T2ZCDt50qrPuicKBWRTz" +
+      "dFFbHEnGQUOJTIRmXGuFH4A4puzuA4Am1Iiofe3Emliaszy5efqcs/IrH3IK7UePDmPcNL3icky+hllT46qDg51Nreb2gjNxO1ja" +
+      "GT9dfOXrzsD6IwD1ImPfdGmBHSBUVE2qThvTREh+Jy7pmFL0ej5a4IucZYi1Ul3TVnxL/h9hFfqsh244X1lWCFW+lGTAcVnyMhqG" +
+      "lwnVbbNNqCYtbj9yEv44dNP5zVV5phF/ZTKndCf4rXUWJlmL2gHiII4KolhIawEe/j/B6GaXZ4Wl+Gmnsd/T9q4adrOHNVapVDDv" +
+      "P3UalHqYnS4FBrHgwk9k6qPv71KEj76zXi6/PlZVRlQHjon12eg072eJuJ+sK+QFLVr3mlwLEXPhTGD9hU4KmWYHMWcOXKNePKiX" +
+      "+irc0+3/ou7u3a3N/3aJIYfR6Zz+xXPvsp/eSelsjCOjUXwDfuxCLjWYJUFAY/yrBjHha2+9ndN6JxMj8Dzlv7lwACunZ/lxPS32" +
+      "Tr8Uz+3oQVIdwQyeOK0mJOjZSIn/kGbeYELDJsZXVMg8pGOXJROALE8AkvtV/BeFyAEFsEpo0ZDQhoKR4jU1ObQ/PZ/4JVHtbeG7" +
+      "mEJoP4cZrJnHsD5btVtvIJ5ijY8O1brI/+2E3BUFB+H7mwpxjTx4swSeF3u1EU9I2RsooOxriVv1GlKIAAA=",
     "base64",
   ),
 );

@@ -63,7 +63,7 @@ export function mcpOAuthPlugins(
     jwt({ jwt: { issuer }, disableSettingJwtHeader: true }),
     mcp({
       resource,
-      resources: [{ identifier: resource, name: "Rakazo MCP", allowedScopes: SCOPES }],
+      resources: [{ identifier: resource, name: "privacychad MCP", allowedScopes: SCOPES }],
       loginPage: consentPage,
       consentPage,
       scopes: SCOPES,

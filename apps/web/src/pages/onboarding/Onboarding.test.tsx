@@ -172,7 +172,7 @@ it("recovers a failed discovery and searches a long custom endpoint list during 
   expect(document.querySelector('[aria-label="Models from server"]')?.textContent).toBe("found-10");
 });
 
-it("offers the plans when Rakazo credits are chosen with no credits on the account", async () => {
+it("offers the plans when privacychad credits are chosen with no credits on the account", async () => {
   const assign = vi.fn();
   vi.stubGlobal("location", { ...window.location, assign });
   const root = mountRoot();
@@ -191,7 +191,7 @@ it("offers the plans when Rakazo credits are chosen with no credits on the accou
   await act(async () => document.querySelector<HTMLElement>('[aria-label="Provider"]')!.click());
   await act(async () =>
     [...document.querySelectorAll<HTMLElement>('[role="option"]')]
-      .find((option) => option.textContent === "Rakazo credits")!
+      .find((option) => option.textContent === "privacychad credits")!
       .click(),
   );
   await act(async () =>

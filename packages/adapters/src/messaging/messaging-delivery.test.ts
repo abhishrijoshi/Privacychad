@@ -2362,7 +2362,7 @@ describe("deliverRun for team chat", () => {
     expect(t.world.externalMessages[0]!.status).toBe("running");
   });
 
-  const failure = "Assistant could not complete that request. Open Rakazo for details.";
+  const failure = "Assistant could not complete that request. Open privacychad for details.";
   it.each([
     ["a run that failed", "direct", "failed", [["external-message:em-1:failure", failure]]],
     [
@@ -2602,7 +2602,7 @@ describe("delegated team-chat replies", () => {
       [
         "team-chat-run:run-c",
         "slack:C1:1700.1",
-        "Assistant could not complete the delegated request. Open Rakazo for details.",
+        "Assistant could not complete the delegated request. Open privacychad for details.",
         "sent",
       ],
     ]);
@@ -3677,7 +3677,7 @@ describe("reply-only, window, eligibility, paused sends and early receipts", () 
     ]);
     expect(await t.delivery.allowsUnsolicitedDirect("sendblue")).toBe(false);
 
-    // Unsolicited bot_message stays in Rakazo.
+    // Unsolicited bot_message stays in privacychad.
     addRun(t.world, {
       id: "run-bot",
       trigger: "bot_message",

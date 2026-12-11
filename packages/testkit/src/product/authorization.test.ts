@@ -312,6 +312,7 @@ describeWithDatabase("API authorization and resource isolation", () => {
       ["mcpConsent", { accept: true, query: "sig=fixture" }],
       ["mcpClients/list"],
       ["mcpClients/disconnect", { id: "missing-client" }],
+      ["privacy/activity", {}],
       ["deployment/get"],
       ["deployment/update", { signupsEnabled: true }],
       ["updater/status"],

@@ -224,7 +224,7 @@ describe("optional Parallel web provider", () => {
       for (const request of peer.requests) {
         expect(request.url).toBe("https://mcp.parallel.ai/mcp");
         expect(request.headers.get("user-agent")).toBe(
-          "Rakazo/0.1 (+https://github.com/elie222/rakazo; web tools)",
+          "privacychad/0.1 (+https://github.com/elie222/rakazo; web tools)",
         );
         expect(request.headers.has("authorization")).toBe(false);
         expect(request.headers.has("x-parallel-mcp-config")).toBe(false);
@@ -249,7 +249,7 @@ describe("optional Parallel web provider", () => {
         web_search: { override: { mode: "fast", advanced_settings: { max_results: 5 } } },
       });
       expect(request.headers.get("user-agent")).toBe(
-        "Rakazo/0.1 (+https://github.com/elie222/rakazo; web tools)",
+        "privacychad/0.1 (+https://github.com/elie222/rakazo; web tools)",
       );
     }
   });

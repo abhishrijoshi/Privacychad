@@ -7,7 +7,7 @@ export interface MessagingCapabilities {
   /** Sends image and file attachments. Absent means replies go out as text only. */
   files?: boolean;
   /**
-   * Keeps unsolicited DMs (bot-to-bot notices, connection invites/confirmations) in Rakazo,
+   * Keeps unsolicited DMs (bot-to-bot notices, connection invites/confirmations) in privacychad,
    * sending only replies to customer-initiated turns.
    */
   replyOnly?: boolean;

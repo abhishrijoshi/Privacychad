@@ -132,7 +132,10 @@ ssh -N -L 5173:127.0.0.1:5173 -L 3100:127.0.0.1:3100 you@your-server
 Back up `ENCRYPTION_KEY`. Without it, your encrypted chats and credentials can't be read.
 
 For everything else (desktop and mobile apps, routines, computers, messaging apps, deployment), see
-the original [Rakazo README](README.rakazo.md). Internal package names are still `@rakazo/*`.
+the original [Rakazo README](README.rakazo.md).
+
+The web app, server messages, emails and translations say "privacychad". Internal names are
+unchanged: `@rakazo/*` packages, `RAKAZO_*` settings, database names and the desktop app.
 
 ## Credits
 

@@ -56,7 +56,7 @@ async function androidUpdateUrl(): Promise<string> {
   return new Promise((resolve) => {
     Alert.alert(
       t`Update required`,
-      t`Choose where you installed Rakazo.`,
+      t`Choose where you installed privacychad.`,
       [
         { text: t`Google Play`, onPress: () => resolve(ANDROID_APP_STORE_URL) },
         { text: t`GitHub APK`, onPress: () => resolve(ANDROID_APK_URL) },
