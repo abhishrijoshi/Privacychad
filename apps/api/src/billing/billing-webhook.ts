@@ -1,4 +1,5 @@
 import type { BillingProvider } from "@rakazo/adapter-kit";
+import { BILLING_PROVIDER_PAGES_PATH } from "@rakazo/adapter-kit";
 import type { Actor } from "@rakazo/contracts";
 import { EXACT_BILLING_CALLBACK_URL, MOBILE_BILLING_CALLBACK_URL } from "@rakazo/contracts";
 import { getLogger } from "@rakazo/logging";
@@ -14,7 +15,7 @@ export function mountBillingRoutes(
   app: Hono,
   deps: {
     billing: BillingService;
-    provider: Pick<BillingProvider, "parseWebhook" | "customerForPayment">;
+    provider: Pick<BillingProvider, "parseWebhook" | "customerForPayment" | "handlePage">;
     webOrigin: string;
     authenticate: (request: Request) => Promise<Actor | null>;
   },
@@ -49,6 +50,18 @@ export function mountBillingRoutes(
     }
     return c.json({ ok: true });
   });
+
+  const handlePage = deps.provider.handlePage?.bind(deps.provider);
+  if (handlePage)
+    app.on(["GET", "POST"], `${BILLING_PROVIDER_PAGES_PATH}/*`, async (c) => {
+      const { response, customerId } = await handlePage(c.req.raw);
+      if (customerId)
+        // The page already told the customer what changed; the webhook brings it in otherwise.
+        await deps.billing
+          .sync(customerId)
+          .catch((error) => getLogger().error("billing page sync failed", error));
+      return response;
+    });
 
   app.get(BILLING_RETURN_PATH, async (c) => {
     // The in-app browser has no session; the app refreshes billing once it is back.

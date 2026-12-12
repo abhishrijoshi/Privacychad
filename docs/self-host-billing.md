@@ -145,6 +145,30 @@ something is paid, not when a trial turns active.
 For local testing, forward Stripe test events to `/api/v1/billing/webhook`. Use the signing secret
 from `stripe listen` and test API credentials; keep them in an ignored environment file.
 
+## Razorpay setup
+
+Razorpay bills the own-key plans monthly in rupees, by UPI Autopay or card. Set it instead of
+Stripe, not with it:
+
+```env
+RAZORPAY_KEY_ID=rzp_test_replace-me
+RAZORPAY_KEY_SECRET=replace-me
+RAZORPAY_WEBHOOK_SECRET=replace-me
+```
+
+1. In the Razorpay Dashboard, enable Subscriptions and create API keys (test mode first).
+2. Add a webhook to `<WEB_ORIGIN>/api/v1/billing/webhook` with a secret of your own and these
+   events: `subscription.authenticated`, `subscription.activated`, `subscription.charged`,
+   `subscription.pending`, `subscription.halted`, `subscription.cancelled`,
+   `subscription.completed`, `subscription.paused` and `subscription.resumed`.
+3. Restart the API. Plans are created in Razorpay the first time someone checks out at each tier.
+
+Razorpay has no hosted checkout redirect or billing portal, so the API serves both under
+`/api/v1/billing/pages/`. Cancelling ends the subscription in Razorpay at once, so nothing more
+is charged, and the plan keeps access until the end of the period its paid invoices cover. Plans
+bill monthly with no free trial; to move to another tier, cancel and subscribe again once the
+period ends.
+
 ## Support chat
 
 `CRISP_WEBSITE_ID` on the API shows a [Crisp](https://crisp.chat) support chat on the paywall.

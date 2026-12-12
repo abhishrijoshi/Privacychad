@@ -218,7 +218,7 @@ export function CreditChoice({
           </p>
         ) : null}
       </div>
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className={status.creditPurchasesEnabled ? "grid gap-4 md:grid-cols-2" : "grid gap-4"}>
         <PlanCard
           title={<Trans>Your own AI</Trans>}
           titleAction={
@@ -283,28 +283,31 @@ export function CreditChoice({
             </Button>
           }
         />
-        <PlanCard
-          title={<Trans>Credits</Trans>}
-          price={
-            <CreditAmountSelect
-              monthly
-              value={amount}
-              onChange={(next) => setAmount(ModelCreditAmountSchema.parse(next))}
-            />
-          }
-          detail={<Trans>All {credit} goes to model usage.</Trans>}
-          features={[...features, t`Models at provider cost`]}
-          action={
-            <Button
-              className="w-full"
-              disabled={pending || !status.canManage || !status.creditPurchasesEnabled}
-              aria-label={t`Subscribe to credits`}
-              onClick={() => void choose(false)}
-            >
-              <Trans>Subscribe</Trans>
-            </Button>
-          }
-        />
+        {/* Credits pay for the deployment's models; without any on offer the card would only mislead. */}
+        {status.creditPurchasesEnabled ? (
+          <PlanCard
+            title={<Trans>Credits</Trans>}
+            price={
+              <CreditAmountSelect
+                monthly
+                value={amount}
+                onChange={(next) => setAmount(ModelCreditAmountSchema.parse(next))}
+              />
+            }
+            detail={<Trans>All {credit} goes to model usage.</Trans>}
+            features={[...features, t`Models at provider cost`]}
+            action={
+              <Button
+                className="w-full"
+                disabled={pending || !status.canManage || !status.creditPurchasesEnabled}
+                aria-label={t`Subscribe to credits`}
+                onClick={() => void choose(false)}
+              >
+                <Trans>Subscribe</Trans>
+              </Button>
+            }
+          />
+        ) : null}
       </div>
       {billingPortalOffered(status) ? (
         <Button

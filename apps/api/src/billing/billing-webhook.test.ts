@@ -1,4 +1,5 @@
 import type { BillingProvider } from "@rakazo/adapter-kit";
+import { BILLING_PROVIDER_PAGES_PATH } from "@rakazo/adapter-kit";
 import type { Actor } from "@rakazo/contracts";
 import { Hono } from "hono";
 import { describe, expect, it, vi } from "vitest";
@@ -152,5 +153,32 @@ describe("billing checkout return", () => {
     expect(res.status).toBe(303);
     expect(res.headers.get("location")).toBe("https://app.example.com");
     expect(syncForActor).not.toHaveBeenCalled();
+  });
+});
+
+describe("provider pages", () => {
+  it("serves a provider's own pages and syncs the customer a page changed", async () => {
+    const sync = vi.fn(async () => undefined);
+    const handlePage = vi.fn(async (request: Request) => ({
+      response: new Response(`page ${new URL(request.url).pathname}`),
+      ...(request.method === "POST" ? { customerId: "customer-1" } : {}),
+    }));
+    const app = new Hono();
+    mountBillingRoutes(app, {
+      billing: { sync } as unknown as BillingService,
+      provider: { parseWebhook: () => "ignored", customerForPayment: async () => null, handlePage },
+      webOrigin: "https://app.example.com",
+      authenticate: async () => null,
+    });
+    const view = await app.request(`${BILLING_PROVIDER_PAGES_PATH}/manage`);
+    expect(await view.text()).toBe(`page ${BILLING_PROVIDER_PAGES_PATH}/manage`);
+    expect(sync).not.toHaveBeenCalled();
+    await app.request(`${BILLING_PROVIDER_PAGES_PATH}/manage`, { method: "POST", body: "" });
+    expect(sync).toHaveBeenCalledWith("customer-1");
+  });
+
+  it("serves nothing for a provider with hosted pages", async () => {
+    const { app } = mount(() => "ignored");
+    expect((await app.request(`${BILLING_PROVIDER_PAGES_PATH}/manage`)).status).toBe(404);
   });
 });

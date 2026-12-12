@@ -1,5 +1,8 @@
 import type { BillingCancellationReason, ByokTier } from "@rakazo/contracts";
 
+/** Where the API serves a provider's own checkout and billing pages, through the web origin. */
+export const BILLING_PROVIDER_PAGES_PATH = "/api/v1/billing/pages";
+
 /** Provider-neutral subscription state. Vendor-specific states map onto these. */
 export type BillingSubscriptionStatus =
   | "trialing"

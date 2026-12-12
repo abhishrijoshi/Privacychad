@@ -56,9 +56,11 @@ import {
   PiOAuthLogins,
   PostgresRealtimeFanout,
   piSessionsRoot,
+  RazorpayBillingProvider,
   RUN_DRAIN_MS,
   RunJobPublisher,
   RunStarter,
+  razorpayBillingConfigFromEnv,
   resolveDeploymentModel,
   ScriptedAgentRuntime,
   SpaceMemoryProviderResolver,
@@ -361,8 +363,11 @@ async function buildApp(overrides: CreateAppOverrides): Promise<AppHandles> {
   });
   const onEmailError = emailErrorLogger("transactional email delivery failed");
   const stripeBilling = stripeBillingConfigFromEnv(env);
+  const razorpayBilling = razorpayBillingConfigFromEnv(process.env, env.webOrigin);
+  if (stripeBilling && razorpayBilling)
+    throw new Error("Configure one billing provider: Stripe or Razorpay, not both");
   const localBillingEmulator =
-    !billingOverride && !stripeBilling && env.billingEmulator
+    !billingOverride && !stripeBilling && !razorpayBilling && env.billingEmulator
       ? new BillingEmulator({ modelCredits: true })
       : undefined;
   if (localBillingEmulator && !isLocalhostOrLoopbackIp(env.apiHost)) {
@@ -370,7 +375,11 @@ async function buildApp(overrides: CreateAppOverrides): Promise<AppHandles> {
   }
   const billingProvider: BillingProvider | undefined =
     billingOverride ??
-    (stripeBilling ? new StripeBillingProvider(stripeBilling) : localBillingEmulator);
+    (stripeBilling
+      ? new StripeBillingProvider(stripeBilling)
+      : razorpayBilling
+        ? new RazorpayBillingProvider(razorpayBilling)
+        : localBillingEmulator);
   // One instance: chat runs submit videos and, in single-process mode, background polls finish them.
   const mediaGeneration = createMediaGenerationProvider();
   const billing = billingProvider

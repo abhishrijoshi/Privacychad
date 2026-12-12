@@ -751,6 +751,12 @@ export interface BillingProvider {
   ): { customerId: string } | { paymentId: string } | "ignored" | null;
   /** The customer a payment named by `parseWebhook` belongs to, or null when it has none. */
   customerForPayment(paymentId: string): Promise<string | null>;
+  /**
+   * Serves the pages a provider without hosted checkout or billing pages hosts itself, under
+   * `BILLING_PROVIDER_PAGES_PATH`. `customerId` names a customer whose billing the request
+   * changed, so it is synced.
+   */
+  handlePage?(request: Request): Promise<{ response: Response; customerId?: string }>;
 }
 
 export interface VoiceProvider {
