@@ -133,12 +133,20 @@ export class DockerSandboxProvider implements SandboxProvider {
   private stalls = 0;
   /** One check per computer, shared by every caller that needs it meanwhile. */
   private readonly healthChecks = new Map<string, Promise<void>>();
+  /** A hosted deployment counts its Docker computers' hours against each plan's allowance. */
+  private readonly metered: boolean;
 
   constructor(
     private readonly supervisorUrl: string,
     supervisorToken?: string,
+    metered = process.env.SANDBOX_METERED === "true",
   ) {
     this.supervisorToken = supervisorToken ?? resolveSupervisorToken(process.env);
+    this.metered = metered;
+  }
+
+  billsWhileRunning(): boolean {
+    return this.metered;
   }
 
   describe() {

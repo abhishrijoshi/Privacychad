@@ -107,9 +107,12 @@ describe("host-aware sandbox", () => {
     expect(isolated.billsWhileRunning).toHaveBeenCalledWith(computer);
     expect(sandbox.billsWhileRunning({ ...computer, kind: "desktop" })).toBe(false);
     expect(isolated.billsWhileRunning).toHaveBeenCalledOnce();
-    expect(new DockerSandboxProvider("http://supervisor.test", "test-token")).not.toHaveProperty(
-      "billsWhileRunning",
-    );
+    expect(
+      new DockerSandboxProvider("http://supervisor.test", "test-token", false).billsWhileRunning(),
+    ).toBe(false);
+    expect(
+      new DockerSandboxProvider("http://supervisor.test", "test-token", true).billsWhileRunning(),
+    ).toBe(true);
   });
 
   it("does not expose page commands when neither provider supports them", () => {
