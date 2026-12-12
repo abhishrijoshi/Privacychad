@@ -1,5 +1,6 @@
 import { i18n } from "@lingui/core";
 import type { BillingStatus } from "@rakazo/contracts";
+import { PLAN_CURRENCY } from "@rakazo/contracts";
 import { billingDate, formatMinorAmount } from "@rakazo/core";
 
 /**
@@ -30,6 +31,23 @@ export function formatBillingPrice(price: Price, locale: string): string {
 export function formatMonthlyPrice(cents: number, locale: string): string {
   return formatBillingPrice(
     { amount: cents, currency: "usd", interval: "month", intervalCount: 1 },
+    locale,
+  );
+}
+
+/** An own-key plan price, which is in `PLAN_CURRENCY`. */
+export function formatPlanAmount(minorUnits: number, locale: string): string {
+  return formatBillingAmount(minorUnits, PLAN_CURRENCY, locale);
+}
+
+/** "₹500 / month" from an own-key plan price billed every `interval`. */
+export function formatPlanPrice(
+  minorUnits: number,
+  interval: "month" | "year",
+  locale: string,
+): string {
+  return formatBillingPrice(
+    { amount: minorUnits, currency: PLAN_CURRENCY, interval, intervalCount: 1 },
     locale,
   );
 }

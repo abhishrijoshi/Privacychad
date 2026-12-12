@@ -12,7 +12,7 @@ import {
 } from "@rakazo/contracts";
 import { canDeleteOrganization } from "@rakazo/core";
 import { writeSaved } from "@rakazo/core/query";
-import { formatBillingAmount } from "@rakazo/i18n/billing";
+import { formatBillingAmount, formatPlanAmount } from "@rakazo/i18n/billing";
 import { botColors, botEyeColor, typeScale } from "@rakazo/ui-tokens";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import type { ComponentProps, ReactNode } from "react";
@@ -365,9 +365,10 @@ export default function Paywall() {
   const annualCents = status.byokPriceCents ? status.byokAnnualPriceCents : null;
   const yearly = interval === "year" && annualCents;
   const usd = (cents: number) => formatBillingAmount(cents, "usd", dateLocale);
-  const monthlyPrice = status.byokPriceCents ? usd(status.byokPriceCents) : null;
+  const planAmount = (cents: number) => formatPlanAmount(cents, dateLocale);
+  const monthlyPrice = status.byokPriceCents ? planAmount(status.byokPriceCents) : null;
   // What the chosen plan bills each period, as the terms and trial timeline state it.
-  const ownKeyPrice = yearly ? usd(yearly) : monthlyPrice;
+  const ownKeyPrice = yearly ? planAmount(yearly) : monthlyPrice;
   const creditPrice = usd(amount);
   const features: { label: string; ios: string; android: SymbolName; color: string }[] = [
     {
@@ -477,7 +478,7 @@ export default function Paywall() {
             title={t`Your subscription or API key`}
             price={
               yearly
-                ? t`${ph({ price: usd(yearly) })} / year`
+                ? t`${ph({ price: planAmount(yearly) })} / year`
                 : monthlyPrice
                   ? t`${ph({ price: monthlyPrice })} / month`
                   : t`Free`

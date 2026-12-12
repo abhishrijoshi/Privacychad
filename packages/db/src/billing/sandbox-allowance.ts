@@ -6,6 +6,7 @@ import {
   CREDITS_SANDBOX_ALLOWANCE_PERCENT,
   computerSizesUpTo,
   MEDIA_ALLOWANCE_CENTS,
+  planPriceUsCents,
   SPEECH_ALLOWANCE_PERCENT,
   TRIAL_SANDBOX_ALLOWANCE_CENTS,
 } from "@rakazo/contracts";
@@ -221,14 +222,15 @@ export async function speechAllowancePlan(
   const tier = byokTierOf(null, billing);
   const free = activeFreeByokTier(organization?.modelCredits, billing?.status ?? null, now);
   const ended = billing?.currentPeriodEndsAt != null && billing.currentPeriodEndsAt <= now;
+  const tierCents = (of: ByokTier) => planPriceUsCents(BYOK_TIERS[of].monthlyPriceCents ?? 0);
   const planCents = free
-    ? (BYOK_TIERS[free.tier].monthlyPriceCents ?? 0)
+    ? tierCents(free.tier)
     : !live || ended || (billing?.status === "trialing" && billing.cancelAtPeriodEnd)
       ? 0
       : billing?.status === "trialing"
-        ? (BYOK_TIERS.standard.monthlyPriceCents ?? 0)
+        ? tierCents("standard")
         : tier
-          ? (BYOK_TIERS[tier].monthlyPriceCents ?? 0)
+          ? tierCents(tier)
           : (billing?.creditAmountCents ?? 0);
   // One cent is 10,000 micros, so a percent of it is 100.
   const share = (cents: number) => BigInt(cents) * BigInt(SPEECH_ALLOWANCE_PERCENT) * 100n;

@@ -1,6 +1,10 @@
 import type { SandboxProvider } from "@rakazo/adapter-kit";
 import type { ByokTier } from "@rakazo/contracts";
-import { SANDBOX_HOURLY_COST_MICROS } from "@rakazo/contracts";
+import {
+  BYOK_TIERS,
+  SANDBOX_HOURLY_COST_MICROS,
+  TRIAL_SANDBOX_ALLOWANCE_CENTS,
+} from "@rakazo/contracts";
 import type { PrismaClient } from "@rakazo/db";
 import { planComputerSize } from "@rakazo/db";
 import { describe, expect, it, vi } from "vitest";
@@ -10,6 +14,11 @@ import {
   sandboxHourlyCostMicros,
   sandboxHoursLeft,
 } from "./sandbox-allowance.js";
+
+/** A tier's monthly computer allowance, in micros. */
+const tierMicros = (tier: ByokTier) => BYOK_TIERS[tier].computerAllowanceCents * 10_000;
+const STANDARD = tierMicros("standard");
+const STANDARD_HOURS = STANDARD / SANDBOX_HOURLY_COST_MICROS;
 
 function allowanceDeps(input: {
   billing: boolean;
@@ -78,14 +87,14 @@ describe("computer allowance", () => {
     expect(prisma.$queryRaw).not.toHaveBeenCalled();
   });
 
-  it("gives an own-key organization $5 a period", async () => {
+  it("gives an own-key organization the Standard allowance a period", async () => {
     const { deps } = allowanceDeps({
       billing: true,
       mode: "byok",
       hours: [{ kind: "daytona", hours: 2.5 }],
     });
     expect(await sandboxAllowance(deps, "organization", new Date("2026-03-17T08:30:00Z"))).toEqual({
-      limitMicros: 5_000_000,
+      limitMicros: STANDARD,
       usedMicros: 2.5 * SANDBOX_HOURLY_COST_MICROS,
       resetsAt: new Date("2026-04-01T00:00:00Z"),
     });
@@ -113,16 +122,16 @@ describe("computer allowance", () => {
           "organization",
         )
       )?.limitMicros;
-    expect(await limit("active", "pro")).toBe(20_000_000);
-    expect(await limit("active", "ultra")).toBe(120_000_000);
+    expect(await limit("active", "pro")).toBe(tierMicros("pro"));
+    expect(await limit("active", "ultra")).toBe(tierMicros("ultra"));
     // An overdue plan's tier waits for its payment.
-    expect(await limit("past_due", "max")).toBe(5_000_000);
+    expect(await limit("past_due", "max")).toBe(STANDARD);
     // Rows synced before tiers existed are Standard.
-    expect(await limit("active", null)).toBe(5_000_000);
+    expect(await limit("active", null)).toBe(STANDARD);
     // A lapsed plan's tier no longer applies.
-    expect(await limit("canceled", "max")).toBe(5_000_000);
+    expect(await limit("canceled", "max")).toBe(STANDARD);
     // Every tier's trial gets the trial allowance.
-    expect(await limit("trialing", "ultra")).toBe(3_000_000);
+    expect(await limit("trialing", "ultra")).toBe(TRIAL_SANDBOX_ALLOWANCE_CENTS * 10_000);
   });
 
   it("adds extra allowance granted this period to a paid own-key tier", async () => {
@@ -134,7 +143,9 @@ describe("computer allowance", () => {
       subscription: { status: "active", byokTier: "pro", currentPeriodStartsAt: periodStart },
       extraCents: 1_500,
     });
-    expect((await sandboxAllowance(deps, "organization", now))?.limitMicros).toBe(35_000_000);
+    expect((await sandboxAllowance(deps, "organization", now))?.limitMicros).toBe(
+      tierMicros("pro") + 1_500 * 10_000,
+    );
     expect(prisma.computerAllowanceGrant.aggregate).toHaveBeenCalledWith({
       where: { organizationId: "organization", createdAt: { gte: periodStart } },
       _sum: { amountCents: true },
@@ -155,7 +166,7 @@ describe("computer allowance", () => {
       mode,
       subscription: { status: "active", byokTier: "pro", byokPriceCents: 4900 },
     });
-    expect((await sandboxAllowance(deps, "organization"))?.limitMicros).toBe(20_000_000);
+    expect((await sandboxAllowance(deps, "organization"))?.limitMicros).toBe(tierMicros("pro"));
   });
 
   it("gives nothing without a monthly plan", async () => {
@@ -243,7 +254,7 @@ describe("computer allowance", () => {
       mode: "byok",
       subscription: { status: "active", cancelAtPeriodEnd: true },
     });
-    expect((await sandboxAllowance(deps, "organization"))?.limitMicros).toBe(5_000_000);
+    expect((await sandboxAllowance(deps, "organization"))?.limitMicros).toBe(STANDARD);
   });
 
   it("counts from the start of the billing period, up to now", async () => {
@@ -404,7 +415,7 @@ describe("computer allowance", () => {
       new Date("2026-04-01T00:00:00Z"),
     );
     expect(allowance?.resetsAt).toBeNull();
-    expect(allowance?.limitMicros).toBe(40_000_000);
+    expect(allowance?.limitMicros).toBe(tierMicros("max"));
   });
 
   it("counts the calendar month without a live subscription", async () => {
@@ -468,21 +479,24 @@ describe("computer allowance used up", () => {
   const paid = { spaceId: "space", kind: "e2b" };
 
   it("stops a billed computer only once the period's allowance is spent", async () => {
-    expect(await sandboxAllowanceUsedUp(usedUpDeps(24), paid)).toBe(false);
-    expect(await sandboxAllowanceUsedUp(usedUpDeps(25), paid)).toBe(true);
+    expect(await sandboxAllowanceUsedUp(usedUpDeps(STANDARD_HOURS - 1), paid)).toBe(false);
+    expect(await sandboxAllowanceUsedUp(usedUpDeps(STANDARD_HOURS), paid)).toBe(true);
   });
 
   it("never stops a free computer or one whose space is gone", async () => {
     expect(
-      await sandboxAllowanceUsedUp(usedUpDeps(25), { spaceId: "space", kind: "desktop" }),
+      await sandboxAllowanceUsedUp(usedUpDeps(STANDARD_HOURS), {
+        spaceId: "space",
+        kind: "desktop",
+      }),
     ).toBe(false);
     expect(await sandboxAllowanceUsedUp(usedUpDeps(25, null), paid)).toBe(false);
   });
 
   it("never stops a computer on its owner's own provider account", async () => {
-    expect(await sandboxAllowanceUsedUp(usedUpDeps(25), { ...paid, ownConnection: true })).toBe(
-      false,
-    );
+    expect(
+      await sandboxAllowanceUsedUp(usedUpDeps(STANDARD_HOURS), { ...paid, ownConnection: true }),
+    ).toBe(false);
   });
 });
 
@@ -542,29 +556,31 @@ describe("plan computer size", () => {
   }
 
   it("defaults to Standard, and honors the computer's choice within the plan's size limit", async () => {
-    expect(await sizeFor("byok", { status: "active", byokTier: "pro" })).toBe("standard");
     expect(await sizeFor("byok", { status: "active", byokTier: "max" })).toBe("standard");
-    expect(await sizeFor("byok", { status: "active", byokTier: "pro" }, "large")).toBe("large");
-    expect(await sizeFor("byok", { status: "trialing", byokTier: "max" }, "xlarge")).toBe("xlarge");
+    expect(await sizeFor("byok", { status: "active", byokTier: "ultra" })).toBe("standard");
+    expect(await sizeFor("byok", { status: "active", byokTier: "max" }, "large")).toBe("large");
+    expect(await sizeFor("byok", { status: "trialing", byokTier: "ultra" }, "xlarge")).toBe(
+      "xlarge",
+    );
     expect(await sizeFor("byok", { status: "active", byokTier: "standard" })).toBe("standard");
     expect(
       await sizeFor(
         "credits",
-        { status: "active", byokTier: "max", byokPriceCents: 9900 },
+        { status: "active", byokTier: "ultra", byokPriceCents: 9900 },
         "xlarge",
       ),
     ).toBe("xlarge");
   });
 
   it("runs a size above the plan at the largest size it allows", async () => {
-    expect(await sizeFor("byok", { status: "active", byokTier: "pro" }, "xlarge")).toBe("large");
-    expect(await sizeFor("byok", { status: "canceled", byokTier: "max" }, "xlarge")).toBe(
+    expect(await sizeFor("byok", { status: "active", byokTier: "max" }, "xlarge")).toBe("large");
+    expect(await sizeFor("byok", { status: "canceled", byokTier: "ultra" }, "xlarge")).toBe(
       "standard",
     );
   });
 
   it("uses the Space's size, else its owner's, unless the computer kept a size of its own", async () => {
-    const max = { status: "active", byokTier: "max" };
+    const max = { status: "active", byokTier: "ultra" };
     expect(await sizeFor("byok", max, "standard", { owner: "large" })).toBe("large");
     expect(await sizeFor("byok", max, "standard", { space: "xlarge", owner: "large" })).toBe(
       "xlarge",

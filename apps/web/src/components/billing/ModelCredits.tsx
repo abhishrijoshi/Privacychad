@@ -10,13 +10,14 @@ import {
   isCancelledTrial,
   MODEL_CREDIT_AMOUNTS,
   ModelCreditAmountSchema,
+  PLAN_CURRENCY,
 } from "@rakazo/contracts";
 import { ownKeySubscriptionCents, subscribedTier, tierPriceCents } from "@rakazo/core";
 import {
   billingDateLabel,
-  formatBillingAmount,
   formatBillingDate,
   formatBillingPrice,
+  formatPlanAmount,
 } from "@rakazo/i18n/billing";
 import { tierComputerDescription } from "@rakazo/i18n/computer-usage";
 import {
@@ -85,7 +86,7 @@ function RenewTrial({
     {
       amount:
         (kept ? status.byokPriceCents : tierPriceCents(offer, interval)) ?? offer.monthlyPriceCents,
-      currency: "usd",
+      currency: PLAN_CURRENCY,
       interval,
       intervalCount: 1,
     },
@@ -162,11 +163,9 @@ export function ModelCreditsSettings({
   const freeUntil = status.byokFreeUntil
     ? formatBillingDate(status.byokFreeUntil, i18n.locale || "en")
     : null;
-  const price = status.byokPriceCents
-    ? formatBillingAmount(status.byokPriceCents, "usd", i18n.locale)
-    : null;
+  const price = status.byokPriceCents ? formatPlanAmount(status.byokPriceCents, i18n.locale) : null;
   const annualPrice = status.byokAnnualPriceCents
-    ? formatBillingAmount(status.byokAnnualPriceCents, "usd", i18n.locale)
+    ? formatPlanAmount(status.byokAnnualPriceCents, i18n.locale)
     : null;
   // A live subscription without monthly credits is the own-key plan, at the price it was bought at.
   const ownKeyCents = ownKeySubscriptionCents(status);
@@ -175,7 +174,7 @@ export function ModelCreditsSettings({
         price: formatBillingPrice(
           {
             amount: ownKeyCents,
-            currency: "usd",
+            currency: PLAN_CURRENCY,
             interval: status.byokInterval ?? "month",
             intervalCount: 1,
           },
@@ -195,7 +194,7 @@ export function ModelCreditsSettings({
     ? formatBillingPrice(
         {
           amount: tierTargetPrice,
-          currency: "usd",
+          currency: PLAN_CURRENCY,
           interval: subscribedInterval,
           intervalCount: 1,
         },
@@ -209,10 +208,10 @@ export function ModelCreditsSettings({
     ? checkoutOffer.annualPriceCents
     : status.byokAnnualPriceCents;
   const checkoutPrice = checkoutMonthlyCents
-    ? formatBillingAmount(checkoutMonthlyCents, "usd", i18n.locale)
+    ? formatPlanAmount(checkoutMonthlyCents, i18n.locale)
     : null;
   const checkoutAnnualPrice = checkoutAnnualCents
-    ? formatBillingAmount(checkoutAnnualCents, "usd", i18n.locale)
+    ? formatPlanAmount(checkoutAnnualCents, i18n.locale)
     : null;
   return (
     <div data-testid="model-credits" className="space-y-5">

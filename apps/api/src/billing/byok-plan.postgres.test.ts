@@ -23,6 +23,8 @@ vi.mock("@rakazo/adapters", async (importOriginal) => ({
 }));
 
 const dbTests = process.env.VERIFY_DATABASE && process.env.DATABASE_URL ? describe : describe.skip;
+// privacychad bills monthly only, so the yearly plan's tests run only where tiers have a yearly price.
+const yearlyIt = BYOK_TIERS.pro.annualPriceCents === null ? it.skip : it;
 dbTests("own-key plan", () => {
   const stamp = `${process.pid}-${Date.now()}`;
   const userId = `byok-owner-${stamp}`,
@@ -85,7 +87,7 @@ dbTests("own-key plan", () => {
     }
   });
 
-  it("keeps the recoverable subscription visible during a named grant", async () => {
+  yearlyIt("keeps the recoverable subscription visible during a named grant", async () => {
     const expiry = new Date(Date.now() + 86_400_000);
     await prisma.modelCreditAccount.create({
       data: {
@@ -236,7 +238,7 @@ dbTests("own-key plan", () => {
     ).toMatchObject({ cancelAtPeriodEnd: true });
   });
 
-  it("bills the yearly plan at the yearly price and shows it as yearly", async () => {
+  yearlyIt("bills the yearly plan at the yearly price and shows it as yearly", async () => {
     const customer = (await billingAccountForOrganization(prisma, organizationId))!.customerId;
     for (const subscription of provider.subscriptions) subscription.status = "canceled";
     await service.sync(customer);
@@ -260,7 +262,7 @@ dbTests("own-key plan", () => {
     });
   });
 
-  it("switches a paid monthly plan to yearly, once", async () => {
+  yearlyIt("switches a paid monthly plan to yearly, once", async () => {
     const customer = (await billingAccountForOrganization(prisma, organizationId))!.customerId;
     for (const subscription of provider.subscriptions) subscription.status = "canceled";
     await service.sync(customer);
@@ -301,34 +303,37 @@ dbTests("own-key plan", () => {
     });
   });
 
-  it("renews a cancelled yearly trial on a monthly plan, and no other subscription", async () => {
-    const customer = (await billingAccountForOrganization(prisma, organizationId))!.customerId;
-    for (const subscription of provider.subscriptions) subscription.status = "canceled";
-    await service.sync(customer);
-    await service.selectFunding(actor, "byok", undefined, "year");
-    provider.completeByokCheckout(customer);
-    const plan = provider.subscriptions.at(-1)!;
-    plan.status = "trialing";
-    await service.sync(customer);
-    // A trial that is not cancelling has nothing to renew.
-    await expect(service.renewTrial(actor, "standard", "month")).rejects.toMatchObject({
-      code: "CONFLICT",
-    });
-    plan.cancelAtPeriodEnd = true;
-    await service.renewTrial(actor, "standard", "month");
-    await expect(service.status(actor)).resolves.toMatchObject({
-      state: "trialing",
-      cancelAtPeriodEnd: false,
-      byokPriceCents: BYOK_TIERS.standard.monthlyPriceCents,
-      byokInterval: "month",
-    });
-    // A paid plan set to cancel has a paid period to credit, so it resumes in the portal.
-    plan.status = "active";
-    plan.cancelAtPeriodEnd = true;
-    await expect(service.renewTrial(actor, "standard", "year")).rejects.toMatchObject({
-      code: "CONFLICT",
-    });
-  });
+  yearlyIt(
+    "renews a cancelled yearly trial on a monthly plan, and no other subscription",
+    async () => {
+      const customer = (await billingAccountForOrganization(prisma, organizationId))!.customerId;
+      for (const subscription of provider.subscriptions) subscription.status = "canceled";
+      await service.sync(customer);
+      await service.selectFunding(actor, "byok", undefined, "year");
+      provider.completeByokCheckout(customer);
+      const plan = provider.subscriptions.at(-1)!;
+      plan.status = "trialing";
+      await service.sync(customer);
+      // A trial that is not cancelling has nothing to renew.
+      await expect(service.renewTrial(actor, "standard", "month")).rejects.toMatchObject({
+        code: "CONFLICT",
+      });
+      plan.cancelAtPeriodEnd = true;
+      await service.renewTrial(actor, "standard", "month");
+      await expect(service.status(actor)).resolves.toMatchObject({
+        state: "trialing",
+        cancelAtPeriodEnd: false,
+        byokPriceCents: BYOK_TIERS.standard.monthlyPriceCents,
+        byokInterval: "month",
+      });
+      // A paid plan set to cancel has a paid period to credit, so it resumes in the portal.
+      plan.status = "active";
+      plan.cancelAtPeriodEnd = true;
+      await expect(service.renewTrial(actor, "standard", "year")).rejects.toMatchObject({
+        code: "CONFLICT",
+      });
+    },
+  );
 
   it("leaves a cancelled trial unchanged when the chosen renewal quote is stale", async () => {
     const plan = provider.subscriptions.at(-1)!;
@@ -356,7 +361,7 @@ dbTests("own-key plan", () => {
     }
   });
 
-  it("subscribes to a tier and moves between tiers at the same interval", async () => {
+  yearlyIt("subscribes to a tier and moves between tiers at the same interval", async () => {
     const customer = (await billingAccountForOrganization(prisma, organizationId))!.customerId;
     for (const subscription of provider.subscriptions) subscription.status = "canceled";
     await service.sync(customer);
@@ -460,48 +465,51 @@ dbTests("own-key plan", () => {
   });
 
   // On the Max plan the previous test ends on.
-  it("sizes computers by their Space, else their owner's account, once a choice covers them", async () => {
-    const sized = createBillingService({
-      prisma,
-      provider,
-      sandbox: { describe: () => ({ id: "boat" }) } as SandboxProvider,
-      webOrigin: "https://example.test",
-    });
-    const { id } = await prisma.computer.upsert({
-      where: { scopeKey: `byok-team-${stamp}` },
-      create: {
-        spaceId,
-        userId,
-        scope: "team",
-        scopeKey: `byok-team-${stamp}`,
-        homeKey: `byok-home-${stamp}`,
-        kind: "boat",
+  yearlyIt(
+    "sizes computers by their Space, else their owner's account, once a choice covers them",
+    async () => {
+      const sized = createBillingService({
+        prisma,
+        provider,
+        sandbox: { describe: () => ({ id: "boat" }) } as SandboxProvider,
+        webOrigin: "https://example.test",
+      });
+      const { id } = await prisma.computer.upsert({
+        where: { scopeKey: `byok-team-${stamp}` },
+        create: {
+          spaceId,
+          userId,
+          scope: "team",
+          scopeKey: `byok-team-${stamp}`,
+          homeKey: `byok-home-${stamp}`,
+          kind: "boat",
+          size: "large",
+        },
+        update: { size: "large" },
+        select: { id: true },
+      });
+      // A size chosen for this computer alone outlasts the new settings until one covers it.
+      expect(await planComputerSize(prisma, id)).toBe("large");
+      // The Space follows its members but shows the size its computer kept for itself.
+      await expect(sized.computerSizeSetting(actor, "space")).resolves.toEqual({
+        savedSize: null,
         size: "large",
-      },
-      update: { size: "large" },
-      select: { id: true },
-    });
-    // A size chosen for this computer alone outlasts the new settings until one covers it.
-    expect(await planComputerSize(prisma, id)).toBe("large");
-    // The Space follows its members but shows the size its computer kept for itself.
-    await expect(sized.computerSizeSetting(actor, "space")).resolves.toEqual({
-      savedSize: null,
-      size: "large",
-      available: ["standard", "large", "xlarge"],
-      canManage: true,
-    });
+        available: ["standard", "large", "xlarge"],
+        canManage: true,
+      });
 
-    await sized.saveComputerSizeSetting(actor, "account", "xlarge");
-    expect(await planComputerSize(prisma, id)).toBe("xlarge");
-    await sized.saveComputerSizeSetting(actor, "space", "standard");
-    expect(await planComputerSize(prisma, id)).toBe("standard");
-    await sized.saveComputerSizeSetting(actor, "space", null);
-    expect(await planComputerSize(prisma, id)).toBe("xlarge");
-    await expect(sized.computerSizeSetting(actor, "account")).resolves.toMatchObject({
-      savedSize: "xlarge",
-      size: "xlarge",
-    });
-  });
+      await sized.saveComputerSizeSetting(actor, "account", "xlarge");
+      expect(await planComputerSize(prisma, id)).toBe("xlarge");
+      await sized.saveComputerSizeSetting(actor, "space", "standard");
+      expect(await planComputerSize(prisma, id)).toBe("standard");
+      await sized.saveComputerSizeSetting(actor, "space", null);
+      expect(await planComputerSize(prisma, id)).toBe("xlarge");
+      await expect(sized.computerSizeSetting(actor, "account")).resolves.toMatchObject({
+        savedSize: "xlarge",
+        size: "xlarge",
+      });
+    },
+  );
 
   it("moves to a smaller tier only once this month's computer use fits it", async () => {
     const customer = (await billingAccountForOrganization(prisma, organizationId))!.customerId;
@@ -516,10 +524,11 @@ dbTests("own-key plan", () => {
       sandbox: { describe: () => ({ id: "fake" }) } as SandboxProvider,
       webOrigin: "https://example.test",
     });
-    // $25 of computer time, more than Pro's $20 a month.
+    // More computer time than Pro includes a month.
+    const pro = BYOK_TIERS.pro.computerAllowanceCents * 10_000;
     vi.mocked(sandboxAllowance).mockResolvedValue({
-      limitMicros: 40_000_000,
-      usedMicros: 25_000_000,
+      limitMicros: BYOK_TIERS.max.computerAllowanceCents * 10_000,
+      usedMicros: pro + 1_000_000,
       resetsAt: null,
     });
     await expect(metered.changeTier(actor, "pro")).rejects.toMatchObject({ code: "CONFLICT" });
@@ -527,8 +536,8 @@ dbTests("own-key plan", () => {
       code: "CONFLICT",
     });
     vi.mocked(sandboxAllowance).mockResolvedValue({
-      limitMicros: 40_000_000,
-      usedMicros: 15_000_000,
+      limitMicros: BYOK_TIERS.max.computerAllowanceCents * 10_000,
+      usedMicros: pro - 1_000_000,
       resetsAt: null,
     });
     await metered.changeTier(actor, "pro");

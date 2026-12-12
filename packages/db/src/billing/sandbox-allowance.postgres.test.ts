@@ -1,3 +1,4 @@
+import { BYOK_TIERS, planPriceUsCents, SPEECH_ALLOWANCE_PERCENT } from "@rakazo/contracts";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { PrismaClient } from "../database/client.js";
 import { createDb } from "../database/client.js";
@@ -14,6 +15,9 @@ import {
 
 const databaseUrl = process.env.DATABASE_URL;
 const describePostgres = process.env.VERIFY_DATABASE && databaseUrl ? describe : describe.skip;
+
+/** The Pro tier's monthly computer allowance, in US cents. */
+const PRO = BYOK_TIERS.pro.computerAllowanceCents;
 
 describePostgres("computer allowance hours (PostgreSQL)", () => {
   const suffix = `${process.pid}-${Date.now()}`;
@@ -140,12 +144,15 @@ describePostgres("computer allowance hours (PostgreSQL)", () => {
     });
     try {
       expect(await sandboxAllowancePlan(prisma, organizationId, now)).toMatchObject({
-        limitCents: 2_000,
+        limitCents: PRO,
         extraCents: 0,
       });
       // Speech gets a fifth of the tier's list price, renewing with the same period.
       expect(await speechAllowancePlan(prisma, organizationId, now)).toEqual({
-        limitMicros: 9_800_000n,
+        limitMicros:
+          BigInt(planPriceUsCents(BYOK_TIERS.pro.monthlyPriceCents ?? 0)) *
+          BigInt(SPEECH_ALLOWANCE_PERCENT) *
+          100n,
         since: periodStart,
       });
       // Media gets its own dollar balance on the same period, apart from computer hours.
@@ -164,7 +171,7 @@ describePostgres("computer allowance hours (PostgreSQL)", () => {
         data: { createdAt: new Date("2026-03-09T00:00:00.000Z") },
       });
       const during = await sandboxAllowancePlan(prisma, organizationId, now);
-      expect(during).toMatchObject({ limitCents: 4_500, extraCents: 2_500 });
+      expect(during).toMatchObject({ limitCents: PRO + 2_500, extraCents: 2_500 });
       expect(
         await prisma.billingAuditEvent.findUnique({
           where: { source: `computer-allowance:${grant.id}` },
@@ -184,7 +191,7 @@ describePostgres("computer allowance hours (PostgreSQL)", () => {
         organizationId,
         new Date("2026-04-10T00:00:00.000Z"),
       );
-      expect(next).toMatchObject({ limitCents: 2_000, extraCents: 0 });
+      expect(next).toMatchObject({ limitCents: PRO, extraCents: 0 });
 
       // An operator can still give a cancelled trial hours; the period renews nothing for it.
       await prisma.billingAccount.update({

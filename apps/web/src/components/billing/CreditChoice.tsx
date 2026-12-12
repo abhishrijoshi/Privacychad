@@ -6,7 +6,7 @@ import {
   ModelCreditAmountSchema,
   SELF_HOST_URL,
 } from "@rakazo/contracts";
-import { formatBillingAmount, formatMonthlyPrice } from "@rakazo/i18n/billing";
+import { formatBillingAmount, formatPlanAmount, formatPlanPrice } from "@rakazo/i18n/billing";
 import { bestEffort } from "@rakazo/logging/best-effort";
 import {
   Button,
@@ -88,7 +88,7 @@ function MonthlyPrice({ cents }: { cents: number }) {
   return (
     <p className="flex items-baseline gap-1">
       <span className="text-display font-medium tracking-tight">
-        {formatBillingAmount(cents, "usd", i18n.locale)}
+        {formatPlanAmount(cents, i18n.locale)}
       </span>
       <span className="text-body text-muted-foreground">
         <Trans>/ month</Trans>
@@ -250,7 +250,7 @@ export function CreditChoice({
                 ) : (
                   <p className="text-display font-medium tracking-tight">
                     {monthlyCents ? (
-                      formatMonthlyPrice(monthlyCents, i18n.locale)
+                      formatPlanPrice(monthlyCents, "month", i18n.locale)
                     ) : (
                       <Trans>Free</Trans>
                     )}

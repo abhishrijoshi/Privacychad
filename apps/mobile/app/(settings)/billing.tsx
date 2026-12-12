@@ -16,7 +16,12 @@ import {
 } from "@rakazo/contracts";
 import { ownKeySubscriptionCents, subscribedTier, tierPriceCents } from "@rakazo/core";
 import { writeSaved } from "@rakazo/core/query";
-import { formatBillingAmount, formatBillingDate, formatMonthlyPrice } from "@rakazo/i18n/billing";
+import {
+  formatBillingAmount,
+  formatBillingDate,
+  formatMonthlyPrice,
+  formatPlanAmount,
+} from "@rakazo/i18n/billing";
 import { computerUsageDetails, tierComputerDescription } from "@rakazo/i18n/computer-usage";
 import { useIsFocused, useRouter } from "expo-router";
 import { useEffect, useRef, useState } from "react";
@@ -93,6 +98,7 @@ export default function BillingScreen() {
   const usageDetails =
     status.canManage && showComputerUsage ? computerUsageDetails(computerUsage, locale) : null;
   const usd = (cents: number) => formatBillingAmount(cents, "usd", locale);
+  const planAmount = (cents: number) => formatPlanAmount(cents, locale);
   const monthly = (cents: number) => formatMonthlyPrice(cents, locale);
   const formatDate = (iso: string) => formatBillingDate(iso, locale);
 
@@ -117,7 +123,7 @@ export default function BillingScreen() {
   const tierCents = (offer: TierOffer) => tierPriceCents(offer, interval);
   /** "$49 / month", at the plan's interval. */
   const tierPrice = (cents: number) => {
-    const price = usd(cents);
+    const price = planAmount(cents);
     return interval === "year" ? t`${price} / year` : t`${price} / month`;
   };
   const changeTier = (offer: TierOffer, cents: number) =>
@@ -147,7 +153,7 @@ export default function BillingScreen() {
           const kept = period === interval && offer.tier === currentTier?.tier;
           const cents = kept ? ownKeyCents : tierPriceCents(offer, period);
           if (cents === null) return [];
-          const price = usd(cents);
+          const price = planAmount(cents);
           return [
             {
               id: `${period}:${offer.tier}`,
@@ -191,8 +197,8 @@ export default function BillingScreen() {
           detail={
             ownKeyCents
               ? status.byokInterval === "year"
-                ? t`${ph({ price: usd(ownKeyCents) })} / year`
-                : t`${ph({ price: usd(ownKeyCents) })} / month`
+                ? t`${ph({ price: planAmount(ownKeyCents) })} / year`
+                : t`${ph({ price: planAmount(ownKeyCents) })} / month`
               : undefined
           }
           value={
@@ -248,8 +254,8 @@ export default function BillingScreen() {
               Alert.alert(
                 t`Switch to yearly?`,
                 status.state === "trialing"
-                  ? t`Your plan becomes ${ph({ price: usd(annualCents) })} / year when your trial ends.`
-                  : t`Your card is charged ${ph({ price: usd(annualCents) })} today, less the unused part of this month.`,
+                  ? t`Your plan becomes ${ph({ price: planAmount(annualCents) })} / year when your trial ends.`
+                  : t`Your card is charged ${ph({ price: planAmount(annualCents) })} today, less the unused part of this month.`,
                 [
                   { text: t`Cancel`, style: "cancel" },
                   {
@@ -305,7 +311,7 @@ export default function BillingScreen() {
                 Alert.alert(
                   t`Start your plan now?`,
                   ownKeyCents
-                    ? t`Your trial ends and your card is charged ${ph({ price: usd(ownKeyCents) })} today.`
+                    ? t`Your trial ends and your card is charged ${ph({ price: planAmount(ownKeyCents) })} today.`
                     : t`Your trial ends and your card is charged today.`,
                   [
                     { text: t`Cancel`, style: "cancel" },

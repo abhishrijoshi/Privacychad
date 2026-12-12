@@ -73,6 +73,7 @@ import { applyAccessGrants, grantCreditCode } from "../auth/access-grants.js";
 import type { ScheduleLifecycleEmail } from "../email/lifecycle-email.js";
 import { createByokPlanChanger } from "./byok-plan-changes.js";
 import {
+  byokTierOffered,
   byokTierOffers,
   byokTrialAvailable,
   planAtTier,
@@ -185,6 +186,7 @@ export function createBillingService(deps: {
   const nativeReturnUrl = (client: BillingClient) =>
     client ? `${returnUrl}?client=${client}` : null;
   const modelCredits = provider.describe().capabilities.modelCredits === true;
+  const trials = provider.describe().capabilities.trials;
   const referrals = createReferrals(deps);
   const partnerSales = createPartnerSales({ ...deps, program: deps.partnerProgram });
   const supportsComputerSizing = () =>
@@ -534,6 +536,8 @@ export function createBillingService(deps: {
       trialDays(organizationId),
       organizationOwnerHadTrial(prisma, organizationId, "byok"),
     ]);
+    if (!byokTierOffered(tier, account))
+      throw new ORPCError("CONFLICT", { message: "Choose another plan" });
     try {
       const session = await openCheckout(actor, account, async (customerId, underLease) => {
         // Expire the open sessions first: once none is payable none holds the trial, so a
@@ -549,7 +553,7 @@ export function createBillingService(deps: {
         // still this request's and its row stays locked.
         const hold = await underLease(async (tx) => {
           await releaseByokTrialCheckouts(tx, organizationId);
-          return byokTrialAvailable(account, credits, hadTrial)
+          return trials && byokTrialAvailable(account, credits, hadTrial)
             ? reserveByokTrialCheckout(tx, organizationId)
             : null;
         });
@@ -738,7 +742,7 @@ export function createBillingService(deps: {
         const subscribed = subscribedByokPrice(account);
         const tier = free?.tier ?? subscribed?.tier ?? "standard";
         const hourMicros = deps.sandbox && sandboxDisplayedHourMicros(deps.sandbox);
-        const offers = byokTierOffers(Boolean(sized), hourMicros);
+        const offers = byokTierOffers(Boolean(sized), hourMicros, account);
         return {
           access,
           ...(freePeriodEnded && { freePeriodEnded: true as const }),
@@ -770,6 +774,7 @@ export function createBillingService(deps: {
           canManage: isOwner,
           ...(isOwner && provider.endTrial && { canEndTrial: true as const }),
           trialAvailable:
+            trials &&
             BYOK_TIERS.standard.monthlyPriceCents !== null &&
             byokTrialAvailable(account, credits, hadTrial),
           trialDays: days,
@@ -820,7 +825,7 @@ export function createBillingService(deps: {
         access: hasBillingAccess(status),
         canManage: isOwner,
         ...(isOwner && provider.endTrial && { canEndTrial: true as const }),
-        trialAvailable: !account?.subscribedAt && !hadTrial,
+        trialAvailable: trials && !account?.subscribedAt && !hadTrial,
         trialDays: days,
         state: (status ?? "none") as BillingStatus["state"],
         price: currentPrice,

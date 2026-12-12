@@ -13,6 +13,7 @@ import {
   WorkspaceSaveFailedError,
   WorkspaceTooLargeError,
 } from "@rakazo/adapter-kit";
+import { BYOK_TIERS, SANDBOX_HOURLY_COST_MICROS } from "@rakazo/contracts";
 import type { PrismaClient, ThreadEvents } from "@rakazo/db";
 import { createLogger, createTestSink, installLogger } from "@rakazo/logging";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -1623,6 +1624,9 @@ describe("maximum active lifetime", () => {
 });
 
 describe("monthly computer allowance", () => {
+  // The Standard tier's monthly hours at the rate a computer of unconfirmed size uses them.
+  const STANDARD_HOURS =
+    BYOK_TIERS.standard.computerAllowanceCents / (SANDBOX_HOURLY_COST_MICROS / 10_000);
   const now = new Date("2026-01-20T12:00:00.000Z").getTime();
 
   beforeEach(() => {
@@ -1644,7 +1648,7 @@ describe("monthly computer allowance", () => {
       billsWhileRunning: true,
       runningSince: new Date(now - 60_000),
       backgroundWorkProbeCode: 0,
-      computerHours: 25,
+      computerHours: STANDARD_HOURS,
     });
     harness.prisma.run.findFirst.mockResolvedValue({ id: "executing" });
 
@@ -1679,7 +1683,7 @@ describe("monthly computer allowance", () => {
       billsWhileRunning: true,
       runningSince: new Date(now - 60_000),
       backgroundWorkProbeCode: 0,
-      computerHours: 24,
+      computerHours: STANDARD_HOURS - 1,
     });
 
     await sleepComputerIfIdle(harness.deps, harness.computer.id);
@@ -1692,7 +1696,7 @@ describe("monthly computer allowance", () => {
     const harness = idleHarness({
       billsWhileRunning: true,
       runningSince: new Date(now - 60_000),
-      computerHours: 25,
+      computerHours: STANDARD_HOURS,
     });
     Object.assign(harness.computer, {
       controlHolder: "user",
@@ -1716,7 +1720,7 @@ describe("monthly computer allowance", () => {
       billsWhileRunning: true,
       runningSince: new Date(now - 60_000),
       codingAgent: "codex",
-      computerHours: 25,
+      computerHours: STANDARD_HOURS,
     });
 
     await sleepComputerIfIdle(harness.deps, harness.computer.id);

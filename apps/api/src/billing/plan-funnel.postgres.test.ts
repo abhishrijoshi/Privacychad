@@ -95,79 +95,87 @@ dbTests("plan choice funnel", () => {
     await db.pool.end();
   });
 
-  it("reports the chosen tier from checkout through the end of its trial, once each", async () => {
-    await service.purchaseCredits(actor, { amountCents: 3000, monthly: true });
-    await service.selectFunding(actor, "byok", undefined, "year", "pro");
-    const customer = (await billingAccountForOrganization(prisma, organizationId))!.customerId;
-    expect(provider.byokCheckouts.get(customer)).toMatchObject({
-      tier: "pro",
-      interval: "year",
-      trialDays: TRIAL_DAYS,
-    });
-    const terms = {
-      plan: "own_key",
-      tier: "pro",
-      interval: "year",
-      amountCents: BYOK_TIERS.pro.annualPriceCents,
-    } as const;
-    const subscriptionId = provider.completeByokCheckout(customer);
-    // The first payment is still pending when the checkout returns.
-    provider.setStatus(customer, "incomplete");
-    await service.sync(customer);
-    provider.setStatus(customer, "trialing");
-    await service.sync(customer);
-    await service.sync(customer);
-    // The trial's charge is collected after the subscription turns active.
-    provider.setStatus(customer, "active");
-    await service.sync(customer);
-    provider.pay(customer);
-    await service.sync(customer);
-    await service.sync(customer);
-    expect(events).toEqual([
-      { name: "checkout_opened", plan: "credits", interval: "month", amountCents: 3000 },
-      { name: "checkout_opened", ...terms },
-      { name: "subscription_started", ...terms, billingCustomerId: customer, trial: true },
-      { name: "subscription_first_paid", ...terms, billingCustomerId: customer },
-      {
-        name: "trial_ended",
-        ...terms,
-        billingCustomerId: customer,
-        converted: true,
-        outcome: "paid",
-      },
-    ]);
-    // The analytics provider deduplicates lifecycle events that concurrent syncs both report.
-    expect(identities).toEqual([
-      undefined,
-      undefined,
-      subscriptionId,
-      organizationId,
-      subscriptionId,
-    ]);
-    expect(people).toEqual([
-      [userId, { billingCustomerId: customer }],
-      [userId, { billingCustomerId: customer }],
-    ]);
-  });
+  // privacychad offers no yearly plan and no free trial.
+  it.skipIf(BYOK_TIERS.pro.annualPriceCents === null)(
+    "reports the chosen tier from checkout through the end of its trial, once each",
+    async () => {
+      await service.purchaseCredits(actor, { amountCents: 3000, monthly: true });
+      await service.selectFunding(actor, "byok", undefined, "year", "pro");
+      const customer = (await billingAccountForOrganization(prisma, organizationId))!.customerId;
+      expect(provider.byokCheckouts.get(customer)).toMatchObject({
+        tier: "pro",
+        interval: "year",
+        trialDays: TRIAL_DAYS,
+      });
+      const terms = {
+        plan: "own_key",
+        tier: "pro",
+        interval: "year",
+        amountCents: BYOK_TIERS.pro.annualPriceCents,
+      } as const;
+      const subscriptionId = provider.completeByokCheckout(customer);
+      // The first payment is still pending when the checkout returns.
+      provider.setStatus(customer, "incomplete");
+      await service.sync(customer);
+      provider.setStatus(customer, "trialing");
+      await service.sync(customer);
+      await service.sync(customer);
+      // The trial's charge is collected after the subscription turns active.
+      provider.setStatus(customer, "active");
+      await service.sync(customer);
+      provider.pay(customer);
+      await service.sync(customer);
+      await service.sync(customer);
+      expect(events).toEqual([
+        { name: "checkout_opened", plan: "credits", interval: "month", amountCents: 3000 },
+        { name: "checkout_opened", ...terms },
+        { name: "subscription_started", ...terms, billingCustomerId: customer, trial: true },
+        { name: "subscription_first_paid", ...terms, billingCustomerId: customer },
+        {
+          name: "trial_ended",
+          ...terms,
+          billingCustomerId: customer,
+          converted: true,
+          outcome: "paid",
+        },
+      ]);
+      // The analytics provider deduplicates lifecycle events that concurrent syncs both report.
+      expect(identities).toEqual([
+        undefined,
+        undefined,
+        subscriptionId,
+        organizationId,
+        subscriptionId,
+      ]);
+      expect(people).toEqual([
+        [userId, { billingCustomerId: customer }],
+        [userId, { billingCustomerId: customer }],
+      ]);
+    },
+  );
 
-  it("reports credits as connected when the purchase that funds them lands, once", async () => {
-    await prisma.modelCreditAccount.update({ where: { organizationId }, data: { mode: null } });
-    const customer = (await billingAccountForOrganization(prisma, organizationId))!.customerId;
-    const before = events.length;
-    await service.purchaseCredits(actor, { amountCents: 2000, monthly: false });
-    provider.completeCreditCheckout(customer);
-    // A purchase by someone whose latest try was not a credits choice is not that try's outcome.
-    await service.sync(customer);
-    expect(events.slice(before).map((event) => event.name)).not.toContain("model_connected");
+  // Continues from the organization the previous test set up.
+  it.skipIf(BYOK_TIERS.pro.annualPriceCents === null)(
+    "reports credits as connected when the purchase that funds them lands, once",
+    async () => {
+      await prisma.modelCreditAccount.update({ where: { organizationId }, data: { mode: null } });
+      const customer = (await billingAccountForOrganization(prisma, organizationId))!.customerId;
+      const before = events.length;
+      await service.purchaseCredits(actor, { amountCents: 2000, monthly: false });
+      provider.completeCreditCheckout(customer);
+      // A purchase by someone whose latest try was not a credits choice is not that try's outcome.
+      await service.sync(customer);
+      expect(events.slice(before).map((event) => event.name)).not.toContain("model_connected");
 
-    await prisma.modelCreditAccount.update({ where: { organizationId }, data: { mode: null } });
-    await prisma.user.update({ where: { id: userId }, data: { pendingCreditsConnect: 2 } });
-    await service.sync(customer);
-    await service.sync(customer);
-    expect(events.slice(before).filter((event) => event.name === "model_connected")).toEqual([
-      { name: "model_connected", method: "credits", attempt: 2 },
-    ]);
-  });
+      await prisma.modelCreditAccount.update({ where: { organizationId }, data: { mode: null } });
+      await prisma.user.update({ where: { id: userId }, data: { pendingCreditsConnect: 2 } });
+      await service.sync(customer);
+      await service.sync(customer);
+      expect(events.slice(before).filter((event) => event.name === "model_connected")).toEqual([
+        { name: "model_connected", method: "credits", attempt: 2 },
+      ]);
+    },
+  );
 
   it("ends a trial once when its first charge fails, and reports the later payment as a recovery", async () => {
     expectedUser = failing.userId;

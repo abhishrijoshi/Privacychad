@@ -160,7 +160,7 @@ it("sends the panel's confirmations to the space it opened for", async () => {
     button(container, "Start plan now").click();
   });
   // The confirmation quotes the price the panel loaded, not the new organization's.
-  expect(container.textContent).toMatch(/charged \$20(\.00)? today/);
+  expect(container.textContent).toMatch(/charged ₹20(\.00)? today/);
   await act(async () => {
     button(container, "Start plan").click();
     await flush();

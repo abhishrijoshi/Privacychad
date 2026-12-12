@@ -41,51 +41,76 @@ export function sandboxAllowanceHours(
   return (allowanceCents * 10_000) / hourMicros;
 }
 
-export const ByokTierSchema = z.enum(["standard", "pro", "max", "ultra"]);
+export const ByokTierSchema = z.enum(["trial", "standard", "pro", "max", "ultra"]);
 export type ByokTier = z.infer<typeof ByokTierSchema>;
+
+/** The currency own-key plan prices are in; model credits stay in US dollars. */
+export const PLAN_CURRENCY = "inr";
+/** Minor units of `PLAN_CURRENCY` to one US cent, for allowances that are a share of a plan's price. */
+const PLAN_MINOR_UNITS_PER_US_CENT = 88;
+
+/** A plan price in US cents, rounded down. */
+export function planPriceUsCents(minorUnits: number): number {
+  return Math.floor(minorUnits / PLAN_MINOR_UNITS_PER_US_CENT);
+}
 
 export interface ByokTierTerms {
   name: string;
-  /** Monthly price in cents; `null` on Standard makes the own-model plan free, and hides any other tier. */
+  /** Monthly price in the minor units of `PLAN_CURRENCY`; `null` on Standard makes the own-model plan free, and hides any other tier. */
   monthlyPriceCents: number | null;
-  /** Yearly price in cents; `null` offers the tier monthly only. */
+  /** Yearly price in the minor units of `PLAN_CURRENCY`; `null` offers the tier monthly only. */
   annualPriceCents: number | null;
-  /** What the organization may spend on computers each month, in cents. */
+  /** What the organization may spend on computers each month, in US cents. */
   computerAllowanceCents: number;
   computerSize: ComputerSize;
+  /** Bought once per organization, and never moved to from another tier. */
+  once?: true;
+}
+
+/** The allowance, in US cents, that buys this many hours at the default computer rate. */
+function computerHours(hours: number): number {
+  return (hours * SANDBOX_HOURLY_COST_MICROS) / 10_000;
 }
 
 /**
- * The own-model plan's tiers, in order. Standard is the plan new organizations start on; the
- * others add computer hours and may offer bigger computers.
+ * The own-model plan's tiers, in order. Trial is a small paid first month; Standard is the plan
+ * new organizations start on; the others add computer hours and may offer bigger computers.
  */
 export const BYOK_TIERS: Record<ByokTier, ByokTierTerms> = {
+  trial: {
+    name: "Trial",
+    monthlyPriceCents: 10_000,
+    annualPriceCents: null,
+    computerAllowanceCents: computerHours(3),
+    computerSize: "standard",
+    once: true,
+  },
   standard: {
     name: "Standard",
-    monthlyPriceCents: 1500,
-    annualPriceCents: 14400,
-    computerAllowanceCents: 500,
+    monthlyPriceCents: 50_000,
+    annualPriceCents: null,
+    computerAllowanceCents: computerHours(15),
     computerSize: "standard",
   },
   pro: {
     name: "Pro",
-    monthlyPriceCents: 4900,
-    annualPriceCents: 46800,
-    computerAllowanceCents: 2000,
-    computerSize: "large",
+    monthlyPriceCents: 100_000,
+    annualPriceCents: null,
+    computerAllowanceCents: computerHours(40),
+    computerSize: "standard",
   },
   max: {
     name: "Max",
-    monthlyPriceCents: 9900,
-    annualPriceCents: 94800,
-    computerAllowanceCents: 4000,
-    computerSize: "xlarge",
+    monthlyPriceCents: 200_000,
+    annualPriceCents: null,
+    computerAllowanceCents: computerHours(100),
+    computerSize: "large",
   },
   ultra: {
     name: "Ultra",
-    monthlyPriceCents: 19900,
-    annualPriceCents: 190800,
-    computerAllowanceCents: 12000,
+    monthlyPriceCents: 500_000,
+    annualPriceCents: null,
+    computerAllowanceCents: computerHours(300),
     computerSize: "xlarge",
   },
 };

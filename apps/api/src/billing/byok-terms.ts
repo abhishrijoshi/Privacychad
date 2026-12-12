@@ -57,11 +57,20 @@ export function subscribedByokPrice(account: BillingAccount | null) {
   return { cents: account.byokPriceCents, interval, tier };
 }
 
+/** A once-only tier is offered only to an organization that has never subscribed. */
+export function byokTierOffered(tier: ByokTier, account: { subscribedAt: Date | null } | null) {
+  return !BYOK_TIERS[tier].once || !account?.subscribedAt;
+}
+
 /** The tiers on offer, in order; empty when the own-key plan is free. */
-export function byokTierOffers(sizeChoice: boolean, hourMicros?: number) {
+export function byokTierOffers(
+  sizeChoice: boolean,
+  hourMicros?: number,
+  account: { subscribedAt: Date | null } | null = null,
+) {
   return ByokTierSchema.options.flatMap((tier) => {
     const monthlyPriceCents = byokTierPriceCents(tier, "month");
-    if (monthlyPriceCents === null) return [];
+    if (monthlyPriceCents === null || !byokTierOffered(tier, account)) return [];
     const terms = BYOK_TIERS[tier];
     return [
       {
@@ -89,7 +98,7 @@ export function yearlyPlan(from: BillingByokPlan): BillingByokPlan | null {
 /** The plan at another tier and the same interval; null when it is the same tier or not offered. */
 export function planAtTier(from: BillingByokPlan, tier: ByokTier): BillingByokPlan | null {
   const amountCents = byokTierPriceCents(tier, from.interval);
-  return tier !== from.tier && amountCents !== null
+  return tier !== from.tier && amountCents !== null && !BYOK_TIERS[tier].once
     ? { tier, interval: from.interval, amountCents }
     : null;
 }
@@ -102,5 +111,5 @@ export function renewedPlan(
 ): BillingByokPlan | null {
   if (tier === from.tier && interval === from.interval) return from;
   const amountCents = byokTierPriceCents(tier, interval);
-  return amountCents === null ? null : { tier, interval, amountCents };
+  return amountCents === null || BYOK_TIERS[tier].once ? null : { tier, interval, amountCents };
 }

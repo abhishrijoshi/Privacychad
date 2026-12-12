@@ -13,7 +13,7 @@ import {
   HeldCreditAmountSchema,
 } from "@rakazo/contracts";
 import { tierPriceCents } from "@rakazo/core";
-import { formatBillingAmount, formatBillingPrice, formatMonthlyPrice } from "@rakazo/i18n/billing";
+import { formatBillingAmount, formatMonthlyPrice, formatPlanPrice } from "@rakazo/i18n/billing";
 import { tierComputerSummary } from "@rakazo/i18n/computer-usage";
 import {
   Select,
@@ -52,11 +52,8 @@ export function ByokTierSelect({
     const cents = tierPriceCents(offer, interval);
     if (cents === null) return [];
     const price = wide
-      ? formatMonthlyPrice(interval === "year" ? Math.round(cents / 12) : cents, i18n.locale)
-      : formatBillingPrice(
-          { amount: cents, currency: "usd", interval, intervalCount: 1 },
-          i18n.locale,
-        );
+      ? formatPlanPrice(interval === "year" ? Math.round(cents / 12) : cents, "month", i18n.locale)
+      : formatPlanPrice(cents, interval, i18n.locale);
     return [{ offer, price }];
   });
   const chosen = offered.find(({ offer }) => offer.tier === value);
