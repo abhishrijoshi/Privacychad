@@ -704,7 +704,7 @@ describe("user device gateway from another process", () => {
     });
     const signal = new AbortController().signal;
     await expect(collect(unreachable.request("user-1", environment, signal))).rejects.toThrow(
-      "Rakazo could not reach your computer. Check the result before retrying.",
+      "privacychad could not reach your computer. Check the result before retrying.",
     );
   });
 
