@@ -218,3 +218,28 @@ it("disables billing actions while opening the portal and re-enables them on fai
   act(() => root.unmount());
   container.remove();
 });
+
+it("lists the chosen plan's computer hours and the next plan up", async () => {
+  const tier = (name: string, hours: number, cents: number, once?: true) => ({
+    tier: name.toLowerCase(),
+    name,
+    monthlyPriceCents: cents,
+    annualPriceCents: null,
+    computerSize: "standard",
+    computerHours: hours,
+    ...(once ? { once } : {}),
+  });
+  const { container, root } = await renderChoice({
+    ...status,
+    byokFreeUntil: null,
+    byokTiers: [
+      tier("Trial", 3, 10_000, true),
+      tier("Standard", 15, 50_000),
+      tier("Pro", 40, 100_000),
+    ],
+  });
+  expect(container.textContent).toContain("15 hours of bot computer time a month");
+  expect(container.textContent).toContain("Pro gives 40 hours a month");
+  act(() => root.unmount());
+  container.remove();
+});

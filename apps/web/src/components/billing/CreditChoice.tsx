@@ -94,16 +94,20 @@ function PlanCard({
 
 type TierOffer = NonNullable<BillingStatus["byokTiers"]>[number];
 
-type Translate = ReturnType<typeof useLingui>["t"];
-
-function sizeName(size: TierOffer["computerSize"], t: Translate) {
-  return size === "large" ? t`Large` : size === "xlarge" ? t`Extra large` : t`Standard`;
+/** A computer size's name. */
+function useSizeName() {
+  const { t } = useLingui();
+  return (size: TierOffer["computerSize"]) =>
+    size === "large" ? t`Large` : size === "xlarge" ? t`Extra large` : t`Standard`;
 }
 
 /** What a tier includes beyond every plan's features: its computer hours and size. */
-function tierFeatures(offer: TierOffer, locale: string, t: Translate): PlanFeature[] {
-  const hours = new Intl.NumberFormat(locale || "en").format(offer.computerHours);
-  const size = sizeName(offer.computerSize, t);
+function useTierFeatures(offer: TierOffer | undefined): PlanFeature[] {
+  const { t, i18n } = useLingui();
+  const sizeName = useSizeName();
+  if (!offer) return [];
+  const hours = new Intl.NumberFormat(i18n.locale || "en").format(offer.computerHours);
+  const size = sizeName(offer.computerSize);
   return [
     {
       text: t`${hours} hours of bot computer time a month`,
@@ -161,6 +165,7 @@ export function CreditChoice({
   const tier = tiers.some((candidate) => candidate.tier === chosenTier) ? chosenTier : "standard";
   const offer = tiers.find((candidate) => candidate.tier === tier);
   const next = offer ? tiers[tiers.indexOf(offer) + 1] : undefined;
+  const tierFeatures = useTierFeatures(offer);
   const monthlyCents = offer?.monthlyPriceCents ?? status.byokPriceCents;
   const annualCents = offer ? offer.annualPriceCents : status.byokAnnualPriceCents;
   // A tier offered monthly only bills monthly whatever was picked before.
@@ -307,7 +312,7 @@ export function CreditChoice({
           features={
             offer
               ? [
-                  ...tierFeatures(offer, i18n.locale, t),
+                  ...tierFeatures,
                   t`Unlimited chat, memory and routines`,
                   t`Privacy guard masks personal details before the AI sees them`,
                   t`Bots and browser automation`,
@@ -396,10 +401,10 @@ function UpgradeHint({
   next: TierOffer;
   onChoose: () => void;
 }) {
-  const { t, i18n } = useLingui();
+  const { i18n } = useLingui();
   const hours = new Intl.NumberFormat(i18n.locale || "en").format(next.computerHours);
   const price = formatPlanPrice(next.monthlyPriceCents, "month", i18n.locale);
-  const size = sizeName(next.computerSize, t);
+  const size = useSizeName()(next.computerSize);
   const bigger =
     next.computerSizeChoice && offer?.computerSize !== next.computerSize ? (
       <Trans>, computers up to {size}</Trans>
