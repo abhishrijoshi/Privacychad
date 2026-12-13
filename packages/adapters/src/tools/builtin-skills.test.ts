@@ -45,8 +45,7 @@ describe("built-in skills", () => {
       },
       {
         name: "privacychad",
-        description:
-          "What privacychad is and how to use it: chat apps, computers, billing",
+        description: "What privacychad is and how to use it: chat apps, computers, billing",
       },
     ]);
   });

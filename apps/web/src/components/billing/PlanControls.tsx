@@ -13,7 +13,12 @@ import {
   HeldCreditAmountSchema,
 } from "@rakazo/contracts";
 import { tierPriceCents } from "@rakazo/core";
-import { formatBillingAmount, formatMonthlyPrice, formatPlanPrice } from "@rakazo/i18n/billing";
+import {
+  formatBillingAmount,
+  formatMonthlyPrice,
+  formatPlanAmount,
+  formatPlanPrice,
+} from "@rakazo/i18n/billing";
 import { tierComputerSummary } from "@rakazo/i18n/computer-usage";
 import {
   Select,
@@ -51,9 +56,15 @@ export function ByokTierSelect({
   const offered = tiers.flatMap((offer) => {
     const cents = tierPriceCents(offer, interval);
     if (cents === null) return [];
-    const price = wide
-      ? formatPlanPrice(interval === "year" ? Math.round(cents / 12) : cents, "month", i18n.locale)
-      : formatPlanPrice(cents, interval, i18n.locale);
+    const price = offer.once
+      ? formatPlanAmount(cents, i18n.locale)
+      : wide
+        ? formatPlanPrice(
+            interval === "year" ? Math.round(cents / 12) : cents,
+            "month",
+            i18n.locale,
+          )
+        : formatPlanPrice(cents, interval, i18n.locale);
     return [{ offer, price }];
   });
   const chosen = offered.find(({ offer }) => offer.tier === value);

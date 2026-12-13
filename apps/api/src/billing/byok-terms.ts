@@ -57,16 +57,19 @@ export function subscribedByokPrice(account: BillingAccount | null) {
   return { cents: account.byokPriceCents, interval, tier };
 }
 
-/** A once-only tier is offered only to an organization that has never subscribed. */
-export function byokTierOffered(tier: ByokTier, account: { subscribedAt: Date | null } | null) {
-  return !BYOK_TIERS[tier].once || !account?.subscribedAt;
+/**
+ * A once-only tier is offered only to an organization that has never paid for a plan, so a
+ * checkout that failed or was abandoned does not use it up.
+ */
+export function byokTierOffered(tier: ByokTier, account: { paidAt: Date | null } | null) {
+  return !BYOK_TIERS[tier].once || !account?.paidAt;
 }
 
 /** The tiers on offer, in order; empty when the own-key plan is free. */
 export function byokTierOffers(
   sizeChoice: boolean,
   hourMicros?: number,
-  account: { subscribedAt: Date | null } | null = null,
+  account: { paidAt: Date | null } | null = null,
 ) {
   return ByokTierSchema.options.flatMap((tier) => {
     const monthlyPriceCents = byokTierPriceCents(tier, "month");
@@ -81,6 +84,7 @@ export function byokTierOffers(
         computerSize: terms.computerSize,
         computerHours: sandboxAllowanceHours(terms.computerAllowanceCents, hourMicros),
         ...(sizeChoice ? { computerSizeChoice: true as const } : {}),
+        ...(terms.once ? { once: true as const } : {}),
       },
     ];
   });

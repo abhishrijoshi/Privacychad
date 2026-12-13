@@ -15,11 +15,10 @@ import {
   BillingNoMonthlyCreditsError,
 } from "@rakazo/adapter-kit";
 import {
-  holdsBillingSubscription,
   parseStripeWebhook,
-  pickBillingSubscription,
   signStripeWebhook,
 } from "../providers/billing/stripe/stripe-billing.js";
+import { holdsBillingSubscription, pickBillingSubscription } from "./subscription-choice.js";
 
 const WEBHOOK_SECRET = "billing-emulator-webhook-secret";
 const BYOK_PRICE_ID = "price_byok_emulated";

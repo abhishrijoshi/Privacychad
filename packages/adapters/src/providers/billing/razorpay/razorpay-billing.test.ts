@@ -15,6 +15,7 @@ type Subscription = {
   current_end: number | null;
   ended_at: number | null;
   created_at: number;
+  total_count: number;
   notes: Record<string, string>;
 };
 type Invoice = {
@@ -71,6 +72,7 @@ function fakeRazorpay(nowSeconds: () => number) {
         current_end: null,
         ended_at: null,
         created_at: nowSeconds() + sequence,
+        total_count: body.total_count,
         notes: body.notes,
       };
       subscriptions.push(subscription);
@@ -161,9 +163,29 @@ describe("Razorpay billing", () => {
       interval: 1,
       item: { amount: 50_000, currency: "INR" },
     });
-    // Starting again closes the earlier checkout.
+    // Starting again closes the earlier checkout, which was never a plan the customer had.
     expect(api.subscriptions.map((s) => s.status)).toEqual(["cancelled", "created"]);
-    expect(await provider.getCustomerSubscription(customerId)).toMatchObject({
+    expect(await provider.getCustomerSubscription(customerId)).toBeNull();
+  });
+
+  it("sells a once-only tier as one month that ends by itself", async () => {
+    const { api, provider, advance } = setup();
+    const { id } = await checkout(provider, "pcus_1", "trial");
+    expect(api.subscriptions[0]?.total_count).toBe(1);
+    api.pay(id);
+    expect(await provider.getCustomerSubscription("pcus_1")).toMatchObject({
+      status: "active",
+      byokTier: "trial",
+      cancelAtPeriodEnd: true,
+    });
+    // Razorpay completes it after its only charge; access lasts to the end of the paid month.
+    api.subscriptions[0]!.status = "completed";
+    expect(await provider.getCustomerSubscription("pcus_1")).toMatchObject({
+      status: "active",
+      cancelAtPeriodEnd: true,
+    });
+    advance(31);
+    expect(await provider.getCustomerSubscription("pcus_1")).toMatchObject({
       status: "canceled",
     });
   });
@@ -259,9 +281,9 @@ describe("Razorpay billing", () => {
     expect(page.html).not.toContain("test-key-secret");
     expect(page.headers.get("content-security-policy")).toContain("https://checkout.razorpay.com");
     const second = await checkout(provider, "pcus_1");
-    expect((await open(first.url)).html).toContain("can no longer be paid");
+    expect((await open(first.url)).html).toContain("This checkout has closed");
     api.pay(second.id);
-    expect((await open(second.url)).html).toContain("can no longer be paid");
+    expect((await open(second.url)).html).toContain("This checkout has closed");
     expect(
       (await open(`${ORIGIN}${BILLING_PROVIDER_PAGES_PATH}/checkout/sub_missing`)).status,
     ).toBe(404);

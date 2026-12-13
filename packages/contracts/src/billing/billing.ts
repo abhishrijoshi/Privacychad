@@ -210,6 +210,8 @@ export const BillingStatusSchema = z.object({
         computerHours: z.number().nonnegative(),
         /** The advertised size is a maximum and hours are measured at Standard. */
         computerSizeChoice: z.literal(true).optional(),
+        /** One month, bought once, that does not renew. */
+        once: z.literal(true).optional(),
       }),
     )
     .optional(),

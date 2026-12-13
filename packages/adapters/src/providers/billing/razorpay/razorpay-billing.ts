@@ -9,10 +9,18 @@ import type {
 } from "@rakazo/adapter-kit";
 import { BILLING_PROVIDER_PAGES_PATH, BillingCheckoutCompletedError } from "@rakazo/adapter-kit";
 import type { ByokTier } from "@rakazo/contracts";
-import { BYOK_TIERS, ByokTierSchema, PLAN_CURRENCY } from "@rakazo/contracts";
+import {
+  BYOK_TIERS,
+  ByokTierSchema,
+  PLAN_CURRENCY,
+  sandboxAllowanceHours,
+} from "@rakazo/contracts";
 import { readBoundedJsonResponse } from "@rakazo/core";
 import { z } from "zod";
-import { holdsBillingSubscription, pickBillingSubscription } from "../stripe/stripe-billing.js";
+import {
+  holdsBillingSubscription,
+  pickBillingSubscription,
+} from "../../../billing/subscription-choice.js";
 
 const MAX_RESPONSE_BYTES = 4 * 1024 * 1024;
 const PAGE_SIZE = 100;
@@ -23,6 +31,8 @@ const CHECKOUT_TTL_SECONDS = 24 * 60 * 60;
 /** How long a link to the billing page works. */
 const MANAGE_TTL_SECONDS = 60 * 60;
 const MAX_FORM_BYTES = 4096;
+/** Statuses after which a subscription never charges again. */
+const ENDED = new Set(["cancelled", "completed", "expired"]);
 
 /** Note keys on Razorpay plans and subscriptions. */
 const NOTE = {
@@ -150,7 +160,8 @@ export class RazorpayBillingProvider implements BillingProvider {
     const subscription = subscriptionSchema.parse(
       await this.request("POST", "/v1/subscriptions", {
         plan_id: await this.plan(tier, input.amountCents),
-        total_count: TOTAL_CYCLES,
+        // A once-only tier is one paid month that ends by itself.
+        total_count: BYOK_TIERS[tier].once ? 1 : TOTAL_CYCLES,
         quantity: 1,
         customer_notify: true,
         expire_by: Math.floor(this.now() / 1000) + CHECKOUT_TTL_SECONDS,
@@ -244,12 +255,17 @@ export class RazorpayBillingProvider implements BillingProvider {
       })),
     );
     const chosen = pickBillingSubscription(
-      paid.map(({ subscription, invoices }) => ({
-        subscription,
-        invoices,
-        ...this.status(subscription, invoices),
-        created: subscription.created_at,
-      })),
+      // A checkout that was never paid and then closed is not a plan the customer had.
+      paid
+        .filter(
+          ({ subscription, invoices }) => invoices.length > 0 || !ENDED.has(subscription.status),
+        )
+        .map(({ subscription, invoices }) => ({
+          subscription,
+          invoices,
+          ...this.status(subscription, invoices),
+          created: subscription.created_at,
+        })),
     );
     if (!chosen) return null;
     return this.snapshot(chosen.subscription, chosen.invoices);
@@ -317,7 +333,11 @@ export class RazorpayBillingProvider implements BillingProvider {
     const subscription = await this.fetchSubscription(id);
     const customerId = subscription?.notes[NOTE.customer];
     if (!subscription || typeof customerId !== "string")
-      return page("Not found", "<p>This checkout does not exist.</p>", 404);
+      return page(
+        "Checkout not found",
+        `${heading("Checkout not found")}<p>This payment link doesn't exist. Open Billing in privacychad to start again.</p>`,
+        { status: 404 },
+      );
     const done = stringNote(subscription, NOTE.success) ?? this.config.publicUrl;
     const back = stringNote(subscription, NOTE.cancel) ?? this.config.publicUrl;
     // Only the customer's newest unpaid checkout can be paid, so an older link never starts a
@@ -333,53 +353,107 @@ export class RazorpayBillingProvider implements BillingProvider {
     )
       return page(
         "Checkout closed",
-        `<p>This checkout can no longer be paid.</p><p><a href="${escapeHtml(back)}">Back to privacychad</a></p>`,
+        `${heading("This checkout has closed")}
+<p class="muted">It was paid, replaced by a newer one, or expired. Nothing more will be charged through it.</p>
+<div class="actions"><a class="button primary" href="${escapeHtml(back)}">Back to privacychad</a></div>`,
       );
     const tier = ByokTierSchema.safeParse(subscription.notes[NOTE.tier]).data ?? "standard";
+    const terms = BYOK_TIERS[tier];
+    const amount = Number(subscription.notes[NOTE.amount]);
+    const charge = Number.isSafeInteger(amount) && amount > 0 ? rupees(amount) : null;
+    const price = charge && `${charge}${terms.once ? "" : " / month"}`;
     const options = {
       key: this.config.keyId,
       subscription_id: id,
       name: "privacychad",
-      description: `${BYOK_TIERS[tier].name} plan, monthly`,
-      theme: { color: "#1fa7a6" },
+      description: `${terms.name} plan, monthly`,
+      theme: { color: "#1c1c1c" },
     };
+    const summary = planSummary(terms.name, price, terms);
     return page(
-      "Pay for privacychad",
-      `<p>Opening Razorpay checkout for the ${escapeHtml(BYOK_TIERS[tier].name)} plan…</p>
-<p><button id="pay" type="button">Pay now</button> <a href="${escapeHtml(back)}">Cancel</a></p>
+      "Checkout",
+      `<section id="ready">
+${heading(`Subscribe to ${terms.name}`)}
+${summary}
+<p class="muted">${terms.once ? "One month, once per account. It doesn't renew, so you're never charged again for it." : "Renews monthly until you cancel. Cancel anytime from Billing."}</p>
+<div class="actions"><button id="pay" class="button primary" type="button">${charge ? `Pay ${escapeHtml(charge)}` : "Pay now"}</button><a class="button" href="${escapeHtml(back)}">Back to plans</a></div>
+</section>
+<section id="paid" hidden>
+${heading("Payment received")}
+<p class="muted">Your ${escapeHtml(terms.name)} plan is starting. Taking you back to privacychad…</p>
+<div class="actions"><a class="button primary" href="${escapeHtml(done)}">Continue</a></div>
+</section>
+<section id="failed" hidden>
+<div class="status error" role="alert"><strong>Payment failed</strong><span id="reason">The payment didn't go through.</span></div>
+${heading("Your plan hasn't started")}
+<p class="muted">Try again with the same or another payment method, or pick a different plan. If money left your account, your bank returns it automatically, usually within 5–7 working days.</p>
+<div class="actions"><button id="retry" class="button primary" type="button">Try again</button><a class="button" href="${escapeHtml(back)}">Choose another plan</a></div>
+</section>
+<section id="unavailable" hidden>
+<div class="status error" role="alert"><strong>Couldn't load the payment window</strong><span>Check your connection or turn off content blockers for this page, then reload.</span></div>
+<div class="actions"><a class="button primary" href="">Reload</a><a class="button" href="${escapeHtml(back)}">Back to plans</a></div>
+</section>
 <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
 <script>
 const options = ${scriptJson(options)};
-options.handler = () => location.assign(${scriptJson(done)});
-options.modal = { ondismiss: () => {} };
-const open = () => new Razorpay(options).open();
+const done = ${scriptJson(done)};
+const show = (name) => {
+  for (const section of document.querySelectorAll("section")) section.hidden = section.id !== name;
+};
+let failure = null;
+options.handler = () => {
+  show("paid");
+  setTimeout(() => location.assign(done), 1500);
+};
+options.modal = { ondismiss: () => show(failure ? "failed" : "ready") };
+const open = () => {
+  if (typeof Razorpay !== "function") return show("unavailable");
+  failure = null;
+  const checkout = new Razorpay(options);
+  checkout.on("payment.failed", (response) => {
+    failure = response && response.error;
+    const reason = failure && failure.description;
+    if (reason) document.getElementById("reason").textContent = reason;
+    show("failed");
+  });
+  checkout.open();
+};
 document.getElementById("pay").addEventListener("click", open);
+document.getElementById("retry").addEventListener("click", open);
 open();
 </script>`,
-      200,
-      // Razorpay's checkout script loads its own frames, styles, images and requests.
-      "default-src 'none'; script-src https://checkout.razorpay.com 'unsafe-inline'; frame-src https://*.razorpay.com; connect-src https://*.razorpay.com; img-src https: data:; style-src 'unsafe-inline' https://*.razorpay.com; font-src https://*.razorpay.com; form-action 'self'; base-uri 'none'; frame-ancestors 'none'",
+      {
+        // Razorpay's checkout script loads its own frames, styles, images and requests.
+        policy:
+          "default-src 'none'; script-src https://checkout.razorpay.com 'unsafe-inline'; frame-src https://*.razorpay.com; connect-src https://*.razorpay.com; img-src https: data:; style-src 'unsafe-inline' https://*.razorpay.com; font-src https://*.razorpay.com; form-action 'self'; base-uri 'none'; frame-ancestors 'none'",
+      },
     );
   }
 
   private async managePage(params: URLSearchParams): Promise<Response> {
     const link = this.verifiedLink(params);
-    if (!link)
-      return page(
-        "Link expired",
-        "<p>This link has expired. Open Billing in privacychad again.</p>",
-        403,
-      );
+    if (!link) return expiredLink();
     const plan = await this.getCustomerSubscription(link.customerId);
-    const back = `<p><a href="${escapeHtml(link.returnUrl)}">Back to privacychad</a></p>`;
+    const back = `<a class="button" href="${escapeHtml(link.returnUrl)}">Back to privacychad</a>`;
     if (!plan || plan.status === "canceled")
-      return page("Billing", `<p>You have no active plan.</p>${back}`);
-    const name = BYOK_TIERS[plan.byokTier ?? "standard"].name;
-    const until = plan.currentPeriodEndsAt?.toISOString().slice(0, 10) ?? "";
+      return page(
+        "Billing",
+        `${heading("No active plan")}<p class="muted">Choose a plan in privacychad to subscribe.</p><div class="actions">${back}</div>`,
+      );
+    const terms = BYOK_TIERS[plan.byokTier ?? "standard"];
+    const price = plan.byokPriceCents
+      ? `${rupees(plan.byokPriceCents)}${terms.once ? "" : " / month"}`
+      : null;
+    const until = plan.currentPeriodEndsAt ? longDate(plan.currentPeriodEndsAt) : null;
+    const summary = planSummary(terms.name, price, terms, [
+      [plan.cancelAtPeriodEnd ? "Active until" : "Renews on", until ?? "—"],
+    ]);
     if (plan.cancelAtPeriodEnd)
       return page(
         "Billing",
-        `<p>Your ${escapeHtml(name)} plan is cancelled. It stays active until ${escapeHtml(until)}, and you won't be charged again.</p>${back}`,
+        `${heading("Billing")}${summary}
+<div class="status"><strong>${terms.once ? "Doesn't renew" : "Cancelled"}</strong><span>Your plan stays active${until ? ` until ${escapeHtml(until)}` : ""}, and you won't be charged again.</span></div>
+<div class="actions">${back}</div>`,
       );
     const hidden = [...params]
       .map(
@@ -390,10 +464,15 @@ open();
     const overdue = plan.status === "past_due" || plan.status === "unpaid";
     return page(
       "Billing",
-      `<p>${escapeHtml(name)} plan, renews monthly${until ? ` (current period ends ${escapeHtml(until)})` : ""}.</p>
-${overdue ? "<p>Your last payment failed. Razorpay retries it; you can also cancel and subscribe again with another payment method.</p>" : ""}
-<form method="post">${hidden}<button type="submit">Cancel plan</button></form>
-<p>Cancelling stops future payments. Your plan stays active until the end of the period you paid for.</p>${back}`,
+      `${heading("Billing")}
+${overdue ? `<div class="status error" role="alert"><strong>Last payment failed</strong><span>Razorpay will retry it. To pay another way, cancel and subscribe again.</span></div>` : ""}
+${summary}
+<div class="actions">${back}</div>
+<form method="post" class="danger">${hidden}
+<h2>Cancel plan</h2>
+<p class="muted">Stops future payments. You keep your plan until the end of the period you've paid for.</p>
+<button class="button destructive" type="submit">Cancel plan</button>
+</form>`,
     );
   }
 
@@ -406,20 +485,13 @@ ${overdue ? "<p>Your last payment failed. Razorpay retries it; you can also canc
     if (body.length > MAX_FORM_BYTES)
       return { response: new Response("Too large", { status: 413 }) };
     const link = this.verifiedLink(new URLSearchParams(body));
-    if (!link)
-      return {
-        response: page(
-          "Link expired",
-          "<p>This link has expired. Open Billing in privacychad again.</p>",
-          403,
-        ),
-      };
+    if (!link) return { response: expiredLink() };
     await this.cancelLive(link.customerId);
     return {
       customerId: link.customerId,
       response: page(
         "Plan cancelled",
-        `<p>Your plan is cancelled and you won't be charged again. It stays active until the end of the period you paid for.</p><p><a href="${escapeHtml(link.returnUrl)}">Back to privacychad</a></p>`,
+        `${heading("Plan cancelled")}<p class="muted">You won't be charged again. Your plan stays active until the end of the period you've paid for.</p><div class="actions"><a class="button primary" href="${escapeHtml(link.returnUrl)}">Back to privacychad</a></div>`,
       ),
     };
   }
@@ -477,6 +549,7 @@ ${overdue ? "<p>Your last payment failed. Razorpay retries it; you can also canc
       case "paused":
         return { status: "paused", paidThrough };
       case "cancelled":
+      case "completed":
         return {
           status: paidThrough !== null && paidThrough * 1000 > this.now() ? "active" : "canceled",
           paidThrough,
@@ -491,14 +564,16 @@ ${overdue ? "<p>Your last payment failed. Razorpay retries it; you can also canc
     invoices: PaidInvoice[],
   ): BillingSubscriptionSnapshot {
     const { status, paidThrough } = this.status(subscription, invoices);
-    const ending = subscription.status === "cancelled";
     const amount = Number(subscription.notes[NOTE.amount]);
     const tier = ByokTierSchema.safeParse(subscription.notes[NOTE.tier]).data ?? "standard";
+    const ended = subscription.status === "cancelled" || subscription.status === "completed";
+    // A once-only tier never renews, so it is always ending.
+    const ending = ended || (BYOK_TIERS[tier].once === true && status === "active");
     const lastPaid = invoices
       .map((invoice) => invoice.paid_at)
       .filter((at): at is number => typeof at === "number")
       .sort((a, b) => b - a)[0];
-    const periodEnd = ending ? paidThrough : (subscription.current_end ?? null);
+    const periodEnd = ended ? paidThrough : (subscription.current_end ?? null);
     return {
       subscriptionId: subscription.id,
       subscriptionItemId: subscription.id,
@@ -630,18 +705,105 @@ function scriptJson(value: unknown) {
     .replaceAll("\u2029", "\\u2029");
 }
 
+function heading(text: string) {
+  return `<h1>${escapeHtml(text)}</h1>`;
+}
+
+function rupees(paise: number) {
+  return new Intl.NumberFormat("en-IN", {
+    style: "currency",
+    currency: PLAN_CURRENCY.toUpperCase(),
+    maximumFractionDigits: paise % 100 ? 2 : 0,
+  }).format(paise / 100);
+}
+
+function longDate(date: Date) {
+  return new Intl.DateTimeFormat("en-IN", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    timeZone: "Asia/Kolkata",
+  }).format(date);
+}
+
+/** The plan as rows of what it is and what it includes. */
+function planSummary(
+  name: string,
+  price: string | null,
+  terms: (typeof BYOK_TIERS)[ByokTier],
+  extra: [string, string][] = [],
+) {
+  const hours = new Intl.NumberFormat("en-IN").format(
+    sandboxAllowanceHours(terms.computerAllowanceCents),
+  );
+  const rows: [string, string][] = [
+    ["Plan", name],
+    ...(price ? ([["Price", price]] as [string, string][]) : []),
+    ["Computer hours", `${hours} a month`],
+    ...extra,
+  ];
+  return `<dl class="summary">${rows
+    .map(
+      ([label, value]) => `<div><dt>${escapeHtml(label)}</dt><dd>${escapeHtml(value)}</dd></div>`,
+    )
+    .join("")}</dl>`;
+}
+
+function expiredLink() {
+  return page(
+    "Link expired",
+    `${heading("This link has expired")}<p class="muted">Billing links work for an hour. Open Billing in privacychad again to get a new one.</p>`,
+    { status: 403 },
+  );
+}
+
+/** The app's colour tokens, dark by default and light when the system asks for it. */
+const PAGE_STYLE = `
+:root{color-scheme:dark;--background:#0a0a0a;--card:#161616;--foreground:#f5f5f5;--muted-foreground:#f5f5f5a8;--border:#f5f5f51a;--input:#f5f5f538;--primary:#f5f5f5;--primary-foreground:#121212;--destructive:#ff6463;--accent:#f5f5f514}
+@media (prefers-color-scheme:light){:root{color-scheme:light;--background:#f7f7f7;--card:#ffffff;--foreground:#1c1c1c;--muted-foreground:#1c1c1cad;--border:#1c1c1c1f;--input:#1c1c1c3d;--primary:#1c1c1c;--primary-foreground:#fcfcfc;--destructive:#cd2834;--accent:#1c1c1c0d}}
+*{box-sizing:border-box}
+body{margin:0;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.5rem;padding:3rem 1.5rem;background:var(--background);color:var(--foreground);font:420 15px/1.5 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+.brand{font-weight:600;letter-spacing:-.01em;font-size:15px;margin:0}
+main{width:100%;max-width:28rem;background:var(--card);border:1px solid var(--border);border-radius:.75rem;padding:1.75rem}
+section[hidden]{display:none}
+h1{font-size:20px;line-height:1.3;font-weight:500;margin:0 0 .5rem}
+h2{font-size:15px;font-weight:500;margin:0 0 .25rem}
+p{margin:0 0 1rem}
+.muted{color:var(--muted-foreground)}
+.summary{margin:1.25rem 0;border:1px solid var(--border);border-radius:.75rem}
+.summary div{display:flex;justify-content:space-between;gap:1rem;padding:.625rem .875rem}
+.summary div+div{border-top:1px solid var(--border)}
+.summary dt{color:var(--muted-foreground)}
+.summary dd{margin:0;text-align:right;font-weight:500}
+.actions{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:1.25rem}
+.button{display:inline-flex;align-items:center;justify-content:center;height:2.25rem;padding:0 1rem;border-radius:.625rem;border:1px solid var(--input);background:transparent;color:var(--foreground);font:inherit;font-weight:500;text-decoration:none;cursor:pointer}
+.button:hover{background:var(--accent)}
+.button:focus-visible{outline:3px solid color-mix(in srgb,var(--foreground) 40%,transparent);outline-offset:1px}
+.button.primary{flex:1;background:var(--primary);border-color:var(--primary);color:var(--primary-foreground)}
+.button.primary:hover{opacity:.9}
+.button.destructive{color:var(--destructive);border-color:color-mix(in srgb,var(--destructive) 45%,transparent)}
+.status{display:flex;flex-direction:column;gap:.125rem;padding:.75rem .875rem;margin:0 0 1.25rem;border:1px solid var(--border);border-radius:.75rem}
+.status span{color:var(--muted-foreground)}
+.status.error{border-color:color-mix(in srgb,var(--destructive) 45%,transparent)}
+.status.error strong{color:var(--destructive)}
+.danger{margin-top:1.75rem;padding-top:1.25rem;border-top:1px solid var(--border)}
+.danger p{margin-bottom:.75rem}
+`;
+
 function page(
   title: string,
-  body: string,
-  status = 200,
-  policy = "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'",
+  content: string,
+  {
+    status = 200,
+    policy = "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'",
+  }: { status?: number; policy?: string } = {},
 ) {
   return new Response(
     `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${escapeHtml(title)} · privacychad</title>
-<style>body{font:16px/1.5 system-ui,sans-serif;max-width:32rem;margin:3rem auto;padding:0 1rem;color:#1a1a1a}button{font:inherit;padding:.5rem 1rem;border-radius:.5rem;border:1px solid #1fa7a6;background:#1fa7a6;color:#fff;cursor:pointer}a{color:#13706f}</style>
-</head><body><h1>${escapeHtml(title)}</h1>${body}</body></html>`,
+<style>${PAGE_STYLE}</style>
+</head><body><p class="brand">privacychad</p><main>${content}</main></body></html>`,
     {
       status,
       headers: {

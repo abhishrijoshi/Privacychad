@@ -17,7 +17,7 @@ import {
   SectionHeading,
   toast,
 } from "@rakazo/ui-web";
-import { Check } from "lucide-react";
+import { Check, ChevronRight } from "lucide-react";
 import type { ReactNode } from "react";
 import { useEffect, useRef, useState } from "react";
 import { useSignOut } from "../../lib/auth/sign-out";
@@ -39,6 +39,7 @@ function PlanCard({
   price,
   detail,
   features,
+  footnote,
   action,
   highlighted = false,
 }: {
@@ -48,6 +49,8 @@ function PlanCard({
   price: ReactNode;
   detail?: ReactNode;
   features: PlanFeature[];
+  /** Below the features: what the next plan up adds. */
+  footnote?: ReactNode;
   action: ReactNode;
   highlighted?: boolean;
 }) {
@@ -76,10 +79,37 @@ function PlanCard({
             );
           })}
         </ul>
+        {footnote}
       </CardContent>
       <CardFooter className="border-t-0 bg-transparent">{action}</CardFooter>
     </Card>
   );
+}
+
+type TierOffer = NonNullable<BillingStatus["byokTiers"]>[number];
+
+type Translate = ReturnType<typeof useLingui>["t"];
+
+function sizeName(size: TierOffer["computerSize"], t: Translate) {
+  return size === "large" ? t`Large` : size === "xlarge" ? t`Extra large` : t`Standard`;
+}
+
+/** What a tier includes beyond every plan's features: its computer hours and size. */
+function tierFeatures(offer: TierOffer, locale: string, t: Translate): PlanFeature[] {
+  const hours = new Intl.NumberFormat(locale || "en").format(offer.computerHours);
+  const size = sizeName(offer.computerSize, t);
+  return [
+    {
+      text: t`${hours} computer hours a month`,
+      info: {
+        label: t`About computer hours`,
+        text: t`Hours count only while a bot is using its computer. Chat, memory and routines don't use them.`,
+      },
+    },
+    ...(offer.computerSizeChoice && offer.computerSize !== "standard"
+      ? [t`Computers up to ${size}`]
+      : []),
+  ];
 }
 
 /** "$12 / month", the way a plan card shows its price. */
@@ -123,6 +153,7 @@ export function CreditChoice({
   const [chosenTier, setTier] = useState(initialTier);
   const tier = tiers.some((candidate) => candidate.tier === chosenTier) ? chosenTier : "standard";
   const offer = tiers.find((candidate) => candidate.tier === tier);
+  const next = offer ? tiers[tiers.indexOf(offer) + 1] : undefined;
   const monthlyCents = offer?.monthlyPriceCents ?? status.byokPriceCents;
   const annualCents = offer ? offer.annualPriceCents : status.byokAnnualPriceCents;
   // A tier offered monthly only bills monthly whatever was picked before.
@@ -259,8 +290,19 @@ export function CreditChoice({
               </div>
             )
           }
-          detail={<Trans>Works with your ChatGPT or Claude plan.</Trans>}
-          features={features}
+          detail={
+            offer?.once ? (
+              <Trans>One month to try privacychad, once per account. It doesn't renew.</Trans>
+            ) : (
+              <Trans>Use your ChatGPT or Claude plan, or your own API keys.</Trans>
+            )
+          }
+          features={offer ? [...tierFeatures(offer, i18n.locale, t), ...features] : features}
+          footnote={
+            next ? (
+              <UpgradeHint offer={offer} next={next} onChoose={() => setTier(next.tier)} />
+            ) : null
+          }
           action={
             <Button
               className="w-full bg-background dark:bg-transparent"
@@ -277,6 +319,10 @@ export function CreditChoice({
                 <Trans>Connect my own</Trans>
               ) : status.trialAvailable ? (
                 <Trans>Start {trialDays}-day free trial</Trans>
+              ) : offer?.once ? (
+                <Trans>Start {offer.name}</Trans>
+              ) : offer ? (
+                <Trans>Subscribe to {offer.name}</Trans>
               ) : (
                 <Trans>Subscribe</Trans>
               )}
@@ -320,5 +366,40 @@ export function CreditChoice({
         </Button>
       ) : null}
     </div>
+  );
+}
+
+/** The next plan up and what it adds over the chosen one, as a button that chooses it. */
+function UpgradeHint({
+  offer,
+  next,
+  onChoose,
+}: {
+  offer: TierOffer | undefined;
+  next: TierOffer;
+  onChoose: () => void;
+}) {
+  const { t, i18n } = useLingui();
+  const hours = new Intl.NumberFormat(i18n.locale || "en").format(next.computerHours);
+  const price = formatPlanPrice(next.monthlyPriceCents, "month", i18n.locale);
+  const size = sizeName(next.computerSize, t);
+  const bigger =
+    next.computerSizeChoice && offer?.computerSize !== next.computerSize ? (
+      <Trans>, computers up to {size}</Trans>
+    ) : null;
+  return (
+    <button
+      type="button"
+      onClick={onChoose}
+      className="flex items-center justify-between gap-3 rounded-lg border border-border px-3 py-2.5 text-left text-label text-muted-foreground hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+    >
+      <span>
+        <Trans>
+          <span className="font-medium text-foreground">{next.name}</span> gives {hours} hours a
+          month{bigger} for {price}
+        </Trans>
+      </span>
+      <ChevronRight aria-hidden className="size-4 shrink-0" />
+    </button>
   );
 }
