@@ -30,7 +30,7 @@ import type { CreditAmount } from "./PlanControls";
 import { ByokIntervalToggle, ByokTierSelect, CreditAmountSelect } from "./PlanControls";
 
 /** A checked line on a plan, with more about it behind an info button when it needs it. */
-type PlanFeature = string | { text: string; info: { label: string; text: string } };
+type PlanFeature = string | { text: string; info: { label: string; text: string }; strong?: true };
 
 /** One plan to choose: its name, price, what it includes and the button that picks it. */
 function PlanCard({
@@ -71,7 +71,13 @@ function PlanCard({
             return (
               <li key={text} className="flex gap-2">
                 <Check aria-hidden className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
-                <span>{text}</span>
+                <span
+                  className={
+                    typeof feature !== "string" && feature.strong ? "font-medium" : undefined
+                  }
+                >
+                  {text}
+                </span>
                 {typeof feature === "string" ? null : (
                   <InfoTooltip label={feature.info.label}>{feature.info.text}</InfoTooltip>
                 )}
@@ -100,11 +106,12 @@ function tierFeatures(offer: TierOffer, locale: string, t: Translate): PlanFeatu
   const size = sizeName(offer.computerSize, t);
   return [
     {
-      text: t`${hours} computer hours a month`,
+      text: t`${hours} hours of bot computer time a month`,
       info: {
         label: t`About computer hours`,
         text: t`Hours count only while a bot is using its computer. Chat, memory and routines don't use them.`,
       },
+      strong: true,
     },
     ...(offer.computerSizeChoice && offer.computerSize !== "standard"
       ? [t`Computers up to ${size}`]
@@ -297,7 +304,17 @@ export function CreditChoice({
               <Trans>Use your ChatGPT or Claude plan, or your own API keys.</Trans>
             )
           }
-          features={offer ? [...tierFeatures(offer, i18n.locale, t), ...features] : features}
+          features={
+            offer
+              ? [
+                  ...tierFeatures(offer, i18n.locale, t),
+                  t`Unlimited chat, memory and routines`,
+                  t`Privacy guard masks personal details before the AI sees them`,
+                  t`Bots and browser automation`,
+                  t`Web, desktop and mobile`,
+                ]
+              : features
+          }
           footnote={
             next ? (
               <UpgradeHint offer={offer} next={next} onChoose={() => setTier(next.tier)} />
