@@ -3,8 +3,10 @@ import type { AssistantMessageEventStream } from "@earendil-works/pi-ai/utils/ev
 import type { PrivacySwap } from "@rakazo/contracts";
 import { privacyFetch, stripFingerprintHeaders } from "./egress-fetch.js";
 import type { PiiKind } from "./pii-detect.js";
+import type { EntityDetector } from "./pii-model.js";
+import { privacyDetector } from "./pii-model.js";
 import { privacyMode, pseudonymMapFor } from "./privacy-config.js";
-import { pseudonymizeContext } from "./privacy-context.js";
+import { authoredTexts, pseudonymizeContext } from "./privacy-context.js";
 import type { PrivacyMode, PseudonymMap } from "./pseudonymize.js";
 import { restoreStream } from "./restore-stream.js";
 import { describeSwaps, showSwaps, swapList } from "./swap-display.js";
@@ -41,7 +43,11 @@ function hostOf(url: string | undefined): string {
 }
 
 /** One model call's privacy guard, or undefined when PRIVACY_GUARD=off. */
-export function privacyGuard(runId: string | undefined, hooks: PrivacyHooks = {}) {
+export function privacyGuard(
+  runId: string | undefined,
+  hooks: PrivacyHooks = {},
+  detector: EntityDetector | undefined = privacyDetector(),
+) {
   const mode = privacyMode();
   if (mode === "off") return undefined;
   const map: PseudonymMap = pseudonymMapFor(runId, mode);
@@ -74,7 +80,15 @@ export function privacyGuard(runId: string | undefined, hooks: PrivacyHooks = {}
     mode,
     map,
     counts,
-    context: (context: Context) => pseudonymizeContext(context, map, counts, used),
+    /**
+     * The context with details swapped for fakes. The detection model reads only what people
+     * wrote, so a page or mail the bot reads keeps its public names (authors, public figures);
+     * a name learned from what people wrote is hidden everywhere it recurs, pages included.
+     */
+    async context(context: Context) {
+      if (detector) map.learn(await detector.find(authoredTexts(context)));
+      return pseudonymizeContext(context, map, counts, used);
+    },
     options<T extends ModelsSimpleStreamOptions | undefined>(model: Model<Api>, options: T): T {
       let strippedFromHeaders = 0;
       const callerTransform = options?.transformHeaders;

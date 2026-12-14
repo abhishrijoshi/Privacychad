@@ -32,6 +32,19 @@ function mapBlocks<T extends Block>(
   });
 }
 
+/** What people wrote in `context`: the instructions and every user message, not tool results. */
+export function authoredTexts(context: Context): string[] {
+  const texts = context.systemPrompt ? [context.systemPrompt] : [];
+  for (const message of context.messages) {
+    if (message.role !== "user") continue;
+    if (typeof message.content === "string") texts.push(message.content);
+    else
+      for (const block of message.content)
+        if (block.type === "text" && typeof block.text === "string") texts.push(block.text);
+  }
+  return texts;
+}
+
 /**
  * A copy of `context` with personal details and secrets swapped for fakes. The agent keeps its
  * own messages untouched, so what it stores and shows keeps the real values.

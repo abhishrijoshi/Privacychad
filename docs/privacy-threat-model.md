@@ -20,6 +20,15 @@ Every bot model call passes through one function, `observedPiStream`
      codes, UPI IDs.
    - **Device and location:** IP addresses, MAC addresses, GPS coordinates.
    - **Names:** the people and places listed in `PRIVACY_KNOWN_NAMES`.
+   - **Names and places the rules miss** (`PRIVACY_MODEL=on`): small models on the server
+     (`packages/adapters/src/privacy/pii-model.ts`) read what people wrote, meaning the
+     instructions and user messages, and find people and neighbourhoods, streets and landmarks.
+     - Text typed all in lowercase goes to bert-base-NER-uncased; everything else goes to
+       distilbert-NER. Both are int8 ONNX.
+     - Countries, states, big cities and famous landmarks stay visible.
+     - A name or place it finds is hidden everywhere it recurs in the run, tool results included.
+     - It doesn't read tool results itself, so public names in pages and mail stay readable.
+     - If the model is missing, too slow or fails, the rules still run.
    - **Secrets:**
      - API keys in known formats: Anthropic, OpenAI, OpenRouter, GitHub, GitLab, AWS, Google,
        Slack, Stripe, Hugging Face.
@@ -67,7 +76,7 @@ are deleted after 7 days. Nothing is saved while the lab is off.
 | Client fingerprints (OS, runtime, SDK versions) | Yes | Headers stripped |
 | Your account id (OpenRouter) | Yes | No longer sent |
 | **The rest of the prompt text** | **No** | The model needs it to answer |
-| **Details the rules miss** | **No** | Rules miss things a person would spot: a name not in the list, an address in an unusual format, details described in words. A local detection model is planned |
+| **Details the rules and model miss** | **No** | On a test of Indian names and places in English and Hinglish, the models found about 9 in 10, typed normally or all in lowercase. They miss some short or unusual names, names that appear only in tool results, and details described in words. List those in `PRIVACY_KNOWN_NAMES` |
 | **Which account pays** | **No** | The API key identifies the account |
 | **Your IP address** | **No**, unless you use a relay | Set `HTTPS_PROXY` to a relay you run elsewhere |
 | A conversation's requests belong together | No | A per-thread cache key and the run's consistent fakes link them, by design |

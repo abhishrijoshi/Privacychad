@@ -1,5 +1,5 @@
 import { randomBytes } from "node:crypto";
-import type { DetectOptions, PiiKind } from "./pii-detect.js";
+import type { DetectOptions, LearnedDetail, PiiKind } from "./pii-detect.js";
 import { detectPii } from "./pii-detect.js";
 
 export type PrivacyMode = "off" | "redact" | "strict";
@@ -24,6 +24,18 @@ const FAKE_NAMES = [
   ["Marisol", "Wren"],
   ["Evander", "Crane"],
   ["Philippa", "Stroud"],
+] as const;
+
+/** Made-up neighbourhoods, for places the detection model found. */
+const FAKE_PLACES = [
+  "Lakeview Colony",
+  "Cedar Park",
+  "Willow Heights",
+  "Maple Nagar",
+  "Juniper Enclave",
+  "Hazel Gardens",
+  "Birchwood Layout",
+  "Rosemary Vihar",
 ] as const;
 
 const ALPHANUMERIC = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
@@ -121,6 +133,11 @@ function fakeValue(kind: PiiKind, real: string, n: number, mode: PrivacyMode): s
       return `00:00:5E:00:53:${(n % 256).toString(16).toUpperCase().padStart(2, "0")}`;
     case "gps":
       return `0.${pad(n, 4)}00, 0.${pad(n, 4)}00`;
+    case "place": {
+      const place = FAKE_PLACES[(n - 1) % FAKE_PLACES.length]!;
+      const round = Math.floor((n - 1) / FAKE_PLACES.length);
+      return round ? `${place} ${round + 1}` : place;
+    }
   }
 }
 
@@ -143,6 +160,7 @@ export class PseudonymMap {
   private readonly issued = new Map<PiiKind, number>();
   private patterns: Partial<Record<PatternScope, RegExp | null>> = {};
   private knownSecrets: readonly string[] = [];
+  private readonly learned = new Map<string, LearnedDetail>();
 
   constructor(
     readonly mode: Exclude<PrivacyMode, "off">,
@@ -152,6 +170,16 @@ export class PseudonymMap {
   /** The run's secret list grows as tools reveal values, so it is refreshed on every call. */
   setKnownSecrets(secrets: readonly string[]): void {
     this.knownSecrets = secrets;
+  }
+
+  /** Names and places the detection model found, hidden from now on wherever they recur. */
+  learn(details: readonly LearnedDetail[]): void {
+    for (const detail of details) {
+      const key = detail.value.trim().toLowerCase();
+      // A value the run already swapped out is a fake the model saw, never a real one to hide.
+      if (key && !this.learned.has(key) && !this.realFor.has(detail.value.trim()))
+        this.learned.set(key, detail);
+    }
   }
 
   get longestFake(): number {
@@ -166,7 +194,11 @@ export class PseudonymMap {
    */
   pseudonymize(text: string, counts?: Map<PiiKind, number>, used?: Set<string>): string {
     if (!text) return text;
-    const options: DetectOptions = { knownSecrets: this.knownSecrets, knownNames: this.knownNames };
+    const options: DetectOptions = {
+      knownSecrets: this.knownSecrets,
+      knownNames: this.knownNames,
+      learned: [...this.learned.values()],
+    };
     const matches = detectPii(text, options);
     if (!matches.length) return text;
     // History the model already answered carries fakes from earlier turns; keep them as they are.

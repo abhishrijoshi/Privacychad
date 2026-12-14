@@ -105,6 +105,8 @@ allowBuilds:
   core-js: false
   cpu-features: false
   dtrace-provider: false
+  # Its install script fetches CUDA libraries; the privacy model runs on the CPU build it ships.
+  onnxruntime-node: false
   protobufjs: false
   react-native-enriched-markdown: false
   ssh2: false

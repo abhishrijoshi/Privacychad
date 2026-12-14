@@ -43,6 +43,18 @@ RUN --mount=type=cache,id=pnpm-store,target=/pnpm/store pnpm install --frozen-lo
   --store-dir=/pnpm/store --cpu=current --os=current \
   --filter="@rakazo/api..." --filter="@rakazo/worker..." \
   --filter="@rakazo/web..." --filter="@rakazo/sandbox-supervisor..."
+# The ONNX runtime ships every platform's library in one package; keep only this image's.
+RUN arch="$(node -p process.arch)" \
+  && for bin in node_modules/.pnpm/onnxruntime-node@*/node_modules/onnxruntime-node/bin/napi-v*; do \
+    find "$bin" -mindepth 1 -maxdepth 1 ! -name linux -exec rm -rf {} + \
+    && find "$bin/linux" -mindepth 1 -maxdepth 1 ! -name "$arch" -exec rm -rf {} +; \
+  done
+
+# The privacy guard's name and place detector, pinned to one revision and checked by sha256,
+# so the running app never downloads a model.
+FROM manifests AS privacy-model
+COPY --chmod=755 scripts/privacy-model.mjs scripts/
+RUN node scripts/privacy-model.mjs /opt/privacy-model && chmod -R a+rX /opt/privacy-model
 
 FROM manifests AS build
 # Only what the image runs (api, worker, web, supervisor) and the root build tools, with
@@ -82,6 +94,7 @@ WORKDIR /app
 # --link keeps each layer independent of the ones below, so an unchanged one is reused as is.
 COPY --link --from=deps /app /app
 COPY --link --from=build /app /app
+COPY --link --from=privacy-model /opt/privacy-model /opt/privacy-model
 RUN install -d -m 750 -o node -g node /data /app/apps/web/node_modules/.vite-temp /app/apps/web/asset-archive /run/ingress
 # Last root step, so a cached earlier layer cannot be the filesystem that ships.
 RUN /tmp/apt-security.sh --check && rm -f /tmp/apt-security.sh

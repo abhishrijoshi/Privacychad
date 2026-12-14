@@ -20,7 +20,8 @@ export type PiiKind =
   | "ip"
   | "mac"
   | "gps"
-  | "name";
+  | "name"
+  | "place";
 
 interface PiiMatch {
   kind: PiiKind;
@@ -34,6 +35,14 @@ export interface DetectOptions {
   knownSecrets?: readonly string[];
   /** People and places the user listed as private. */
   knownNames?: readonly string[];
+  /** Names and places the detection model found earlier in this run, matched wherever they recur. */
+  learned?: readonly LearnedDetail[];
+}
+
+/** A name or place the detection model found, to hide wherever it appears. */
+export interface LearnedDetail {
+  kind: "name" | "place";
+  value: string;
 }
 
 interface Rule {
@@ -278,11 +287,19 @@ export function detectPii(text: string, options: DetectOptions = {}): PiiMatch[]
       found.push({ kind: rule.kind, start, end: start + value.length, value, priority });
     }
   });
-  const names = (options.knownNames ?? []).filter((name) => name.trim().length >= 2);
-  if (names.length) {
+  // Listed names first, so a value both listed and learned keeps the listed kind.
+  const exact = new Map<string, "name" | "place">();
+  for (const { kind, value } of [
+    ...(options.knownNames ?? []).map((value) => ({ kind: "name" as const, value })),
+    ...(options.learned ?? []),
+  ]) {
+    const key = value.trim();
+    if (key.length >= 2 && !exact.has(key.toLowerCase())) exact.set(key.toLowerCase(), kind);
+  }
+  if (exact.size) {
     const pattern = new RegExp(
-      `(?<![\\p{L}\\p{N}])(?:${names
-        .map((name) => escapeRegExp(name.trim()))
+      `(?<![\\p{L}\\p{N}])(?:${[...exact.keys()]
+        .map(escapeRegExp)
         .sort((a, b) => b.length - a.length)
         .join("|")})(?![\\p{L}\\p{N}])`,
       "giu",
@@ -290,7 +307,7 @@ export function detectPii(text: string, options: DetectOptions = {}): PiiMatch[]
     for (const match of text.matchAll(pattern)) {
       const start = match.index ?? 0;
       found.push({
-        kind: "name",
+        kind: exact.get(match[0].toLowerCase()) ?? "name",
         start,
         end: start + match[0].length,
         value: match[0],
