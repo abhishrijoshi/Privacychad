@@ -68,6 +68,27 @@ saves one row in `privacy_activity`. The swap list in that row is encrypted with
 content key, and only you can read it (row-level security checks both the Space and the user). Rows
 are deleted after 7 days. Nothing is saved while the lab is off.
 
+## Instructions hidden in what bots read
+
+With `PRIVACY_INJECTION_GUARD=on`, every tool result that counts as outside content (pages, mail,
+messages, files) is checked for text that tries to instruct the bot
+(`packages/adapters/src/privacy/injection-guard.ts`).
+
+1. A pattern check picks sentences that address a bot or try to override its instructions. Most
+   pages have none, so most results cost nothing more.
+2. A small classifier on the server, prompt-injection-guard-small (int8 ONNX, Apache-2.0), judges
+   those sentences. Each sentence is judged once per process.
+3. When it flags one:
+   - the result reaches the model with a warning naming the site or tool it came from;
+   - until the task ends, sending, paying, deleting, posting, connector writes and anything on
+     your own computer ask you first, in every approval mode, Never ask included; no allow rule
+     or approval model passes them;
+   - a `security.injection_detected` audit event records the tool and site, never the content.
+4. Reading, searching and browsing carry on. If the model is missing or fails, results pass
+   unchanged and the usual approval rules apply.
+
+It misses injections phrased like ordinary text, so the approval rules stay the main defence.
+
 ## What the provider can still see
 
 | What | Hidden? | Why |

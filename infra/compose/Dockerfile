@@ -50,7 +50,7 @@ RUN arch="$(node -p process.arch)" \
     && find "$bin/linux" -mindepth 1 -maxdepth 1 ! -name "$arch" -exec rm -rf {} +; \
   done
 
-# The privacy guard's name and place detector, pinned to one revision and checked by sha256,
+# The privacy guard's name, place and injection detectors, pinned to one revision and checked by sha256,
 # so the running app never downloads a model.
 FROM manifests AS privacy-model
 COPY --chmod=755 scripts/privacy-model.mjs scripts/

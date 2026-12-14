@@ -34,6 +34,7 @@ import {
 import { deliverFinishedShells } from "../../computers/sandbox/shell-command-stream.js";
 import { withAutomatedLabels } from "../../messaging/automated-messages.js";
 import { withCloudflareAuth } from "../../models/endpoints/cloudflare-ai-gateway.js";
+import { estimateModelContextTokens } from "../../models/model-context.js";
 import type { ModelEgressEvent } from "../../privacy/privacy-guard.js";
 import {
   CUT_REPLY_CONTINUATION_PROMPT,
@@ -107,6 +108,7 @@ import { captureTurnTranscript } from "./pi-runtime-transcript.js";
 import type { PiSessionHandle, PiSessionRecorder } from "./pi-session.js";
 import { PiJsonlSessionRecorder } from "./pi-session.js";
 import { conversationSessionId, reliableModelStream } from "./stream/pi-runtime-stream.js";
+import { routedStepStream, takesToolStep } from "./stream/pi-step-router.js";
 import { withPiThinkingActivity } from "./stream/pi-thinking-activity.js";
 import {
   COMPUTER_MODE_TOOLS,
@@ -114,6 +116,7 @@ import {
   computerTarget,
   computerTransitionTool,
   restoreComputerModels,
+  stepsTarget,
 } from "./tools/pi-runtime-computer-mode.js";
 import type { ToolCallBudget, ToolHost } from "./tools/pi-runtime-tools.js";
 import {
@@ -297,6 +300,7 @@ export class PiAgentRuntime implements AgentRuntime {
           credentials: selectedModel.credentials,
         };
         const computer = request.computerModel ? computerTarget(request.computerModel) : undefined;
+        const steps = request.stepsModel ? stepsTarget(request.stepsModel) : undefined;
         let mode = savedMode?.mode ?? "main";
         // Where the current computer-mode span began; a resumed span is not known, so it is all.
         let computerFrom = 0;
@@ -679,18 +683,58 @@ export class PiAgentRuntime implements AgentRuntime {
             );
         }
         const toolCallIds = runToolCallIds(history as Message[], host.providerToolCallIds);
+        // A step on the steps model: its own key, effort and backups (none), and a call that
+        // outgrows its window gives way to the main model instead of shrinking the transcript.
+        const stepsStream = (
+          target: RuntimeModelTarget,
+          ctx: Parameters<typeof fallbackAwareModelStream>[1],
+          options: Parameters<typeof fallbackAwareModelStream>[2],
+        ) => {
+          const tooSmall = new AbortController();
+          return fallbackAwareModelStream(
+            {
+              ...fallbackState,
+              request: { ...request, model: target.config, fallbackModels: [] },
+              getActive: () => target,
+              signal: AbortSignal.any([signal, tooSmall.signal]),
+              attempted: new Set(),
+              backupOutcomes: new Map(),
+              selfRecoveries: 0,
+              cutReplies: undefined,
+              retriesEmptyReply: undefined,
+              messagesBeforeSwitch: undefined,
+              onContextLimit: () => tooSmall.abort(),
+            },
+            ctx,
+            {
+              ...options,
+              apiKey: target.credentials?.accessToken ?? target.apiKey,
+              reasoning: undefined,
+            },
+          );
+        };
         agent = new Agent({
           sessionId: conversationSessionId(request.threadId, request.botId),
           steeringMode: "all",
-          streamFn: (_m, ctx, options) =>
-            uniqueToolCallIdStream(
-              fallbackAwareModelStream(
-                fallbackState,
-                ctx,
-                withAutomatedLabels({ ...options, fetch: this.modelFetch ?? options?.fetch }),
-              ),
+          streamFn: (_m, ctx, options) => {
+            const sent = withAutomatedLabels({
+              ...options,
+              fetch: this.modelFetch ?? options?.fetch,
+            });
+            const main = () => fallbackAwareModelStream(fallbackState, ctx, sent);
+            return uniqueToolCallIdStream(
+              steps &&
+                mode === "main" &&
+                takesToolStep(
+                  ctx,
+                  estimateModelContextTokens(ctx, estimatePiImageTokens),
+                  steps.model.contextWindow,
+                )
+                ? routedStepStream(() => stepsStream(steps, ctx, sent), main, signal)
+                : main(),
               toolCallIds,
-            ),
+            );
+          },
           getApiKey:
             hasBackups || computer
               ? async () => activeStreamTarget.credentials?.accessToken ?? activeStreamTarget.apiKey

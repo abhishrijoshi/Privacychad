@@ -839,8 +839,14 @@ export function planActionGate(input: {
   newDestination?: boolean;
   /** A click that completes a purchase: a person approves it each time in Ask and Auto. */
   purchase?: boolean;
+  /**
+   * A consequential call in a run whose reading held instructions aimed at the bot: a person
+   * approves it in every mode, Never ask included, and no rule or approval model passes it.
+   */
+  injection?: boolean;
 }): "ask" | "allow" | "judge" | "deny" {
   if (input.resolved.decision === "deny") return "deny";
+  if (input.injection) return "ask";
   if (input.mode === "never")
     return input.steerable || input.resolved.source === "stale_connection" ? "deny" : "allow";
   if (input.purchase || input.mandatory) return "ask";

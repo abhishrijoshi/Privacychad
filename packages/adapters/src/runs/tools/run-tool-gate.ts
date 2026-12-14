@@ -84,6 +84,7 @@ import { notifyRun } from "../lifecycle/run-notifications.js";
 import { publishNarrationBeforeAsk } from "../lifecycle/run-progress.js";
 import { refusal } from "../turn/tool-refusal.js";
 import { auditToolCall } from "./run-tool-audit.js";
+import { injectionAskReason } from "./run-tool-injection.js";
 import type { ToolRequest } from "./run-tool-request.js";
 import { prepareScheduleUpdateApproval } from "./run-tool-request.js";
 import { reviewToolCall } from "./run-tool-review.js";
@@ -440,8 +441,15 @@ export async function gateToolCall(
             ),
           )
         : false));
+  // Content this run read tried to instruct the bot, so its risky actions, and anything on the
+  // owner's own computer, wait for the owner.
+  const injected =
+    Boolean(ctx.state.injectionSource) &&
+    (requiresApprovalByDefault || USER_COMPUTER_TOOLS.has(name));
   const plan = USER_COMPUTER_TOOLS.has(name)
-    ? await userComputerGate(ctx, approvalResolved.decision === "deny", name, args, mode)
+    ? injected && approvalResolved.decision !== "deny"
+      ? "ask"
+      : await userComputerGate(ctx, approvalResolved.decision === "deny", name, args, mode)
     : planActionGate({
         resolved: approvalResolved,
         mode,
@@ -456,6 +464,7 @@ export async function gateToolCall(
         checkerConfigured,
         newDestination: siteGate === "new",
         purchase: paying,
+        injection: injected,
       });
   if (plan === "deny") {
     await auditToolCall(ctx, name, "denied", {
@@ -503,7 +512,7 @@ export async function gateToolCall(
       return { result: refusal("spending_limit", refused) };
     }
   }
-  let reviewReason: string | undefined;
+  let reviewReason = injected ? injectionAskReason(ctx.state.injectionSource!) : undefined;
   let gateDecision: "ask" | "allow" = plan === "ask" ? "ask" : "allow";
   // Auto Review passing one URL clears that call only; it does not give the run the whole site.
   let passedByReview = false;
@@ -716,7 +725,7 @@ export async function gateToolCall(
     summary: request.fleetSummary,
     batch: connectorTool?.batch,
     // A standing rule from this card would allow attachments without changing screen permissions.
-    onceOnly: asksEveryTime || explicitApproval || attachesScreenshot,
+    onceOnly: asksEveryTime || explicitApproval || attachesScreenshot || injected,
     outgoingDraft: connectorTool?.outgoingDraft,
     allowOutgoingDraft:
       Boolean(connectorTool?.outgoingDraft || connectorTool?.batch?.outgoingDrafts) &&

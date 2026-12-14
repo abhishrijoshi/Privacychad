@@ -30,7 +30,7 @@ import {
   screenLeaseIdForRun,
   waitForRunComputerLease,
 } from "../../computers/computer-lifecycle.js";
-import { resolveComputerRunModel } from "../../computers/computer-model-settings.js";
+import { resolveRoleRunModel } from "../../computers/computer-model-settings.js";
 import { checkpointRunComputerWorkspace } from "../../computers/computer-workspace.js";
 import { sandboxKindCapabilities } from "../../computers/sandbox/sandbox-kind-capabilities.js";
 import { grantedPhones } from "../../devices/registry/paired-phones.js";
@@ -506,30 +506,25 @@ export async function resolveRunCapabilities(
     fixedPersonalConnection: resolved.fixedPersonalConnection,
     ...resolvedModelRunFields(resolved, thinkingLevel),
   };
+  const roleModelDeps = {
+    prisma: deps.prisma,
+    resolve: resolveCheckpointModel,
+    connectionFor: async (provider: string, modelId: string) =>
+      (await findConnectedModelCredential(deps.prisma, deps.secretStore, run, provider, modelId))
+        ?.id,
+  };
+  const roleScope = { userId: run.userId, spaceId: run.spaceId };
   // Saved identities win on resume, including when the setting was cleared meanwhile.
   const computerModel =
     pinnedComputerModels?.computer ??
     // A paused turn resumes with the models it started with, even one saved before this setting.
     (scripted || storedTurnCheckpoint || !graphical
       ? undefined
-      : await resolveComputerRunModel(
-          {
-            prisma: deps.prisma,
-            resolve: resolveCheckpointModel,
-            connectionFor: async (provider, modelId) =>
-              (
-                await findConnectedModelCredential(
-                  deps.prisma,
-                  deps.secretStore,
-                  run,
-                  provider,
-                  modelId,
-                )
-              )?.id,
-          },
-          { userId: run.userId, spaceId: run.spaceId },
-          mainRunModel,
-        ));
+      : await resolveRoleRunModel(roleModelDeps, roleScope, mainRunModel, "computer"));
+  // The steps model changes no tools, so a resumed turn takes the current setting.
+  const stepsModel = scripted
+    ? undefined
+    : await resolveRoleRunModel(roleModelDeps, roleScope, mainRunModel, "steps");
   const sourceMessage =
     (run.trigger === "user" || run.trigger === "follow_up") && run.sourceMessageId
       ? await deps.prisma.message.findUnique({
@@ -650,6 +645,7 @@ export async function resolveRunCapabilities(
     messagingContext,
     mainRunModel,
     computerModel,
+    stepsModel,
     sourceMessage,
     ownerStartedRun,
     callEndRun,

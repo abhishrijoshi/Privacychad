@@ -511,6 +511,14 @@ describe("planActionGate", () => {
     expect(gate("ask")).toBe("ask");
   });
 
+  it("asks for a risky action after a detected injection in every mode, past an allow rule", () => {
+    for (const mode of ["never", "auto", "ask"] as const) {
+      expect(gate(mode, { injection: true })).toBe("ask");
+      expect(gate(mode, { injection: true, resolved: allowed })).toBe("ask");
+      expect(gate(mode, { injection: true, resolved: blocked })).toBe("deny");
+    }
+  });
+
   it("asks in Auto when no approval model is set up", () => {
     expect(gate("auto", { checkerConfigured: false })).toBe("ask");
   });

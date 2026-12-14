@@ -89,13 +89,22 @@ export async function restoreComputerModels(
 }
 
 export function computerTarget(config: AgentRunModel): RuntimeModelTarget {
+  return roleTarget(config, "Computer model");
+}
+
+/** The steps model, held to the computer model's rules: its own key and image input. */
+export function stepsTarget(config: AgentRunModel): RuntimeModelTarget {
+  return roleTarget(config, "Steps model");
+}
+
+function roleTarget(config: AgentRunModel, role: string): RuntimeModelTarget {
   // Explicit configuration only: never borrow the main role's or environment credentials.
   if (!config.oauth && !config.apiKey && config.provider !== "openai-compatible")
-    throw new Error("Computer model requires an explicitly authenticated configuration");
+    throw new Error(`${role} requires an explicitly authenticated configuration`);
   const selected = resolveRuntimeModel(config);
-  if (!selected.model) throw new Error("Computer model is unavailable");
+  if (!selected.model) throw new Error(`${role} is unavailable`);
   if (!selected.model.input.includes("image") || config.acceptsImages === false)
-    throw new Error("Computer model must support image input");
+    throw new Error(`${role} must support image input`);
   return {
     config: { ...config, thinkingLevel: config.thinkingLevel ?? DEFAULT_THINKING_LEVEL },
     models: selected.models,

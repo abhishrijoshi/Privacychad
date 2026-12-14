@@ -30,6 +30,7 @@ import { refusal } from "../turn/tool-refusal.js";
 import { auditToolCall } from "./run-tool-audit.js";
 import type { ToolHandler } from "./run-tool-gate.js";
 import { gateToolCall } from "./run-tool-gate.js";
+import { guardAgainstInjection } from "./run-tool-injection.js";
 import { prepareToolRequest, resolveToolRequest } from "./run-tool-request.js";
 import {
   BUILTIN_AGENT_TOOL_NAMES,
@@ -344,16 +345,18 @@ async function dispatchTool(
   }
   // Only a call that ran can have taken in outside content; one refused above, or whose approval
   // was denied, never did. A call that failed partway still counts.
+  // Editing its own profile returns only what this run wrote; a child's profile is another bot's.
+  const readsOutside =
+    toolResultTaintsRun(name) && !(name === "update_bot" && !argumentGiven(args.bot_id));
   const runHandler = async () => {
     let result: unknown;
     try {
       result = await toolHandler(gate.call.name)(ctx, gate.call);
-      return result;
+      return readsOutside
+        ? await guardAgainstInjection(ctx, gate.call.name, gate.call.args, result)
+        : result;
     } finally {
-      // Editing its own profile returns only what this run wrote; a child's profile is another
-      // bot's.
-      const ownProfile = name === "update_bot" && !argumentGiven(args.bot_id);
-      if (toolResultTaintsRun(name) && !ownProfile)
+      if (readsOutside)
         await markReadOutsideContent(ctx, result, {
           ownComputer: ownComputerResult(name),
         });

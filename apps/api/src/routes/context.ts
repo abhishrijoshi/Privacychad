@@ -56,6 +56,7 @@ import {
   hasLab,
   modelSupportsRole,
   OPENAI_COMPATIBLE_PROVIDER_ID,
+  roleNeedsOwnVisionModel,
 } from "@rakazo/contracts";
 import {
   assertSpaceNotPaused,
@@ -549,7 +550,7 @@ export function createRouterContext(deps: RouterDeps) {
           )) ||
           !entry ||
           entry.creditOfferingId !== choice.creditOfferingId ||
-          (role === "computer" && entry.images === false)
+          (roleNeedsOwnVisionModel(role) && entry.images === false)
         )
           throw new ModelCreditOfferingUnavailableError();
         if (
@@ -570,10 +571,10 @@ export function createRouterContext(deps: RouterDeps) {
         choice.modelId,
         resolution,
       );
-      // Computer mode runs only on the member's own connections.
+      // Computer and steps models run only on the member's own connections.
       if (
         !credential &&
-        (role === "computer" ||
+        (roleNeedsOwnVisionModel(role) ||
           choice.credentialId ||
           !(entry && "managed" in entry && entry.managed))
       )
@@ -590,7 +591,7 @@ export function createRouterContext(deps: RouterDeps) {
           message: "That model is not available for this connection",
         });
       if (
-        role === "computer" &&
+        roleNeedsOwnVisionModel(role) &&
         !(await connectedModelSeesImages(
           { prisma: deps.prisma, secretStore: deps.secrets },
           actor.userId,

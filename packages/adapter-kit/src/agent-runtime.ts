@@ -229,6 +229,11 @@ export interface AgentRunRequest {
   model: AgentRunModel;
   /** Optional explicitly authenticated vision target for same-run computer mode. */
   computerModel?: AgentRunModel;
+  /**
+   * Optional cheaper model for the steps inside a tool loop. The main model still takes the
+   * first step after each user message and writes every reply.
+   */
+  stepsModel?: AgentRunModel;
   /** Ordered, user-selected models eligible after provider unavailability. */
   fallbackModels?: Array<Pick<AgentRunModel, "provider" | "id" | "connectionId">>;
   /** Resolve one configured backup lazily so healthy primary turns do no extra auth work. */

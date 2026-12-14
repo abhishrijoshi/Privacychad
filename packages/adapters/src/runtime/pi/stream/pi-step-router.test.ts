@@ -1,0 +1,145 @@
+import type { AssistantMessage, AssistantMessageEvent, Context } from "@earendil-works/pi-ai";
+import { AssistantMessageEventStream } from "@earendil-works/pi-ai/utils/event-stream";
+import { describe, expect, it, vi } from "vitest";
+import { routedStepStream, takesToolStep } from "./pi-step-router.js";
+
+const usage = {
+  input: 0,
+  output: 0,
+  cacheRead: 0,
+  cacheWrite: 0,
+  totalTokens: 0,
+  cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0, total: 0 },
+};
+function reply(model: string, content: AssistantMessage["content"]): AssistantMessage {
+  return {
+    role: "assistant",
+    content,
+    api: "anthropic-messages",
+    provider: "anthropic",
+    model,
+    usage,
+    stopReason: content.some((part) => part.type === "toolCall") ? "toolUse" : "stop",
+    timestamp: 0,
+  };
+}
+function streamOf(events: AssistantMessageEvent[]) {
+  const stream = new AssistantMessageEventStream();
+  queueMicrotask(() => {
+    for (const event of events) stream.push(event);
+    stream.end();
+  });
+  return stream;
+}
+const toolStep = (model: string) => {
+  const message = reply(model, [
+    {
+      type: "toolCall",
+      id: "call-1",
+      name: "web_fetch",
+      arguments: { url: "https://example.com" },
+    },
+  ]);
+  return streamOf([
+    { type: "start", partial: message },
+    { type: "done", reason: "toolUse", message },
+  ]);
+};
+const answer = (model: string, text: string) => {
+  const message = reply(model, [{ type: "text", text }]);
+  return streamOf([
+    { type: "start", partial: message },
+    { type: "text_start", contentIndex: 0, partial: message },
+    { type: "text_delta", contentIndex: 0, delta: text, partial: message },
+    { type: "done", reason: "stop", message },
+  ]);
+};
+async function finished(stream: AssistantMessageEventStream) {
+  const events: AssistantMessageEvent[] = [];
+  for await (const event of stream) events.push(event);
+  return { events, message: await stream.result() };
+}
+
+describe("takesToolStep", () => {
+  const toolResult: Context["messages"][number] = {
+    role: "toolResult",
+    toolCallId: "call-1",
+    toolName: "web_fetch",
+    content: [{ type: "text", text: "page" }],
+    isError: false,
+    timestamp: 0,
+  };
+  const user: Context["messages"][number] = { role: "user", content: "hi", timestamp: 0 };
+
+  it("takes a call that continues a tool loop and fits the steps model", () => {
+    expect(takesToolStep({ messages: [user, toolResult] }, 1_000, 200_000)).toBe(true);
+  });
+
+  it("leaves the first call after a user or steering message, and an oversized one, to main", () => {
+    expect(takesToolStep({ messages: [user] }, 1_000, 200_000)).toBe(false);
+    expect(takesToolStep({ messages: [user, toolResult, user] }, 1_000, 200_000)).toBe(false);
+    expect(takesToolStep({ messages: [user, toolResult] }, 150_000, 200_000)).toBe(false);
+  });
+});
+
+describe("routedStepStream", () => {
+  const live = new AbortController().signal;
+
+  it("passes on a steps call that calls tools, without asking the main model", async () => {
+    const main = vi.fn(() => answer("main", "unused"));
+    const { message } = await finished(routedStepStream(() => toolStep("fast"), main, live));
+    expect(message.model).toBe("fast");
+    expect(message.content[0]).toMatchObject({ type: "toolCall", name: "web_fetch" });
+    expect(main).not.toHaveBeenCalled();
+  });
+
+  it("hands a steps call that would answer to the main model, showing none of its text", async () => {
+    const { events, message } = await finished(
+      routedStepStream(
+        () => answer("fast", "fast words"),
+        () => answer("main", "main words"),
+        live,
+      ),
+    );
+    expect(message).toMatchObject({ model: "main", content: [{ text: "main words" }] });
+    expect(JSON.stringify(events)).not.toContain("fast words");
+  });
+
+  it("hands a failed steps call to the main model", async () => {
+    const failed = reply("fast", []);
+    const { message } = await finished(
+      routedStepStream(
+        () => streamOf([{ type: "error", reason: "error", error: failed }]),
+        () => toolStep("main"),
+        live,
+      ),
+    );
+    expect(message.model).toBe("main");
+    const thrown = await finished(
+      routedStepStream(
+        () => {
+          throw new Error("no key");
+        },
+        () => toolStep("main"),
+        live,
+      ),
+    );
+    expect(thrown.message.model).toBe("main");
+  });
+
+  it("ends a stopped run with the steps model's end, without asking the main model", async () => {
+    const stop = new AbortController();
+    stop.abort();
+    const main = vi.fn(() => answer("main", "unused"));
+    const aborted = { ...reply("fast", []), stopReason: "aborted" as const };
+    const { message } = await finished(
+      routedStepStream(
+        () => streamOf([{ type: "error", reason: "aborted", error: aborted }]),
+        main,
+        stop.signal,
+      ),
+    );
+    expect(message.stopReason).toBe("aborted");
+    expect(main).not.toHaveBeenCalled();
+  });
+});

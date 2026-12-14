@@ -13,6 +13,7 @@ import {
   MAX_MODEL_BACKUPS,
   modelConnectionNames,
   modelRoleChoiceKey,
+  roleNeedsOwnVisionModel,
 } from "@rakazo/contracts";
 import {
   catalogEntryFor,
@@ -202,7 +203,7 @@ export function ModelRoleSettings({
   const options: RoleModelOption[] = connectedBackupOptions(
     state.catalog.map(localizeModelEntry),
     credentials,
-    role === "computer",
+    roleNeedsOwnVisionModel(role),
   ).map((choice) => ({
     ...(entryFor(choice) ?? {
       provider: choice.provider,

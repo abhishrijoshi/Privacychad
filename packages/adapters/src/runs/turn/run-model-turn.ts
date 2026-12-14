@@ -129,6 +129,7 @@ function modelTurnRequest(
   const {
     botEmail,
     computerModel,
+    stepsModel,
     disabledBuiltinTools,
     emailInbox,
     groupContext,
@@ -278,6 +279,7 @@ function modelTurnRequest(
     secrets: runSecrets,
     model: mainRunModel,
     computerModel,
+    stepsModel,
     fallbackModels: fallbackModels.map((choice) => ({
       provider: choice.provider,
       id: choice.modelId,
@@ -310,7 +312,7 @@ function modelTurnRequest(
         : undefined,
     onModelChange: async (provider, modelId, computerMode) => {
       const roleModel =
-        [mainRunModel, computerModel].some(
+        [mainRunModel, computerModel, stepsModel].some(
           (model) => model?.provider === provider && model.id === modelId,
         ) || checkpointModelResolver?.hasModel(provider, modelId);
       if (!roleModel && !fallbackModelIds.has(fallbackKey(provider, modelId))) {

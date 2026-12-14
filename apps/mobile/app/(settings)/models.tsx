@@ -348,6 +348,14 @@ export default function Models() {
                 defaultLabel={t`Same as main model`}
               />
             )}
+            {firstConnection ? null : (
+              <ModelRoleSettings
+                {...shared}
+                modelRole="steps"
+                title={t`Model for tool steps`}
+                defaultLabel={t`Same as main model`}
+              />
+            )}
             {media && !firstConnection ? (
               <MediaModelSettings
                 view={media}

@@ -18,7 +18,7 @@ import type {
   ToolStepCall,
 } from "@rakazo/contracts";
 import type { ToolStepOutcome } from "@rakazo/core";
-import { createStreamingRedactor, toolResultTaintsRun } from "@rakazo/core";
+import { createStreamingRedactor, humanizeToolName, toolResultTaintsRun } from "@rakazo/core";
 import {
   isToolEffectIdempotencyKey,
   toolEffectIdempotencyKey,
@@ -49,6 +49,7 @@ import type { UnchangedVisualStreak } from "../../computers/screens/computer-too
 import type { selectRunConnections } from "../../integrations/connection-context.js";
 import type { RunMediaSources } from "../../media/media-sources.js";
 import type { loadBotMessageContext } from "../../messaging/bot-messages.js";
+import { hasInjectionNotice } from "../../privacy/injection-guard.js";
 import { routineItemNotes } from "../../routines/items/routine-items.tool-definition.js";
 import { namedAgentTools } from "../../runtime/pi/tools/pi-runtime-tools.js";
 import type { inferScript } from "../../runtime/scripted-runtime.js";
@@ -245,6 +246,11 @@ export interface RunState {
    * content named (see outsideOnlyTargets).
    */
   outsideText: string;
+  /**
+   * Where content that tried to instruct the bot came from, once the injection guard flags any.
+   * Until the run ends its risky actions ask the owner, whatever the approval mode.
+   */
+  injectionSource?: string;
   /**
    * The instructions this attempt's model works from: the attempt-start snapshot its prompt
    * was built with, restored from the turn checkpoint on resume, and advanced only after a
@@ -641,10 +647,14 @@ export function restoreTurnCheckpointEffects(
     const saved = restoreTurnCheckpoint(turnCheckpoint, model);
     // An opted-out run starts fresh so a saved turn cannot bring its item context back.
     if (saved.routineItemsEnabled && !ctx.tools.routineItems) return undefined;
-    // The saved turn's tool results are outside content this run already read.
+    // The saved turn's tool results are outside content this run already read, and one the
+    // injection guard warned about keeps the run's risky actions asking.
     for (const message of saved.messages)
-      if (message.role === "toolResult" && toolResultTaintsRun(message.toolName))
+      if (message.role === "toolResult" && toolResultTaintsRun(message.toolName)) {
         ctx.state.outsideText = appendOutsideText(ctx.state.outsideText, message.content);
+        if (hasInjectionNotice(message.content))
+          ctx.state.injectionSource ??= humanizeToolName(message.toolName);
+      }
     const unresolved = new Set(unresolvedTurnCheckpointCalls(saved.messages));
     const namedTools = namedAgentTools(partitionTools(ctx.tools.offered).listed);
     const available = new Set(namedTools.map((tool) => tool.name));

@@ -6,7 +6,8 @@
 //
 // Two BERT models finetuned for names and places, converted to ONNX and quantized to int8:
 // cased/ (distilbert-NER, Apache-2.0) reads ordinary text, and uncased/ (bert-base-NER-uncased,
-// MIT) reads text typed all in lowercase, where the cased model misses names.
+// MIT) reads text typed all in lowercase, where the cased model misses names. injection/
+// (prompt-injection-guard-small, Apache-2.0) judges sentences that look like instructions to a bot.
 import { createHash } from "node:crypto";
 import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
@@ -32,6 +33,17 @@ const MODELS = {
       "tokenizer_config.json": "24a46d9c4e1e832375886444c439a50658268ae09ebc04a98a7a93672e436af6",
       "onnx/model_quantized.onnx":
         "3036d3d0b80e30b2f99f4ca2bb34d93d3715430ad8b20d7b157146e388691bce",
+    },
+  },
+  injection: {
+    repository: "Horizon-Labs/prompt-injection-guard-small",
+    revision: "e06f9626dc214338093993e1ac7a6bc687b1a555",
+    files: {
+      "config.json": "d6264037c9aa4b3d821c1c9a0329572033adbdb622788ecca91c3636066d9622",
+      "tokenizer.json": "d7b0f29200689f4cfd05500ca27aefde6b640efed487b8d9f8f7005beeac61b1",
+      "tokenizer_config.json": "ea349495764b24570b4560fe2e4a557e5c0a47e6bce782c2409b1d6445cf8633",
+      "onnx/model_quantized.onnx":
+        "5e4511b71f5010358ea714c3dd829187f3c11f3dbbf7f59bf5746b74ed804ef7",
     },
   },
 };

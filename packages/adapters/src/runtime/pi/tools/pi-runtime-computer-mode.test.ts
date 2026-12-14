@@ -649,3 +649,100 @@ it("defines the mode switches the model sees", () => {
     parameters: text("summary"),
   });
 });
+
+// The steps model shares this file's provider fakes.
+function stepsResponse(target: Model<"openai-completions">, text: string | undefined, id?: string) {
+  const message: AssistantMessage = {
+    role: "assistant",
+    api: target.api,
+    provider: target.provider,
+    model: target.id,
+    content: text
+      ? [{ type: "text", text }]
+      : [
+          {
+            type: "toolCall",
+            id: id!,
+            name: "web_fetch",
+            arguments: { url: "https://example.com" },
+          },
+        ],
+    stopReason: text ? "stop" : "toolUse",
+    timestamp: 1,
+    usage: {
+      input: 4,
+      output: 2,
+      cacheRead: 0,
+      cacheWrite: 0,
+      totalTokens: 6,
+      cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0, total: 0 },
+    },
+  };
+  const stream = new AssistantMessageEventStream();
+  if (text) {
+    stream.push({ type: "text_start", contentIndex: 0, partial: message });
+    stream.push({ type: "text_delta", contentIndex: 0, delta: text, partial: message });
+  }
+  stream.push({ type: "done", reason: text ? "stop" : "toolUse", message });
+  stream.end(message);
+  return stream;
+}
+
+function stepsRequest(): AgentRunRequest {
+  return {
+    botId: "bot",
+    threadId: "thread",
+    runId: "steps-run",
+    prompt: "Check the page",
+    instructions: "",
+    history: [],
+    tools: builtinAgentTools.filter((tool) => tool.name === "web_fetch"),
+    model: { provider: "test", id: "main", apiKey: "main-key" },
+    stepsModel: { provider: "test", id: "fast", apiKey: "fast-key" },
+    executeTool: vi.fn(async () => ({ text: "page" })),
+  };
+}
+
+function addStepsModels() {
+  for (const id of ["main", "fast"])
+    fake.models.set(`test/${id}`, {
+      ...(fake.models.get("test/main") as object),
+      id,
+      name: id,
+      reasoning: false,
+    });
+}
+
+it("takes tool steps on the steps model with its own key and leaves the reply to main", async () => {
+  const replies: Array<string | undefined> = [undefined, undefined, "fast words", "main words"];
+  fake.stream.mockImplementation((target: Model<"openai-completions">) => {
+    if (!replies.length) throw new Error("Unexpected model call");
+    return stepsResponse(target, replies.shift(), `call-${replies.length}`);
+  });
+  addStepsModels();
+  const input = stepsRequest();
+  const events = [];
+  for await (const event of new PiAgentRuntime().run(input)) events.push(event);
+
+  expect(fake.stream.mock.calls.map(([model, , options]) => [model.id, options?.apiKey])).toEqual([
+    ["main", "main-key"],
+    ["fast", "fast-key"],
+    ["fast", "fast-key"],
+    ["main", "main-key"],
+  ]);
+  expect(input.executeTool).toHaveBeenCalledTimes(2);
+  const text = events.flatMap((event) => (event.type === "text" ? [event.text] : [])).join("");
+  expect(text).toContain("main words");
+  expect(text).not.toContain("fast words");
+});
+
+it("keeps every step on main without a steps model", async () => {
+  const replies: Array<string | undefined> = [undefined, "main words"];
+  fake.stream.mockImplementation((target: Model<"openai-completions">) =>
+    stepsResponse(target, replies.shift(), "call-1"),
+  );
+  addStepsModels();
+  const input = { ...stepsRequest(), stepsModel: undefined };
+  for await (const _ of new PiAgentRuntime().run(input));
+  expect(fake.stream.mock.calls.map(([model]) => model.id)).toEqual(["main", "main"]);
+});

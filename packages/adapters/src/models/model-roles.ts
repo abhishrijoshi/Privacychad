@@ -51,8 +51,9 @@ export function deploymentModelRole(
       backups: [],
     };
   }
-  // No computer model means the main model works the screen itself.
-  if (role === "computer") return { primary: null, backups: [] };
+  // No computer model means the main model works the screen itself, and no steps model that it
+  // takes every step.
+  if (role === "computer" || role === "steps") return { primary: null, backups: [] };
   // So the grant pays for many replies rather than a few expensive ones. Without offerings the
   // deployment's one model is the only one there is.
   const cheapest = defaults.unspentCreditGrant

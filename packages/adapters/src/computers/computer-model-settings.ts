@@ -20,10 +20,11 @@ type Resolve = (
 ) => Promise<AgentRunModel>;
 
 /**
- * The member's computer-use model: the first of their choices that computer mode can run.
- * None set, or none usable, leaves the main model working the screen itself.
+ * The member's model for a role that takes over part of a run (computer, steps): the first of
+ * their choices that can run. None set, none usable, or the main model itself leaves the main
+ * model doing that work.
  */
-export async function resolveComputerRunModel(
+export async function resolveRoleRunModel(
   deps: {
     prisma: PrismaClient;
     resolve: Resolve;
@@ -32,10 +33,11 @@ export async function resolveComputerRunModel(
   },
   scope: { userId: string; spaceId: string },
   main: AgentRunModel,
+  role: "computer" | "steps",
 ): Promise<AgentRunModel | undefined> {
   // A paused turn pins both identities by connection, so a hosted main model cannot switch.
   if (!main.connectionId) return undefined;
-  const { primary, backups } = await appliedModelRole(deps.prisma, scope, "computer");
+  const { primary, backups } = await appliedModelRole(deps.prisma, scope, role);
   for (const choice of primary ? [primary, ...backups] : []) {
     try {
       const connectionId =
@@ -54,11 +56,11 @@ export async function resolveComputerRunModel(
         connectionId,
         choice.thinkingLevel ?? undefined,
       );
-      // The same check computer mode runs, so a model it would refuse never breaks the run.
+      // The same check the runtime runs, so a model it would refuse never breaks the run.
       computerTarget(model);
       return model;
     } catch (error) {
-      getLogger().warn("computer_model.unavailable", {
+      getLogger().warn(`${role}_model.unavailable`, {
         "model.provider": choice.provider,
         "error.message": error instanceof Error ? error.message : String(error),
       });

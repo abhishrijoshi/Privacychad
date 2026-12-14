@@ -19,6 +19,7 @@ import {
   MAX_MODEL_BACKUPS,
   modelConnectionNames,
   modelRoleChoiceKey,
+  roleNeedsOwnVisionModel,
   withConnectionName,
 } from "@rakazo/contracts";
 import {
@@ -149,7 +150,7 @@ export function ModelRoleSettings({
   const options = connectedBackupOptions(
     state.catalog.map(localizeModelEntry),
     credentials,
-    role === "computer",
+    roleNeedsOwnVisionModel(role),
   );
   const optionFor = (choice: ModelRoleChoice) =>
     options.find((option) => backupChoiceKey(option) === backupChoiceKey(choice));
@@ -271,7 +272,7 @@ export function ModelRoleSettings({
       ? connectedBackupOptions(
           narrowed.catalog.map(localizeModelEntry),
           narrowed.credentials,
-          role === "computer",
+          roleNeedsOwnVisionModel(role),
         )
       : options;
     const pool = all.filter(
