@@ -66,6 +66,22 @@ When the reply streams back, the guard swaps the real values back in:
   digits typed one box at a time, can't be recognised and may still get through. A birth date
   whose day and month could be swapped (`12/03/1994`) is only rewritten in the same order.
 
+**Screenshots** of a bot's computer are covered before they are taken
+(`packages/adapters/src/runs/tools/run-screen-cover.ts`), once the run has details to hide:
+
+- The bot's browser finds the run's real values in every page and frame in view, and draws dots or
+  grey blocks over them. The page is put back right after the capture. The values reach the browser
+  over stdin, never a command line or a log, and the site's own scripts can't read them.
+- The page is then checked again. If a detail was showing uncovered, or the check can't be
+  finished, the screenshot is thrown away and the bot is told to read the page as text instead.
+- No screenshot is taken while another desktop app, an open dropdown or menu, or a PDF is showing,
+  or when the page's address or title holds a detail: those can't be covered.
+- A screenshot kept from an earlier turn is not sent again while the guard is on.
+- **Still visible to the provider:** details drawn inside pictures, video or canvas areas, or in
+  closed shadow roots; details the guard never recognised; images and files you attach; and
+  screenshots of your own computer, if you connected one. A screenshot a bot attaches to the chat
+  shows your real details to you.
+
 The swap table lives only in the process's memory. It is never written to disk, logs or the
 database, and it expires six hours after the run last used it.
 

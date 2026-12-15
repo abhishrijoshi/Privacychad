@@ -22,6 +22,7 @@ spec = importlib.util.spec_from_loader(loader.name, loader)
 helper = importlib.util.module_from_spec(spec)
 loader.exec_module(helper)
 secrets = helper.page_secrets
+cover = helper.page_cover
 
 MERCHANT = "https://shop.example.test"
 CARD_NUMBER = "4242424242424242"
@@ -786,6 +787,55 @@ class PurchaseTest(unittest.TestCase):
                 patch("builtins.print") as printed:
             helper.run(["rakazo-page-browser", "purchase_check", '{"desktop": true}'])
         self.assertEqual(json.loads(printed.call_args.args[0])["ok"], False)
+
+    def cover(self, command="cover", patterns=({"source": "Ada"},), **patches):
+        with patch.dict(os.environ, {"RAKAZO_CDP_PORT": "1", "DISPLAY": ":1"}), \
+                patch.object(cover, "foreign_window", **patches.get("window", {"return_value": False})), \
+                patch.object(helper, "browser_closed", return_value=patches.get("closed", False)), \
+                patch.object(helper, "page_tabs", return_value=[]), \
+                patch.object(cover, "cover_pages", **patches.get("pages", {"return_value": False})), \
+                patch("builtins.print") as printed:
+            helper.run(["rakazo-page-browser", command, json.dumps({"patterns": list(patterns)})])
+        return json.loads(printed.call_args.args[0])
+
+    def test_a_screenshot_is_cleared_only_when_every_page_in_view_was_covered(self):
+        self.assertEqual(self.cover(), {"ok": True, "missed": False})
+        self.assertEqual(self.cover("uncover", pages={"return_value": True}), {"ok": True, "missed": True})
+        self.assertEqual(self.cover(closed=True, pages={"side_effect": AssertionError}), {"ok": True, "missed": False})
+        self.assertEqual(self.cover(window={"return_value": True}), {"ok": False, "reason": "other_window"})
+        self.assertEqual(self.cover(window={"side_effect": cover.CoverFailed("menu")}), {"ok": False, "reason": "menu"})
+        self.assertEqual(self.cover(patterns=()), {"ok": False, "reason": "no_patterns"})
+
+    def test_a_failed_cover_never_quotes_the_private_detail(self):
+        result = self.cover(pages={"side_effect": RuntimeError("Ada Lovelace")})
+        self.assertEqual(result, {"ok": False, "reason": "failed"})
+
+    def test_windows_that_cannot_be_searched_are_found(self):
+        manager, menu, page = 0x400001, 0x1000014, 0x1200002
+
+        def desktop(about, listed=(page,), shown=(manager, menu), size="Width: 118\n  Height: 52"):
+            def run(argv, **_):
+                if argv[0] == "xwininfo":
+                    out = "".join(f"     {hex(each)} (has no name): ()  1x1+0+0\n" for each in shown) \
+                        if "-children" in argv else f"  {size}\n  Map State: IsViewable\n  Override Redirect State: yes\n"
+                elif "_NET_SUPPORTING_WM_CHECK" in argv:
+                    out = f"_NET_SUPPORTING_WM_CHECK(WINDOW): window id # {hex(manager)}\n"
+                elif "-root" in argv:
+                    out = "_NET_CLIENT_LIST_STACKING(WINDOW): window id # " + ", ".join(map(hex, listed)) + "\n"
+                else:
+                    out = about
+                return subprocess.CompletedProcess(argv, 0, stdout=out, stderr="")
+            with patch.object(cover.subprocess, "run", run):
+                return cover.foreign_window(":1")
+
+        browser = 'WM_CLASS(STRING) = "chromium", "Chromium"\nWM_WINDOW_ROLE(STRING) = "browser"\n'
+        terminal = 'WM_CLASS(STRING) = "xterm", "XTerm"\nWM_WINDOW_ROLE:  not found.\n'
+        self.assertFalse(desktop(browser, shown=(manager,)))
+        self.assertTrue(desktop(terminal, shown=(manager,)))
+        self.assertFalse(desktop(terminal + "_NET_WM_STATE(ATOM) = _NET_WM_STATE_HIDDEN\n", shown=(manager,)))
+        self.assertFalse(desktop(browser, size="Width: 10\n  Height: 10"))
+        with self.assertRaises(cover.CoverFailed):
+            desktop(browser)
 
     def test_a_purchase_check_leaves_the_tabs_alone(self):
         listing = [{"type": "page", "id": "tab-1", "url": "https://shop.example.test/pay"}]

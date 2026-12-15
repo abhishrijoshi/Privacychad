@@ -3,6 +3,8 @@ import { builtinModels } from "@earendil-works/pi-ai/providers/all";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { observedPiStream } from "../runtime/pi/usage/pi-usage.js";
 import type { ModelEgressEvent } from "./privacy-guard.js";
+import { privacyGuard } from "./privacy-guard.js";
+import { PRIVACY_NOTE } from "./privacy-note.prompt.js";
 
 const model: Model<Api> = {
   provider: "openrouter",
@@ -86,6 +88,22 @@ describe("privacy guard in observedPiStream", () => {
         swapped: { email: 1, phone: 1, pan: 1, secret: 1 },
       }),
     ]);
+  });
+
+  it("tells a model with tools that private details are stand-ins, with the same words every time", async () => {
+    const tools = [{ name: "t", description: "t", parameters: { type: "object" } }] as never;
+    const prompt = async (text: string, withTools: boolean) => {
+      const guard = privacyGuard(undefined, {}, undefined)!;
+      const sent = await guard.context({
+        systemPrompt: "Help.",
+        messages: [{ role: "user", content: text, timestamp: 1 }],
+        ...(withTools ? { tools } : {}),
+      });
+      return sent.systemPrompt;
+    };
+    expect(await prompt("mail alice@acme.com", true)).toBe(`Help.\n\n${PRIVACY_NOTE}`);
+    expect(await prompt("hello", true)).toBe(`Help.\n\n${PRIVACY_NOTE}`);
+    expect(await prompt("hello", false)).toBe("Help.");
   });
 
   it("sends the request untouched when turned off", async () => {

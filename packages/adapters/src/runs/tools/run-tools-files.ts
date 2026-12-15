@@ -347,7 +347,7 @@ export const fileTools: ToolHandlers = {
       let bytes: Uint8Array;
       if (screenshot) {
         filePath = "screenshot";
-        const observation = await captureBotScreen(ctx, call.name);
+        const observation = await captureBotScreen(ctx, call.name, false);
         if ("error" in observation) return fail(observation.error);
         const extension = observation.mimeType === "image/jpeg" ? "jpg" : "png";
         filePath = `screenshot-${new Date().toISOString().replaceAll(":", "-")}.${extension}`;

@@ -28,6 +28,7 @@ from typing import Any, Callable
 from urllib.parse import unquote, urljoin, urlsplit
 
 sys.path[:0] = [os.path.dirname(os.path.realpath(__file__)), "/usr/local/lib/rakazo"]
+import page_cover  # noqa: E402
 import page_secrets  # noqa: E402
 from page_secrets import CardFieldUncertain, Refused, payment_frame_origin  # noqa: E402
 
@@ -2675,6 +2676,23 @@ def browser_health(tab_count: int | None) -> dict[str, Any]:
     return {"browserHealth": health}
 
 
+def screenshot_cover(port: int, patterns: Any, uncover: bool) -> dict[str, Any]:
+    """Private details covered before a screenshot, or checked and shown again after it."""
+    try:
+        if not isinstance(patterns, list) or not patterns:
+            raise page_cover.CoverFailed("no_patterns")
+        if page_cover.foreign_window(os.environ.get("DISPLAY", ":1")):
+            raise page_cover.CoverFailed("other_window")
+        # No browser and no other window: an empty desktop.
+        missed = False if browser_closed(port) else page_cover.cover_pages(port, page_tabs(port), patterns, uncover)
+        return {"ok": True, "missed": missed}
+    except page_cover.CoverFailed as reason:
+        return {"ok": False, "reason": str(reason)}
+    except Exception:  # noqa: BLE001
+        # The cause could quote the page, so only the failure is reported.
+        return {"ok": False, "reason": "failed"}
+
+
 def run(argv: list[str]) -> int:
     stdin_args = read_stdin_line() if os.environ.get("RAKAZO_BROWSER_ARGS_STDIN") == "1" else None
     if os.environ.get("RAKAZO_BROWSER_WATCH_STDIN") == "1":
@@ -2684,7 +2702,7 @@ def run(argv: list[str]) -> int:
                           "fallback": "computer_act"}))
         return 2
     command = argv[1]
-    if command not in ("navigate", "snapshot", "act", "finish", "purchase_check"):
+    if command not in ("navigate", "snapshot", "act", "finish", "purchase_check", "cover", "uncover"):
         print(json.dumps({"ok": False, "error": f"unknown command: {command}", "fallback": "computer_act"}))
         return 2
     raw_args = stdin_args if stdin_args is not None else (argv[2] if len(argv) >= 3 else "")
@@ -2697,6 +2715,9 @@ def run(argv: list[str]) -> int:
             return 1
         return 0
     port = cdp_port()
+    if command in ("cover", "uncover"):
+        print(json.dumps(screenshot_cover(port, args.get("patterns"), command == "uncover")))
+        return 0
     downloads: Downloads | None = None
     client: CdpClient | None = None
     saved: list[dict[str, Any]] = []

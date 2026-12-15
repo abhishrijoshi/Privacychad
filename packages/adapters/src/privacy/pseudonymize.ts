@@ -1,11 +1,13 @@
 import type { Form, Swap } from "./fake-forms.js";
 import {
+  coverForms,
   exactForm,
   findForms,
   formsOf,
   holdsFake,
   nameParts,
-  recurringForm,
+  nameWords,
+  recurringForms,
   replaceForms,
 } from "./fake-forms.js";
 import type { PrivacyMode } from "./fake-values.js";
@@ -120,6 +122,19 @@ export class PseudonymMap {
       : restored;
   }
 
+  /** Every real value this run hides, as patterns to find it on a page before a screenshot. */
+  coverPatterns(): Array<{ source: string; cased?: boolean }> {
+    const patterns = new Map<string, { source: string; cased?: boolean }>();
+    for (const swap of this.swaps.values())
+      for (const pattern of coverForms(swap)) patterns.set(pattern.source, pattern);
+    for (const [real, fake] of this.fakeFor) {
+      const kind = this.realFor.get(fake)?.kind;
+      if (kind && kind !== "secret")
+        for (const pattern of coverForms({ kind, real })) patterns.set(pattern.source, pattern);
+    }
+    return [...patterns.values()];
+  }
+
   /** The kinds of detail whose fakes `text` still holds a recognisable piece of. */
   leftovers(text: string): PiiKind[] {
     const kinds = new Set<PiiKind>();
@@ -162,18 +177,31 @@ export class PseudonymMap {
   /** The value's fake, in the spacing and capitals this spelling of it uses. */
   private written(kind: PiiKind, real: string): string {
     if (kind === "name") {
-      const key = valueKey(kind, real);
-      for (const swap of this.swaps.values()) {
-        if (swap.kind !== "name" || this.swaps.has(`name:${key}`)) continue;
-        const part = nameParts(swap).find((each) => each.real.toLowerCase() === key);
-        if (part) return withCaseOf(real, part.fake);
-      }
+      const part = this.namePart(real);
+      if (part) return withCaseOf(real, part);
     }
     const { fake, n } = this.swapFor(kind, real);
     if (kind === "phone") return intoLayout(real, fake.slice(-phoneParts(real).national.length));
     if (isShaped(kind)) return intoLayout(real, fake);
     if (kind === "dob") return makeFake(kind, real, n, this.mode);
     return kind === "secret" ? fake : withCaseOf(real, fake);
+  }
+
+  /** The fake for one word of a full name this run knows, so both are the same person. */
+  private namePart(word: string): string | undefined {
+    const key = word.trim().toLowerCase();
+    const holds = (name: string) => nameWords(name).some((each) => each.toLowerCase() === key);
+    for (const name of [
+      ...this.knownNames,
+      ...[...this.learned.values()].map(({ value }) => value),
+    ])
+      if (holds(name)) this.swapFor("name", name);
+    for (const swap of this.swaps.values()) {
+      if (swap.kind !== "name" || !holds(swap.real)) continue;
+      const part = nameParts(swap).find(({ real }) => real.toLowerCase().split(" ").includes(key));
+      if (part) return part.fake;
+    }
+    return undefined;
   }
 
   private swapFor(kind: PiiKind, real: string): Swap {
@@ -191,8 +219,12 @@ export class PseudonymMap {
     const swap = { kind, real, fake, n };
     this.swaps.set(key, swap);
     this.add(this.layouts, kind, formsOf(swap));
-    const recurring = recurringForm(swap);
-    if (recurring) this.recurring.push({ kind, form: recurring });
+    for (const form of recurringForms(swap)) this.recurring.push({ kind, form });
+    // A part that had a fake of its own takes the full name's from now on; the old one still works.
+    if (kind === "name")
+      for (const word of nameWords(real))
+        for (const spelling of this.fakeFor.keys())
+          if (spelling.toLowerCase() === word.toLowerCase()) this.fakeFor.delete(spelling);
     return swap;
   }
 

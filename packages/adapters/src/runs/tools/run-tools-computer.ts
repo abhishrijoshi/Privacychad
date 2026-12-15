@@ -75,6 +75,7 @@ import { computerScreenToolResult } from "../lifecycle/run-lifecycle.js";
 import { awaitScreenTurn } from "../turn/screen-turn.js";
 import { DESKTOP_HELD_FOR_TAKEOVER_MESSAGE } from "../turn/takeover-resume.prompt.js";
 import { settleMsArg } from "../turn/tool-text.js";
+import { actCovered, observeCovered } from "./run-screen-cover.js";
 import { auditToolCall } from "./run-tool-audit.js";
 import type { ToolCall, ToolHandlers } from "./run-tool-gate.js";
 import { screenOpeningTool } from "./run-tool-selection.js";
@@ -494,28 +495,33 @@ export async function pageBrowserTool(ctx: RunContext, call: ToolCall) {
   }, call.finish);
 }
 
-/** Capture only the screen assigned to this run, subject to its screen turn. */
+/**
+ * Capture only the screen assigned to this run, subject to its screen turn. `forModel` covers
+ * private details; a screenshot attached for the person shows their own details as they are.
+ */
 export async function captureBotScreen(
   ctx: RunContext,
   toolName: string,
+  forModel: boolean,
 ): Promise<ComputerObservation | { error: string }> {
   const blocked = await screenBlocked(ctx, true);
   if (blocked) return { error: blocked };
   return withComputerScreenAvailability(async () => {
     const computer = await ctx.computer.get("tool", toolName);
     ctx.context.signal.throwIfAborted();
-    return ctx.deps.sandbox.observe(computer, ctx.context);
+    return forModel
+      ? observeCovered(ctx, computer)
+      : ctx.deps.sandbox.observe(computer, ctx.context);
   });
 }
 
 /** Tools that drive the bot's computer: screen, page browser and shell. */
 export const computerTools: ToolHandlers = {
   async computer_observe(ctx, call) {
-    const observation = await captureBotScreen(ctx, call.name);
+    const observation = await captureBotScreen(ctx, call.name, true);
     return "error" in observation ? observation : formatObservation(ctx, observation);
   },
   async computer_act(ctx, call) {
-    const { deps, context } = ctx;
     const { name, args } = call;
     const blocked = await screenBlocked(ctx);
     if (blocked) return { error: blocked };
@@ -530,15 +536,11 @@ export const computerTools: ToolHandlers = {
       // Counted just before the press; a desktop press is never known not to have happened.
       const refused = await countPayment(ctx, call);
       if (refused) return { error: refused };
-      const result = await deps.sandbox.act(
-        computer,
-        {
-          actions,
-          observe: args.observe !== false,
-          settleMs: settleMsArg(args.settle_ms),
-        },
-        context,
-      );
+      const result = await actCovered(ctx, computer, {
+        actions,
+        observe: args.observe !== false,
+        settleMs: settleMsArg(args.settle_ms),
+      });
       return result.observation
         ? formatObservation(
             ctx,
@@ -546,7 +548,11 @@ export const computerTools: ToolHandlers = {
             `completed ${result.completed} computer action${result.completed === 1 ? "" : "s"}`,
             visualActionKey,
           )
-        : { ok: true, completed: result.completed };
+        : {
+            ok: true,
+            completed: result.completed,
+            ...(result.withheld ? { note: result.withheld } : {}),
+          };
     }, call.finish);
   },
   async shell(ctx, call) {
@@ -735,7 +741,7 @@ export const computerTools: ToolHandlers = {
     }
   },
   async open_path(ctx, call) {
-    const { deps, bot, context } = ctx;
+    const { bot } = ctx;
     const { name, args } = call;
     const blocked = await screenBlocked(ctx);
     if (blocked) return call.finish({ error: blocked });
@@ -743,26 +749,22 @@ export const computerTools: ToolHandlers = {
     ctx.computer.checkpoint.markDirty();
     return computerScreenToolResult(async () => {
       try {
-        const result = await deps.sandbox.act(
-          await ctx.computer.get("tool", name),
-          {
-            actions: [
-              {
-                kind: "open",
-                path: /^https?:\/\//i.test(requestedPath)
-                  ? requestedPath
-                  : resolveBotWorkspacePath(ctx.computer.mode, bot.id, requestedPath),
-              },
-            ],
-            observe: true,
-            settleMs: 600,
-          },
-          context,
-        );
+        const result = await actCovered(ctx, await ctx.computer.get("tool", name), {
+          actions: [
+            {
+              kind: "open",
+              path: /^https?:\/\//i.test(requestedPath)
+                ? requestedPath
+                : resolveBotWorkspacePath(ctx.computer.mode, bot.id, requestedPath),
+            },
+          ],
+          observe: true,
+          settleMs: 600,
+        });
         await recordComputerAction(ctx, call, "open_path", requestedPath);
         return result.observation
           ? formatObservation(ctx, result.observation, `opened ${requestedPath}`)
-          : { ok: true };
+          : { ok: true, ...(result.withheld ? { note: result.withheld } : {}) };
       } catch (error) {
         await recordComputerAction(ctx, call, "open_path", requestedPath, {
           error: error instanceof Error ? error.message : "could not open path",
@@ -772,7 +774,6 @@ export const computerTools: ToolHandlers = {
     }, call.finish);
   },
   async launch_app(ctx, call) {
-    const { deps, context } = ctx;
     const { name, args } = call;
     const blocked = await screenBlocked(ctx);
     if (blocked) return call.finish({ error: blocked });
@@ -780,25 +781,21 @@ export const computerTools: ToolHandlers = {
     ctx.computer.checkpoint.markDirty();
     return computerScreenToolResult(async () => {
       try {
-        const result = await deps.sandbox.act(
-          await ctx.computer.get("tool", name),
-          {
-            actions: [
-              {
-                kind: "focus",
-                application,
-                uri: args.uri ? String(args.uri) : undefined,
-              },
-            ],
-            observe: true,
-            settleMs: 600,
-          },
-          context,
-        );
+        const result = await actCovered(ctx, await ctx.computer.get("tool", name), {
+          actions: [
+            {
+              kind: "focus",
+              application,
+              uri: args.uri ? String(args.uri) : undefined,
+            },
+          ],
+          observe: true,
+          settleMs: 600,
+        });
         await recordComputerAction(ctx, call, "launch_app", application);
         return result.observation
           ? formatObservation(ctx, result.observation, `launched ${application}`)
-          : { ok: true };
+          : { ok: true, ...(result.withheld ? { note: result.withheld } : {}) };
       } catch (error) {
         await recordComputerAction(ctx, call, "launch_app", application, {
           error: error instanceof Error ? error.message : "could not launch app",

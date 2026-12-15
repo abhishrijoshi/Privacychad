@@ -19,6 +19,7 @@ privacy layer on top. See [Credits](#credits).
 |---|---|
 | **Hidden from the provider** | Personal details and secrets in your messages: emails, phone numbers, ID numbers, card numbers, API keys, passwords and the like, plus most people's names and neighbourhoods you type. Each is swapped for a realistic fake before the request leaves. |
 | **Hidden from the provider** | Client fingerprints: SDK headers that reveal your OS, CPU and runtime versions, forwarding headers, the user agent, and the OpenRouter account id. |
+| **Hidden from the provider** | The same details on web pages in a bot's screenshots: they are covered before the picture is taken, or the picture is not sent. Details inside images, and files you attach, are not covered. |
 | **Kept local and encrypted** | Chats, memory, task prompts and stored credentials, encrypted at rest per Space (AES-256-GCM). |
 | **No telemetry** | Analytics, Sentry, Axiom and OpenTelemetry are all off, and the server warns at startup if any is switched on. |
 | **Not hidden** | The rest of your prompt text. The model has to read it to answer. Detection is not perfect, so an unusual name or place can slip through. |

@@ -8,6 +8,7 @@ import {
 } from "@rakazo/contracts";
 import { blocksToAgentHistoryText, textWithoutQuoteComments } from "@rakazo/core";
 import { MODEL_IMAGE_MAX_RAW_BYTES, prepareImageForModel } from "../../media/tool-result-image.js";
+import { privacyMode } from "../../privacy/privacy-config.js";
 import { listCurrentTurnFiles } from "../../storage/thread-artifacts.js";
 import { currentTurnFilesInstruction } from "../../storage/thread-artifacts.prompt.js";
 import { loadReplyContext } from "../assembly/reply-context.js";
@@ -445,6 +446,8 @@ export async function withLatestStepScreenshot(
   maxBytes = RECENT_TURN_IMAGE_BYTES,
 ): Promise<AgentRunRequest["history"]> {
   if (!deps.artifacts) return history;
+  // One kept before its run knew a detail was private still shows it, and cannot be covered now.
+  if (privacyMode() !== "off") return history;
   for (let index = history.length - 1; index >= 0; index -= 1) {
     const entry = history[index];
     if (entry?.role !== "assistant" || entry.speaker || !entry.segments) continue;

@@ -40,24 +40,28 @@ export function installAgentBrowserCommand(): string {
 }
 
 /**
- * Writes the page-browser wrapper and its secrets helper where the computer image keeps them,
+ * Writes the page-browser wrapper and its helpers where the computer image keeps them,
  * from this release's copy, unless they already match it. Small enough to run on every boot,
  * so a hosted computer always runs the helper its API was released with.
  */
 export function installPageBrowserFilesCommand(): string {
   const wrapper = computerFile("rakazo-page-browser");
   const secrets = computerFile("page_secrets.py");
-  const version = createHash("sha256").update(wrapper).update("\0").update(secrets).digest("hex");
-  // One archive, so both files change together.
-  const archive = gzipSync(
-    JSON.stringify({ "rakazo-page-browser": wrapper, "page_secrets.py": secrets }),
-    { level: 9 },
-  ).toString("base64");
+  const cover = computerFile("page_cover.py");
+  // One archive, so the files change together.
+  const files = JSON.stringify({
+    "rakazo-page-browser": wrapper,
+    "page_secrets.py": secrets,
+    "page_cover.py": cover,
+  });
+  const version = createHash("sha256").update(files).digest("hex");
+  const archive = gzipSync(files, { level: 9 }).toString("base64");
   const unpack = [
     "import gzip, json, os, sys",
     "files = json.loads(gzip.decompress(sys.stdin.buffer.read()))",
     "os.makedirs('/usr/local/lib/rakazo', exist_ok=True)",
     "for name, mode, target in (('page_secrets.py', 0o644, '/usr/local/lib/rakazo/page_secrets.py'),",
+    "                           ('page_cover.py', 0o644, '/usr/local/lib/rakazo/page_cover.py'),",
     "                           ('rakazo-page-browser', 0o755, '/usr/local/bin/rakazo-page-browser')):",
     "    with open(target + '.new', 'w', encoding='utf-8') as file:",
     "        file.write(files[name])",

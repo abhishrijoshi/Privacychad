@@ -263,6 +263,62 @@ describe("fakes", () => {
   });
 });
 
+describe("patterns that cover a screenshot", () => {
+  const { map } = mapFor(
+    "ask Priya Sharma, 9876543210, Aadhaar 4991 1866 5246, DOB 25/03/1994, mail alice@acme.com",
+  );
+  const covers = (text: string) =>
+    map
+      .coverPatterns()
+      .some(({ source, cased }) => new RegExp(source, cased ? "u" : "iu").test(text));
+
+  it.each([
+    "Priya",
+    "SHARMA",
+    "priya sharma",
+    "+91 98765 43210",
+    "4991-1866-5246",
+    "1994-03-25",
+    "Alice@Acme.com",
+  ])("find %s", (text) => expect(covers(text)).toBe(true));
+
+  it.each(["the sharp price", "Rs 12,564 on 18 Dec", "Arlo Fenwick"])("leave %s", (text) =>
+    expect(covers(text)).toBe(false),
+  );
+});
+
+describe("a hidden full name", () => {
+  it("stays hidden in split fields, with the matching part of its fake", () => {
+    const { map } = mapFor("ask Priya Sharma");
+    const page = 'textbox "First name": Priya; textbox "Last name": Sharma; SHARMA/PRIYA';
+    const sent = map.pseudonymize(page);
+    expect(sent).toBe('textbox "First name": Arlo; textbox "Last name": Fenwick; FENWICK/ARLO');
+    expect(map.restore(sent, "tool")).toBe(page);
+  });
+
+  it("gives its parts one fake, whichever was seen first", () => {
+    const map = new PseudonymMap("redact");
+    map.learn([{ kind: "name", value: "Sharma" }]);
+    const alone = map.pseudonymize("Sharma");
+    map.learn([{ kind: "name", value: "Priya Sharma" }]);
+    const [, last] = map.pseudonymize("Priya Sharma").split(" ");
+    expect(map.pseudonymize("Sharma")).toBe(last);
+    expect(map.restore(alone, "tool")).toBe("Sharma");
+    const together = new PseudonymMap("redact");
+    together.learn([
+      { kind: "name", value: "Sharma" },
+      { kind: "name", value: "Priya Sharma" },
+    ]);
+    expect(together.pseudonymize("Sharma, Priya Sharma")).toBe("Fenwick, Arlo Fenwick");
+  });
+
+  it("leaves lowercase words and short parts readable", () => {
+    const map = new PseudonymMap("redact", ["Rose Li"]);
+    map.pseudonymize("Rose Li");
+    expect(map.pseudonymize("prices rose; Li-ion battery")).toBe("prices rose; Li-ion battery");
+  });
+});
+
 describe("birth dates", () => {
   it("come back in the common formats when day and month are clear", () => {
     const { map, sent } = mapFor("DOB 25/03/1994");

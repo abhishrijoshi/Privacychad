@@ -260,7 +260,15 @@ export type PageBrowserCommand =
       enter?: boolean;
       points?: BrowserPurchaseCheckRequest["points"];
       unplaced?: boolean;
-    };
+    }
+  /** Hide private details in view before a screenshot; `uncover` checks none showed and undoes it. */
+  | { command: "cover" | "uncover"; patterns: ScreenCoverPattern[] };
+
+/** A JavaScript regular expression for one private detail, matched in any case unless `cased`. */
+export interface ScreenCoverPattern {
+  source: string;
+  cased?: boolean;
+}
 
 export type PageBrowserResult = Partial<BrowserSnapshotResult & BrowserActResult> & {
   ok: boolean;
@@ -269,4 +277,8 @@ export type PageBrowserResult = Partial<BrowserSnapshotResult & BrowserActResult
   /** A purchase check: the page's host, and what the purchase is as the page shows it. */
   site?: string;
   purchase?: unknown;
+  /** After `uncover`: a private detail was in view uncovered. */
+  missed?: boolean;
+  /** Why a page could not be covered, as a fixed word. */
+  reason?: string;
 };

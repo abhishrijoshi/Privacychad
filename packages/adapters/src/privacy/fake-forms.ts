@@ -232,24 +232,57 @@ export function formsOf(swap: Swap): Form[] {
   return [textForm(fake, real), ...nameParts(swap).map((part) => textForm(part.fake, part.real))];
 }
 
+/** The single words of a full name long enough to hide on their own. */
+export const nameWords = (real: string) => {
+  const words = real.trim().split(/\s+/);
+  return words.length < 2 ? [] : words.filter((word) => (word.match(/\p{L}/gu)?.length ?? 0) >= 3);
+};
+
 /** The ways a real value already hidden may recur without the label that first gave it away. */
-export function recurringForm({ kind, real }: Swap): Form | null {
-  const form = (source: string, key: string): Form => ({
+export function recurringForms({ kind, real }: Pick<Swap, "kind" | "real">): Form[] {
+  const form = (source: string, key: string, cased = false): Form => ({
     source,
     key,
     write: (match) => match,
     length: 0,
+    cased,
   });
+  if (kind === "name")
+    // A form splits a name into fields. Only capitalised words: "rose" is usually not a person.
+    return nameWords(real).map((word) => {
+      const spellings = [word, titled(word.toLowerCase()), word.toUpperCase()]
+        .filter((each) => /^\p{Lu}/u.test(each) || !/\p{Ll}|\p{Lu}/u.test(each))
+        .map(escapeRegExp);
+      return form(whole(`(?:${[...new Set(spellings)].join("|")})`), compactOf(word), true);
+    });
   if (kind === "dob") {
     const dates = datesLike(real).filter((text) => text.length >= 8);
-    if (!dates.length) return null;
+    if (!dates.length) return [];
     const texts = dates.sort((a, b) => b.length - a.length).map(escapeRegExp);
-    return form(`${START}(?:${texts.join("|")})(?!\\p{N})`, "");
+    return [form(`${START}(?:${texts.join("|")})(?!\\p{N})`, "")];
   }
-  if (!isShaped(kind)) return null;
+  if (!isShaped(kind)) return [];
   const chars = valueKey(kind, real);
-  if (chars.length < 8) return null;
-  return form(whole(kind === "phone" ? phoneSource(chars) : spaced(kind, chars)), chars);
+  if (chars.length < 8) return [];
+  return [form(whole(kind === "phone" ? phoneSource(chars) : spaced(kind, chars)), chars)];
+}
+
+/** The ways a real value may show on a page, for covering it in a screenshot. */
+export function coverForms(
+  value: Pick<Swap, "kind" | "real">,
+): Array<{ source: string; cased?: boolean }> {
+  const { kind, real } = value;
+  if (kind === "secret")
+    // A private key fills several lines, each drawn on its own.
+    return real
+      .split(/\r?\n/)
+      .filter((line) => line.trim().length >= 4 && !line.startsWith("-----"))
+      .map((line) => ({ source: escapeRegExp(line.trim()), cased: true }));
+  const recurring = recurringForms(value).map(({ source, cased }) => ({ source, cased }));
+  const written = isShaped(kind)
+    ? whole(spaced(kind, valueKey(kind, real)))
+    : whole(escapeRegExp(real.trim()).replace(/\s+/g, "\\s+"));
+  return [...recurring, { source: written }];
 }
 
 /** Whether `text` still holds a recognisable piece of the fake. */

@@ -232,7 +232,12 @@ it("scales an oversized step screenshot before replaying it in history", async (
     },
   ];
 
+  // A kept screenshot may predate the run learning what to cover, so the guard holds it back.
+  vi.stubEnv("PRIVACY_GUARD", "redact");
+  expect(await withLatestStepScreenshot(deps, history as never, imageContext)).toBe(history);
+  vi.stubEnv("PRIVACY_GUARD", "off");
   const hydrated = await withLatestStepScreenshot(deps, history as never, imageContext);
+  vi.unstubAllEnvs();
   expect(hydrated[0]?.images).toHaveLength(1);
   expect(hydrated[0]?.images?.[0]?.mimeType).toBe("image/jpeg");
   expect(Buffer.from(hydrated[0]!.images![0]!.data).toString("base64").length).toBeLessThanOrEqual(

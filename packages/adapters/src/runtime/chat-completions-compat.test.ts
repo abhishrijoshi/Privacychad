@@ -2,6 +2,7 @@ import type { Api, Context, Model, SimpleStreamOptions } from "@earendil-works/p
 import { validateToolArguments } from "@earendil-works/pi-ai";
 import { builtinModels } from "@earendil-works/pi-ai/providers/all";
 import { describe, expect, it, vi } from "vitest";
+import { PRIVACY_NOTE } from "../privacy/privacy-note.prompt.js";
 import { builtinAgentTools } from "../tools/builtin.tool-definition.js";
 import {
   normalizeChatCompletionsPayload,
@@ -224,7 +225,7 @@ it("normalizes the wire request after every other payload hook", async () => {
   expect(result.stopReason).toBe("stop");
   expect(earlierHook).toHaveBeenCalledOnce();
   expect(body?.messages).toEqual([
-    { role: "system", content: "Fixture instructions." },
+    { role: "system", content: `Fixture instructions.\n\n${PRIVACY_NOTE}` },
     { role: "user", content: "Earlier fixture.\n\nFixture request." },
   ]);
   expect(JSON.stringify(body?.tools)).not.toContain("uniqueItems");

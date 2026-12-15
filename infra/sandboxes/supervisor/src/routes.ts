@@ -553,6 +553,13 @@ app.post("/computers/:id/browser", async (c) => {
         downloads: downloadFolder,
       }),
       z.object({
+        command: z.enum(["cover", "uncover"]),
+        patterns: z
+          .array(z.object({ source: z.string().min(1).max(20_000), cased: z.boolean().optional() }))
+          .min(1)
+          .max(1000),
+      }),
+      z.object({
         command: z.literal("purchase_check"),
         // Only clicks are looked at; `desktop` asks about a click or key on the screen instead.
         actions: z
@@ -640,8 +647,11 @@ app.post("/computers/:id/browser", async (c) => {
     );
   }
   const body = parsed.data;
-  const carriesSavedLogin =
-    body.command === "act" && body.actions.some((step) => "origin" in step && step.origin);
+  // Saved logins and cards, or the private details a screenshot must not show.
+  const carriesPrivateValues =
+    body.command === "cover" ||
+    body.command === "uncover" ||
+    (body.command === "act" && body.actions.some((step) => "origin" in step && step.origin));
   const screen = (reuseRecent: boolean) =>
     managedScreen(
       c.req.param("id"),
@@ -662,7 +672,7 @@ app.post("/computers/:id/browser", async (c) => {
       [
         "/usr/local/bin/rakazo-page-browser",
         body.command,
-        ...(carriesSavedLogin ? [] : [JSON.stringify(body)]),
+        ...(carriesPrivateValues ? [] : [JSON.stringify(body)]),
       ],
       {
         env: [

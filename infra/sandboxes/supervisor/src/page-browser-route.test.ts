@@ -91,6 +91,28 @@ it("resolves the owned display and refuses an older fence before running the hel
   expect(mock.exec).not.toHaveBeenCalled();
 });
 
+it.each(["cover", "uncover"])(
+  "passes the private details to %s over stdin only",
+  async (command) => {
+    mock.exec.mockClear();
+    const response = await supervisorApp.request(`/computers/computer-${command}/browser`, {
+      method: "POST",
+      headers: {
+        authorization: `Bearer ${resolveSupervisorToken(process.env)}`,
+        "content-type": "application/json",
+        "x-rakazo-bot-id": "home",
+        "x-rakazo-space-id": "space",
+        "x-rakazo-screen-id": "first",
+        "x-rakazo-screen-lease-id": "run:1",
+      },
+      body: JSON.stringify({ command, patterns: [{ source: "fake-private-detail", cased: true }] }),
+    });
+    expect(await response.json()).toMatchObject({ ok: true });
+    expect(JSON.stringify(mock.exec.mock.calls)).not.toContain("fake-private-detail");
+    expect(mock.stdin.join("")).toContain("fake-private-detail");
+  },
+);
+
 it("rejects another computer identity before any command executes", async () => {
   expect(
     await (await snapshot("computer-identity", "first", "run:1", "foreign-home")).json(),

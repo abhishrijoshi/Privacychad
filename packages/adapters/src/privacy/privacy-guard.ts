@@ -7,6 +7,7 @@ import type { EntityDetector } from "./pii-model.js";
 import { privacyDetector } from "./pii-model.js";
 import { privacyMode, pseudonymMapFor } from "./privacy-config.js";
 import { authoredTexts, pseudonymizeContext } from "./privacy-context.js";
+import { PRIVACY_NOTE } from "./privacy-note.prompt.js";
 import type { PrivacyMode, PseudonymMap } from "./pseudonymize.js";
 import { restoreStream } from "./restore-stream.js";
 import { describeSwaps, showSwaps, swapList } from "./swap-display.js";
@@ -87,7 +88,11 @@ export function privacyGuard(
      */
     async context(context: Context) {
       if (detector) map.learn(await detector.find(authoredTexts(context)));
-      return pseudonymizeContext(context, map, counts, used);
+      const sent = pseudonymizeContext(context, map, counts, used);
+      // Calls without tools fill in no pages, so they need no explanation.
+      return sent.systemPrompt && sent.tools?.length
+        ? { ...sent, systemPrompt: `${sent.systemPrompt}\n\n${PRIVACY_NOTE}` }
+        : sent;
     },
     options<T extends ModelsSimpleStreamOptions | undefined>(model: Model<Api>, options: T): T {
       let strippedFromHeaders = 0;
