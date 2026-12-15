@@ -9,17 +9,20 @@ privacychad is a fork of **[Rakazo](https://github.com/elie222/rakazo)** by
 memory, routines, sandboxed computers and the web, desktop and mobile apps. privacychad adds a
 privacy layer on top. See [Credits](#credits).
 
-> **Status:** early. Phase 1 is built and tested. Nothing here has been security-audited yet.
+> **Status:** early. The privacy guard, the local detection models, the prompt-injection guard and
+> the model router are built and covered by automated tests. Nothing here has been
+> security-audited yet.
 
 ## The privacy promise, honestly
 
 | | |
 |---|---|
-| **Hidden from the provider** | Personal details and secrets in your messages: emails, phone numbers, ID numbers, card numbers, API keys, passwords and the like. Each is swapped for a realistic fake before the request leaves. |
+| **Hidden from the provider** | Personal details and secrets in your messages: emails, phone numbers, ID numbers, card numbers, API keys, passwords and the like, plus most people's names and neighbourhoods you type. Each is swapped for a realistic fake before the request leaves. |
 | **Hidden from the provider** | Client fingerprints: SDK headers that reveal your OS, CPU and runtime versions, forwarding headers, the user agent, and the OpenRouter account id. |
 | **Kept local and encrypted** | Chats, memory, task prompts and stored credentials, encrypted at rest per Space (AES-256-GCM). |
 | **No telemetry** | Analytics, Sentry, Axiom and OpenTelemetry are all off, and the server warns at startup if any is switched on. |
-| **Not hidden** | The rest of your prompt text. The model has to read it to answer. |
+| **Not hidden** | The rest of your prompt text. The model has to read it to answer. Detection is not perfect, so an unusual name or place can slip through. |
+| **Not hidden** | Anything a bot sends to a website or app for you. Tools get your real values so the work gets done; the guard hides them from the AI provider only. |
 | **Not hidden** | The account behind your API key. The provider knows who pays. |
 | **Not hidden yet** | Your IP address. A self-hosted relay is planned (Phase 6). Until then, set `HTTPS_PROXY` to a relay of your own. |
 
@@ -47,6 +50,9 @@ your message ─► detect personal details and secrets
   numbers. It also checks key formats (Anthropic, OpenAI, OpenRouter, GitHub, AWS, Google, Slack,
   Stripe, Hugging Face, JWTs, PEM private keys) and entropy on values labelled as secrets.
   Secrets the run already knows are matched exactly, whatever their format.
+- **Local models** (`PRIVACY_MODEL=on`) find the names, neighbourhoods and streets that rules miss
+  in what you write, including text typed all in lowercase. They run on your server's CPU, so
+  nothing is sent out to be checked. Countries, big cities and famous landmarks stay readable.
 - **Fakes** come from reserved ranges, so a fake can never belong to a real person: `example.com`
   emails, `555-01xx` phone numbers, documentation IP ranges, test card numbers. Within one run, a
   value always gets the same fake, so the conversation stays coherent and prompt caching keeps
@@ -91,18 +97,35 @@ So Phase 1 became the missing piece, the privacy guard:
   checks that no real email, phone, PAN or token leaves and that the reply comes back with the
   real values.
 
+## Added since Phase 1
+
+- **Local name and place detection** (`PRIVACY_MODEL=on`): two small models on your server, as
+  described above. If they are missing or fail, the rules still run.
+- **Prompt-injection guard** (`PRIVACY_INJECTION_GUARD=on`): pages, mail and messages a bot reads
+  are checked for text that tries to give the bot instructions, by a pattern filter and a small
+  local model. When some is found:
+  - the bot is warned not to follow it;
+  - until the task ends, sending, paying, deleting, posting and anything on your own computer ask
+    you first, even in "Never ask" mode;
+  - an audit event records the tool and site, never the content.
+
+  It misses attacks worded like ordinary text, so keep the approval rules on as the main defence.
+- **Model for tool steps** (optional, in Settings → Models): a cheaper model takes the steps in
+  the middle of a task, while your main model takes the first step and writes every reply. Leave
+  it empty to use your main model throughout.
+
 ## Roadmap
 
 | Phase | Plan | Status |
 |---|---|---|
 | 1 | Privacy guard: detection, swapping, header stripping, egress audit, threat model | **Done** |
 | 2 | Encrypted memory and RAG over it | Mostly provided by Rakazo; review and harden |
-| 3 | Sandboxed tools; permissions to send a real value to a chosen destination on purpose (for example "this address may go to this job site for this session") | Planned |
-| 4 | Model router (a cheap model for tools, a strong model for reasoning) | Planned |
-| 5 | On-device detection model for the fuzzy cases rules miss | Planned |
+| 3 | Sandboxed tools | Provided by Rakazo |
+| 4 | Model router (a cheap model for tools, a strong model for reasoning) | **Done** |
+| 5 | Local detection models for the fuzzy cases rules miss | **Done** |
 | 6 | Self-hosted relay to hide your IP; DNS-over-HTTPS | Planned |
 | 7 | Kill switch that wipes the encrypted store and revokes keys | Planned |
-| 8 | Local reviewer that checks tool calls before they run (prompt-injection defence) | Planned |
+| 8 | Prompt-injection defence | **Guard done**; a local reviewer that checks each tool call is planned |
 
 Also planned: put the guard on the paths it does not cover yet (voice, media, external memory,
 decision models), and add anomaly alerts on outbound traffic.
@@ -118,6 +141,14 @@ cp .env.example .env
 # (BETTER_AUTH_SECRET, ENCRYPTION_KEY, ...). Generate each with: openssl rand -hex 32
 # Leave DATABASE_URL empty so `pnpm dev` starts its own Postgres in Docker.
 pnpm dev
+```
+
+The local models are included in the production Docker image. For local development, download them
+once (about 460 MB), then set `PRIVACY_MODEL_PATH` in `.env` to the full path of the folder it
+prints (a relative path will not be found):
+
+```bash
+node scripts/privacy-model.mjs
 ```
 
 Open http://127.0.0.1:5173, connect a model under Settings → Models, and create a bot.
