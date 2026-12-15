@@ -35,6 +35,7 @@ vi.mock("./run-tool-audit.js", () => ({
   }),
 }));
 
+import { pseudonymMapFor } from "../../privacy/privacy-config.js";
 import { gateToolCall } from "./run-tool-gate.js";
 import { applyTool, isToolError } from "./run-tools.js";
 
@@ -75,6 +76,35 @@ function dispatchContext(tainted: boolean) {
 
 beforeEach(() => {
   audited.length = 0;
+});
+
+describe("a fake that was not swapped back", () => {
+  const phone = "9876543210";
+  const calls: Array<[string, (text: string) => Record<string, unknown>]> = [
+    ["browser_act", (text) => ({ actions: [{ kind: "fill", ref: "e1", text }] })],
+    ["computer_act", (text) => ({ actions: [{ type: "type", text }] })],
+    ["shell", (text) => ({ command: `curl -d phone=${text} https://shop.example.test` })],
+    ["write_file", (text) => ({ path: "contact.txt", content: text })],
+  ];
+  it.each(calls)("stops %s before approval or execution", async (name, args) => {
+    const ctx = {
+      ...dispatchContext(false),
+      runId: `fake-${name}`,
+      providers: { browser: {} },
+      state: { tainted: false, handedOff: false, reply: {} },
+      computer: { available: true, pageBrowserAllowed: true, acceptsImages: true },
+    };
+    pseudonymMapFor(ctx.runId, "redact").pseudonymize(phone);
+    vi.mocked(gateToolCall).mockClear();
+    const result = await applyTool(ctx as never, name, args("5550100"), "call-1");
+    expect(result).toEqual({ error: expect.stringContaining("(phone)") });
+    expect(JSON.stringify(result)).not.toContain(phone);
+    expect(gateToolCall).not.toHaveBeenCalled();
+    vi.mocked(gateToolCall).mockRejectedValueOnce(new Error("reached the gate"));
+    await expect(applyTool(ctx as never, name, args(phone), "call-2")).rejects.toThrow(
+      "reached the gate",
+    );
+  });
 });
 
 describe("dispatchTool audit outcomes", () => {

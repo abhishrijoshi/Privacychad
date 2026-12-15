@@ -37,9 +37,13 @@ Every bot model call passes through one function, `observedPiStream`
      - Every secret value the run already knows, matched exactly: model keys, bot secrets and
        vault items.
 2. **Swaps each one for a realistic fake** that stays the same for the whole run.
-   - The fakes come from reserved ranges where they exist, so a fake can never be a real
+   - The fakes come from reserved or invalid ranges where they exist, so a fake is not a real
      person's: `example.com` emails, `555-01xx` phone numbers, documentation IP and MAC ranges,
      and IDs from invalid ranges.
+   - A fake keeps the real value's shape: its length, spacing and, for phone numbers, the country
+     code if you wrote one. The provider can see that shape.
+   - A value gets the same fake however it is written, and stays hidden when it recurs without the
+     label that first gave it away.
    - Secrets become keys of the same shape, such as `sk-ant-…FAKE…`.
 3. **Strips fingerprint headers** from the request: the SDK's `x-stainless-*` headers (OS,
    architecture, runtime and SDK versions), `x-forwarded-*`, `via`, and the user agent. The
@@ -53,6 +57,14 @@ When the reply streams back, the guard swaps the real values back in:
 - **What you read** gets your real details back. Secrets stay as fakes in chat text.
 - **Tool calls** get the real values, secrets included, because tools run locally and need them.
   In `strict` mode, secrets are sent as `[REDACTED_SECRET_n]` and never restored.
+- **Any usual layout** is recognised, because models and forms rewrite values: other spacing,
+  dashes, brackets or capitals, a country code added or dropped, common date formats, a first or
+  last name alone, a link-encoded email, a base64 login. The real value takes the same layout.
+- **A fake that comes back altered or in pieces stops the tool call**
+  (`packages/adapters/src/privacy/leftover-fakes.ts`). The bot is told to use the whole value or
+  to ask you, and the log names only the kind of detail. Very short pieces, such as two or three
+  digits typed one box at a time, can't be recognised and may still get through. A birth date
+  whose day and month could be swapped (`12/03/1994`) is only rewritten in the same order.
 
 The swap table lives only in the process's memory. It is never written to disk, logs or the
 database, and it expires six hours after the run last used it.

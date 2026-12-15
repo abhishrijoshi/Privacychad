@@ -53,9 +53,11 @@ your message ─► detect personal details and secrets
 - **Local models** (`PRIVACY_MODEL=on`) find the names, neighbourhoods and streets that rules miss
   in what you write, including text typed all in lowercase. They run on your server's CPU, so
   nothing is sent out to be checked. Countries, big cities and famous landmarks stay readable.
-- **Fakes** come from reserved ranges, so a fake can never belong to a real person: `example.com`
-  emails, `555-01xx` phone numbers, documentation IP ranges, test card numbers. Within one run, a
-  value always gets the same fake, so the conversation stays coherent and prompt caching keeps
+- **Fakes** come from reserved or invalid ranges where they exist: `example.com` emails,
+  `555-01xx` phone numbers, documentation IP ranges, test card numbers. They keep the real value's
+  shape, and the real value comes back even when the AI retypes the fake with other spacing,
+  capitals or date format. A tool call that still holds part of a fake is stopped. Within one run,
+  a value always gets the same fake, so the conversation stays coherent and prompt caching keeps
   working.
 - **The swap table** lives only in memory. It is never written to disk or logs, and it expires
   with the run.

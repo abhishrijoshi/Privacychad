@@ -136,7 +136,7 @@ const phoneDigits = (value: string) => {
   return count >= 10 && count <= 15;
 };
 
-const LABEL = String.raw`(?:\s*(?:no\.?|num(?:ber)?|#))?\s*[:\-]?\s*`;
+const LABEL = String.raw`(?:\s*(?:no\.?|num(?:ber)?|#))?\s*[:\-]?\s*(?:is\s+)?`;
 
 /** Earlier rules win where matches overlap, so specific shapes come before general ones. */
 const RULES: Rule[] = [
@@ -179,7 +179,7 @@ const RULES: Rule[] = [
   {
     kind: "secret",
     pattern:
-      /\b(?:secret|api[_-]?key|apikey|access[_-]?key|access[_-]?token|auth[_-]?token|token|client[_-]?secret|private[_-]?key|credential)s?\b["']?\s*(?:is|[:=])\s*["']?([^\s"',;]{12,})/gi,
+      /\b(?:secret|api[\s_-]?key|access[\s_-]?key|access[\s_-]?token|auth[\s_-]?token|token|client[\s_-]?secret|private[\s_-]?key|credential)s?\b["']?\s*(?:is|[:=])\s*["']?([^\s"',;]{12,})/gi,
     group: 1,
     valid: looksRandom,
   },
@@ -209,7 +209,15 @@ const RULES: Rule[] = [
     kind: "email",
     pattern: /\b[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}\b/g,
   },
-  { kind: "pan", pattern: /\b[A-Z]{3}[PCHFATBLJG][A-Z]\d{4}[A-Z]\b/g },
+  { kind: "pan", pattern: /\b[A-Z]{3}[PCHFATBLJG][A-Z][\s-]?\d{4}[\s-]?[A-Z]\b/g },
+  {
+    kind: "pan",
+    pattern: new RegExp(
+      String.raw`\bpan(?:\s+card)?${LABEL}([A-Z]{5}[\s-]?\d{4}[\s-]?[A-Z])\b`,
+      "gi",
+    ),
+    group: 1,
+  },
   { kind: "ssn", pattern: /\b(?!000|666|9\d\d)\d{3}-(?!00)\d{2}-(?!0000)\d{4}\b/g },
   {
     kind: "passport",
@@ -230,7 +238,7 @@ const RULES: Rule[] = [
   {
     kind: "dob",
     pattern:
-      /\b(?:DOB|D\.O\.B\.?|date\s+of\s+birth|birth\s*date|born(?:\s+on)?)\s*[:-]?\s*(\d{1,2}[/.-]\d{1,2}[/.-]\d{2,4}|\d{4}-\d{2}-\d{2}|\d{1,2}\s+[A-Za-z]{3,9},?\s+\d{4}|[A-Za-z]{3,9}\s+\d{1,2},?\s+\d{4})/gi,
+      /\b(?:DOB|D\.O\.B\.?|date\s+of\s+birth|birth\s*da(?:te|y)|born(?:\s+on)?)\s*[:-]?\s*(?:is\s+)?(\d{1,2}[/.-]\d{1,2}[/.-]\d{2,4}|\d{4}-\d{2}-\d{2}|\d{1,2}\s+[A-Za-z]{3,9},?\s+\d{4}|[A-Za-z]{3,9}\s+\d{1,2},?\s+\d{4})/gi,
     group: 1,
   },
   { kind: "mac", pattern: /\b(?:[0-9A-Fa-f]{2}[:-]){5}[0-9A-Fa-f]{2}\b/g },
@@ -250,6 +258,7 @@ const RULES: Rule[] = [
     pattern: /(?<![\w+])\+\d{1,3}[\s.-]?(?:\(?\d{1,5}\)?[\s.-]?){1,4}\d{2,5}(?!\d)/g,
     valid: phoneDigits,
   },
+  { kind: "phone", pattern: /(?<![\d+])91[6-9]\d{9}(?!\d)/g },
   { kind: "phone", pattern: /(?<![\d+])0?[6-9]\d{4}[\s-]?\d{5}(?!\d)/g },
   { kind: "phone", pattern: /(?<!\d)\(?\d{3}\)?[\s.-]\d{3}[\s.-]\d{4}(?!\d)/g },
   {

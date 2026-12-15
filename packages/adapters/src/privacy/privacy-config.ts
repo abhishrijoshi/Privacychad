@@ -45,6 +45,11 @@ export function pseudonymMapFor(
   return map;
 }
 
+/** The run's swap table if this process holds one, without starting one. */
+export function existingPseudonymMap(runId: string): PseudonymMap | undefined {
+  return runMaps.get(runId)?.map;
+}
+
 const warnedPaths = new Set<string>();
 
 /**

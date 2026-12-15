@@ -16,6 +16,8 @@ import { IMAGE_RETURNING_COMPUTER_TOOLS } from "../../models/model-vision.js";
 import { MODEL_CANNOT_SEE_MESSAGE } from "../../models/model-vision.prompt.js";
 import { personalCalendarTools } from "../../personal-calendar/personal-calendar.tool-definition.js";
 import { calendarTool } from "../../personal-calendar/run-calendar-tool.js";
+import { leftoverFakeKinds } from "../../privacy/leftover-fakes.js";
+import { leftoverFakeRefusal } from "../../privacy/leftover-fakes.prompt.js";
 import {
   replayRoutineItemResult,
   runRoutineItemsTool,
@@ -326,6 +328,13 @@ async function dispatchTool(
       request.name,
     );
   }
+  // A fake the swap back could not recognise must never reach a site, a command or a file.
+  const leftover = leftoverFakeKinds(ctx.runId, request.args);
+  if (leftover.length)
+    return refuse(
+      refusal(`private_value_altered_${leftover[0]}`, leftoverFakeRefusal(leftover)),
+      request.name,
+    );
   const refused = await prepareToolRequest(ctx, request);
   if (refused) return refuse(refused, request.name);
   noteComputerTaskStep(ctx.state.reply, request.name);

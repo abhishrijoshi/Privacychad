@@ -25,6 +25,16 @@ describe("detectPii", () => {
     ["at 12.971599, 77.594566", "gps", "12.971599, 77.594566"],
     ["ship to 221 Baker Street, London", "address", "221 Baker Street"],
     ["pincode: 560001", "postal_code", "560001"],
+    ["my pan is abcpe1234f", "pan", "abcpe1234f"],
+    ["pan card: ABCPE 1234 F", "pan", "ABCPE 1234 F"],
+    ["ABCPE-1234-F", "pan", "ABCPE-1234-F"],
+    ["my birthday is 25/03/1994", "dob", "25/03/1994"],
+    ["date of birth is 25 March 1994", "dob", "25 March 1994"],
+    ["my passport number is K1234567", "passport", "K1234567"],
+    ["account number is 123456789012", "bank_account", "123456789012"],
+    ["whatsapp 919876543210", "phone", "919876543210"],
+    ["api key: 9fQ2xLr7Tz1mWv8KpB3n", "secret", "9fQ2xLr7Tz1mWv8KpB3n"],
+    ["access token is 9fQ2xLr7Tz1mWv8KpB3n", "secret", "9fQ2xLr7Tz1mWv8KpB3n"],
   ])("finds %s", (text, kind, value) => {
     expect(found(text)).toContainEqual([kind, value]);
   });
@@ -84,6 +94,11 @@ describe("detectPii", () => {
     ["a low-entropy token value", "token: aaaaaaaaaaaaaaaa"],
     ["a version number", "node 24.15.0"],
     ["loopback", "listen on 127.0.0.1"],
+    [
+      "words after a label",
+      "passport is required, the pan is hot, birthday is soon, api key is missing",
+    ],
+    ["a lowercase product code", "model hello1234x"],
     ["a plain sentence", "The meeting is on Tuesday at 10."],
   ])("ignores %s", (_, text) => {
     expect(found(text)).toEqual([]);
