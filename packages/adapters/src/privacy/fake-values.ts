@@ -1,4 +1,4 @@
-import { randomBytes } from "node:crypto";
+import { createHmac, randomBytes } from "node:crypto";
 import { dateKey, fakeDateLike } from "./fake-dates.js";
 import type { PiiKind } from "./pii-detect.js";
 
@@ -54,10 +54,36 @@ export const isShaped = (kind: PiiKind) => SHAPED_KINDS.has(kind);
 const pad = (value: number, width: number) => String(value).padStart(width, "0").slice(-width);
 export const compactOf = (text: string) => text.replace(/[^A-Za-z0-9]/g, "").toUpperCase();
 
-function randomText(length: number): string {
+/**
+ * Characters for a secret's fake: random, or with a chat's key drawn from a keyed hash of the
+ * real value, so the fake stays the same across the chat's runs but reveals nothing of the value.
+ */
+function fakeText(length: number, seed?: { key: Buffer; real: string; n: number }): string {
+  let bytes = Buffer.alloc(0);
+  if (seed)
+    for (let block = 0; bytes.length < length; block += 1)
+      bytes = Buffer.concat([
+        bytes,
+        createHmac("sha256", seed.key).update(`secret:${seed.n}:${block}:${seed.real}`).digest(),
+      ]);
+  else bytes = randomBytes(length);
   let text = "";
-  for (const byte of randomBytes(length)) text += ALPHANUMERIC[byte % ALPHANUMERIC.length];
+  for (const byte of bytes.subarray(0, length)) text += ALPHANUMERIC[byte % ALPHANUMERIC.length];
   return text;
+}
+
+/** How many fakes of a kind exist before they start looking odd: a keyed pick lands in this range. */
+const FIRST_FAKES: Partial<Record<PiiKind, number>> = {
+  name: 12,
+  place: 8,
+  ip: 254,
+  dob: 192,
+};
+
+/** Where a chat's fake for `key` starts, picked by a keyed hash so the order details are met doesn't matter. */
+export function keyedStart(seed: Buffer, kind: PiiKind, key: string): number {
+  const pick = createHmac("sha256", seed).update(`${kind}:${key}`).digest().readUInt32BE(0);
+  return pick % (FIRST_FAKES[kind] ?? 9000);
 }
 
 function luhnCheckDigit(partial: string): number {
@@ -80,12 +106,13 @@ export function secretPrefix(value: string): string {
   return /^(?:AKIA|ASIA|AIza|eyJ)/.exec(value)?.[0] ?? "";
 }
 
-function fakeSecret(real: string, n: number, mode: PrivacyMode): string {
+function fakeSecret(real: string, n: number, mode: PrivacyMode, key?: Buffer): string {
   if (mode === "strict") return `[REDACTED_SECRET_${n}]`;
+  const seed = key ? { key, real, n } : undefined;
   if (real.startsWith("-----BEGIN"))
-    return `-----BEGIN PRIVATE KEY-----\nFAKE${randomText(60)}\n-----END PRIVATE KEY-----`;
+    return `-----BEGIN PRIVATE KEY-----\nFAKE${fakeText(60, seed)}\n-----END PRIVATE KEY-----`;
   const prefix = secretPrefix(real);
-  return `${prefix}FAKE${randomText(Math.max(16, real.length - prefix.length - 4))}`;
+  return `${prefix}FAKE${fakeText(Math.max(16, real.length - prefix.length - 4), seed)}`;
 }
 
 /** A phone number's own digits, apart from its country code or leading 0. */
@@ -182,12 +209,18 @@ const round = (n: number, size: number) => {
 };
 
 /** The `n`th fake of a kind: bare characters for numbers and ids, otherwise text to send. */
-export function makeFake(kind: PiiKind, real: string, n: number, mode: PrivacyMode): string {
+export function makeFake(
+  kind: PiiKind,
+  real: string,
+  n: number,
+  mode: PrivacyMode,
+  key?: Buffer,
+): string {
   if (isShaped(kind)) return shapedFake(kind, valueKey(kind, real), n);
   const [first, last] = FAKE_NAMES[(n - 1) % FAKE_NAMES.length]!;
   switch (kind) {
     case "secret":
-      return fakeSecret(real, n, mode);
+      return fakeSecret(real, n, mode, key);
     case "name": {
       const suffix = round(n, FAKE_NAMES.length);
       return /\s/.test(real.trim()) ? `${first}${suffix} ${last}${suffix}` : `${first}${suffix}`;

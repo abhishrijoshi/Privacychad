@@ -531,6 +531,7 @@ export class PiAgentRuntime implements AgentRuntime {
                       prepareContext,
                       privacy: {
                         secrets: request.secrets,
+                        chatId: request.threadId,
                         onEgress: this.onModelEgress
                           ? (event) => this.onModelEgress?.(event, context)
                           : undefined,

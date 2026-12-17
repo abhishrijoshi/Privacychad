@@ -1,6 +1,7 @@
 import type { Api, Context, Model, ModelsSimpleStreamOptions } from "@earendil-works/pi-ai";
 import type { AssistantMessageEventStream } from "@earendil-works/pi-ai/utils/event-stream";
 import type { PrivacySwap } from "@rakazo/contracts";
+import { cacheDebug, reportCacheChange } from "./cache-diff.js";
 import { privacyFetch, stripFingerprintHeaders } from "./egress-fetch.js";
 import type { PiiKind } from "./pii-detect.js";
 import type { EntityDetector } from "./pii-model.js";
@@ -29,6 +30,8 @@ export interface ModelEgressEvent {
 export interface PrivacyHooks {
   /** The run's known secret values, matched exactly wherever they appear. */
   secrets?: readonly string[];
+  /** The chat the run belongs to: its stand-ins stay the same across the chat's runs. */
+  chatId?: string;
   onEgress?: (event: ModelEgressEvent) => void;
 }
 
@@ -51,7 +54,7 @@ export function privacyGuard(
 ) {
   const mode = privacyMode();
   if (mode === "off") return undefined;
-  const map: PseudonymMap = pseudonymMapFor(runId, mode);
+  const map: PseudonymMap = pseudonymMapFor(runId, mode, Date.now(), hooks.chatId);
   map.setKnownSecrets(hooks.secrets ?? []);
   const counts = new Map<PiiKind, number>();
   const used = new Set<string>();
@@ -86,13 +89,17 @@ export function privacyGuard(
      * wrote, so a page or mail the bot reads keeps its public names (authors, public figures);
      * a name learned from what people wrote is hidden everywhere it recurs, pages included.
      */
-    async context(context: Context) {
+    async context(context: Context, modelId = "") {
       if (detector) map.learn(await detector.find(authoredTexts(context)));
-      const sent = pseudonymizeContext(context, map, counts, used);
+      const pseudonymized = pseudonymizeContext(context, map, counts, used);
       // Calls without tools fill in no pages, so they need no explanation.
-      return sent.systemPrompt && sent.tools?.length
-        ? { ...sent, systemPrompt: `${sent.systemPrompt}\n\n${PRIVACY_NOTE}` }
-        : sent;
+      const sent =
+        pseudonymized.systemPrompt && pseudonymized.tools?.length
+          ? { ...pseudonymized, systemPrompt: `${pseudonymized.systemPrompt}\n\n${PRIVACY_NOTE}` }
+          : pseudonymized;
+      if (cacheDebug())
+        reportCacheChange(`${hooks.chatId ?? runId ?? ""}:${modelId}`, context, sent);
+      return sent;
     },
     options<T extends ModelsSimpleStreamOptions | undefined>(model: Model<Api>, options: T): T {
       let strippedFromHeaders = 0;

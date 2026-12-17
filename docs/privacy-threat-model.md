@@ -44,6 +44,10 @@ Every bot model call passes through one function, `observedPiStream`
      code if you wrote one. The provider can see that shape.
    - A value gets the same fake however it is written, and stays hidden when it recurs without the
      label that first gave it away.
+   - Within one chat, a value gets the same fake in every run, so the provider's prompt cache can
+     be reused. The fake is picked by a keyed hash of the value, with a key derived from the
+     server's `BETTER_AUTH_SECRET` and the chat's id: another chat gets unrelated fakes, and
+     without that secret nobody can tell which value a fake stands for.
    - Secrets become keys of the same shape, such as `sk-ant-…FAKE…`.
 3. **Strips fingerprint headers** from the request: the SDK's `x-stainless-*` headers (OS,
    architecture, runtime and SDK versions), `x-forwarded-*`, `via`, and the user agent. The
@@ -89,6 +93,10 @@ To see what a request swapped, set `PRIVACY_SHOW_SWAPS=true`. Each request then 
 the server's terminal, with real values masked (`al••••••om`, `ghp_…6789`) next to the fakes the
 provider got. This goes straight to the terminal, not through the logger, so no log or telemetry
 sink receives it.
+
+To see why a provider's prompt cache was not reused, set `PRIVACY_CACHE_DEBUG=true`. Each request
+then prints, with no content, the first part that differs from the chat's previous request (tools,
+system prompt or message number) and whether the privacy guard caused the change.
 
 In the app, turn on **Settings → Labs → Privacy activity** for a page that lists your own model
 requests in the open Space, with the same masked values and fakes. While the lab is on, each request

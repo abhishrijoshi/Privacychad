@@ -458,7 +458,9 @@ export function observedPiStream(
         const guard = privacyGuard(attribution.runId, hooks?.privacy);
         const selectedContext = hooks?.prepareContext?.(context, model) ?? context;
         // Everything below, telemetry included, sees only what the provider is sent.
-        const preparedContext = guard ? await guard.context(selectedContext) : selectedContext;
+        const preparedContext = guard
+          ? await guard.context(selectedContext, model.id)
+          : selectedContext;
         recordPiTelemetryContent(span, "pi.ai.prompt", preparedContext);
         inputTokensEstimate = observer
           ? estimateModelContextTokens(preparedContext, hooks?.imageTokens)

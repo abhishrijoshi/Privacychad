@@ -57,9 +57,9 @@ your message ─► detect personal details and secrets
 - **Fakes** come from reserved or invalid ranges where they exist: `example.com` emails,
   `555-01xx` phone numbers, documentation IP ranges, test card numbers. They keep the real value's
   shape, and the real value comes back even when the AI retypes the fake with other spacing,
-  capitals or date format. A tool call that still holds part of a fake is stopped. Within one run,
+  capitals or date format. A tool call that still holds part of a fake is stopped. Within one chat,
   a value always gets the same fake, so the conversation stays coherent and prompt caching keeps
-  working.
+  working; another chat gets unrelated fakes.
 - **The swap table** lives only in memory. It is never written to disk or logs, and it expires
   with the run.
 - **Modes:** `PRIVACY_GUARD=redact` is the default and swaps values, then restores them.

@@ -11,7 +11,15 @@ import {
   replaceForms,
 } from "./fake-forms.js";
 import type { PrivacyMode } from "./fake-values.js";
-import { intoLayout, isShaped, makeFake, phoneParts, valueKey, withCaseOf } from "./fake-values.js";
+import {
+  intoLayout,
+  isShaped,
+  keyedStart,
+  makeFake,
+  phoneParts,
+  valueKey,
+  withCaseOf,
+} from "./fake-values.js";
 import type { DetectOptions, LearnedDetail, PiiKind } from "./pii-detect.js";
 import { detectPii } from "./pii-detect.js";
 
@@ -53,9 +61,15 @@ export class PseudonymMap {
   private knownSecrets: readonly string[] = [];
   private readonly learned = new Map<string, LearnedDetail>();
 
+  /**
+   * With a chat's `key`, each fake is picked by a keyed hash of its real value, so every run of
+   * the chat sends the same text and the provider's prompt cache stays valid. Without one, fakes
+   * are numbered in the order details are met.
+   */
   constructor(
     readonly mode: Exclude<PrivacyMode, "off">,
     private readonly knownNames: readonly string[] = [],
+    private readonly key?: Buffer,
   ) {}
 
   /** The run's secret list grows as tools reveal values, so it is refreshed on every call. */
@@ -183,7 +197,7 @@ export class PseudonymMap {
     const { fake, n } = this.swapFor(kind, real);
     if (kind === "phone") return intoLayout(real, fake.slice(-phoneParts(real).national.length));
     if (isShaped(kind)) return intoLayout(real, fake);
-    if (kind === "dob") return makeFake(kind, real, n, this.mode);
+    if (kind === "dob") return makeFake(kind, real, n, this.mode, this.key);
     return kind === "secret" ? fake : withCaseOf(real, fake);
   }
 
@@ -208,14 +222,16 @@ export class PseudonymMap {
     const key = `${kind}:${valueKey(kind, real)}`;
     const known = this.swaps.get(key);
     if (known) return known;
-    let n = this.issued.get(kind) ?? 0;
+    let n = this.key
+      ? keyedStart(this.key, kind, valueKey(kind, real))
+      : (this.issued.get(kind) ?? 0);
     let fake: string;
     // Short values have few fakes; past those, two may share one rather than loop forever.
     let tries = 0;
-    do fake = makeFake(kind, real, ++n, this.mode);
+    do fake = makeFake(kind, real, ++n, this.mode, this.key);
     while (this.taken.has(`${kind}:${fake}`) && ++tries < 1000);
     this.taken.add(`${kind}:${fake}`);
-    this.issued.set(kind, n);
+    if (!this.key) this.issued.set(kind, n);
     const swap = { kind, real, fake, n };
     this.swaps.set(key, swap);
     this.add(this.layouts, kind, formsOf(swap));

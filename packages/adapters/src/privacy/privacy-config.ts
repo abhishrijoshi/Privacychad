@@ -1,3 +1,4 @@
+import { hkdfSync } from "node:crypto";
 import { getLogger } from "@rakazo/logging";
 import type { PrivacyMode } from "./pseudonymize.js";
 import { PseudonymMap } from "./pseudonymize.js";
@@ -22,6 +23,20 @@ const MAX_RUN_MAPS = 512;
 const runMaps = new Map<string, { map: PseudonymMap; used: number }>();
 
 /**
+ * The chat's key for picking fakes, from the server's own secret: every run of the chat picks the
+ * same fakes, another chat picks unrelated ones, and without the secret no one can tell which
+ * real value a fake stands for. Undefined outside a chat or without the secret.
+ */
+function standInKey(
+  chatId: string | undefined,
+  source: NodeJS.ProcessEnv = process.env,
+): Buffer | undefined {
+  const secret = source.BETTER_AUTH_SECRET;
+  if (!chatId || !secret) return undefined;
+  return Buffer.from(hkdfSync("sha256", secret, chatId, "privacy stand-ins", 32));
+}
+
+/**
  * The run's swap table, so every model call in a run uses the same fakes. A call outside a run
  * gets its own table. Tables live only in this process's memory and expire with disuse.
  */
@@ -29,8 +44,10 @@ export function pseudonymMapFor(
   runId: string | undefined,
   mode: Exclude<PrivacyMode, "off">,
   now = Date.now(),
+  chatId?: string,
 ): PseudonymMap {
-  if (!runId) return new PseudonymMap(mode, privacyKnownNames());
+  const key = standInKey(chatId);
+  if (!runId) return new PseudonymMap(mode, privacyKnownNames(), key);
   for (const [id, entry] of runMaps) {
     if (now - entry.used > RUN_MAP_TTL_MS) runMaps.delete(id);
   }
@@ -39,7 +56,7 @@ export function pseudonymMapFor(
     existing.used = now;
     return existing.map;
   }
-  const map = new PseudonymMap(mode, privacyKnownNames());
+  const map = new PseudonymMap(mode, privacyKnownNames(), key);
   runMaps.set(runId, { map, used: now });
   if (runMaps.size > MAX_RUN_MAPS) runMaps.delete(runMaps.keys().next().value!);
   return map;
