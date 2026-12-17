@@ -157,10 +157,6 @@ export function ModelSettingsOverlay({
   // Screen work runs on the main model unless it cannot read images, so the computer-use
   // list shows only then, once one is chosen, or when asked for from the main model's menu.
   const [computerOpened, setComputerOpened] = useState(false);
-  // Tool steps run on the main model until a cheaper one is chosen from the main model's menu.
-  const [stepsOpened, setStepsOpened] = useState(false);
-  const stepsRole = useModelRole(me, scope, "steps");
-  const showSteps = stepsOpened || Boolean(stepsRole?.primary || stepsRole?.backups.length);
   const mainRole = useModelRole(me, scope, "main");
   const firstConnection = isFirstModelConnection(scope, me?.needsModel, credentials.length);
   const computerRole = useModelRole(me, scope, "computer");
@@ -402,19 +398,10 @@ export function ModelSettingsOverlay({
               ) : null
             }
             primaryMenuItems={
-              showComputer && showSteps ? null : (
-                <>
-                  {showComputer ? null : (
-                    <DropdownMenuItem onClick={() => setComputerOpened(true)}>
-                      <Trans>Computer-use model…</Trans>
-                    </DropdownMenuItem>
-                  )}
-                  {showSteps ? null : (
-                    <DropdownMenuItem onClick={() => setStepsOpened(true)}>
-                      <Trans>Model for tool steps…</Trans>
-                    </DropdownMenuItem>
-                  )}
-                </>
+              showComputer ? null : (
+                <DropdownMenuItem onClick={() => setComputerOpened(true)}>
+                  <Trans>Computer-use model…</Trans>
+                </DropdownMenuItem>
               )
             }
           />
@@ -454,7 +441,7 @@ export function ModelSettingsOverlay({
               panel={connectionAt === "computer" ? panelFor(true) : null}
             />
           ) : null}
-          {!firstConnection && showSteps ? (
+          {firstConnection ? null : (
             <ModelRoleSettings
               userId={me.userId}
               spaceId={me.spaceId}
@@ -470,7 +457,7 @@ export function ModelSettingsOverlay({
               onManageModel={(choice) => openModel(choice.credentialId, choice.modelId, null)}
               panel={connectionAt === "steps" ? panelFor(true) : null}
             />
-          ) : null}
+          )}
           {firstConnection ? null : (
             <MediaModelSettings
               userId={me.userId}
