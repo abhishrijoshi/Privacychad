@@ -1,4 +1,5 @@
 import type { Form, Swap } from "./fake-forms.js";
+import { hideEncodedForms } from "./encoded-forms.js";
 import {
   coverForms,
   exactForm,
@@ -97,6 +98,7 @@ export class PseudonymMap {
    */
   pseudonymize(text: string, counts?: Map<PiiKind, number>, used?: Set<string>): string {
     if (!text) return text;
+    if (this.swaps.size) text = hideEncodedForms(text, this.swaps.values());
     const options: DetectOptions = {
       knownSecrets: [...this.knownSecrets, ...this.swappedSecrets()],
       knownNames: this.knownNames,
