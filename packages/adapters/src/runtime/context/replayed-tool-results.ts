@@ -81,3 +81,69 @@ export function projectReplayedToolResults(
     ? context
     : { ...context, messages: withoutThinkingFrom(messages, first) };
 }
+
+/**
+ * The default when no byte budget is set: earlier turns' tool text past 64 KB is replaced, oldest
+ * first, by a notice the bot can read the whole result back from in this run.
+ */
+export const DEFAULT_REPLAYED_TOOL_TEXT_STEP_BYTES = 64 * 1024;
+
+/**
+ * Like `projectReplayedToolResults`, but the cut moves in whole steps of `stepBytes`, so the replayed
+ * prefix stays the same from turn to turn and the provider's prompt cache keeps it. Between one and
+ * two steps of the newest earlier-turn tool text is always kept whole; older text past that is cut
+ * only when one more full step has built up. A budget that moved with every turn would rewrite an
+ * old message each turn and make the provider re-read everything after it at full price.
+ */
+export function projectReplayedToolResultsInSteps(
+  context: Context,
+  recovery: ToolResultRecovery,
+  stepBytes: number,
+  verbatimMcpServers: AgentRunRequest["verbatimMcpServers"],
+): Context {
+  const verbatim = verbatimToolResults(context.messages, verbatimMcpServers);
+  const eligible = context.messages.map((raw, index) => {
+    const message = raw as Message & { rakazoHistory?: boolean };
+    if (
+      message.role !== "toolResult" ||
+      !message.rakazoHistory ||
+      message.isError ||
+      message.content.length !== 1 ||
+      UNSHORTENED_TOOL_RESULTS.has(message.toolName) ||
+      verbatim[index]
+    )
+      return 0;
+    const part = message.content[0];
+    return part?.type === "text" ? Buffer.byteLength(part.text, "utf8") : 0;
+  });
+  const total = eligible.reduce((sum, bytes) => sum + bytes, 0);
+  const cut = Math.max(0, Math.floor((total - stepBytes) / stepBytes)) * stepBytes;
+  if (cut === 0) return context;
+  let first = context.messages.length;
+  let cumulative = 0;
+  const messages = [...context.messages];
+  for (let index = 0; index < messages.length; index++) {
+    const bytes = eligible[index]!;
+    if (!bytes) continue;
+    cumulative += bytes;
+    if (cumulative > cut) break;
+    const message = messages[index]! as Message & { role: "toolResult" };
+    const part = message.content[0] as { type: "text"; text: string };
+    const existing = recovery.notice(message.toolCallId);
+    let notice = existing && part.text.startsWith(existing) ? existing : undefined;
+    if (!notice) {
+      const key = `replayed:${createHash("sha256").update(part.text).digest("hex")}`;
+      notice = recovery.notice(key);
+      if (!notice) {
+        recovery.offer(key, part.text);
+        notice = recovery.notice(key, part.text);
+      }
+    }
+    if (!notice || Buffer.byteLength(notice, "utf8") >= bytes) continue;
+    messages[index] = { ...message, content: [{ type: "text", text: notice }] };
+    first = Math.min(first, index);
+  }
+  return first === messages.length
+    ? context
+    : { ...context, messages: withoutThinkingFrom(messages, first) };
+}

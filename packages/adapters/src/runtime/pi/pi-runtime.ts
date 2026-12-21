@@ -14,15 +14,19 @@ import { getLogger } from "@rakazo/logging";
 import { deliverFinishedShells } from "../../computers/sandbox/shell-command-stream.js";
 import { withAutomatedLabels } from "../../messaging/automated-messages.js";
 import { withCloudflareAuth } from "../../models/endpoints/cloudflare-ai-gateway.js";
-import { estimateModelContextTokens } from "../../models/model-context.js";
 import { turnMedia } from "../../models/endpoints/turn-media.js";
+import { estimateModelContextTokens } from "../../models/model-context.js";
 import type { ModelEgressEvent } from "../../privacy/privacy-guard.js";
 import { CUT_REPLY_CONTINUATION_PROMPT } from "../../runs/assembly/continuation.prompt.js";
 import { uniqueToolCallIdStream } from "../../runs/turn/tool-call-ids.js";
 import type { ComputerModeCheckpoint } from "../../runs/turn/turn-checkpoint.js";
 import { restoreTurnCheckpoint, serializeTurnCheckpoint } from "../../runs/turn/turn-checkpoint.js";
 import { ContextBudgetError } from "../context/context-selection.js";
-import { projectReplayedToolResults } from "../context/replayed-tool-results.js";
+import {
+  DEFAULT_REPLAYED_TOOL_TEXT_STEP_BYTES,
+  projectReplayedToolResults,
+  projectReplayedToolResultsInSteps,
+} from "../context/replayed-tool-results.js";
 import type { RuntimeContextDecision } from "../context/runtime-context.js";
 import { createRuntimeContextPolicy, withLeadingUser } from "../context/runtime-context.js";
 import { turnHistorySignals } from "../context/turn-cache.js";
@@ -319,16 +323,26 @@ export class PiAgentRuntime implements AgentRuntime {
             toolResultRecoveryNotice: host.toolResultRecovery?.notice,
           });
         const replayBudget = Number(process.env.RAKAZO_REPLAYED_TOOL_TEXT_BUDGET_BYTES ?? 0);
+        // A set budget is applied exactly; unset, earlier turns' tool text is cut in whole steps
+        // so the cached prompt prefix holds from turn to turn.
+        const replayBudgetSet = Number.isSafeInteger(replayBudget) && replayBudget > 0;
         const wireContext = (prepared: Context) =>
           withLeadingUser(
-            host.toolResultRecovery && Number.isSafeInteger(replayBudget) && replayBudget > 0
-              ? projectReplayedToolResults(
-                  prepared,
-                  host.toolResultRecovery,
-                  replayBudget,
-                  request.verbatimMcpServers,
-                )
-              : prepared,
+            !host.toolResultRecovery
+              ? prepared
+              : replayBudgetSet
+                ? projectReplayedToolResults(
+                    prepared,
+                    host.toolResultRecovery,
+                    replayBudget,
+                    request.verbatimMcpServers,
+                  )
+                : projectReplayedToolResultsInSteps(
+                    prepared,
+                    host.toolResultRecovery,
+                    DEFAULT_REPLAYED_TOOL_TEXT_STEP_BYTES,
+                    request.verbatimMcpServers,
+                  ),
           );
         let sentContext: { context: Context; sourceLength: number } | undefined;
         const prepareContext = (
