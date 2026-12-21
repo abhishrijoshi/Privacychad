@@ -54,6 +54,9 @@ export function pseudonymMapFor(
   const existing = runMaps.get(runId);
   if (existing && existing.map.mode === mode) {
     existing.used = now;
+    // Least recently used goes first: a long run must not lose its table to newer ones.
+    runMaps.delete(runId);
+    runMaps.set(runId, existing);
     return existing.map;
   }
   const map = new PseudonymMap(mode, privacyKnownNames(), key);
