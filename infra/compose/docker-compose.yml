@@ -6,12 +6,24 @@ x-logging: &logging
     max-size: "10m"
     max-file: "3"
 
+# Least privilege for the app's own containers, which run as the node user: no Linux
+# capabilities, no way to gain privileges through setuid programs, and a cap on processes so a
+# runaway or hostile child cannot exhaust the host.
+x-hardened: &hardened
+  security_opt:
+    - no-new-privileges:true
+  cap_drop:
+    - ALL
+  pids_limit: 512
+
 # What the api and worker both read. Each service adds the keys only it reads, so a process
 # only sees what it uses instead of the whole .env. A key with no value is passed through
 # when .env (or the shell) sets it and left unset otherwise. Keep in sync with the code:
 # infra/updater/src/compose-env.test.ts fails when a read is missing here or a key is unused.
 x-app-environment: &app-environment # Runtime
-  NODE_ENV: ${NODE_ENV:-production}
+  # Always production here: .env.example's development value is for `pnpm dev`, and in
+  # development sign-in has no rate limit and empty secrets fall back to public constants.
+  NODE_ENV: production
   # The app's own login, subject to row-level security (docs/self-host-configuration.md#database-roles).
   DATABASE_URL: postgres://rakazo_app:${POSTGRES_APP_PASSWORD:?Set POSTGRES_APP_PASSWORD in .env}@postgres:5432/${POSTGRES_DB:-rakazo}
   REALTIME_DATABASE_URL:
@@ -569,6 +581,7 @@ services:
   api:
     restart: unless-stopped
     logging: *logging
+    <<: *hardened
     build:
       context: ../..
       dockerfile: infra/compose/Dockerfile
@@ -679,6 +692,7 @@ services:
   worker:
     restart: unless-stopped
     logging: *logging
+    <<: *hardened
     build:
       context: ../..
       dockerfile: infra/compose/Dockerfile
@@ -717,6 +731,7 @@ services:
   web:
     restart: unless-stopped
     logging: *logging
+    <<: *hardened
     build:
       context: ../..
       dockerfile: infra/compose/Dockerfile
