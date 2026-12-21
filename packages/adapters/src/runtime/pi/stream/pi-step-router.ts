@@ -20,23 +20,42 @@ export function takesToolStep(
   );
 }
 
+/** Text the steps model may write before a tool call (a short "Let me check…") and still keep the step. */
+const STEPS_TEXT_BEFORE_TOOL = 300;
+
 /**
  * The steps model's call, held back until it finishes. One that calls tools is passed on as it
  * came; one that would answer, or fails, is dropped and the main model takes the call instead, so
  * the user only ever reads the main model's words.
+ *
+ * An answer is spotted as it starts, not when it ends: once the steps model has written more text
+ * than a step needs without calling a tool, its call is stopped and the main model is asked at
+ * once. The last step of every task would otherwise be paid for twice, the steps model's whole
+ * answer and then the main model's.
  */
 export function routedStepStream(
-  steps: () => AssistantMessageEventStream,
+  steps: (handOver: AbortSignal) => AssistantMessageEventStream,
   main: () => AssistantMessageEventStream,
   runSignal: AbortSignal,
 ): AssistantMessageEventStream {
   const output = new AssistantMessageEventStream();
   void (async () => {
     const held: AssistantMessageEvent[] = [];
+    const handOver = new AbortController();
     let callsTools = false;
+    let calling = false;
+    let written = 0;
     try {
-      for await (const event of steps()) {
+      for await (const event of steps(handOver.signal)) {
         held.push(event);
+        if (event.type.startsWith("toolcall")) calling = true;
+        if (event.type === "text_delta" && !calling) {
+          written += (event as { delta?: string }).delta?.length ?? 0;
+          if (written > STEPS_TEXT_BEFORE_TOOL) {
+            handOver.abort();
+            break;
+          }
+        }
         if (event.type === "done")
           callsTools =
             event.reason === "toolUse" &&
@@ -45,6 +64,7 @@ export function routedStepStream(
     } catch {
       callsTools = false;
     }
+    if (handOver.signal.aborted) callsTools = false;
     // A stopped run ends with how the steps model ended; the main model is not asked.
     const ended = held.some((event) => event.type === "done" || event.type === "error");
     const source = callsTools || (runSignal.aborted && ended) ? held : main();

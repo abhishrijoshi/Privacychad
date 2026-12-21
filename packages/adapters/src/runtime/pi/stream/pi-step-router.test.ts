@@ -142,4 +142,44 @@ describe("routedStepStream", () => {
     expect(message.stopReason).toBe("aborted");
     expect(main).not.toHaveBeenCalled();
   });
+
+  it("stops the steps model once it starts answering and asks the main model at once", async () => {
+    let handOver: AbortSignal | undefined;
+    const main = vi.fn(() => answer("main", "The answer"));
+    const { message } = await finished(
+      routedStepStream(
+        (signal) => {
+          handOver = signal;
+          return answer("fast", "x".repeat(400));
+        },
+        main,
+        new AbortController().signal,
+      ),
+    );
+    expect(handOver?.aborted).toBe(true);
+    expect(main).toHaveBeenCalledOnce();
+    expect(message.model).toBe("main");
+  });
+
+  it("keeps a step that writes a short line before its tool call", async () => {
+    const message = reply("fast", [
+      { type: "text", text: "Checking." },
+      { type: "toolCall", id: "call-1", name: "web_fetch", arguments: { url: "https://example.com" } },
+    ]);
+    const main = vi.fn(() => answer("main", "unused"));
+    const result = await finished(
+      routedStepStream(
+        () =>
+          streamOf([
+            { type: "start", partial: message },
+            { type: "text_delta", contentIndex: 0, delta: "Checking.", partial: message },
+            { type: "done", reason: "toolUse", message },
+          ]),
+        main,
+        new AbortController().signal,
+      ),
+    );
+    expect(main).not.toHaveBeenCalled();
+    expect(result.message.model).toBe("fast");
+  });
 });

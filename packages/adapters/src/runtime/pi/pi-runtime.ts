@@ -612,6 +612,7 @@ export class PiAgentRuntime implements AgentRuntime {
           target: RuntimeModelTarget,
           ctx: Parameters<typeof fallbackAwareModelStream>[1],
           options: Parameters<typeof fallbackAwareModelStream>[2],
+          handOver: AbortSignal,
         ) => {
           const tooSmall = new AbortController();
           return fallbackAwareModelStream(
@@ -619,7 +620,7 @@ export class PiAgentRuntime implements AgentRuntime {
               ...fallbackState,
               request: { ...request, model: target.config, fallbackModels: [] },
               getActive: () => target,
-              signal: AbortSignal.any([signal, tooSmall.signal]),
+              signal: AbortSignal.any([signal, tooSmall.signal, handOver]),
               attempted: new Set(),
               backupOutcomes: new Map(),
               selfRecoveries: 0,
@@ -653,7 +654,11 @@ export class PiAgentRuntime implements AgentRuntime {
                   estimateModelContextTokens(ctx, estimatePiImageTokens),
                   steps.model.contextWindow,
                 )
-                ? routedStepStream(() => stepsStream(steps, ctx, sent), main, signal)
+                ? routedStepStream(
+                    (handOver) => stepsStream(steps, ctx, sent, handOver),
+                    main,
+                    signal,
+                  )
                 : main(),
               toolCallIds,
             );
