@@ -6,6 +6,7 @@ export * from "./account/auth.js";
 export * from "./account/me.js";
 export * from "./account/onboarding-checklist.js";
 export * from "./account/preferences.js";
+export * from "./account/network-access.js";
 export * from "./account/privacy-activity.js";
 export * from "./account/security-events.js";
 export * from "./account/signup-attribution.js";

@@ -87,6 +87,10 @@ model User {
   /// emails then follow the language of the browser that asked for them.
   locale                      String?
   labs                        String[]                     @default([])
+  /// What code a bot runs on its computer may reach: "limited" (allowedSites only), "full" or "none".
+  networkAccess               String                       @default("limited")
+  /// Sites code may reach on Limited: exact hosts or *.example.com. Starts with the package sites.
+  allowedSites                String[]                     @default(["registry.npmjs.org", "registry.yarnpkg.com", "pypi.org", "files.pythonhosted.org", "crates.io", "static.crates.io", "index.crates.io", "proxy.golang.org", "sum.golang.org", "rubygems.org", "repo.maven.apache.org", "repo1.maven.org", "github.com", "*.github.com", "*.githubusercontent.com", "codeload.github.com"])
   hiddenBuiltinSkills         String[]                     @default([])
   dismissedChangelogIds       String[]                     @default([])
   marketingEmailOptOutAt      DateTime?

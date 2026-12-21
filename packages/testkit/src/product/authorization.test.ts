@@ -388,6 +388,8 @@ describeWithDatabase("API authorization and resource isolation", () => {
       ["mcpClients/list"],
       ["mcpClients/disconnect", { id: "missing-client" }],
       ["privacy/activity", {}],
+      ["networkAccess/get"],
+      ["networkAccess/update", { level: "full" }],
       ["deployment/get"],
       ["deployment/update", { signupsEnabled: true }],
       ["cloudAccounts/list"],

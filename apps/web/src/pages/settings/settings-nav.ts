@@ -7,6 +7,7 @@ import {
   CreditCard,
   FlaskConical,
   Gauge,
+  Globe,
   KeyRound,
   Layers,
   MessageCircle,
@@ -131,6 +132,13 @@ export function useSettingsNavItems(available: {
           },
         ]
       : []),
+    {
+      id: "network",
+      label: t`Network access`,
+      icon: Globe,
+      keywords: [t`Allowed sites`, t`Internet`, t`Proxy`],
+      description: t`Which sites the code your bots run can reach.`,
+    },
     { id: "usage", label: t`Usage`, icon: Gauge },
     ...(available.billing ? [{ id: "billing" as const, label: t`Billing`, icon: CreditCard }] : []),
     ...(available.privacyActivity

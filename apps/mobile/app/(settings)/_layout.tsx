@@ -188,6 +188,13 @@ export default function SettingsLayout() {
       />
       <Stack.Screen name="messaging" options={glassHeaderOptions(t`Messaging`)} />
       <Stack.Screen
+        name="network-access"
+        options={{
+          ...glassHeaderOptions(t`Network access`),
+          contentStyle: { backgroundColor: native.groupedPage },
+        }}
+      />
+      <Stack.Screen
         name="labs"
         options={{
           ...glassHeaderOptions(t`Labs`),

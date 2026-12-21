@@ -1150,6 +1150,7 @@ it.each([false, true])(
         "tester@example.test",
         ...links,
         "Usage",
+        "Network access",
         "Labs",
         "Changelog",
         "Send feedback",

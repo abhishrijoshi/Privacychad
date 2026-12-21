@@ -23,6 +23,7 @@ const settingsScreens = new Set([
   "integration-setup",
   "integrations",
   "labs",
+  "network-access",
   "messaging",
   "language",
   "mcp-server",

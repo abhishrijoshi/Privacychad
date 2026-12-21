@@ -26,6 +26,7 @@ import {
 import { computersAreUnavailable } from "../../components/computers/ComputersUnavailableHint";
 import { PhonePairingSettings } from "../../components/computers/PhonePairingSettings";
 import { DesktopUpdateSection } from "../../components/DesktopUpdates";
+import { NetworkAccessPanel } from "../../components/network/NetworkAccessPanel";
 import { PrivacyActivityLog } from "../../components/privacy/PrivacyActivityLog";
 import { ApprovalRulesSettings } from "../../components/settings/ApprovalRulesSettings";
 import { SETTINGS_CONTENT_WIDTH } from "../../components/settings/SettingsRows";
@@ -583,6 +584,7 @@ export function SettingsOverlay({
                     </div>
                   ) : null}
                   {section === "privacy" && privacyActivity ? <PrivacyActivityLog /> : null}
+                  {section === "network" ? <NetworkAccessPanel /> : null}
                   {section === "labs" ? (
                     <LabsSettingsPanel
                       labs={labs}

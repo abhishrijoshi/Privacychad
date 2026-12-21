@@ -19,6 +19,7 @@ import {
 } from "./analytics.js";
 import { AuditEventListInputSchema, AuditEventPageSchema } from "./audit-events.js";
 import { AppBootstrapSchema, MeSchema, SignupSurveySchema } from "./me.js";
+import { NetworkAccessSchema, NetworkAccessUpdateSchema } from "./network-access.js";
 import { OnboardingChecklistSchema } from "./onboarding-checklist.js";
 import {
   AccountChatPreferencesPatchSchema,
@@ -158,6 +159,11 @@ export const accountRpc = {
   /** The signed-in person's recent model requests in this Space and what each hid (Labs). */
   privacy: {
     activity: oc.input(PrivacyActivityListInputSchema).output(PrivacyActivityPageSchema),
+  },
+  /** What the code a bot runs on its computer may reach, and the person's allowed sites. */
+  networkAccess: {
+    get: oc.output(NetworkAccessSchema),
+    update: oc.input(NetworkAccessUpdateSchema).output(NetworkAccessSchema),
   },
   onboarding: {
     /** Record the optional signup survey; an empty submission marks it skipped. */

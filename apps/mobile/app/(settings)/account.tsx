@@ -644,6 +644,11 @@ export default function Account() {
                   icon: { ios: "creditcard", android: "card-outline" },
                 })
               : null}
+            {settingsLink({
+              title: t`Network access`,
+              href: "/network-access",
+              icon: { ios: "globe", android: "globe-outline" },
+            })}
             {parseLabs(me?.labsAvailable).length
               ? settingsLink({
                   title: t`Labs`,
