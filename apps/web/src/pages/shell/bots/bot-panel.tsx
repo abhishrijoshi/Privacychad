@@ -54,6 +54,7 @@ import { BrowserRoutingSetting } from "./browser-routing-setting";
 import { InstructionSettings } from "./instruction-settings";
 import { MeetingSpeechSettings } from "./meeting-speech-settings";
 import { MemorySuggestionsSection } from "./memory-suggestions-section";
+import { SavedScriptsSection } from "./saved-scripts-section";
 
 const ScratchpadSection = lazyComponent(() =>
   import("../../space/ScratchpadSection").then((module) => module.ScratchpadSection),
@@ -719,6 +720,7 @@ export function BotSettings({
           </Suspense>
         </ErrorBoundary>
         <MemorySuggestionsSection key={bot.id} botId={bot.id} />
+        <SavedScriptsSection key={`scripts-${bot.id}`} botId={bot.id} canEdit={canEdit} />
         <div className="mt-6" data-testid="bot-settings-advanced">
           <SectionHeading variant="label" className="flex min-h-6 items-center">
             <button

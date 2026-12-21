@@ -1058,6 +1058,7 @@ model Space {
   botEmailMessages            BotEmailMessage[]
   emailLabels                 EmailLabel[]
   taughtSkills                TaughtSkill[]
+  botScripts                  BotScript[]
   agentSkills                 AgentSkill[]
   agentImports                AgentImport[]
   connections                 Connection[]
@@ -1473,6 +1474,7 @@ model Bot {
   routines          Routine[]
   scratchpadItems   ScratchpadItem[]
   taughtSkills      TaughtSkill[]
+  botScripts        BotScript[]
   memoryDocuments   MemoryDocument[]
   agentHome         AgentHome?
   browserProfile    BrowserProfile?
@@ -2327,6 +2329,39 @@ model TaughtSkill {
   // Partial unique index taught_skills_bot_member_recording_key is created in SQL:
   // one recording session per bot, or per member on their own computer.
   @@map("taught_skills")
+}
+
+/// A script a bot saved for a task it repeats (a scheduled task, or the same kind of request
+/// three or more times in a week), so later runs do the work without the model redoing it step
+/// by step. The script lives on the bot's computer at path; it runs through the bot's normal
+/// shell, under Network access and every approval rule. Three failures in a row turn it off.
+model BotScript {
+  id          String    @id @default(cuid())
+  spaceId     String
+  space       Space     @relation(fields: [spaceId], references: [id], onDelete: Cascade)
+  botId       String
+  bot         Bot       @relation(fields: [botId], references: [id], onDelete: Cascade)
+  userId      String
+  name        String
+  description String
+  /// bash | python
+  language    String    @default("bash")
+  path        String
+  /// The inputs it takes, in order: [{ name, description }].
+  inputs      Json      @default("[]")
+  /// routine | repeated: why it was allowed to be saved.
+  reason      String
+  enabled     Boolean   @default(true)
+  runs        Int       @default(0)
+  failures    Int       @default(0)
+  lastRunAt   DateTime?
+  lastError   String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@unique([botId, name])
+  @@index([spaceId, botId])
+  @@map("bot_scripts")
 }
 
 /// A bot shared as a template: its configuration only, listed for everyone on this server once

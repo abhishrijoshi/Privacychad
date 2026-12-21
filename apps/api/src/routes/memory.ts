@@ -28,6 +28,7 @@ import {
   safeIsSpaceOwner,
   visibleBotWhere,
 } from "@rakazo/db";
+import { createBotScriptsService } from "../bots/bot-scripts.js";
 import {
   disconnectMemoryProvider,
   persistMemoryProviderConfig,
@@ -39,6 +40,7 @@ import type { RouterContext } from "./context.js";
 
 export function memoryRoutes(ctx: RouterContext) {
   const { deps, repos, taughtSkills, agentSkills, authed } = ctx;
+  const botScripts = createBotScriptsService({ prisma: deps.prisma, jobs: deps.jobs });
   const memoryChanged = (actor: Actor, scope: SettingsScope | undefined) =>
     Promise.all([
       deps.events.publishSpaceChange?.(accountPreferencesChangesScope(actor.userId), "memory"),
@@ -411,6 +413,18 @@ export function memoryRoutes(ctx: RouterContext) {
       ),
       remove: authed.skills.remove.handler(async ({ context, input }) =>
         taughtSkills.remove(context.actor, input.skillId),
+      ),
+    },
+    botScripts: {
+      list: authed.botScripts.list.handler(async ({ context, input }) => {
+        await repos.getBot(context.actor, input.botId);
+        return botScripts.list(context.actor, input.botId);
+      }),
+      run: authed.botScripts.run.handler(async ({ context, input }) =>
+        botScripts.run(context.actor, input.scriptId),
+      ),
+      remove: authed.botScripts.remove.handler(async ({ context, input }) =>
+        botScripts.remove(context.actor, input.scriptId),
       ),
     },
     agentSkills: {

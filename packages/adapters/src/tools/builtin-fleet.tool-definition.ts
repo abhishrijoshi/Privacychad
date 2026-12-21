@@ -104,6 +104,30 @@ export const fleetTools: ConnectorTool[] = [
     },
   },
   {
+    name: "save_script",
+    description:
+      "Save a script for a task you keep doing, so next time one shell command does it. Only for a scheduled task or the same kind of request three or more times in a week; it is refused otherwise. Write a self-contained bash or python script that takes its inputs as arguments, keeps no secrets in it (read saved ones from the environment), and exits non-zero on failure. Saving again under the same name replaces it.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        name: { type: "string", description: "Short name, e.g. weekly-sales-report." },
+        description: { type: "string", description: "One line: what it does and when to use it." },
+        language: { type: "string", enum: ["bash", "python"] },
+        script: { type: "string", description: "The whole script." },
+        inputs: {
+          type: "array",
+          description: "Arguments it takes, in order.",
+          items: {
+            type: "object",
+            properties: { name: { type: "string" }, description: { type: "string" } },
+            required: ["name"],
+          },
+        },
+      },
+      required: ["name", "description", "script"],
+    },
+  },
+  {
     name: "run_subagent",
     description:
       "Delegate a task to an independent subagent. Returns immediately; its result comes back later. You remain available to the user. Never call this because the user asked to create a bot — that is spawn_bot, and spawn_bot alone.",

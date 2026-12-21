@@ -2,6 +2,14 @@ import { redactSecrets, textEditsGiven } from "@rakazo/core";
 import { isPrivateBot, routineVisibleWhere } from "@rakazo/db";
 import type { FleetCardSummary } from "../../approvals/approval-ask.js";
 import { approvalDetailLength, MAX_APPROVAL_SUMMARY_LENGTH } from "../../approvals/approval-ask.js";
+import {
+  MAX_SCRIPTS_PER_BOT,
+  parseSaveScriptArgs,
+  repeatedTaskReason,
+  scriptCommand,
+  scriptPath,
+  scriptsForModel,
+} from "../../bots/bot-scripts.js";
 import { DEV_SANDBOX_TOOL } from "../../computers/dev-sandboxes/dev-sandbox.tool-definition.js";
 import {
   isKnownSandboxKind,
@@ -100,13 +108,94 @@ async function routineVisibilityFor(ctx: RunContext, botId: string) {
 export const taskTools: ToolHandlers = {
   async task_catalog(ctx) {
     const { deps, run, bot, thread } = ctx;
-    return taskCatalogFromTool(deps, {
+    const catalog = await taskCatalogFromTool(deps, {
       spaceId: run.spaceId,
       botId: bot.id,
       userId: run.userId,
       memberUserId: ctx.privateMemberUserId,
       visible: await routineVisibilityFor(ctx, bot.id),
       ...(thread.groupId ? { groupThreadId: thread.id } : {}),
+    });
+    // Saved scripts are extra: the catalog still answers when they can't be read.
+    const scripts = await Promise.resolve()
+      .then(() =>
+        deps.prisma.botScript.findMany({
+          where: { spaceId: run.spaceId, botId: bot.id },
+          orderBy: { createdAt: "asc" },
+        }),
+      )
+      .catch(() => []);
+    if (scripts.length === 0 || !catalog || typeof catalog !== "object") return catalog;
+    return { ...catalog, savedScripts: scriptsForModel(scripts) };
+  },
+  async save_script(ctx, call) {
+    const { deps, run, runId, bot } = ctx;
+    const parsed = parseSaveScriptArgs(call.args);
+    if ("error" in parsed) return call.finish({ error: parsed.error });
+    const reason = await repeatedTaskReason(deps.prisma, {
+      id: runId,
+      routineId: run.routineId,
+      botId: bot.id,
+      userId: run.userId,
+      sourceMessageId: run.sourceMessageId,
+    });
+    if (!reason) {
+      return call.finish({
+        error:
+          "Scripts are only saved for repeated tasks: a scheduled task, or the same kind of request three or more times in a week. Do this one step by step.",
+      });
+    }
+    const existing = await deps.prisma.botScript.findUnique({
+      where: { botId_name: { botId: bot.id, name: parsed.name } },
+      select: { id: true },
+    });
+    if (!existing) {
+      const count = await deps.prisma.botScript.count({
+        where: { spaceId: run.spaceId, botId: bot.id },
+      });
+      if (count >= MAX_SCRIPTS_PER_BOT) {
+        return call.finish({
+          error: `This bot already has ${MAX_SCRIPTS_PER_BOT} scripts; delete one first.`,
+        });
+      }
+    }
+    const path = scriptPath(parsed.name, parsed.language);
+    const computer = await ctx.computer.get("tool", call.name);
+    await deps.sandbox.writeFile(
+      computer,
+      { path, content: new TextEncoder().encode(parsed.script), executable: true },
+      ctx.context,
+    );
+    const data = {
+      description: parsed.description,
+      language: parsed.language,
+      path,
+      inputs: parsed.inputs.map((input) => ({ ...input })),
+      reason,
+      enabled: true,
+      failures: 0,
+      lastError: null,
+    };
+    await deps.prisma.botScript.upsert({
+      where: { botId_name: { botId: bot.id, name: parsed.name } },
+      create: {
+        ...data,
+        spaceId: run.spaceId,
+        botId: bot.id,
+        userId: run.userId,
+        name: parsed.name,
+      },
+      update: data,
+    });
+    return call.finish({
+      ok: true,
+      saved: parsed.name,
+      run: scriptCommand(
+        path,
+        parsed.language,
+        parsed.inputs.map((input) => `<${input.name}>`),
+      ),
+      note: "Run it with the shell tool next time this task comes up.",
     });
   },
   async scratchpad_list(ctx, call) {

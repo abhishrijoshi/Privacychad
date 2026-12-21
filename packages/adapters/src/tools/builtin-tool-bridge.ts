@@ -81,7 +81,7 @@ const AREAS: Array<[area: string, matches: (name: string) => boolean]> = [
     (name) =>
       /^(scratchpad_|ticket_)/.test(name) || ["board_tickets", "task_catalog"].includes(name),
   ],
-  ["skills", (name) => name.startsWith("skill_")],
+  ["skills", (name) => name.startsWith("skill_") || name === "save_script"],
   ["collections", (name) => name.includes("collection")],
   ["calendar", (name) => /calendar|reminder/.test(name)],
   ["schedules", (name) => name.startsWith("schedule_")],

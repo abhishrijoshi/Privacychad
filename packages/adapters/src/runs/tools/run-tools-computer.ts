@@ -10,6 +10,7 @@ import { sandboxCommandTimeoutMs } from "@rakazo/core/node/sandbox-command";
 import { RunHistoryWriteError, releasePayment } from "@rakazo/db";
 import { bestEffort, getLogger } from "@rakazo/logging";
 import { recordPagePayment } from "../../billing/spending-gate.js";
+import { afterScriptRun, scriptRunBy } from "../../bots/bot-scripts.js";
 import { getActiveTeachingSession } from "../../bots/teaching-session.js";
 import {
   actResultForModel,
@@ -554,6 +555,26 @@ export async function captureBotScreen(
   });
 }
 
+/** Counts a run of a saved script against it; the third failure in a row turns it off. */
+async function countScriptRun(ctx: RunContext, command: string, code: number | null | undefined) {
+  const path = scriptRunBy(command);
+  if (!path || typeof code !== "number") return;
+  await bestEffort(
+    "count saved script run",
+    (async () => {
+      const script = await ctx.deps.prisma.botScript.findFirst({
+        where: { spaceId: ctx.run.spaceId, botId: ctx.bot.id, path },
+        select: { id: true, runs: true, failures: true },
+      });
+      if (!script) return;
+      await ctx.deps.prisma.botScript.update({
+        where: { id: script.id },
+        data: afterScriptRun(script, code),
+      });
+    })(),
+  );
+}
+
 /** Tools that drive the bot's computer: screen, page browser and shell. */
 export const computerTools: ToolHandlers = {
   async computer_observe(ctx, call) {
@@ -744,6 +765,7 @@ export const computerTools: ToolHandlers = {
               exitCode: final.code,
               output: commandOutput(final, false).slice(-COMPUTER_COMMAND_OUTPUT_MAX_CHARS),
             });
+            await countScriptRun(ctx, command, final.code);
             return final;
           },
           async (error: unknown) => {
@@ -773,6 +795,7 @@ export const computerTools: ToolHandlers = {
         exitCode: redacted.code,
         output: commandOutput(redacted, false).slice(-COMPUTER_COMMAND_OUTPUT_MAX_CHARS),
       });
+      await countScriptRun(ctx, command, redacted.code);
       const screenTool =
         redacted.code && NO_DISPLAY_OUTPUT.test(`${redacted.stderr}\n${redacted.stdout}`)
           ? screenOpeningTool(ctx.tools.offered)

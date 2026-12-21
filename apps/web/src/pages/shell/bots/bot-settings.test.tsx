@@ -101,6 +101,7 @@ vi.mock("@rakazo/ui-web", async (importOriginal) => ({
   ),
   ListSearchInput: () => null,
 }));
+vi.mock("./saved-scripts-section", () => ({ SavedScriptsSection: () => null }));
 vi.mock("./memory-suggestions-section", () => ({ MemorySuggestionsSection: () => null }));
 vi.mock("../../space/ScratchpadSection", () => ({ ScratchpadSection: () => null }));
 vi.mock("../../space/KnowledgeSection", () => ({ KnowledgeSection: () => null }));

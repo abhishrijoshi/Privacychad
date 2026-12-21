@@ -174,6 +174,7 @@ vi.mock("./avatar-studio-popover", () => ({
     </>
   ),
 }));
+vi.mock("./saved-scripts-section", () => ({ SavedScriptsSection: () => null }));
 vi.mock("./memory-suggestions-section", () => ({
   MemorySuggestionsSection: () => <h3>Suggestions</h3>,
 }));

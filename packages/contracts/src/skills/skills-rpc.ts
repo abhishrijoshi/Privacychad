@@ -11,6 +11,7 @@ import {
   CreateAgentSkillInput,
   UpdateAgentSkillInput,
 } from "./agent-skills.js";
+import { BotScriptSchema } from "./bot-scripts.js";
 import {
   SkillPlaybookSchema,
   TaughtSkillSchema,
@@ -45,6 +46,12 @@ export const skillsRpc = {
       .input(z.object({ skillId: Id, prompt: z.string().optional() }))
       .output(z.object({ runId: Id })),
     remove: oc.input(z.object({ skillId: Id })).output(z.object({ ok: z.literal(true) })),
+  },
+  /** Scripts a bot saved for tasks it repeats: see, run and delete them. */
+  botScripts: {
+    list: oc.input(botId).output(z.array(BotScriptSchema)),
+    run: oc.input(z.object({ scriptId: Id })).output(z.object({ runId: Id })),
+    remove: oc.input(z.object({ scriptId: Id })).output(z.object({ ok: z.literal(true) })),
   },
   /** Skills: reusable how-to recipes (not taught/demo skills). */
   agentSkills: {
