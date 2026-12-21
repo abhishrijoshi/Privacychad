@@ -19,6 +19,7 @@ import {
   browserSnapshotFromTool,
   redactBrowserResult,
 } from "../../browser/browser-tools.js";
+import { pageDiffForModel } from "../../browser/page-diff.js";
 import { BACKGROUND_WORK_LAUNCH } from "../../computers/computer-idle.js";
 import { nativeShellCommandArgv } from "../../computers/host/native-shell.js";
 import { redactShellStreams } from "../../computers/sandbox/agent-environment.js";
@@ -492,9 +493,18 @@ export async function pageBrowserTool(ctx: RunContext, call: ToolCall) {
       name,
       result,
     );
-    // The page after a fill-only act stays out of the model's context unless it asked for it.
-    const pageResultForModel = (value: unknown) =>
-      browserResultForModel(name === "browser_act" ? actResultForModel(value, args) : value);
+    // The page after a fill-only act stays out of the model's context unless it asked for it, and
+    // after any other step on the same page only what changed goes in. A filtered look is a part of
+    // the page, so it neither uses nor replaces the last whole look.
+    const pageMemory = (ctx.state.screen.page ??= {});
+    const pageResultForModel = (value: unknown) => {
+      const shown = name === "browser_act" ? actResultForModel(value, args) : value;
+      if (name === "browser_snapshot" && typeof args.query === "string" && args.query.trim())
+        return browserResultForModel(shown);
+      return browserResultForModel(
+        pageDiffForModel(shown, pageMemory, { whole: name === "browser_snapshot" }),
+      );
+    };
     // A snapshot that returned the page is the fresh look a person's use asked for.
     if (name === "browser_snapshot" && !(result as { error?: unknown } | null)?.error) {
       ctx.state.screen.turn.mustLook = false;

@@ -47,6 +47,7 @@ import {
   approvedEffectOccurrence,
 } from "../../approvals/approval-effect.js";
 import { appendOutsideText } from "../../approvals/review-target-sources.js";
+import type { PageMemory } from "../../browser/page-diff.js";
 import type { ComputerExecutionLease } from "../../computers/computer-lifecycle.js";
 import type { UnchangedVisualStreak } from "../../computers/screens/computer-tools.js";
 import type { selectRunConnections } from "../../integrations/connection-context.js";
@@ -207,6 +208,8 @@ export interface ScreenState {
   lastFrameId: string | undefined;
   unchangedVisualStreak: UnchangedVisualStreak;
   turn: ScreenTurn;
+  /** The page the model last saw whole, so a later step on it can send only what changed. */
+  page?: { last?: PageMemory };
 }
 
 /** What one attempt changes while it runs. Every piece shares these objects by reference. */
