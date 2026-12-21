@@ -30,6 +30,7 @@ import {
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 import { lazy, Suspense, useEffect, useId, useRef, useState } from "react";
+import { ConfirmDialog } from "../../components/ConfirmDialog";
 import { AccountAccess, LinkSsoRow } from "../../components/account/AccountAccess";
 import { PasskeySettings } from "../../components/account/PasskeySettings";
 import { ComputerProviderSettings } from "../../components/computers/ComputerProviderSettings";
@@ -150,6 +151,7 @@ export function GeneralSettingsPanels({
   const showToolActivity = toolActivityPreference.use();
   const enterToSend = composerEnterToSendPreference.use();
   const loadRemoteImages = remoteImagesPreference.use();
+  const [confirmRemoteImages, setConfirmRemoteImages] = useState(false);
   const timezoneId = useId();
   const showPassword = Boolean(
     accountSecurity?.hasPassword && accountSecurity.passwordChangeEnabled !== false,
@@ -449,9 +451,35 @@ export function GeneralSettingsPanels({
         />
         <SettingsSwitchRow
           label={<Trans>Load web images automatically</Trans>}
+          description={
+            <Trans>
+              Not recommended. An image in a reply can carry what you told your bot to whoever
+              wrote its address, with no tap from you. Keep this off and tap an image to see it.
+            </Trans>
+          }
           data-testid="remote-images-toggle"
           checked={loadRemoteImages}
-          onCheckedChange={(checked) => remoteImagesPreference.set(checked)}
+          onCheckedChange={(checked) =>
+            checked ? setConfirmRemoteImages(true) : remoteImagesPreference.set(false)
+          }
+        />
+        <ConfirmDialog
+          open={confirmRemoteImages}
+          onCancel={() => setConfirmRemoteImages(false)}
+          title={<Trans>Load web images without asking?</Trans>}
+          description={
+            <Trans>
+              A web page or email your bot reads can tell it to put an image in its reply whose
+              address holds your chat, memory or mail. With this on, the image loads as soon as
+              the reply shows, and that data goes to the image's site. privacychad strips what it
+              can from the address, but it can't catch everything.
+            </Trans>
+          }
+          confirmLabel={<Trans>Turn on anyway</Trans>}
+          onConfirm={() => {
+            setConfirmRemoteImages(false);
+            remoteImagesPreference.set(true);
+          }}
         />
         {me?.chatPreferences?.openLinksWithoutPrompt !== undefined ? (
           <SettingsSwitchRow

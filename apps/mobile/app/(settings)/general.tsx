@@ -459,8 +459,26 @@ export default function General() {
         ) : null}
         <SettingsSwitch
           label={t`Load web images automatically`}
+          detail={t`Not recommended. An image in a reply can carry what you told your bot to whoever wrote its address.`}
           value={loadRemoteImages}
-          onChange={(checked) => void setRemoteImagesPreference(checked ? "on" : "off")}
+          onChange={(checked) => {
+            if (!checked) {
+              void setRemoteImagesPreference("off");
+              return;
+            }
+            Alert.alert(
+              t`Load web images without asking?`,
+              t`A web page or email your bot reads can tell it to put an image in its reply whose address holds your chat, memory or mail. With this on, the image loads as soon as the reply shows, and that data goes to the image's site.`,
+              [
+                { text: t`Keep it off`, style: "cancel" },
+                {
+                  text: t`Turn on anyway`,
+                  style: "destructive",
+                  onPress: () => void setRemoteImagesPreference("on"),
+                },
+              ],
+            );
+          }}
         />
         {me?.chatPreferences?.openLinksWithoutPrompt === undefined ? null : (
           <SettingsSwitch

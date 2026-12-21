@@ -19,6 +19,15 @@ vi.mock("@rakazo/ui-web", async (importOriginal) => ({
     </button>
   ),
   buttonVariants: (await importOriginal<typeof UiWeb>()).buttonVariants,
+  // The confirm before turning web images on.
+  AlertDialog: (await importOriginal<typeof UiWeb>()).AlertDialog,
+  AlertDialogAction: (await importOriginal<typeof UiWeb>()).AlertDialogAction,
+  AlertDialogCancel: (await importOriginal<typeof UiWeb>()).AlertDialogCancel,
+  AlertDialogContent: (await importOriginal<typeof UiWeb>()).AlertDialogContent,
+  AlertDialogDescription: (await importOriginal<typeof UiWeb>()).AlertDialogDescription,
+  AlertDialogFooter: (await importOriginal<typeof UiWeb>()).AlertDialogFooter,
+  AlertDialogHeader: (await importOriginal<typeof UiWeb>()).AlertDialogHeader,
+  AlertDialogTitle: (await importOriginal<typeof UiWeb>()).AlertDialogTitle,
   Field: ({ children }: { children?: ReactNode }) => <div>{children}</div>,
   FieldError: (await importOriginal<typeof UiWeb>()).FieldError,
   FormActions: (await importOriginal<typeof UiWeb>()).FormActions,
@@ -223,7 +232,7 @@ it("flips the stored tool activity preference from the settings toggle", async (
   }
 });
 
-it("turns loading web images on and off from the settings toggle", async () => {
+it("asks before turning loading web images on, and turns it off at once", async () => {
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
   const container = document.createElement("div");
   document.body.append(container);
@@ -242,6 +251,15 @@ it("turns loading web images on and off from the settings toggle", async () => {
 
     await act(async () => {
       toggle.click();
+    });
+    // The warning comes first; nothing changes until it is accepted.
+    expect(remoteImagesPreference.get()).toBe(false);
+    const turnOn = [...document.body.querySelectorAll("button")].find(
+      (button) => button.textContent === "Turn on anyway",
+    );
+    if (!turnOn) throw new Error("Missing web images warning");
+    await act(async () => {
+      turnOn.click();
     });
     expect(toggle.getAttribute("aria-checked")).toBe("true");
     expect(remoteImagesPreference.get()).toBe(true);
