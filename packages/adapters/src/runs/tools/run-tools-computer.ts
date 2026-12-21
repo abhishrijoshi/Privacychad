@@ -497,7 +497,8 @@ export async function pageBrowserTool(ctx: RunContext, call: ToolCall) {
     // The page after a fill-only act stays out of the model's context unless it asked for it, and
     // after any other step on the same page only what changed goes in. A filtered look is a part of
     // the page, so it neither uses nor replaces the last whole look.
-    const pageMemory = (ctx.state.screen.page ??= {});
+    ctx.state.screen.page ??= {};
+    const pageMemory = ctx.state.screen.page;
     const pageResultForModel = (value: unknown) => {
       const shown = name === "browser_act" ? actResultForModel(value, args) : value;
       if (name === "browser_snapshot" && typeof args.query === "string" && args.query.trim())
