@@ -28,7 +28,8 @@ const FIND_TOOL_LIMIT_PER_SOURCE = 3;
 
 /**
  * Built-in tools the model always sees with full schemas: everyday work, and every tool the
- * runtime answers itself. Other built-ins offered to a run are reached through find_tool and
+ * runtime answers itself. Scheduling, routine items and preferences are used in few runs but their
+ * schemas are among the largest, so they wait behind find_tool like the rest. Other built-ins offered to a run are reached through find_tool and
  * use_tool, so the listed tools stay small and never change mid-run.
  */
 export const CORE_BUILTIN_TOOL_NAMES: ReadonlySet<string> = new Set([
@@ -58,15 +59,11 @@ export const CORE_BUILTIN_TOOL_NAMES: ReadonlySet<string> = new Set([
   "handoff_to_bot",
   "skill_read",
   "update_bot",
-  "update_preferences",
   "remember",
   "save_memory",
   "recall_memory",
-  "schedule_create",
-  "schedule_list",
   "search_history",
   "read_history",
-  "routine_items",
   READ_MEETING_TRANSCRIPT,
   "read_email",
   "send_email",
