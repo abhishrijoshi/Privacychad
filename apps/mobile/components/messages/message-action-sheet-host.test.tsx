@@ -1,11 +1,11 @@
 // @vitest-environment jsdom
 
-import { tokensForAppearance } from "@rakazo/ui-tokens";
 import type { ReactNode, Ref } from "react";
 import { act, useImperativeHandle } from "react";
 import type { Root } from "react-dom/client";
 import { createRoot } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { tokensForTheme } from "../../lib/appearance/color-theme";
 import { presentMessageActionSheet } from "../../lib/messages/message-action-sheet";
 import { isComposeViewAvailable } from "../../lib/native/compose-available";
 import AndroidMessageActionSheetHost from "./message-action-sheet-compose";
@@ -143,7 +143,7 @@ it.each(["light", "dark"] as const)(
     );
     expect(container.querySelectorAll("[data-scroll] button")).toHaveLength(100);
     expect(container.textContent).toContain("Models");
-    const tokens = tokensForAppearance(colorScheme);
+    const tokens = tokensForTheme(colorScheme);
     expect(native.host.mock.lastCall?.[0]).toMatchObject({
       colorScheme,
       seedColor: tokens.primary,

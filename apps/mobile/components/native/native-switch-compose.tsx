@@ -1,7 +1,7 @@
 import { Host, Switch } from "@expo/ui/jetpack-compose";
 import { alpha } from "@expo/ui/jetpack-compose/modifiers";
-import { tokensForAppearance } from "@rakazo/ui-tokens";
 import { Pressable, View } from "react-native";
+import { tokensForTheme } from "../../lib/appearance/color-theme";
 import { systemGreen, useResolvedAppearance } from "../../lib/native/native";
 import type { NativeSwitchProps } from "../../lib/native/native-controls";
 
@@ -17,7 +17,7 @@ export default function ComposeSwitch({
   tintColor,
 }: NativeSwitchProps) {
   const scheme = useResolvedAppearance();
-  const tokens = tokensForAppearance(scheme);
+  const tokens = tokensForTheme(scheme);
   const checkedTrack = trackColor?.true ?? tintColor ?? systemGreen(scheme);
   const checkedThumb = thumbColor ?? tokens.faviconPlate;
   const uncheckedTrack = trackColor?.false ?? tokens.secondary;

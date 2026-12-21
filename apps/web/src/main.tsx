@@ -19,6 +19,7 @@ import { reportCaughtReactError } from "./lib/platform/monitoring";
 import { markAfterPaint, markOnce } from "./lib/platform/performance";
 import { installPreloadRecovery } from "./lib/platform/preload-recovery";
 import { applyUiAppearance, watchSystemAppearance } from "./lib/preferences/ui-appearance";
+import { applyColorTheme } from "./lib/preferences/ui-color-theme";
 import { queryClient } from "./lib/query/query";
 import { registerServiceWorker } from "./pwa/register";
 import { lockStandaloneZoom } from "./pwa/standalone";
@@ -31,6 +32,7 @@ registerServiceWorker();
 lockStandaloneZoom();
 applyUiDirection(resolveUiLocale());
 applyUiAppearance();
+applyColorTheme();
 captureReferral(window.location.search);
 
 function PerformanceProbe() {

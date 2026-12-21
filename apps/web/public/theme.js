@@ -10,6 +10,13 @@
     typeof matchMedia === "function" && matchMedia("(prefers-color-scheme: light)").matches;
   const theme = preference === "system" ? (systemLight ? "light" : "dark") : preference;
   document.documentElement.dataset.theme = theme;
+  const themes = ["default", "midnight", "paper", "contrast", "forest"];
+  let colorTheme = "default";
+  try {
+    const stored = localStorage.getItem("rakazo.uiColorTheme");
+    if (themes.includes(stored)) colorTheme = stored;
+  } catch {}
+  document.documentElement.dataset.colorTheme = colorTheme;
   document.documentElement.style.colorScheme = theme;
   const meta = document.querySelector('meta[name="theme-color"]');
   if (meta) meta.setAttribute("content", theme === "light" ? "#ffffff" : "#0a0a0a");

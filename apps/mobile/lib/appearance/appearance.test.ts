@@ -82,7 +82,8 @@ describe("mobile appearance", () => {
     await loadAppearancePreference();
 
     expect(listener).toHaveBeenCalledOnce();
-    expect(mobileTokens()).toEqual(lightTokens);
+    const { themedTokens } = await import("@rakazo/ui-tokens/themes");
+    expect(mobileTokens()).toEqual(themedTokens(lightTokens, "default", "light"));
   });
 
   it("notifies subscribers when the OS scheme flips under System preference", async () => {

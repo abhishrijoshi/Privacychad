@@ -7,9 +7,9 @@ import {
   useNativeState,
 } from "@expo/ui/jetpack-compose";
 import { useLingui } from "@lingui/react/macro";
-import { tokensForAppearance } from "@rakazo/ui-tokens";
 import { useEffect } from "react";
 import { AccessibilityInfo } from "react-native";
+import { tokensForTheme } from "../../lib/appearance/color-theme";
 import { useResolvedAppearance } from "../../lib/native/native";
 import type { NameDialogProps } from "./name-dialog";
 
@@ -23,7 +23,7 @@ export default function ComposeNameDialog({
 }: NameDialogProps) {
   const { t } = useLingui();
   const scheme = useResolvedAppearance();
-  const tokens = tokensForAppearance(scheme);
+  const tokens = tokensForTheme(scheme);
   const value = useNativeState(draft);
   const selection = useNativeState({ start: 0, end: draft.length });
   // The error shows under the field while focus stays on Save, so speak it when it appears.

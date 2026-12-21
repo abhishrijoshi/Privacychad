@@ -99,6 +99,7 @@ export default function SettingsLayout() {
       <Stack.Screen name="signup-survey" options={{ headerShown: false }} />
       <Stack.Screen name="language" options={glassHeaderOptions(t`Language`)} />
       <Stack.Screen name="app-icon" options={glassHeaderOptions(t`App icon`)} />
+      <Stack.Screen name="theme" options={glassHeaderOptions(t`Theme`)} />
       <Stack.Screen name="model-picker" options={glassHeaderOptions(t`Model`)} />
       <Stack.Screen name="model-connection" options={glassHeaderOptions(t`Model`)} />
       <Stack.Screen name="model-settings" options={glassHeaderOptions(t`Model`)} />

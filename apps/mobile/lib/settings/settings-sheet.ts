@@ -41,6 +41,7 @@ const settingsScreens = new Set([
   "spaces",
   "spending-limit",
   "team-conversation",
+  "theme",
   "this-phone",
   "tool-source",
   "vault",

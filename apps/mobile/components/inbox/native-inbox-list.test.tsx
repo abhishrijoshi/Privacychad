@@ -1,6 +1,10 @@
 // @vitest-environment jsdom
 
-import { darkTokens, lightTokens } from "@rakazo/ui-tokens";
+import { tokensForTheme } from "../../lib/appearance/color-theme";
+
+const darkTokens = tokensForTheme("dark");
+const lightTokens = tokensForTheme("light");
+
 import type { ReactElement, ReactNode } from "react";
 import { act, useContext } from "react";
 import { createRoot } from "react-dom/client";

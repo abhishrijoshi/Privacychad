@@ -5,13 +5,23 @@ import {
   tokensForAppearance,
   UI_APPEARANCE_STORAGE_KEY,
 } from "@rakazo/ui-tokens";
+import type { ColorTheme } from "@rakazo/ui-tokens/themes";
+import { normalizeColorTheme, UI_COLOR_THEME_STORAGE_KEY } from "@rakazo/ui-tokens/themes";
 import * as SecureStore from "expo-secure-store";
 import type { ColorSchemeName } from "react-native";
 import { Appearance } from "react-native";
+import {
+  getCachedColorTheme,
+  setCachedColorTheme,
+  subscribeColorTheme,
+  tokensForTheme,
+} from "./color-theme";
 
-export type { AppearancePreference, ResolvedAppearance };
+export type { AppearancePreference, ColorTheme, ResolvedAppearance };
+export { getCachedColorTheme, tokensForTheme };
 
 let memoryPreference: AppearancePreference | null = null;
+let themeWriteGeneration = 0;
 let writeGeneration = 0;
 const listeners = new Set<() => void>();
 
@@ -24,6 +34,7 @@ export function getCachedAppearancePreference(): AppearancePreference {
 }
 
 export async function loadAppearancePreference(): Promise<AppearancePreference> {
+  await loadColorTheme();
   try {
     const stored = await SecureStore.getItemAsync(UI_APPEARANCE_STORAGE_KEY);
     memoryPreference = normalizeAppearancePreference(stored);
@@ -57,13 +68,45 @@ export function mobileTokens(
   preference: AppearancePreference = getCachedAppearancePreference(),
   scheme?: ColorSchemeName | null,
 ) {
-  return tokensForAppearance(resolveMobileAppearance(preference, scheme));
+  return tokensForTheme(resolveMobileAppearance(preference, scheme));
 }
 
+/** Reads the colour theme saved on this device; nothing about it leaves the phone. */
+export async function loadColorTheme(): Promise<ColorTheme> {
+  try {
+    setCachedColorTheme(
+      normalizeColorTheme(await SecureStore.getItemAsync(UI_COLOR_THEME_STORAGE_KEY)),
+    );
+  } catch {
+    // Keep the in-memory theme when SecureStore is unavailable.
+  }
+  return getCachedColorTheme();
+}
+
+export async function setColorTheme(theme: ColorTheme): Promise<ColorTheme> {
+  setCachedColorTheme(theme);
+  const generation = ++themeWriteGeneration;
+  try {
+    await SecureStore.setItemAsync(UI_COLOR_THEME_STORAGE_KEY, theme);
+  } catch {
+    return theme;
+  }
+  // A later pick saved while this write was in flight wins.
+  if (generation !== themeWriteGeneration) {
+    await SecureStore.setItemAsync(UI_COLOR_THEME_STORAGE_KEY, getCachedColorTheme()).catch(
+      () => undefined,
+    );
+  }
+  return theme;
+}
+
+/** Appearance and colour theme changes alike. */
 export function subscribeAppearance(listener: () => void): () => void {
   listeners.add(listener);
+  const stopTheme = subscribeColorTheme(listener);
   return () => {
     listeners.delete(listener);
+    stopTheme();
   };
 }
 

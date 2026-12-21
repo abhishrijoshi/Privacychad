@@ -7,7 +7,9 @@
     ".": "./src/index.ts",
     "./layout": "./src/layout.ts",
     "./icons": "./src/icons.ts",
-    "./css": "./src/tokens.css"
+    "./css": "./src/tokens.css",
+    "./themes": "./src/themes.ts",
+    "./themes.css": "./src/themes.css"
   },
   "scripts": {
     "check": "tsrs --noEmit -p tsconfig.json && tsrs --noEmit -p scripts/tsconfig.json",

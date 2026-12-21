@@ -30,6 +30,8 @@ import {
   getCachedAppearancePreference,
   setAppearancePreference,
 } from "../../lib/appearance/appearance";
+import { getCachedColorTheme, subscribeColorTheme } from "../../lib/appearance/color-theme";
+import { useColorThemeLabels } from "../../lib/appearance/theme-labels";
 import { readComposerDraft, writeComposerDraft } from "../../lib/composer/composer-draft";
 import {
   setComposerEnterToSendPreference,
@@ -142,6 +144,8 @@ export default function General() {
   });
   const { data: appIcon } = useScreenQuery(appIconRead);
   const appearance = getCachedAppearancePreference();
+  const colorTheme = useSyncExternalStore(subscribeColorTheme, getCachedColorTheme);
+  const themeLabels = useColorThemeLabels();
   const enterToSend = useComposerHardwareEnterPreference();
   const chatSaveDisabled = loadingAccount || chatSave.pending;
   const deviceStreamReplies = useSyncExternalStore(
@@ -332,6 +336,15 @@ export default function General() {
         </SettingsGroup>
       ) : null}
       <SettingsGroup>
+        <SettingsRow
+          accessibilityRole="button"
+          accessibilityLabel={t`Theme`}
+          accessibilityValue={{ text: themeLabels[colorTheme] }}
+          chevron="right"
+          onPress={() => router.push("/theme")}
+          title={t`Theme`}
+          value={themeLabels[colorTheme]}
+        />
         <SettingsRow
           accessibilityRole="button"
           accessibilityLabel={t`Language`}

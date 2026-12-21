@@ -1,4 +1,3 @@
-import { tokensForAppearance } from "@rakazo/ui-tokens";
 import { useMemo, useSyncExternalStore } from "react";
 import type { ColorValue } from "react-native";
 import { Platform, PlatformColor } from "react-native";
@@ -10,10 +9,16 @@ import {
   subscribeAppearance,
 } from "../appearance/appearance";
 import { translucentColor } from "../appearance/color";
+import { getCachedColorTheme, tokensForTheme } from "../appearance/color-theme";
 
 function systemColor(iosName: string, fallback: string): ColorValue {
-  // PlatformColor follows the OS scheme, not an explicit app Light/Dark choice.
-  if (Platform.OS === "ios" && getCachedAppearancePreference() === "system") {
+  // PlatformColor follows the OS scheme, not an explicit app Light/Dark choice, and knows
+  // nothing of a colour theme, so only Default in System hands colours to iOS.
+  if (
+    Platform.OS === "ios" &&
+    getCachedAppearancePreference() === "system" &&
+    getCachedColorTheme() === "default"
+  ) {
     return PlatformColor(iosName);
   }
   return fallback;
@@ -69,7 +74,7 @@ export const native = {
 } as const;
 
 function appearanceSnapshot(): string {
-  return `${getCachedAppearancePreference()}:${resolveMobileAppearance()}`;
+  return `${getCachedAppearancePreference()}:${resolveMobileAppearance()}:${getCachedColorTheme()}`;
 }
 
 export function useResolvedAppearance(): ResolvedAppearance {
@@ -83,10 +88,12 @@ export function useResolvedAppearance(): ResolvedAppearance {
 export function useThemedStyles<T>(factory: () => T): T {
   const resolved = useResolvedAppearance();
   const preference = getCachedAppearancePreference();
-  return useMemo(factory, [resolved, preference]);
+  const theme = getCachedColorTheme();
+  return useMemo(factory, [resolved, preference, theme]);
 }
 
 /** Subscribe custom surfaces to the same appearance as native navigation. */
 export function useMobileTokens() {
-  return tokensForAppearance(useResolvedAppearance());
+  const appearance = useResolvedAppearance();
+  return tokensForTheme(appearance, getCachedColorTheme());
 }

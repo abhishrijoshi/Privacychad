@@ -1,5 +1,6 @@
 import { useLingui } from "@lingui/react/macro";
 import type { Me } from "@rakazo/contracts";
+import { COLOR_THEMES } from "@rakazo/ui-tokens/themes";
 import {
   FolderPlus,
   Import,
@@ -8,6 +9,7 @@ import {
   Lock,
   Monitor,
   Moon,
+  Palette,
   Plug,
   Plus,
   ScrollText,
@@ -18,8 +20,10 @@ import { computersAreUnavailable } from "../../lib/computers/computer-sandbox";
 import { desktopBridge } from "../../lib/platform/desktop";
 import type { AppearancePreference } from "../../lib/preferences/ui-appearance";
 import { uiAppearancePreference } from "../../lib/preferences/ui-appearance";
+import { uiColorThemePreference } from "../../lib/preferences/ui-color-theme";
 import { useMemberLimits } from "../../lib/spaces/space-policy";
 import { useLab } from "../../lib/use-lab";
+import { useColorThemeLabels } from "../settings/ColorThemePicker";
 import { useSettingsNavItems } from "../settings/settings-nav";
 import type { CommandPaletteAction } from "./command-palette";
 import type { SettingsSection, ShellOverlay } from "./shell-overlay-url";
@@ -47,6 +51,7 @@ export function usePaletteActions({
   openSettings: (section: SettingsSection) => void;
 }): CommandPaletteAction[] {
   const { t } = useLingui();
+  const themeLabels = useColorThemeLabels();
   const { navItems } = useSettingsNavItems({
     messaging: messagingEnabled,
     wallet: Boolean(me?.paymentWalletProvider),
@@ -136,6 +141,13 @@ export function usePaletteActions({
       icon,
       checked: uiAppearancePreference.get() === value,
       onSelect: () => uiAppearancePreference.set(value),
+    })),
+    ...COLOR_THEMES.map((theme) => ({
+      id: `color-theme-${theme}`,
+      label: t`Theme: ${themeLabels[theme]}`,
+      icon: Palette,
+      checked: uiColorThemePreference.get() === theme,
+      onSelect: () => uiColorThemePreference.set(theme),
     })),
   ];
 }

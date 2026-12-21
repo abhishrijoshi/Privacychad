@@ -3,7 +3,12 @@ import {
   resolvePersonaColorDef,
   shouldShowBotSenderName,
 } from "@rakazo/core";
-import { botColors, darkTokens } from "@rakazo/ui-tokens";
+import { botColors } from "@rakazo/ui-tokens";
+import { tokensForTheme } from "../../lib/appearance/color-theme";
+
+// The palette the screens draw with: dark, in the Default theme.
+const darkTokens = tokensForTheme("dark");
+
 import type { ComponentProps } from "react";
 import { createContext } from "react";
 import { renderToStaticMarkup } from "react-dom/server";

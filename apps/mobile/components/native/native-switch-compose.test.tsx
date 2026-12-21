@@ -5,6 +5,7 @@ import { act } from "react";
 import type { Root } from "react-dom/client";
 import { createRoot } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { tokensForTheme } from "../../lib/appearance/color-theme";
 
 const state = vi.hoisted(() => ({
   scheme: "light" as "light" | "dark",
@@ -106,9 +107,11 @@ describe("guarded Android Compose switch", () => {
     },
   );
 
+  const light = tokensForTheme("light");
+  const dark = tokensForTheme("dark");
   it.each([
-    ["light", "#34C759", "#7676801F", "#F2F2F1", "#6C6C70"],
-    ["dark", "#30D158", "#7676803D", "#EBEBF599", "transparent"],
+    ["light", "#34C759", light.secondary, light.muted, light.ring],
+    ["dark", "#30D158", dark.secondary, dark.mutedForeground, "transparent"],
   ] as const)(
     "uses green and neutral colors in %s with a compact host",
     async (scheme, green, track, thumb, border) => {

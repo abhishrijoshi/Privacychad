@@ -6,7 +6,10 @@ import type { Root } from "react-dom/client";
 import { createRoot } from "react-dom/client";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { tokensForTheme } from "../../lib/appearance/color-theme";
 import ComposeNameDialog from "./name-dialog-compose";
+
+const ink = tokensForTheme("dark").foreground;
 
 const capture = vi.hoisted(() => ({
   field: vi.fn(),
@@ -166,15 +169,15 @@ it("uses Save and Cancel text buttons", async () => {
   expect(labels.map((label) => label.props.children)).toEqual(["Save", "Cancel"]);
   // Buttons and the focused field follow the app's own foreground, not a generated palette.
   const colors = capture.buttons.mock.calls.map(([props]) => props.colors?.contentColor);
-  expect(colors).toEqual(["#FFFFFF", "#FFFFFF"]);
+  expect(colors).toEqual([ink, ink]);
   expect(capture.field.mock.lastCall![0].colors).toMatchObject({
-    focusedIndicatorColor: "#FFFFFF",
-    focusedLabelColor: "#FFFFFF",
-    cursorColor: "#FFFFFF",
+    focusedIndicatorColor: ink,
+    focusedLabelColor: ink,
+    cursorColor: ink,
   });
   expect(capture.field.mock.lastCall![0].textSelectionColors).toEqual({
-    handleColor: "#FFFFFF",
-    backgroundColor: "#FFFFFF33",
+    handleColor: ink,
+    backgroundColor: `${ink}33`,
   });
   capture.field.mock.lastCall![0].value.value = "Latest draft";
   capture.buttons.mock.calls[0]![0].onClick();
