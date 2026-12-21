@@ -172,6 +172,7 @@ it.each([
       "brief_updates",
       "privacy_activity",
       "swipe_agents",
+      "disposable_browser",
     ],
     ticketBoardEnabled,
   });
@@ -188,6 +189,7 @@ it("reports a feature the deployment turns on as on and not switchable", async (
       "brief_updates",
       "privacy_activity",
       "swipe_agents",
+      "disposable_browser",
     ],
     ticketBoardEnabled: true,
   });

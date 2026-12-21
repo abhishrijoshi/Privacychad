@@ -266,7 +266,9 @@ export type PageBrowserCommand =
       unplaced?: boolean;
     }
   /** Hide private details in view before a screenshot; `uncover` checks none showed and undoes it. */
-  | { command: "cover" | "uncover"; patterns: ScreenCoverPattern[] };
+  | { command: "cover" | "uncover"; patterns: ScreenCoverPattern[] }
+  /** Close the screen's browser and empty its profile, so the next task starts signed out. */
+  | { command: "forget" };
 
 /** A JavaScript regular expression for one private detail, matched in any case unless `cased`. */
 export interface ScreenCoverPattern {

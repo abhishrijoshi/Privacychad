@@ -15,6 +15,7 @@ import math
 import mimetypes
 import os
 import re
+import shutil
 import socket
 import stat
 import subprocess
@@ -2698,6 +2699,109 @@ def screenshot_cover(port: int, patterns: Any, uncover: bool) -> dict[str, Any]:
         return {"ok": False, "reason": "failed"}
 
 
+# Labs "Disposable browser": after a task, the browser is closed and its profile emptied, so no
+# cookie, storage, cache or sign-in reaches the next task. Only a folder under ~/.browser-profiles
+# is ever emptied, and only what is inside it, never the folder itself.
+PROFILE_ROOT_NAME = ".browser-profiles"
+FORGET_CLOSE_WAIT_S = 8.0
+
+
+def profiles_root() -> str:
+    return os.path.realpath(os.path.join(os.path.expanduser("~"), PROFILE_ROOT_NAME))
+
+
+def running_profile(port: int) -> tuple[int | None, str | None]:
+    """The browser process that serves this debugging port, and its profile folder."""
+    flag = f"--remote-debugging-port={port}"
+    for entry in os.listdir("/proc"):
+        if not entry.isdigit():
+            continue
+        try:
+            with open(f"/proc/{entry}/cmdline", "rb") as handle:
+                args = handle.read(65536).decode("utf-8", "replace").split("\0")
+        except OSError:
+            continue
+        if flag not in args or any(arg.startswith("--type=") for arg in args):
+            continue
+        profile = None
+        for index, arg in enumerate(args):
+            if arg.startswith("--user-data-dir="):
+                profile = arg.split("=", 1)[1]
+            elif arg == "--user-data-dir" and index + 1 < len(args):
+                profile = args[index + 1]
+        return int(entry), profile
+    return None, None
+
+
+def assigned_profile() -> str:
+    """The profile rakazo-browser starts this screen's browser with, as it decides it."""
+    if os.environ.get("RAKAZO_BROWSER_PROFILE"):
+        return os.environ["RAKAZO_BROWSER_PROFILE"]
+    number = display_num()
+    with contextlib.suppress(OSError):
+        with open(f"/tmp/rakazo/browser-profile-{number}", encoding="utf-8") as handle:
+            saved = handle.read(4096).strip()
+        if saved:
+            return saved
+    name = "chromium" if number == 1 else f"chromium-screen-{number}"
+    return os.path.join(os.path.expanduser("~"), PROFILE_ROOT_NAME, name)
+
+
+def disposable_profile(path: str | None) -> str | None:
+    """The profile folder when it is safe to empty: a real folder directly under ~/.browser-profiles."""
+    if not path:
+        return None
+    root = profiles_root()
+    if os.path.islink(path) or not os.path.isdir(path):
+        return None
+    real = os.path.realpath(path)
+    return real if os.path.dirname(real) == root else None
+
+
+def empty_folder(path: str) -> bool:
+    """Removes everything inside the folder; whether all of it went."""
+    clean = True
+    for name in os.listdir(path):
+        entry = os.path.join(path, name)
+        try:
+            if os.path.isdir(entry) and not os.path.islink(entry):
+                shutil.rmtree(entry)
+            else:
+                os.unlink(entry)
+        except OSError:
+            clean = False
+    return clean
+
+
+def forget_browser(port: int) -> dict[str, Any]:
+    """Closes the screen's browser and empties its profile: the next task starts signed out."""
+    pid, profile = (None, None) if browser_closed(port) else running_profile(port)
+    target = disposable_profile(profile or assigned_profile())
+    if target is None:
+        return {"ok": False, "reason": "profile"}
+    if not browser_closed(port):
+        # Session cookies would survive a crash restore, so cookies go first, then the browser.
+        with contextlib.suppress(Exception):
+            client = CdpClient(page_secrets.local_ws_url(port, wait_for_cdp(port).get("webSocketDebuggerUrl")))
+            client.connect(timeout_s=1.0)
+            with contextlib.suppress(Exception):
+                client.call("Storage.clearCookies", {}, timeout_s=2.0)
+            with contextlib.suppress(Exception):
+                client.call("Browser.close", {}, timeout_s=2.0)
+        deadline = time.time() + FORGET_CLOSE_WAIT_S
+        while time.time() < deadline and not browser_closed(port):
+            time.sleep(0.2)
+        if not browser_closed(port) and pid:
+            for sig in (15, 9):
+                with contextlib.suppress(OSError):
+                    os.kill(pid, sig)
+                time.sleep(1.0)
+        if not browser_closed(port):
+            # A browser still running would write its state back: leave it and say so.
+            return {"ok": False, "reason": "still_running"}
+    return {"ok": empty_folder(target)}
+
+
 def run(argv: list[str]) -> int:
     stdin_args = read_stdin_line() if os.environ.get("RAKAZO_BROWSER_ARGS_STDIN") == "1" else None
     if os.environ.get("RAKAZO_BROWSER_WATCH_STDIN") == "1":
@@ -2707,7 +2811,7 @@ def run(argv: list[str]) -> int:
                           "fallback": "computer_act"}))
         return 2
     command = argv[1]
-    if command not in ("navigate", "snapshot", "act", "finish", "purchase_check", "cover", "uncover"):
+    if command not in ("navigate", "snapshot", "act", "finish", "purchase_check", "cover", "uncover", "forget"):
         print(json.dumps({"ok": False, "error": f"unknown command: {command}", "fallback": "computer_act"}))
         return 2
     raw_args = stdin_args if stdin_args is not None else (argv[2] if len(argv) >= 3 else "")
@@ -2720,6 +2824,9 @@ def run(argv: list[str]) -> int:
             return 1
         return 0
     port = cdp_port()
+    if command == "forget":
+        print(json.dumps(forget_browser(port)))
+        return 0
     if command in ("cover", "uncover"):
         print(json.dumps(screenshot_cover(port, args.get("patterns"), command == "uncover")))
         return 0

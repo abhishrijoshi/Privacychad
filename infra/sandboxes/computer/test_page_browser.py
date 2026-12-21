@@ -2880,5 +2880,59 @@ class DownloadTest(unittest.TestCase):
         self.assertIn(["click", "@e8"], browser.sent)
 
 
+class ForgetTest(unittest.TestCase):
+    """Labs "Disposable browser": only a profile folder under ~/.browser-profiles is ever emptied."""
+
+    def setUp(self):
+        self.home = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, self.home, True)
+        self.profile = os.path.join(self.home, ".browser-profiles", "chromium")
+        os.makedirs(os.path.join(self.profile, "Default"))
+        Path(self.profile, "Default", "Cookies").write_text("session")
+        Path(self.profile, "Local State").write_text("{}")
+        patcher = patch.dict(os.environ, {"HOME": self.home, "DISPLAY": ":1"})
+        patcher.start()
+        self.addCleanup(patcher.stop)
+        os.environ.pop("RAKAZO_BROWSER_PROFILE", None)
+
+    def test_empties_the_closed_browsers_profile_but_keeps_the_folder(self):
+        with patch.object(helper, "browser_closed", return_value=True), \
+                patch.object(helper, "assigned_profile", return_value=self.profile):
+            self.assertEqual(helper.forget_browser(9222), {"ok": True})
+        self.assertTrue(os.path.isdir(self.profile))
+        self.assertEqual(os.listdir(self.profile), [])
+
+    def test_refuses_a_folder_outside_the_profiles(self):
+        outside = os.path.join(self.home, "Documents")
+        os.makedirs(outside)
+        Path(outside, "keep.txt").write_text("mine")
+        for path in (outside, self.home, os.path.join(self.home, ".browser-profiles"), None):
+            self.assertIsNone(helper.disposable_profile(path))
+        with patch.object(helper, "browser_closed", return_value=True), \
+                patch.object(helper, "assigned_profile", return_value=outside):
+            self.assertEqual(helper.forget_browser(9222), {"ok": False, "reason": "profile"})
+        self.assertEqual(os.listdir(outside), ["keep.txt"])
+
+    def test_refuses_a_link_to_another_folder(self):
+        outside = os.path.join(self.home, "Documents")
+        os.makedirs(outside)
+        link = os.path.join(self.home, ".browser-profiles", "chromium-screen-2")
+        os.symlink(outside, link)
+        self.assertIsNone(helper.disposable_profile(link))
+
+    def test_leaves_the_profile_when_the_browser_will_not_close(self):
+        with patch.object(helper, "browser_closed", return_value=False), \
+                patch.object(helper, "running_profile", return_value=(None, self.profile)), \
+                patch.object(helper, "wait_for_cdp", side_effect=RuntimeError("down")), \
+                patch.object(helper, "FORGET_CLOSE_WAIT_S", 0.0), \
+                patch.object(helper.time, "sleep"):
+            self.assertEqual(helper.forget_browser(9222), {"ok": False, "reason": "still_running"})
+        self.assertIn("Default", os.listdir(self.profile))
+
+    def test_finds_the_screens_saved_profile(self):
+        with patch.dict(os.environ, {"RAKAZO_BROWSER_PROFILE": self.profile}):
+            self.assertEqual(helper.assigned_profile(), self.profile)
+
+
 if __name__ == "__main__":
     unittest.main()

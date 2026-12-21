@@ -40,6 +40,10 @@ export default function Labs() {
       title: t`TikTok style agents`,
       detail: t`Swipe up and down through your agents, one full screen each, with what they did and what they hid`,
     },
+    disposable_browser: {
+      title: t`Disposable browser`,
+      detail: t`Empties the computer's browser after each task: no cookies, history or sign-ins carry over. Sites ask you to sign in again every task.`,
+    },
   };
   const meRead = accountRpcQuery("me");
   const me = useScreenQuery(meRead).data;

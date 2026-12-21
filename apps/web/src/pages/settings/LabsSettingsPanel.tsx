@@ -69,6 +69,10 @@ export function useLabCopy() {
       title: t`TikTok style agents`,
       description: t`On the phone app, swipe up and down through your agents, one full screen each`,
     },
+    disposable_browser: {
+      title: t`Disposable browser`,
+      description: t`Empties the computer's browser after each task: no cookies, history or sign-ins carry over. Sites ask you to sign in again every task.`,
+    },
   };
 
   return copy;

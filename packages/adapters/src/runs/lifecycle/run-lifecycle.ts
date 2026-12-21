@@ -58,6 +58,7 @@ import {
   isWaitingForFirstChatTurn,
   startRunsWaitingOnChat,
 } from "./chat-wait.js";
+import { disposableBrowserDeps, forgetBrowserAfterTask } from "./disposable-browser.js";
 import { notifyRun } from "./run-notifications.js";
 import { RunOriginUnauthorizedError } from "./run-origin.js";
 
@@ -754,6 +755,14 @@ export async function finishRunAttempt(
     endRunConnectorState(runId);
   }
   if (!lease.retainComputer) {
+    if (computerUse.screenRelease && lease.valid) {
+      // Labs "Disposable browser": the next task starts with an empty browser profile.
+      await forgetBrowserAfterTask(
+        disposableBrowserDeps(deps.prisma, deps.sandbox.pageBrowser?.bind(deps.sandbox)),
+        run,
+        { ...computerUse.screenRelease, computerId: computerLease?.computerId },
+      );
+    }
     if (computerUse.screenRelease) {
       const releaseContext = computerUse.screenRelease.keepWarm
         ? { ...computerUse.screenRelease.context, keepScreenWarm: true }

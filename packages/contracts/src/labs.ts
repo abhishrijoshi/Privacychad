@@ -9,6 +9,7 @@ export const LAB_FEATURES = [
   "brief_updates",
   "privacy_activity",
   "swipe_agents",
+  "disposable_browser",
 ] as const;
 export const LabFeatureSchema = z.enum(LAB_FEATURES);
 export type LabFeature = z.infer<typeof LabFeatureSchema>;
