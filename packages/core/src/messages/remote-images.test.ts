@@ -2,12 +2,12 @@ import { describe, expect, it } from "vitest";
 import { normalizeRemoteImagesPreference } from "./remote-images.js";
 
 describe("normalizeRemoteImagesPreference", () => {
-  it("defaults to on and keeps invalid saved values off", () => {
+  it("stays off unless a saved choice turns it on", () => {
     expect(normalizeRemoteImagesPreference("on")).toBe("on");
     expect(normalizeRemoteImagesPreference(" ON ")).toBe("on");
     expect(normalizeRemoteImagesPreference("off")).toBe("off");
-    expect(normalizeRemoteImagesPreference(null)).toBe("on");
-    expect(normalizeRemoteImagesPreference(undefined)).toBe("on");
+    expect(normalizeRemoteImagesPreference(null)).toBe("off");
+    expect(normalizeRemoteImagesPreference(undefined)).toBe("off");
     expect(normalizeRemoteImagesPreference("nonsense")).toBe("off");
   });
 });
