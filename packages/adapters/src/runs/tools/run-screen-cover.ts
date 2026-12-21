@@ -7,7 +7,7 @@ import type {
 } from "@rakazo/adapter-kit";
 import { retry } from "@rakazo/core";
 import { getLogger } from "@rakazo/logging";
-import { existingPseudonymMap } from "../../privacy/privacy-config.js";
+import { existingPseudonymMap, privacyMode } from "../../privacy/privacy-config.js";
 import type { RunContext } from "../assembly/run-context.js";
 import { screenshotWithheld } from "./run-screen-cover.prompt.js";
 
@@ -31,7 +31,15 @@ export async function observeCovered(
   ctx: Screen,
   computer: ComputerRef,
 ): Promise<ComputerObservation | { error: string }> {
-  const patterns = existingPseudonymMap(ctx.runId)?.coverPatterns() ?? [];
+  const table = existingPseudonymMap(ctx.runId);
+  // No table in this process (a restart, another worker, or an evicted run): the screen may still
+  // show details from before, and nothing here knows what to cover. In strict mode no screenshot
+  // goes out then; redact mode keeps today's behaviour so computer use still works there.
+  if (!table && privacyMode() === "strict") {
+    getLogger().info("privacy: a screenshot was withheld from the model", { reason: "no_table" });
+    return { error: screenshotWithheld("no_table") };
+  }
+  const patterns = table?.coverPatterns() ?? [];
   if (!patterns.length) return ctx.deps.sandbox.observe(computer, ctx.context);
   try {
     return await retry(() => capture(ctx, computer, patterns), {
@@ -78,7 +86,8 @@ export async function actCovered(
   computer: ComputerRef,
   request: ComputerActionRequest,
 ): Promise<{ completed: number; observation?: ComputerObservation; withheld?: string }> {
-  const hides = Boolean(existingPseudonymMap(ctx.runId)?.coverPatterns().length);
+  const table = existingPseudonymMap(ctx.runId);
+  const hides = Boolean(table?.coverPatterns().length) || (!table && privacyMode() === "strict");
   if (!hides || request.observe === false)
     return ctx.deps.sandbox.act(computer, request, ctx.context);
   const { completed } = await ctx.deps.sandbox.act(
