@@ -10,6 +10,7 @@ export const EXAMPLE_SCREEN_PROXY_SECRET_PLACEHOLDER =
 const DEV_MEETING_SIGNING_KEY = "test-only-meeting-signing-key-change-before-production";
 
 const EXAMPLE_ENCRYPTION_KEY_PLACEHOLDER = "replace-with-64-random-hex-characters";
+const EXAMPLE_AUTH_SECRET_PLACEHOLDER = "replace-with-32-plus-character-secret";
 
 const RUNTIME_SECRETS_ERROR =
   "Set BETTER_AUTH_SECRET and ENCRYPTION_KEY to long random strings before starting privacychad outside local development or tests.";
@@ -52,6 +53,16 @@ export function resolveAuthSecret(env: NodeJS.ProcessEnv = process.env): string 
   const normalized = value.trim();
   if (!isDevSecretAllowed(env) && normalized === DEV_AUTH_SECRET_PLACEHOLDER) {
     throw new Error(RUNTIME_SECRETS_ERROR);
+  }
+  // Anyone can read the example value, and a short one can be guessed; either lets them forge
+  // session and invitation tokens. Changing it signs people out but loses no data, so refuse it.
+  if (
+    !isDevSecretAllowed(env) &&
+    (normalized === EXAMPLE_AUTH_SECRET_PLACEHOLDER || normalized.length < 32)
+  ) {
+    throw new Error(
+      "BETTER_AUTH_SECRET is the example value or shorter than 32 characters. Generate one with `openssl rand -hex 32` (docs/self-host-secrets.md).",
+    );
   }
   return value;
 }
