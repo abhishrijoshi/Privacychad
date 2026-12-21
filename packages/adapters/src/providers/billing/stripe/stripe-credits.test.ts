@@ -2,6 +2,16 @@ import { BillingNoMonthlyCreditsError, BillingPaymentNotCompletedError } from "@
 import { describe, expect, it, vi } from "vitest";
 import { byokTierOf, StripeBillingProvider } from "./stripe-billing.js";
 
+// These cover Stripe's own pricing in US cents, as upstream Rakazo sells it. privacychad prices plans
+// in rupees, where Stripe refuses own-key plans; the last test checks that refusal.
+const currency = vi.hoisted(() => ({ plan: "usd" }));
+vi.mock("@rakazo/contracts", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@rakazo/contracts")>()),
+  get PLAN_CURRENCY() {
+    return currency.plan;
+  },
+}));
+
 const toYearly = {
   from: { tier: "standard", interval: "month", amountCents: 1500 },
   to: { tier: "standard", interval: "year", amountCents: 14400 },
@@ -119,6 +129,24 @@ describe("Stripe prepaid model credits", () => {
       cancelUrl: "https://example.test/app",
     });
     expect(requests.at(-1)!.params.get("subscription_data[trial_period_days]")).toBe("7");
+  });
+  it("refuses an own-key plan priced in rupees, which Stripe would bill as US cents", async () => {
+    const { provider, requests } = fixture();
+    currency.plan = "inr";
+    try {
+      await expect(
+        provider.createByokCheckout({
+          customerId: "cus_fixture",
+          amountCents: 14400,
+          interval: "year",
+          successUrl: "https://example.test/return",
+          cancelUrl: "https://example.test/app",
+        }),
+      ).rejects.toThrow(/bill through Razorpay/);
+      expect(requests.some((r) => r.path === "/v1/prices")).toBe(false);
+    } finally {
+      currency.plan = "usd";
+    }
   });
   it("bills a yearly own-key plan on its own yearly price", async () => {
     const { provider, requests } = fixture();

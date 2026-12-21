@@ -25,6 +25,7 @@ import {
   ByokTierSchema,
   HeldCreditAmountSchema,
   ModelCreditAmountSchema,
+  PLAN_CURRENCY,
 } from "@rakazo/contracts";
 import { parseRetryAfter, readBoundedJsonResponse } from "@rakazo/core";
 import { z } from "zod";
@@ -398,6 +399,13 @@ export class StripeBillingProvider implements BillingProvider {
 
   /** The tier lives in the price's lookup key, so a plan changed in the billing portal keeps it. */
   private byokPrice({ tier, interval, amountCents }: BillingByokPlan) {
+    // Plan prices are in PLAN_CURRENCY's minor units. Stripe prices here are in US cents, so a
+    // rupee plan would bill about 88 times its price, and a one-time Trial would renew monthly.
+    const currency: string = PLAN_CURRENCY;
+    if (currency !== "usd")
+      throw new Error(
+        `Own-key plans are priced in ${PLAN_CURRENCY.toUpperCase()} and bill through Razorpay; Stripe cannot sell them`,
+      );
     const period = interval === "year" ? "yearly" : "monthly";
     // Standard keeps the keys its existing prices were created under.
     return this.recurringPrice(

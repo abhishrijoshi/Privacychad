@@ -134,7 +134,8 @@ export class RazorpayBillingProvider implements BillingProvider {
       id: "razorpay",
       contractVersion: "1",
       adapterVersion: "0.1.0",
-      capabilities: { trials: false, portal: true, modelCredits: true },
+      // Credits are sold through Stripe only; this provider has no credit checkout.
+      capabilities: { trials: false, portal: true, modelCredits: false },
     };
   }
 
