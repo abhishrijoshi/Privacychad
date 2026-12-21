@@ -157,9 +157,9 @@ function meDeps(labs: string[], deploymentLabs: string[] = []) {
 }
 
 it.each([
-  [[], [], false],
-  [["board"], ["board"], true],
-  [["retired", "board"], ["board"], true],
+  [[], ["recommendations"], false],
+  [["board"], ["board", "recommendations"], true],
+  [["retired", "board", "no_recommendations"], ["board"], true],
 ])("reports the account's labs in me (%j)", async (stored, labs, ticketBoardEnabled) => {
   const { client } = meDeps(stored);
   await expect(client.me()).resolves.toMatchObject({
@@ -173,6 +173,7 @@ it.each([
       "privacy_activity",
       "swipe_agents",
       "disposable_browser",
+      "recommendations",
     ],
     ticketBoardEnabled,
   });
@@ -181,7 +182,7 @@ it.each([
 it("reports a feature the deployment turns on as on and not switchable", async () => {
   const { client } = meDeps([], ["board"]);
   await expect(client.me()).resolves.toMatchObject({
-    labs: ["board"],
+    labs: ["board", "recommendations"],
     labsAvailable: [
       "mail",
       "calendar",
@@ -190,6 +191,7 @@ it("reports a feature the deployment turns on as on and not switchable", async (
       "privacy_activity",
       "swipe_agents",
       "disposable_browser",
+      "recommendations",
     ],
     ticketBoardEnabled: true,
   });
@@ -199,7 +201,7 @@ it("does not save a feature the deployment turns on as the account's choice", as
   const { client, update } = meDeps([], ["board"]);
   await expect(
     client.preferences.update({ labToggle: { feature: "board", enabled: true } }),
-  ).resolves.toMatchObject({ labs: ["board"] });
+  ).resolves.toMatchObject({ labs: ["board", "recommendations"] });
   expect(update).toHaveBeenCalledWith({ where: { id: actor.userId }, data: { labs: [] } });
 });
 
@@ -208,7 +210,7 @@ it("labToggle updates one feature while preserving other and unknown stored lab 
   await expect(
     client.preferences.update({ labToggle: { feature: "board", enabled: true } }),
   ).resolves.toMatchObject({
-    labs: ["board", "brief_updates"],
+    labs: ["board", "brief_updates", "recommendations"],
     ticketBoardEnabled: true,
   });
   expect(update).toHaveBeenCalledWith({
@@ -219,7 +221,7 @@ it("labToggle updates one feature while preserving other and unknown stored lab 
   await expect(
     client.preferences.update({ labToggle: { feature: "board", enabled: false } }),
   ).resolves.toMatchObject({
-    labs: ["brief_updates"],
+    labs: ["brief_updates", "recommendations"],
     ticketBoardEnabled: false,
   });
   expect(update).toHaveBeenLastCalledWith({

@@ -44,6 +44,10 @@ export default function Labs() {
       title: t`Disposable browser`,
       detail: t`Empties the computer's browser after each task: no cookies, history or sign-ins carry over. Sites ask you to sign in again every task.`,
     },
+    recommendations: {
+      title: t`Recommendations`,
+      detail: t`For tasks a bot repeats in the browser, it may suggest connecting an app that does the same work with fewer steps. It always asks before connecting anything.`,
+    },
   };
   const meRead = accountRpcQuery("me");
   const me = useScreenQuery(meRead).data;

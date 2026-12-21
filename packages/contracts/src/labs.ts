@@ -10,9 +10,24 @@ export const LAB_FEATURES = [
   "privacy_activity",
   "swipe_agents",
   "disposable_browser",
+  "recommendations",
 ] as const;
 export const LabFeatureSchema = z.enum(LAB_FEATURES);
 export type LabFeature = z.infer<typeof LabFeatureSchema>;
+
+/**
+ * Features that are on until the person turns them off. Turning one off saves `no_<feature>`,
+ * so an account that never touched it keeps it on.
+ */
+export const DEFAULT_ON_LABS: readonly LabFeature[] = ["recommendations"];
+const OFF_PREFIX = "no_";
+
+/** Whether a feature is on in the account's saved list (not the resolved list clients get). */
+export function storedLabOn(stored: readonly string[] | null | undefined, feature: LabFeature) {
+  return DEFAULT_ON_LABS.includes(feature)
+    ? !stored?.includes(`${OFF_PREFIX}${feature}`)
+    : Boolean(stored?.includes(feature));
+}
 
 /** The saved list, keeping only features this release still knows. */
 export function parseLabs(stored: readonly string[] | null | undefined): LabFeature[] {
@@ -24,7 +39,9 @@ export function resolveLabs(
   stored: readonly string[] | null | undefined,
   deployment: readonly LabFeature[] = [],
 ): LabFeature[] {
-  return LAB_FEATURES.filter((feature) => deployment.includes(feature) || hasLab(stored, feature));
+  return LAB_FEATURES.filter(
+    (feature) => deployment.includes(feature) || storedLabOn(stored, feature),
+  );
 }
 
 export function hasLab(stored: readonly string[] | null | undefined, feature: LabFeature) {
@@ -45,7 +62,9 @@ export function toggleStoredLab(
   feature: LabFeature,
   enabled: boolean,
 ): string[] {
-  const rest = (stored ?? []).filter((lab) => lab !== feature);
+  const off = `${OFF_PREFIX}${feature}`;
+  const rest = (stored ?? []).filter((lab) => lab !== feature && lab !== off);
+  if (DEFAULT_ON_LABS.includes(feature)) return enabled ? rest : [...rest, off];
   return enabled ? [...rest, feature] : rest;
 }
 

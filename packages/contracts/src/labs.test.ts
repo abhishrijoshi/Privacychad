@@ -33,3 +33,17 @@ describe("labs helpers", () => {
     ]);
   });
 });
+
+describe("labs that start on", () => {
+  it("keeps Recommendations on until the person turns it off", async () => {
+    const { resolveLabs, storedLabOn, toggleStoredLab } = await import("./labs.js");
+    expect(storedLabOn([], "recommendations")).toBe(true);
+    expect(resolveLabs([])).toContain("recommendations");
+    const off = toggleStoredLab(["mail"], "recommendations", false);
+    expect(off).toEqual(["mail", "no_recommendations"]);
+    expect(storedLabOn(off, "recommendations")).toBe(false);
+    expect(resolveLabs(off)).toEqual(["mail"]);
+    expect(toggleStoredLab(off, "recommendations", true)).toEqual(["mail"]);
+    expect(storedLabOn(["mail"], "swipe_agents")).toBe(false);
+  });
+});
