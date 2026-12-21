@@ -42,8 +42,22 @@ services:
         value: /data
       - key: PORT
         value: "5173"
-      # The published release the image builds from; pin a vX.Y.Z tag to hold a version.
-      - key: RAKAZO_IMAGE_TAG
-        value: latest
+      # The privacy guard and its local models, with nothing sent to telemetry.
+      - key: PRIVACY_GUARD
+        value: redact
+      - key: PRIVACY_MODEL
+        value: "on"
+      - key: PRIVACY_INJECTION_GUARD
+        value: "on"
+      - key: CONTENT_ENCRYPTION
+        value: "on"
+      - key: SECRET_STORE
+        value: encrypted
+      - key: ANALYTICS_PROVIDER
+        value: none
+      - key: OTEL_CAPTURE_CONTENT
+        value: "false"
+      - key: PI_SESSION_RECORDING
+        value: "false"
       - key: SANDBOX_MAX_COMPUTERS_PER_USER
         value: "3"

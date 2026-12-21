@@ -3,6 +3,7 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { getLogger } from "@rakazo/logging";
 import type { LearnedDetail } from "./pii-detect.js";
+import { privacyMode } from "./privacy-config.js";
 import { isPublicPlace } from "./public-places.js";
 
 /** Finds people and specific places in text the user wrote. */
@@ -210,7 +211,10 @@ export function entityDetector(
         return null;
       });
       const model = await ner;
-      if (!model) return [];
+      if (!model) {
+        if (privacyMode() === "strict") throw new PrivacyCheckUnavailable();
+        return [];
+      }
       const deadline = Date.now() + (limits.maxMs ?? MAX_MS_PER_CALL);
       let budget = limits.maxChars ?? MAX_CHARS_PER_CALL;
       const found: LearnedDetail[] = [];
@@ -228,6 +232,7 @@ export function entityDetector(
             details = await entitiesIn(model, text);
           } catch (error) {
             warn("privacy: the detection model failed, so only the rules hide details", error);
+            if (privacyMode() === "strict") throw new PrivacyCheckUnavailable();
             continue;
           }
           if (cache.size >= MAX_CACHED_TEXTS) cache.delete(cache.keys().next().value!);
@@ -283,4 +288,17 @@ export function privacyDetector(
     shared.set(folder, detector);
   }
   return detector;
+}
+
+/**
+ * Strict mode sends nothing it could not check: when the name model is missing or fails, the model
+ * call is refused instead of going out on the rules alone.
+ */
+export class PrivacyCheckUnavailable extends Error {
+  constructor() {
+    super(
+      "The privacy check could not run, so nothing was sent to the model. Try again in a moment; if it keeps happening, the server's name detection model is missing.",
+    );
+    this.name = "PrivacyCheckUnavailable";
+  }
 }
