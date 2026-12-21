@@ -31,7 +31,7 @@ const detector = (names: string[]): EntityDetector => ({
 let runs = 0;
 async function send(chatId: string | undefined, context: Context, names: string[] = []) {
   runs += 1;
-  const guard = privacyGuard(`run-${runs}`, { secrets: [KEY], chatId }, detector(names));
+  const guard = privacyGuard(`stand-ins-run-${runs}`, { secrets: [KEY], chatId }, detector(names));
   return guard!.context(context);
 }
 const texts = (context: Context) => JSON.stringify(context.messages);
