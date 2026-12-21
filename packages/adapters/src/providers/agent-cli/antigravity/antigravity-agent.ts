@@ -21,8 +21,8 @@ export const antigravityAgent: AcpAgentDescriptor = {
   command: "agy",
   acceptsImages: true,
   notInstalled:
-    "The Antigravity CLI is not installed on this server. Install it for the user that runs the Rakazo worker.",
-  signIn: `Run \`${ANTIGRAVITY_SIGN_IN_COMMAND}\` as the user that runs the Rakazo worker.`,
+    "The Antigravity CLI is not installed on this server. Install it for the user that runs the privacychad worker.",
+  signIn: `Run \`${ANTIGRAVITY_SIGN_IN_COMMAND}\` as the user that runs the privacychad worker.`,
   async launch({ cwd, env }) {
     const profile = await privateProfile(PROFILE_DIRECTORY, "Antigravity");
     // Antigravity 1.6.1 still runs native tools with enabledTools: [] alone.
@@ -30,7 +30,7 @@ export const antigravityAgent: AcpAgentDescriptor = {
     const agents = join(cwd, ".agents", "agents");
     await mkdir(agents, { recursive: true, mode: 0o700 });
     const temporary = join(agents, randomUUID());
-    await writeFile(temporary, "---\nname: rakazo\ndescription: Rakazo\ntools: []\n---\n", {
+    await writeFile(temporary, "---\nname: rakazo\ndescription: privacychad\ntools: []\n---\n", {
       mode: 0o600,
     });
     await rename(temporary, join(agents, "rakazo.md"));

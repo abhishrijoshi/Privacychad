@@ -88,7 +88,7 @@ extension WatchCallFailure {
     case .access(let failure): failure.label
     case .start: "Couldn’t start the call."
     case .connection: "The connection to the call was lost."
-    case .refused: "Open Rakazo on your iPhone, then try again."
+    case .refused: "Open privacychad on your iPhone, then try again."
     case .sound: "The call ended because its sound was interrupted."
     case .microphone: WatchFailure.microphone.label
     }

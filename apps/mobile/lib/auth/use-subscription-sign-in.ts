@@ -66,7 +66,7 @@ export function useSubscriptionSignIn({
   const oauthLoginIdRef = useRef<string | null>(null);
   const oauthCodeSubmittingRef = useRef(false);
   const openingLoginIdRef = useRef<string | null>(null);
-  // The sign-in whose page is open in a sheet below Rakazo; copying its code must not reopen it.
+  // The sign-in whose page is open in a sheet below privacychad; copying its code must not reopen it.
   const [sheetLoginId, setSheetLoginId] = useState<string | null>(null);
   const sheetLoginIdRef = useRef<string | null>(null);
   const showSheet = (loginId: string | null) => {

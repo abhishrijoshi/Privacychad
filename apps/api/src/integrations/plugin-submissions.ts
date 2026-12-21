@@ -600,7 +600,7 @@ export function pluginSubmissionRoutes(
   app.get(pluginSharePath(":id"), async (c) => {
     const plugin = await sharedPlugin(c.req.param("id"));
     if (!plugin) return c.notFound();
-    const title = escapeHtml(`${plugin.name} is now on Rakazo`);
+    const title = escapeHtml(`${plugin.name} is now on privacychad`);
     const url = escapeHtml(new URL(pluginSharePath(plugin.id), deps.env.webOrigin).href);
     const image = escapeHtml(new URL(pluginShareImagePath(plugin.id), deps.env.webOrigin).href);
     const directory = escapeHtml(INTEGRATIONS_DIRECTORY_URL);

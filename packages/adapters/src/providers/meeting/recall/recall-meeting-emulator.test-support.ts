@@ -37,7 +37,7 @@ export class RecallMeetingEmulator {
     { id: 100, name: "Alex Rivera", is_host: true, email: "alex@example.test" },
     { id: 101, name: "Sam Chen", is_host: false },
     { id: 102, name: "Jordan Lee", is_host: false },
-    { id: 103, name: "Atlas · Rakazo", is_host: false },
+    { id: 103, name: "Atlas · privacychad", is_host: false },
   ];
   participantEvents: unknown[] = [
     { action: "join", participant: { id: 100 }, timestamp: at(0) },

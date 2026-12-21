@@ -4262,10 +4262,10 @@ describe("outbound destinations", () => {
     expect(isApprovalPausedResult(f.results[2])).toBe(true);
   });
 
-  it("reports the current run's sandbox availability only for the built-in Rakazo skill", async () => {
+  it("reports the current run's sandbox availability only for the built-in privacychad skill", async () => {
     const f = fixture({ builtin: true, computerKind: "docker" });
     f.setCalls([
-      { name: "skill_read", args: { name: "Rakazo" }, executionId: "call-1" },
+      { name: "skill_read", args: { name: "privacychad" }, executionId: "call-1" },
       { name: "skill_read", args: { name: "Grill Me" }, executionId: "call-2" },
     ]);
     await f.run();

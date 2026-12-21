@@ -503,7 +503,7 @@ export async function buildCatalog(
       await maybeSyncAccount(bwBin, configPath, account, syncIntervalMs);
       const raw = await runBw(bwBin, configPath, account, ["list", "items"]);
       const items = parseBwJson<BwItem[]>(raw, `${account.id}'s items`);
-      // An empty catalog makes Rakazo drop the account's mirrored logins, so odd output must fail.
+      // An empty catalog makes privacychad drop the account's mirrored logins, so odd output must fail.
       if (!Array.isArray(items))
         throw new Error(`bw returned unexpected output for ${account.id}.`);
       const listed: CatalogItem[] = [];

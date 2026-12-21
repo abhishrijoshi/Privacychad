@@ -26,7 +26,7 @@ case "$download_base" in
   https://*) ;;
   *)
     if [[ -n "${RAKAZO_DOWNLOAD_BASE:-}" ]]; then
-      echo "Rakazo setup failed: RAKAZO_DOWNLOAD_BASE must use https." >&2
+      echo "privacychad setup failed: RAKAZO_DOWNLOAD_BASE must use https." >&2
       exit 1
     fi
     ;;

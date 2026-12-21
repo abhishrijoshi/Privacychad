@@ -98,7 +98,7 @@ export function ModelStep({
       {starterCredits ? (
         <p className="mt-3 text-body text-muted-foreground">
           <Trans>
-            Use your own AI account or API key. You can also try Rakazo with free starter credits,
+            Use your own AI account or API key. You can also try privacychad with free starter credits,
             then connect your AI or buy more credits.
           </Trans>
         </p>
@@ -316,7 +316,7 @@ export function ModelStep({
         <div className="mt-6 space-y-3">
           <p className="text-body text-muted-foreground">
             <Trans>
-              Your plan requires your own AI. Rakazo credits are billed immediately and your current
+              Your plan requires your own AI. privacychad credits are billed immediately and your current
               plan won’t renew.
             </Trans>
           </p>

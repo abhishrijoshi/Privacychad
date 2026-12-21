@@ -17,7 +17,7 @@ import {
 } from "./external-credentials.js";
 import { parseProviderCatalog } from "./external-login-use.js";
 
-// The Vaultwarden gateway in examples/vaultwarden-credential-provider, answering Rakazo's real
+// The Vaultwarden gateway in examples/vaultwarden-credential-provider, answering privacychad's real
 // ecp1 client against an offline fake `bw` executable.
 const gatewayDir = fileURLToPath(
   new URL("../../../../examples/vaultwarden-credential-provider/", import.meta.url),

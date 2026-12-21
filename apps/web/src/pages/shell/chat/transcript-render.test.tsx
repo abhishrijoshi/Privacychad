@@ -364,7 +364,7 @@ it("shows only the pointed exchange in the point panel, the bot alone first and 
   expect(container.querySelector('[data-testid="message-old"]')).toBeNull();
   for (const id of ["asked", "answer"])
     expect(container.querySelector(`[data-testid="message-${id}"]`)).not.toBeNull();
-  expect(container.textContent).not.toContain("Open in Rakazo");
+  expect(container.textContent).not.toContain("Open in privacychad");
   expect(working()?.querySelector('[role="img"]')?.getAttribute("aria-label")).toBe("Thinking…");
   expect(working()?.textContent).toBe("");
   expect(dots()).toBeNull();

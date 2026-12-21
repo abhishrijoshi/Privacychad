@@ -77,7 +77,7 @@ export default function PairScreen() {
         ? t`Public servers need https://. HTTP only works on your local network.`
         : parsed.reason === "invalid-code"
           ? t`This pairing code is invalid. Create a new one on your computer.`
-          : t`That doesn’t look like a Rakazo pairing link.`
+          : t`That doesn’t look like a privacychad pairing link.`
       : null;
 
   const connect = useSave({
@@ -149,7 +149,7 @@ export default function PairScreen() {
             <>
               <View style={{ gap: 8 }}>
                 <Text style={{ color: tokens.mutedForeground, fontSize: 14, lineHeight: 20 }}>
-                  {t`Pairing is for Rakazo running on your computer. For a separate server, enter its address on the Server screen.`}
+                  {t`Pairing is for privacychad running on your computer. For a separate server, enter its address on the Server screen.`}
                 </Text>
                 <Text style={{ color: tokens.mutedForeground, fontSize: 14, lineHeight: 20 }}>
                   {t`On your computer, open Settings → Computers & phones. Turn on Phone access and choose Pair phone. Scan the QR code with your camera or paste the link below.`}

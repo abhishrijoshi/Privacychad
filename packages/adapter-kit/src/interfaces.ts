@@ -618,7 +618,7 @@ export interface RemoteDiskProvider {
     context: AdapterContext,
     options?: HomeExportOptions,
   ): AsyncIterable<PortableFile>;
-  /** Lists disks created by Rakazo so the worker reconciler can sweep orphaned disks. */
+  /** Lists disks created by privacychad so the worker reconciler can sweep orphaned disks. */
   listOwnedDiskIds?(context: AdapterContext): AsyncIterable<{ diskId: string; createdAt?: Date }>;
 }
 

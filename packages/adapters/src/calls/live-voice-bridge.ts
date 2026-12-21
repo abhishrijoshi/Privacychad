@@ -733,7 +733,7 @@ export class LiveVoiceBridge {
           voiceId: setup?.voiceId,
           instructions:
             setup?.instructions ??
-            liveVoiceInstructions({ botName: "Rakazo", screen: true, standalone: true }),
+            liveVoiceInstructions({ botName: "privacychad", screen: true, standalone: true }),
           initialHistory: setup?.chat || undefined,
           delegation: setup?.delegation,
           tools: params.screen

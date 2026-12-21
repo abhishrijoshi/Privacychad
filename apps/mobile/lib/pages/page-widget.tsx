@@ -36,7 +36,7 @@ export function usePageWidgetAction(page: PageDetail) {
   const instructions = () =>
     Alert.alert(
       t`Add a widget`,
-      t`On your Home Screen, touch and hold, then choose Edit → Add Widget → Rakazo → Page. Edit the widget to select this page.`,
+      t`On your Home Screen, touch and hold, then choose Edit → Add Widget → privacychad → Page. Edit the widget to select this page.`,
     );
   const save = useSave({
     target: page.viewerSpaceId ? { scope: "space", spaceId: page.viewerSpaceId } : undefined,

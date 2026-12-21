@@ -124,7 +124,7 @@ it("offers Install once the browser can install the page", async () => {
 
 it("stops waiting for a paused page when its subscription loses access", async () => {
   read.paused = read.revoked = true;
-  await open("/page/p1?space=s1", "Rakazo");
+  await open("/page/p1?space=s1", "privacychad");
   await vi.waitFor(() =>
     expect(container.querySelector('[role="alert"] h2')?.textContent).toBe(
       "This page isn't available",

@@ -46,7 +46,7 @@ export class AccountImportError extends ClientError {
   }
 }
 
-export const unreadable = () => new AccountImportError("The file is not a readable Rakazo export.");
+export const unreadable = () => new AccountImportError("The file is not a readable privacychad export.");
 export const invalidEntry = () => new AccountImportError("The export contains an unexpected file.");
 export const tooLarge = () => new AccountImportError("The export is too large.", 413);
 
@@ -235,7 +235,7 @@ export function parseManifest(bytes: Uint8Array): AccountExportManifest {
   const manifest = AccountExportManifestSchema.safeParse(parsed);
   if (manifest.success) return manifest.data;
   if (version !== ACCOUNT_EXPORT_VERSION)
-    throw new AccountImportError("This export is from a newer version of Rakazo.");
+    throw new AccountImportError("This export is from a newer version of privacychad.");
   throw unreadable();
 }
 

@@ -44,8 +44,8 @@ export function modelApiKeyAdvice(): string {
 
 export function cliSelfHostSetupAdvice(): string {
   return i18n._({
-    id: "Self-hosting setup: install the CLI on the computer running Rakazo, run this command to sign in, then select Verify.",
+    id: "Self-hosting setup: install the CLI on the computer running privacychad, run this command to sign in, then select Verify.",
     message:
-      "Self-hosting setup: install the CLI on the computer running Rakazo, run this command to sign in, then select Verify.",
+      "Self-hosting setup: install the CLI on the computer running privacychad, run this command to sign in, then select Verify.",
   });
 }

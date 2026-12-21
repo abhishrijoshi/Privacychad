@@ -202,7 +202,7 @@ export function PointAskLayout({
             </div>
           ) : (
             <div className="flex items-center gap-2 py-2 ps-4 pe-2 text-body-sm">
-              <span className="flex-1">{t`Point and Ask needs a private chat. For voice control, choose Live control from the Rakazo menu.`}</span>
+              <span className="flex-1">{t`Point and Ask needs a private chat. For voice control, choose Live control from the privacychad menu.`}</span>
               <Button variant="ghost" size="icon" aria-label={t`Close`} onClick={close}>
                 <X />
               </Button>
@@ -292,7 +292,7 @@ export function PointAskLayout({
               <DropdownMenuContent align="end">
                 <DropdownMenuItem disabled={!openInApp} onClick={() => openInApp?.()}>
                   <AppWindow />
-                  {t`Open in Rakazo`}
+                  {t`Open in privacychad`}
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>

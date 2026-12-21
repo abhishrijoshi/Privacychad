@@ -24,7 +24,7 @@ import { CalDavAuthError, CalDavClient, CalDavProtocolError } from "./caldav-cli
 import type { ICalOccurrence } from "./ical-events.js";
 import { expandCalendarObject, recurrenceBudget } from "./ical-events.js";
 
-/** Reserves and releases the meeting participant for a Rakazo session. */
+/** Reserves and releases the meeting participant for a privacychad session. */
 export interface ScheduledMeetingBots {
   schedule(
     request: MeetingJoinRequest,
@@ -139,7 +139,7 @@ export class CalDavCalendarProvider implements MeetingCalendarProvider {
       }
       if (error instanceof CalDavProtocolError || error instanceof ConnectorRedirectError) {
         throw new MeetingCalendarConnectRejected(
-          "Rakazo could not find calendars at that address. Enter the server's CalDAV address.",
+          "privacychad could not find calendars at that address. Enter the server's CalDAV address.",
         );
       }
       throw new MeetingCalendarConnectUnavailable("Could not reach the calendar server.", {

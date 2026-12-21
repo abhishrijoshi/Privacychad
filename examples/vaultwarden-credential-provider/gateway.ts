@@ -1,4 +1,4 @@
-// Self-hosted Vaultwarden / Bitwarden external credential provider for Rakazo (ecp1).
+// Self-hosted Vaultwarden / Bitwarden external credential provider for privacychad (ecp1).
 // Speaks docs/external-credentials.md over a paired, encrypted channel and delegates vault
 // operations to ./bw.ts. Node 24 runs it directly: `node gateway.ts serve`.
 
@@ -509,7 +509,7 @@ async function handle(request: IncomingMessage, response: ServerResponse) {
 }
 
 async function pair() {
-  process.stderr.write("Paste the pairing string from Rakazo, then press Enter: ");
+  process.stderr.write("Paste the pairing string from privacychad, then press Enter: ");
   const lines = createInterface({ input: process.stdin, terminal: false });
   const { value: line = "" } = await lines[Symbol.asyncIterator]().next();
   lines.close();
@@ -521,7 +521,7 @@ async function pair() {
     !ID.test(userId) ||
     decodeBase64Url(key)?.length !== 32
   ) {
-    console.error("\nThat is not a pairing string. Copy it again from Rakazo.");
+    console.error("\nThat is not a pairing string. Copy it again from privacychad.");
     process.exitCode = 1;
     return;
   }

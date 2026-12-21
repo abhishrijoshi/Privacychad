@@ -102,7 +102,7 @@ function ClassicSignupSurvey() {
         contentInsetAdjustmentBehavior="automatic"
         keyboardShouldPersistTaps="handled"
       >
-        <Text style={styles.questionTitle}>{t`Welcome to Rakazo`}</Text>
+        <Text style={styles.questionTitle}>{t`Welcome to privacychad`}</Text>
         <SettingsGroup>
           <ClassicChoiceRow
             choices={uses}
@@ -389,7 +389,7 @@ function WalkthroughSignupSurvey() {
 
           {currentStep === "use" ? (
             <View style={styles.questionBlock}>
-              <Text style={styles.questionTitle}>{t`How will you use Rakazo?`}</Text>
+              <Text style={styles.questionTitle}>{t`How will you use privacychad?`}</Text>
               <View style={styles.optionsList}>
                 {uses.map((choice) => (
                   <OptionCard
@@ -447,10 +447,10 @@ function WalkthroughSignupSurvey() {
           {currentStep === "reason" ? (
             <View style={styles.questionBlock}>
               <Text style={styles.questionTitle}>
-                {t`What do you most want Rakazo to help with?`}
+                {t`What do you most want privacychad to help with?`}
               </Text>
               <TextInput
-                accessibilityLabel={t`What do you most want Rakazo to help with?`}
+                accessibilityLabel={t`What do you most want privacychad to help with?`}
                 autoFocus
                 maxLength={2000}
                 multiline

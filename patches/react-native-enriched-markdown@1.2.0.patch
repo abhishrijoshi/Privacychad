@@ -369,7 +369,7 @@ index 3139c3dda1c5c46fd24e91edca489e60d18b5e4b..32933e3a1efa011cf3674064f45dff67
 -      if (borderPaint.strokeWidth > 0f) {
 -        val halfStroke = borderPaint.strokeWidth / 2
 -        canvas.drawRect(halfStroke, halfStroke, width.toFloat() - halfStroke, height.toFloat() - halfStroke, borderPaint)
-+      // Rakazo: each row after the first has a line along its top, with no column lines or frame.
++      // privacychad: each row after the first has a line along its top, with no column lines or frame.
 +      if (borderPaint.strokeWidth > 0f && !isFirstRow) {
 +        val lineY = borderPaint.strokeWidth / 2
 +        canvas.drawLine(0f, lineY, lineEnd, lineY, borderPaint)
@@ -426,7 +426,7 @@ index 7a49023fe493438ee84dd42c10535d1506f6ca4e..807cdf4eab444ca8ebf01ef60c6091b3
 -      UIBezierPath *border = [UIBezierPath bezierPathWithRect:cellRect];
 -      border.lineWidth = _borderWidth;
 -      [border stroke];
-+      // Rakazo: each row after the first has a line along its top, with no column lines or frame.
++      // privacychad: each row after the first has a line along its top, with no column lines or frame.
 +      if (_borderWidth > 0 && r > 0) {
 +        CGFloat lineY = yOffset + _borderWidth / 2;
 +        [_borderColor setStroke];

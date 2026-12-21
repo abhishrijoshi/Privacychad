@@ -13,7 +13,7 @@ const createdBot = z.object({ id: z.string().uuid() });
 
 /**
  * Bots reserved ahead of a meeting found outside the provider's own calendar integration.
- * One bot serves one Rakazo meeting session, found again through the session in its metadata.
+ * One bot serves one privacychad meeting session, found again through the session in its metadata.
  */
 export class RecallScheduledBots {
   constructor(

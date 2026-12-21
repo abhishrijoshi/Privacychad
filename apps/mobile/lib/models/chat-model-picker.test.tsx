@@ -1125,7 +1125,7 @@ describe("provider connection screen", () => {
       editField("API key", "fixture-key");
       await act(async () => buttonWithText("Connect API key")!.click());
       expect(container.textContent).toContain("Key refused");
-      const fallback = buttonWithText("Try with Rakazo credits");
+      const fallback = buttonWithText("Try with privacychad credits");
       expect(Boolean(fallback)).toBe(starterCredits);
       if (fallback) {
         await act(async () => fallback.click());

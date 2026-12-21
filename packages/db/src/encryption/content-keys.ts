@@ -155,7 +155,7 @@ export interface SpaceKeyRecord {
   wrappedKey: string;
 }
 
-// Provider thread ids are not Rakazo threads. Receipts can also outlive their identity.
+// Provider thread ids are not privacychad threads. Receipts can also outlive their identity.
 export const OUTBOUND_KEY_SCOPE = "system:messaging_outbound";
 export const OUTBOUND_OWNER_COLUMNS = ["idempotencyKey", "kind", "identityId", "threadId"] as const;
 export const OUTBOUND_OWNER_SQL = `array_to_json(ARRAY[${OUTBOUND_OWNER_COLUMNS.map((column) => `"${column}"`).join(", ")}])::text`;

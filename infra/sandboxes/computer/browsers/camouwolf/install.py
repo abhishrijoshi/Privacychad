@@ -108,7 +108,7 @@ def install(root):
     site = next(root.glob("env/lib/python*/site-packages"))
     shutil.copyfile(root / "launcher_json.py", site / "orjson.py")
     subprocess.run([python, "-I", "-c", "from camoucore.fpgen_model import ensure_fpgen_model; ensure_fpgen_model()"], check=True)
-    # launch_options only needs the Python API. Rakazo drives the browser itself.
+    # launch_options only needs the Python API. privacychad drives the browser itself.
     for driver in root.glob("env/lib/python*/site-packages/playwright/driver"):
         shutil.rmtree(driver)
     (root / "uv").unlink(missing_ok=True)

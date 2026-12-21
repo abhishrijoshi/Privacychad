@@ -3,7 +3,7 @@ import { nativeDeviceApp } from "@rakazo/contracts";
 
 const errors = {
   location: {
-    denied: "Location Services is off for Rakazo on the Mac.",
+    denied: "Location Services is off for privacychad on the Mac.",
     cancelled: "The owner chose not to share their location.",
     unavailable: "The location is unavailable in this run.",
     unsupported:
@@ -44,7 +44,7 @@ const errors = {
   },
   messages: {
     denied:
-      "macOS refused Rakazo access to Messages. Ask the owner to turn on Rakazo under Full Disk Access, and under Automation to send, in System Settings, Privacy & Security.",
+      "macOS refused privacychad access to Messages. Ask the owner to turn on privacychad under Full Disk Access, and under Automation to send, in System Settings, Privacy & Security.",
     cancelled: "The owner cancelled this on their Mac.",
     unavailable:
       "Messages is unavailable in this run. It works only in a private chat the owner wrote from the desktop app on a Mac.",

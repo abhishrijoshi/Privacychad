@@ -110,7 +110,7 @@ struct ChatComplicationView: View {
     switch family {
     case .accessoryInline:
       Label {
-        Text(chat?.name ?? "Rakazo")
+        Text(chat?.name ?? "privacychad")
       } icon: {
         if chat == nil, let mark = UIImage(named: "RakazoMark") {
           Image(uiImage: mark.drawn(at: 20)).renderingMode(.template)

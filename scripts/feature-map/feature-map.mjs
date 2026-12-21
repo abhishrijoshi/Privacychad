@@ -29,12 +29,12 @@ export const areas = [
       },
       {
         id: "local-server",
-        name: "Run Rakazo on this computer",
+        name: "Run privacychad on this computer",
         web: [],
         mobile: [],
         exact: [],
         status: "missing",
-        gap: "Electron can start and manage a Rakazo server on the Mac. Exact for Mac can connect to an existing server.",
+        gap: "Electron can start and manage a privacychad server on the Mac. Exact for Mac can connect to an existing server.",
       },
       {
         id: "phone-server-pairing",

@@ -331,7 +331,7 @@ export const taskTools: ToolHandlers = {
       },
       ctx.computer.available ? (found) => installSkillOnComputer(ctx, call, found) : undefined,
     );
-    if (skill.source !== "builtin" || skill.name !== "Rakazo") return skill;
+    if (skill.source !== "builtin" || skill.name !== "privacychad") return skill;
     const kind = ctx.computer.kind;
     return {
       ...skill,

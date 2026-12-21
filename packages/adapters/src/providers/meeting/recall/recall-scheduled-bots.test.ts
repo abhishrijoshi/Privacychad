@@ -10,7 +10,7 @@ const request: MeetingJoinRequest = {
   sessionId: "session-1",
   meetingUrl: "https://meet.google.com/abc-defg-hij",
   platform: "google_meet",
-  botName: "Atlas · Rakazo",
+  botName: "Atlas · privacychad",
   expiresAt: new Date("2026-11-23T11:00:00Z"),
 };
 const joinAt = new Date("2026-11-23T09:00:00Z");

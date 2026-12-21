@@ -352,7 +352,7 @@ export function SkillsDialog({
                 skills.sh
               </SectionHeading>
               <p className="mb-2 text-body-sm text-muted-foreground">
-                <Trans>Not reviewed by Rakazo. Review the source before adding.</Trans>
+                <Trans>Not reviewed by privacychad. Review the source before adding.</Trans>
               </p>
               <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                 {directoryResults.map((entry) => {

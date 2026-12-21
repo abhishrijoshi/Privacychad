@@ -223,7 +223,7 @@ struct HomeBotsView: View {
         if family != .accessoryRectangular { appMark(size: 36) }
         Group {
           if missingPicks { Text("Edit the widget to choose another bot") }
-          else { Text("Open Rakazo to see your bots") }
+          else { Text("Open privacychad to see your bots") }
         }
         .font(.subheadline)
         .multilineTextAlignment(.center)

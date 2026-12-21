@@ -1,4 +1,4 @@
-"""Expose Camouwolf as a Chromium executable on Rakazo's existing display."""
+"""Expose Camouwolf as a Chromium executable on privacychad's existing display."""
 
 import json
 import os
@@ -58,7 +58,7 @@ options["env"]["LANGUAGE"] = language
 binary = options["executable_path"]
 # Keep the same X11 instance name that the desktop uses to focus Chromium.
 options["env"]["CHROME_DESKTOP"] = "chromium.desktop"
-# Rakazo maximizes the browser on its assigned screen.
+# privacychad maximizes the browser on its assigned screen.
 args = [
     arg for arg in options["args"]
     if not arg.startswith(("--window-size=", "--window-position=", "--accept-lang=", "--lang="))

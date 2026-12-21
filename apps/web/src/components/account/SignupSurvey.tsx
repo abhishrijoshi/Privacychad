@@ -280,7 +280,7 @@ function WalkthroughSignupSurvey({ onDone }: { onDone: () => void }) {
         {currentStep === "use" ? (
           <div>
             <SectionHeading as="h2" className="text-heading1 font-semibold">
-              <Trans>How will you use Rakazo?</Trans>
+              <Trans>How will you use privacychad?</Trans>
             </SectionHeading>
             <div className="mt-7 grid gap-3">
               {uses.map((choice) => {
@@ -370,7 +370,7 @@ function WalkthroughSignupSurvey({ onDone }: { onDone: () => void }) {
         {currentStep === "reason" ? (
           <Field>
             <FieldLabel htmlFor={`${fieldId}-reason`} className="text-heading1 font-semibold">
-              <Trans>What do you most want Rakazo to help with?</Trans>
+              <Trans>What do you most want privacychad to help with?</Trans>
             </FieldLabel>
             <Textarea
               id={`${fieldId}-reason`}

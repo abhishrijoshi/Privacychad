@@ -120,7 +120,7 @@ async function setUp(ctx: RunContext, computer: ComputerRef, session: Credential
   if (code !== 0) throw new Error(`Credential proxy setup exited with ${code ?? "no code"}`);
 }
 
-/** Rakazo's own namespace, which no command variable can use, carries the defaults to the shell. */
+/** privacychad's own namespace, which no command variable can use, carries the defaults to the shell. */
 const DEFAULT_CARRIER = "RAKAZO_PROXY_DEFAULT_";
 const VARIABLE_NAME = /^[A-Za-z_][A-Za-z0-9_]*$/;
 

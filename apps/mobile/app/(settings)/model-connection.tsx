@@ -83,7 +83,7 @@ function StarterCreditRecoveryButton() {
   const clicked = useStarterCreditRecovery(analyticsClient().surface, reportStarterCreditRecovery);
   return (
     <NativeActionButton
-      label={t`Try with Rakazo credits`}
+      label={t`Try with privacychad credits`}
       prominence="plain"
       onPress={() => {
         clicked();

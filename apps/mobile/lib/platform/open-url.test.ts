@@ -67,7 +67,7 @@ it("opens provider pages in a browser tab on Android, where the provider's app w
   expect(mocks.openBrowserAsync).toHaveBeenCalledWith("https://chatgpt.com/#settings/Security");
 });
 
-it("keeps Rakazo visible above an Android sheet and reports when it closes", async () => {
+it("keeps privacychad visible above an Android sheet and reports when it closes", async () => {
   mocks.platform.OS = "android";
   let close = () => {};
   const remove = vi.fn();

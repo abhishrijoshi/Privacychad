@@ -138,7 +138,7 @@ struct PageWidgetContent: View {
         }
         .lineLimit(1).minimumScaleFactor(0.7).privacySensitive()
       } else {
-        Text(entry.pageId == nil ? "Edit the widget to choose a page" : "Open Rakazo to update this widget")
+        Text(entry.pageId == nil ? "Edit the widget to choose a page" : "Open privacychad to update this widget")
           .font(.subheadline).multilineTextAlignment(.center)
       }
     }.widgetURL(entry.link)

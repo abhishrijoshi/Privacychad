@@ -703,7 +703,7 @@ export class MessagingOutboundQueue {
         });
         if (!allowed) return { kind: "failed" };
       }
-      // Enforce customer service window at send time (including retries); answers stay in Rakazo.
+      // Enforce customer service window at send time (including retries); answers stay in privacychad.
       if (platform?.outbound?.windowMs !== undefined) {
         const lastInbound = identity.lastInboundAt?.getTime();
         if (lastInbound === undefined || Date.now() - lastInbound >= platform.outbound.windowMs) {

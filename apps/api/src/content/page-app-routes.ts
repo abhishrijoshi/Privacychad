@@ -140,7 +140,7 @@ export function mountPageAppRoutes(
         }));
       const widget = stored && storedWidget(stored.source);
       if (!widget || widget.binding !== c.req.query("binding"))
-        return c.json({ error: "Update widget in Rakazo" }, 409, PAGE_APP_HEADERS);
+        return c.json({ error: "Update widget in privacychad" }, 409, PAGE_APP_HEADERS);
       const reading = widget.live
         ? await pageSourceReader(deps)(actor, { pageId, version, sourceId: widget.id })
         : { value: widget.snapshot, asOf: page.updatedAt };
