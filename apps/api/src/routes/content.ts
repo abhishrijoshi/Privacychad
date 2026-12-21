@@ -33,7 +33,7 @@ import { listSpaceRuns } from "../threads/runs.js";
 import type { RouterContext } from "./context.js";
 
 export function contentRoutes(ctx: RouterContext) {
-  const { deps, repos, favicons, groupRepos, authed, refreshExpiredCredential } = ctx;
+  const { deps, repos, favicons, chatImages, groupRepos, authed, refreshExpiredCredential } = ctx;
   return {
     artifacts: {
       list: authed.artifacts.list.handler(async ({ context, input }) => {
@@ -314,6 +314,7 @@ export function contentRoutes(ctx: RouterContext) {
     },
     links: {
       favicon: authed.links.favicon.handler(async ({ input }) => favicons.favicon(input.origin)),
+      image: authed.links.image.handler(async ({ input }) => chatImages.image(input.url)),
     },
     runs: {
       list: authed.runs.list.handler(async ({ context, input }) => ({

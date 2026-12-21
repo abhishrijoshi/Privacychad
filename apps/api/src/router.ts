@@ -13,6 +13,7 @@ import type {
   TransactionalEmailProvider,
 } from "@rakazo/adapter-kit";
 import type {
+  ChatImageProxy,
   CloudAgentConnection,
   CodexLiveCatalog,
   ComputerSignInClient,
@@ -156,6 +157,8 @@ export interface RouterDeps {
   modelConnectionCheck?: typeof verifyModelServesAgents;
   /** Site icons for links; defaults to the per-process cache that fetches them. */
   favicons?: FaviconResolver;
+  /** Web images replies link to, loaded through the server; defaults to the per-process cache. */
+  chatImages?: ChatImageProxy;
   /** Detached refresh for an expired bearer, so the live catalog never refreshes inline. */
   refreshExpiredModelCredential?: (
     scope: { userId: string; spaceId: string },

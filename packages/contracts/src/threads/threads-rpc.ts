@@ -408,6 +408,13 @@ export const threadsRpc = {
       // The longest origin: a scheme, a 253-character host name and a port.
       .input(z.object({ origin: z.string().max("https://".length + 253 + ":65535".length) }))
       .output(z.object({ icon: z.string().nullable(), retry: z.boolean().optional() })),
+    /**
+     * A web image a reply links to, fetched by the server without its query or fragment and
+     * returned as a data URL, so the reader's browser never contacts the image's host.
+     */
+    image: oc
+      .input(z.object({ url: z.string().max(2048) }))
+      .output(z.object({ image: z.string().nullable() })),
   },
   externalConversations: {
     updatePolicy: oc

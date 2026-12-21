@@ -57,6 +57,7 @@ import {
   withBlockMentions as rewriteBlockMentions,
   sanitizeMarkdownUrl,
   useLinkFavicon,
+  useProxiedImage,
 } from "./markdown";
 import { useMarkdownCopy } from "./markdown-copy";
 import { useMarkdownLinkCopy, useMarkdownLinkTrust } from "./markdown-link-prompt";
@@ -488,15 +489,7 @@ function MarkdownImage({ src = "", alt, title }: { src?: string; alt?: string; t
     return <img src={src} alt={alt ?? ""} title={title} loading="lazy" />;
   }
   if (remote && remoteImageRenders(remote.href, loadRemote, rejectedLink)) {
-    return (
-      <img
-        src={remote.href}
-        alt={alt ?? ""}
-        title={title}
-        loading="lazy"
-        referrerPolicy="no-referrer"
-      />
-    );
+    return <ProxiedImage href={remote.href} host={remote.host} alt={alt} title={title} />;
   }
   if (!remote || enclosingLink !== false) return alt || remote?.host || src;
   return (
@@ -507,6 +500,27 @@ function MarkdownImage({ src = "", alt, title }: { src?: string; alt?: string; t
       onLoad={() => setRevision((revision) => revision + 1)}
     />
   );
+}
+
+/**
+ * A web image from a reply. Through the app's image proxy it loads as a data URL, so the image's
+ * host never hears from the reader; until the proxy answers, and when it has no image, the alt text
+ * or host stands in.
+ */
+function ProxiedImage({
+  href,
+  host,
+  alt,
+  title,
+}: {
+  href: string;
+  host: string;
+  alt?: string;
+  title?: string;
+}) {
+  const src = useProxiedImage(href);
+  if (!src) return <>{alt || host}</>;
+  return <img src={src} alt={alt ?? ""} title={title} loading="lazy" referrerPolicy="no-referrer" />;
 }
 
 function LinkedRemoteImage({
@@ -525,13 +539,7 @@ function LinkedRemoteImage({
   if (remoteImageRenders(image.href, loadRemote, false)) {
     return (
       <ConfirmableAnchor href={href}>
-        <img
-          src={image.href}
-          alt={alt ?? ""}
-          title={title}
-          loading="lazy"
-          referrerPolicy="no-referrer"
-        />
+        <ProxiedImage href={image.href} host={image.host} alt={alt} title={title} />
       </ConfirmableAnchor>
     );
   }
@@ -974,13 +982,15 @@ export const ChatMarkdown = memo(function ChatMarkdown({
   );
 });
 
-export type { ChatMarkdownProps, LinkFavicons } from "./markdown";
+export type { ChatMarkdownProps, LinkFavicons, RemoteImageProxy } from "./markdown";
 export {
   LinkFaviconsContext,
   markRemoteImageLoaded,
+  RemoteImageProxyContext,
   RemoteImagesContext,
   remoteImageRenders,
   useLinkFavicon,
+  useProxiedImage,
 } from "./markdown";
 export type { MarkdownCopy } from "./markdown-copy";
 export { defaultMarkdownCopy, MarkdownCopyProvider } from "./markdown-copy";

@@ -7,6 +7,7 @@ import {
   remoteImageRenders,
   useLinkFavicon,
   useLinkPrompt,
+  useProxiedImage,
 } from "@rakazo/chat-ui/web";
 import type { ProductItem } from "@rakazo/contracts";
 import {
@@ -256,15 +257,9 @@ function ProductCard({
             )}
           >
             {photos.map((src) => (
-              <img
+              <ProductPhoto
                 key={src}
                 src={src}
-                // The link already says the title.
-                alt=""
-                loading="lazy"
-                decoding="async"
-                referrerPolicy="no-referrer"
-                draggable={false}
                 onError={() => setFailed((failed) => new Set(failed).add(src))}
                 className={cn(
                   "size-full shrink-0 snap-center",
@@ -521,4 +516,37 @@ function directionSign(element: HTMLElement): number {
 function edgeFade({ end, rtl }: RowEdges): string | undefined {
   if (!end) return undefined;
   return `linear-gradient(to ${rtl ? "left" : "right"}, black calc(100% - 3rem), transparent)`;
+}
+
+/** A product photo the bot linked, loaded through the app's image proxy like reply images. */
+function ProductPhoto({
+  src,
+  onError,
+  className,
+}: {
+  src: string;
+  onError: () => void;
+  className: string;
+}) {
+  const image = useProxiedImage(src);
+  // Reported once per answer: the caller passes a new callback on every render.
+  const reportError = useRef(onError);
+  reportError.current = onError;
+  useEffect(() => {
+    if (image === null) reportError.current();
+  }, [image]);
+  if (!image) return <div className={className} />;
+  return (
+    <img
+      src={image}
+      // The link already says the title.
+      alt=""
+      loading="lazy"
+      decoding="async"
+      referrerPolicy="no-referrer"
+      draggable={false}
+      onError={onError}
+      className={className}
+    />
+  );
 }

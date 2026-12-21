@@ -440,6 +440,55 @@ export function remoteMarkdownImage(url: string): { href: string; host: string }
 /** Whether remote markdown images load without a tap. Apps provide the reader's device setting. */
 export const RemoteImagesContext = createContext(false);
 
+/**
+ * Loads a web image through the app's own server. With one in context, a reply's image never makes
+ * the reader's browser contact its host: the server fetches it without its query or fragment and
+ * hands back a data URL. Without one, an image loads from its host directly.
+ */
+export type RemoteImageProxy = { load(url: string): Promise<{ image: string | null }> };
+export const RemoteImageProxyContext = createContext<RemoteImageProxy | null>(null);
+
+const proxiedImages = new Map<string, string | null>();
+const pendingProxiedImages = new Map<string, Promise<void>>();
+const proxiedImageListeners = new Set<() => void>();
+const MAX_PROXIED_IMAGES = 200;
+
+function subscribeProxiedImages(listener: () => void) {
+  proxiedImageListeners.add(listener);
+  return () => proxiedImageListeners.delete(listener);
+}
+
+function setProxiedImage(href: string, image: string | null) {
+  proxiedImages.delete(href);
+  proxiedImages.set(href, image);
+  while (proxiedImages.size > MAX_PROXIED_IMAGES) {
+    proxiedImages.delete(proxiedImages.keys().next().value!);
+  }
+  for (const listener of proxiedImageListeners) listener();
+}
+
+/**
+ * What an `<img>` for this web image should load: the address itself when no proxy is set, the
+ * proxy's data URL once it answers, undefined while it is loading, and null when it has no image.
+ */
+export function useProxiedImage(href: string, active = true): string | null | undefined {
+  const proxy = useContext(RemoteImageProxyContext);
+  const snapshot = () => (proxy ? proxiedImages.get(href) : href);
+  const image = useSyncExternalStore(subscribeProxiedImages, snapshot, snapshot);
+  useEffect(() => {
+    if (!proxy || !active || proxiedImages.has(href) || pendingProxiedImages.has(href)) return;
+    const pending = proxy
+      .load(href)
+      .then(
+        (answer) => setProxiedImage(href, answer.image),
+        () => setProxiedImage(href, null),
+      )
+      .finally(() => pendingProxiedImages.delete(href));
+    pendingProxiedImages.set(href, pending);
+  }, [proxy, active, href]);
+  return image;
+}
+
 // Images the reader chose to load stay loaded for the session, even after a bubble remounts.
 const loadedRemoteImages = new Set<string>();
 

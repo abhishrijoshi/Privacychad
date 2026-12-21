@@ -16,6 +16,7 @@ import {
   connectablePersonalCli,
   connectedModelSeesImages,
   connectionServesModel,
+  createChatImageProxy,
   createFaviconResolver,
   decisionModelCatalog,
   deploymentModelRole,
@@ -155,6 +156,7 @@ export function createRouterContext(deps: RouterDeps) {
     codexCatalog,
   );
   const favicons = deps.favicons ?? createFaviconResolver();
+  const chatImages = deps.chatImages ?? createChatImageProxy();
   const refreshExpiredCredential =
     deps.refreshExpiredModelCredential ??
     ((scope: { userId: string; spaceId: string }, secretId: string, provider: string) =>
@@ -792,6 +794,7 @@ export function createRouterContext(deps: RouterDeps) {
     codexCatalog,
     connectModelCredential,
     favicons,
+    chatImages,
     refreshExpiredCredential,
     botModelValidation,
     removeBot,

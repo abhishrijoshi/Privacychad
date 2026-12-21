@@ -442,6 +442,7 @@ export * from "./voice/voice-factory.js";
 export { VoiceProviderRefusedError, VoiceProviderUnavailableError } from "./voice/voice-http.js";
 export * from "./voice/voice-model-connection.js";
 export * from "./voice/voice-providers.js";
+export * from "./web/chat-image-proxy.js";
 export * from "./web/favicon.js";
 export * from "./web/web-limits.js";
 export * from "./web/web-provider-factory.js";

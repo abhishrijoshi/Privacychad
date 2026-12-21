@@ -1,7 +1,11 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { useTimeout } from "@rakazo/chat-ui/hooks";
-import type { LinkFavicons } from "@rakazo/chat-ui/web";
-import { LinkFaviconsContext, RemoteImagesContext } from "@rakazo/chat-ui/web";
+import type { LinkFavicons, RemoteImageProxy } from "@rakazo/chat-ui/web";
+import {
+  LinkFaviconsContext,
+  RemoteImageProxyContext,
+  RemoteImagesContext,
+} from "@rakazo/chat-ui/web";
 import {
   ACCOUNT_EXPORT_PAGE_PATH,
   ACCOUNT_IMPORT_PAGE_PATH,
@@ -164,6 +168,12 @@ const linkFavicons: LinkFavicons = {
   load: (origin) => rpc.links.favicon({ origin }),
 };
 
+// Web images in replies load through our API too: an image address can carry chat data, so the
+// server fetches it without its query and the browser never contacts the image's host.
+const remoteImageProxy: RemoteImageProxy = {
+  load: (url) => rpc.links.image({ url }),
+};
+
 /** A page app's own address, whichever of its sign-in steps is showing. */
 function pageAppPath(pathname: string): string {
   return pathname.replace(/^(\/page\/[^/]+(?:\/print)?)\/email\/*$/i, "$1");
@@ -188,17 +198,19 @@ export function App() {
   const loadRemoteImages = remoteImagesPreference.use();
   return (
     <RemoteImagesContext.Provider value={loadRemoteImages}>
-      <LinkFaviconsContext.Provider value={linkFavicons}>
-        <ErrorBoundary fallback={<AppFailed />}>
-          {window.location.pathname === SSO_CALLBACK_PATH ? (
-            <SsoCallbackPage />
-          ) : window.location.pathname === "/integrations/callback" ? (
-            <IntegrationCallbackPage />
-          ) : (
-            <SessionApp />
-          )}
-        </ErrorBoundary>
-      </LinkFaviconsContext.Provider>
+      <RemoteImageProxyContext.Provider value={remoteImageProxy}>
+        <LinkFaviconsContext.Provider value={linkFavicons}>
+          <ErrorBoundary fallback={<AppFailed />}>
+            {window.location.pathname === SSO_CALLBACK_PATH ? (
+              <SsoCallbackPage />
+            ) : window.location.pathname === "/integrations/callback" ? (
+              <IntegrationCallbackPage />
+            ) : (
+              <SessionApp />
+            )}
+          </ErrorBoundary>
+        </LinkFaviconsContext.Provider>
+      </RemoteImageProxyContext.Provider>
     </RemoteImagesContext.Provider>
   );
 }
