@@ -8,6 +8,14 @@ import type Docker from "dockerode";
 import type { Context } from "hono";
 import { Hono } from "hono";
 import { z } from "zod";
+import type { CodeNetworkSetup } from "./code-network.js";
+import {
+  blockedNote,
+  blockedSince,
+  codeNetworkSchema,
+  prepareCodeNetwork,
+  setupFailedNote,
+} from "./code-network.js";
 import { computerControlEndpoint, controlDesktop } from "./computer-control.js";
 import { computerGpuMatches, resolveComputerGpu } from "./computer-gpu.js";
 import {
@@ -424,6 +432,7 @@ app.post("/computers/:id/exec", async (c) => {
       cwd: z.string().optional(),
       env: z.record(z.string(), z.string()).optional(),
       timeoutMs: z.number().int().positive().optional(),
+      codeNetwork: codeNetworkSchema.optional(),
     })
     .parse(await c.req.json());
   const timeoutMs = boundedSandboxCommandTimeoutMs(body.timeoutMs);
@@ -488,19 +497,36 @@ app.post("/computers/:id/exec", async (c) => {
       // Returning a pending start promise would prevent pull() from running.
       void (async () => {
         try {
+          let network: CodeNetworkSetup | undefined;
+          try {
+            network = await prepareCodeNetwork(container, body.codeNetwork);
+          } catch (error) {
+            // Limited or None that cannot be set up fails closed: the command does not run.
+            logRequestFailure(error);
+            const level = body.codeNetwork?.level === "none" ? "none" : "limited";
+            await send({ type: "stderr", data: setupFailedNote(level, error) });
+            await send({ type: "exit", code: 1 });
+            return;
+          }
           const result = await runContainerCommand(
             container,
             body.argv.length ? body.argv : ["/bin/echo", "ready"],
             {
               workingDir: body.cwd ?? "/home/rakazo",
+              ...(network ? { user: network.user } : {}),
               env: [
                 ...computerCommandEnv(layout),
                 ...Object.entries(body.env ?? {}).map(([k, v]) => `${k}=${v}`),
+                ...(network?.env ?? []),
               ],
               timeoutMs,
               onOutput: (chunk) => send({ type: chunk.stream, data: chunk.data }),
             },
           );
+          if (network) {
+            const note = blockedNote(await blockedSince(container, network), network.level);
+            if (note) await send({ type: "stderr", data: note });
+          }
           await send({ type: "exit", code: result.code });
         } catch (error) {
           const message = error instanceof Error ? error.message : String(error);

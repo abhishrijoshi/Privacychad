@@ -99,8 +99,9 @@ export function NetworkAccessPanel() {
     <section data-testid="network-access" className="space-y-6">
       <p className="text-body-sm text-muted-foreground">
         <Trans>
-          This covers the code your bots run on their computers: commands, scripts and installs. The
-          browser isn't covered.
+          This covers the code your bots run on privacychad's computers: commands, scripts and
+          installs. On Limited and None, the computer's firewall lets that code reach only the sites
+          below. The browser, and computers of your own that you connect, aren't covered.
         </Trans>
       </p>
       <RadioGroup

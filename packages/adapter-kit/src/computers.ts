@@ -112,6 +112,17 @@ export interface CommandRequest {
   pty?: boolean;
   /** Maximum wall-clock runtime before the command and its descendants are terminated. */
   timeoutMs?: number;
+  /**
+   * The person's Network access for this command (Settings > Network access). Providers that
+   * can enforce it run Limited and None commands where only the allowed sites can be reached;
+   * the rest ignore it.
+   */
+  codeNetwork?: CodeNetworkPolicy;
+}
+
+export interface CodeNetworkPolicy {
+  level: "full" | "limited" | "none";
+  sites: string[];
 }
 
 export type ProcessEvent =

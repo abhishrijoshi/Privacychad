@@ -128,6 +128,7 @@ RUN browser="$BROWSER"; \
   && ping -V \
   && groupadd --gid 1000 rakazo \
   && useradd --uid 1000 --gid rakazo --create-home --shell /bin/bash rakazo \
+  && groupadd --gid 1001 rakazo-code \
   && mkdir -p /etc/rakazo/fluxbox /etc/chromium/policies/managed /etc/brave/policies/managed /etc/opt/chrome/policies/managed \
   && printf '%s\n' '#!/bin/sh' 'exec xsetroot -solid "#111113" "$@"' > /usr/bin/fbsetbg \
   && chmod +x /usr/bin/fbsetbg \
@@ -235,6 +236,8 @@ COPY --chmod=755 rakazo-browser /usr/local/bin/rakazo-browser
 COPY --chmod=755 rakazo-browser-egress /usr/local/bin/rakazo-browser-egress
 COPY --chmod=755 rakazo-focus-or-launch /usr/local/bin/rakazo-focus-or-launch
 COPY --chmod=755 rakazo-page-browser /usr/local/bin/rakazo-page-browser
+# Network access: the firewall rules and filter proxy for commands under Limited or None.
+COPY --chmod=755 rakazo-code-net rakazo-code-proxy /usr/local/bin/
 COPY --chmod=644 page_cover.py page_secrets.py /usr/local/lib/rakazo/
 COPY --chmod=644 rakazo-browser.desktop /usr/share/applications/rakazo-browser.desktop
 # Every type start.sh would register for rakazo-browser, so a boot whose home does not

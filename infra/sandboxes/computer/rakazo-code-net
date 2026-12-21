@@ -1,0 +1,208 @@
+#!/usr/bin/python3 -I
+"""Sets up Network access limits for the commands a bot runs on this computer.
+
+prepare POLICY (as root, from the supervisor): takes {"level", "sites"} as JSON, writes the policy the
+filter proxy reads, puts the firewall rules in place and starts the proxy, then prints how long
+the blocked log is so the supervisor can later read only what one command was refused.
+
+blocked OFFSET (any user): prints each site refused since OFFSET, one per line.
+
+Commands run under the code group (gid 1001). The rules below let that group open no connection
+but one to the proxy, connections on the computer's own loopback (a dev server, a local database)
+other than the screen, browser and relay ports, and replies on connections it already has.
+"""
+
+import json
+import os
+import re
+import socket
+import subprocess
+import sys
+import tempfile
+import time
+
+STATE_DIR = "/run/rakazo-net"
+POLICY_PATH = os.path.join(STATE_DIR, "policy.json")
+BLOCKED_PATH = os.path.join(STATE_DIR, "blocked.log")
+PID_PATH = os.path.join(STATE_DIR, "proxy.pid")
+PROXY = "/usr/local/bin/rakazo-code-proxy"
+PROXY_PORT = 3128
+CODE_GID = 1001
+PROXY_UID = 65534
+MAX_SITES = 200
+SITE = re.compile(r"^(\*\.)?(?!-)[a-z0-9-]{1,63}(?<!-)(\.(?!-)[a-z0-9-]{1,63}(?<!-))+$")
+
+# Loopback ports a command must not reach: the screens' VNC and noVNC, the browsers' DevTools,
+# and the ephemeral range where the browser's egress relay listens.
+BLOCKED_LOOPBACK_PORTS = "5900-5999, 6080-6180, 9221-9400, 32768-60999"
+
+RULESET = f"""
+table inet rakazo_code {{
+  chain code {{
+    ct state established,related accept
+    ip daddr 127.0.0.11 reject
+    oif "lo" ip daddr 127.0.0.1 tcp dport {PROXY_PORT} accept
+    oif "lo" tcp dport {{ {BLOCKED_LOOPBACK_PORTS} }} reject with tcp reset
+    oif "lo" accept
+    reject
+  }}
+  chain output {{
+    type filter hook output priority filter; policy accept;
+    meta skgid {CODE_GID} jump code
+  }}
+}}
+"""
+
+
+def fail(message):
+    print(message, file=sys.stderr)
+    sys.exit(1)
+
+
+def read_policy(text):
+    try:
+        raw = json.loads(text)
+    except ValueError:
+        fail("policy is not JSON")
+    level = raw.get("level") if isinstance(raw, dict) else None
+    sites = raw.get("sites") if isinstance(raw, dict) else None
+    if level not in ("limited", "none") or not isinstance(sites, list):
+        fail("policy needs level limited or none and a sites list")
+    clean = []
+    for site in sites[:MAX_SITES]:
+        if not isinstance(site, str) or not SITE.match(site.lower()):
+            continue
+        # An address is never a site, so a name whose last label is all digits is not one.
+        if site.rsplit(".", 1)[-1].isdigit():
+            continue
+        clean.append(site.lower())
+    return {"level": level, "sites": clean}
+
+
+def write_policy(policy):
+    os.makedirs(STATE_DIR, mode=0o755, exist_ok=True)
+    os.chmod(STATE_DIR, 0o755)
+    with tempfile.NamedTemporaryFile("w", dir=STATE_DIR, delete=False) as handle:
+        json.dump(policy, handle)
+    os.chmod(handle.name, 0o644)
+    os.replace(handle.name, POLICY_PATH)
+    if not os.path.exists(BLOCKED_PATH):
+        fd = os.open(BLOCKED_PATH, os.O_WRONLY | os.O_CREAT, 0o644)
+        os.close(fd)
+    os.chown(BLOCKED_PATH, PROXY_UID, PROXY_UID)
+    os.chmod(BLOCKED_PATH, 0o644)
+
+
+def rules_in_place():
+    return subprocess.run(
+        ["nft", "list", "table", "inet", "rakazo_code"],
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+        check=False,
+    ).returncode == 0
+
+
+def apply_rules():
+    if rules_in_place():
+        return
+    done = subprocess.run(
+        ["nft", "-f", "-"], input=RULESET, text=True, capture_output=True, check=False
+    )
+    if done.returncode != 0:
+        fail(f"firewall rules could not be set: {done.stderr.strip() or done.returncode}")
+
+
+def proxy_answers():
+    try:
+        with socket.create_connection(("127.0.0.1", PROXY_PORT), timeout=0.5):
+            return True
+    except OSError:
+        return False
+
+
+def proxy_running():
+    try:
+        with open(PID_PATH, encoding="utf-8") as handle:
+            pid = int(handle.read().strip())
+        os.kill(pid, 0)
+    except (OSError, ValueError):
+        return False
+    return proxy_answers()
+
+
+def start_proxy():
+    if proxy_running():
+        return
+    child = subprocess.Popen(
+        [
+            "setpriv",
+            f"--reuid={PROXY_UID}",
+            f"--regid={PROXY_UID}",
+            "--clear-groups",
+            "--inh-caps=-all",
+            "--bounding-set=-all",
+            "--no-new-privs",
+            "/usr/bin/python3",
+            "-I",
+            PROXY,
+        ],
+        stdin=subprocess.DEVNULL,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+        start_new_session=True,
+        close_fds=True,
+    )
+    with open(PID_PATH, "w", encoding="utf-8") as handle:
+        handle.write(str(child.pid))
+    for _ in range(30):
+        if proxy_answers():
+            return
+        if child.poll() is not None:
+            break
+        time.sleep(0.1)
+    fail("the network filter did not start")
+
+
+def prepare(text):
+    if os.geteuid() != 0:
+        fail("prepare runs as root")
+    policy = read_policy(text)
+    write_policy(policy)
+    apply_rules()
+    start_proxy()
+    try:
+        print(os.path.getsize(BLOCKED_PATH))
+    except OSError:
+        print(0)
+
+
+def blocked(offset):
+    try:
+        with open(BLOCKED_PATH, "rb") as handle:
+            handle.seek(max(0, offset))
+            data = handle.read(65536)
+    except OSError:
+        return
+    seen = []
+    for line in data.decode("utf-8", "replace").splitlines():
+        try:
+            host = json.loads(line).get("host")
+        except (ValueError, AttributeError):
+            continue
+        if isinstance(host, str) and host and host not in seen:
+            seen.append(host)
+    for host in seen[:20]:
+        print(host)
+
+
+def main(argv):
+    if len(argv) == 2 and argv[0] == "prepare":
+        prepare(argv[1])
+    elif len(argv) == 2 and argv[0] == "blocked" and argv[1].isdigit():
+        blocked(int(argv[1]))
+    else:
+        fail("usage: rakazo-code-net prepare POLICY | blocked OFFSET")
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])

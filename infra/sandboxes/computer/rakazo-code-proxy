@@ -1,0 +1,267 @@
+#!/usr/bin/python3 -I
+"""The filter that commands reach the internet through when Network access is Limited or None.
+
+Commands that a bot runs under the code group (gid 1001) can open no outside connection of
+their own: the computer's firewall lets them reach only this proxy on 127.0.0.1:3128. The proxy
+lets a request through only to a site on the person's allowed sites list, never to a private,
+loopback or link-local address, and writes each refused site to the blocked log so the command's
+result can say what was not reached. It runs as nobody, not as the bot's user, so a command can
+neither change its policy nor read anything it holds.
+"""
+
+import asyncio
+import ipaddress
+import json
+import os
+import re
+import socket
+import sys
+import time
+
+LISTEN_HOST = "127.0.0.1"
+LISTEN_PORT = 3128
+STATE_DIR = "/run/rakazo-net"
+POLICY_PATH = os.path.join(STATE_DIR, "policy.json")
+BLOCKED_PATH = os.path.join(STATE_DIR, "blocked.log")
+MAX_HEADER_BYTES = 16384
+MAX_CONNECTIONS = 64
+CONNECT_TIMEOUT_S = 20
+IDLE_TIMEOUT_S = 300
+LEVELS = {"limited", "none"}
+HOST_LABEL = re.compile(r"^(?!-)[a-z0-9-]{1,63}(?<!-)$")
+
+
+def normal_host(host):
+    """The lower-case name without a trailing dot, or None when it is no host name."""
+    name = (host or "").strip().lower().rstrip(".")
+    if not name or len(name) > 253:
+        return None
+    if name.startswith("[") or ":" in name:
+        return None
+    labels = name.split(".")
+    if not all(HOST_LABEL.match(label) for label in labels):
+        return None
+    return name
+
+
+def is_address(name):
+    try:
+        ipaddress.ip_address(name)
+        return True
+    except ValueError:
+        return False
+
+
+def site_allowed(host, sites):
+    """Same rule as the app's list: an exact name, or *.example.com for names under it."""
+    name = normal_host(host)
+    if name is None or is_address(name):
+        return False
+    for site in sites:
+        if site.startswith("*."):
+            suffix = site[1:]
+            if name.endswith(suffix) and len(name) > len(suffix):
+                return True
+        elif name == site:
+            return True
+    return False
+
+
+def public_address(address):
+    ip = ipaddress.ip_address(address)
+    if isinstance(ip, ipaddress.IPv6Address) and ip.ipv4_mapped:
+        ip = ip.ipv4_mapped
+    return ip.is_global and not ip.is_multicast
+
+
+def load_policy(path=POLICY_PATH):
+    """The level and sites, or level none when the file is missing or malformed (fail closed)."""
+    try:
+        with open(path, encoding="utf-8") as handle:
+            raw = json.load(handle)
+        level = raw.get("level")
+        sites = raw.get("sites")
+        if level not in LEVELS or not isinstance(sites, list):
+            raise ValueError("bad policy")
+        return {"level": level, "sites": [s for s in sites if isinstance(s, str)]}
+    except (OSError, ValueError, AttributeError):
+        return {"level": "none", "sites": []}
+
+
+class PolicyCache:
+    def __init__(self, path=POLICY_PATH):
+        self.path = path
+        self.stamp = None
+        self.policy = {"level": "none", "sites": []}
+
+    def get(self):
+        try:
+            stat = os.stat(self.path)
+            stamp = (stat.st_mtime_ns, stat.st_size, stat.st_ino)
+        except OSError:
+            stamp = None
+        if stamp != self.stamp:
+            self.stamp = stamp
+            self.policy = load_policy(self.path)
+        return self.policy
+
+
+def record_blocked(host, path=None):
+    path = path or BLOCKED_PATH
+    line = json.dumps({"t": int(time.time()), "host": host[:253]}) + "\n"
+    try:
+        fd = os.open(path, os.O_WRONLY | os.O_APPEND | os.O_CREAT, 0o644)
+        try:
+            os.write(fd, line.encode())
+        finally:
+            os.close(fd)
+    except OSError:
+        pass
+
+
+def parse_request_head(head):
+    """(method, host, port, rest) from a proxy request head, or None when it is not one."""
+    try:
+        text = head.decode("latin-1")
+    except UnicodeDecodeError:
+        return None
+    lines = text.split("\r\n")
+    parts = lines[0].split(" ")
+    if len(parts) != 3 or not parts[2].startswith("HTTP/1."):
+        return None
+    method, target, version = parts
+    if method == "CONNECT":
+        host, sep, port = target.rpartition(":")
+        if not sep or not port.isdigit():
+            return None
+        return method, host, int(port), None
+    match = re.match(r"^http://([^/:?#]+)(?::(\d+))?(/[^ ]*)?$", target, re.I)
+    if not match:
+        return None
+    host, port, path = match.group(1), int(match.group(2) or 80), match.group(3) or "/"
+    # The origin gets an origin-form request without the proxy's own headers.
+    kept = [
+        line
+        for line in lines[1:]
+        if line and not line.lower().startswith(("proxy-", "connection:", "keep-alive:"))
+    ]
+    rest = f"{method} {path} {version}\r\n" + "\r\n".join(kept + ["Connection: close"]) + "\r\n\r\n"
+    return method, host, port, rest.encode("latin-1")
+
+
+def refusal(status, reason, message):
+    body = (message + "\n").encode()
+    return (
+        f"HTTP/1.1 {status} {reason}\r\nContent-Type: text/plain; charset=utf-8\r\n"
+        f"Content-Length: {len(body)}\r\nConnection: close\r\n\r\n"
+    ).encode() + body
+
+
+def blocked_text(host, level):
+    if level == "none":
+        return f"Network access is off for commands on this computer, so {host} was not reached."
+    return f"{host} is not on the allowed sites list in Network access, so it was not reached."
+
+
+async def resolve_public(host, port):
+    infos = await asyncio.get_running_loop().getaddrinfo(
+        host, port, type=socket.SOCK_STREAM
+    )
+    addresses = [info[4][0] for info in infos]
+    if not addresses or not all(public_address(a) for a in addresses):
+        return None
+    return addresses[0]
+
+
+async def pipe(reader, writer):
+    try:
+        while True:
+            data = await asyncio.wait_for(reader.read(65536), IDLE_TIMEOUT_S)
+            if not data:
+                break
+            writer.write(data)
+            await writer.drain()
+    except (OSError, asyncio.TimeoutError, asyncio.IncompleteReadError):
+        pass
+    finally:
+        try:
+            writer.close()
+        except OSError:
+            pass
+
+
+async def handle(reader, writer, policies, active):
+    if len(active) >= MAX_CONNECTIONS:
+        writer.close()
+        return
+    active.add(asyncio.current_task())
+    try:
+        try:
+            head = await asyncio.wait_for(reader.readuntil(b"\r\n\r\n"), CONNECT_TIMEOUT_S)
+        except (asyncio.LimitOverrunError, asyncio.IncompleteReadError, asyncio.TimeoutError, OSError):
+            return
+        parsed = parse_request_head(head[:-4])
+        if parsed is None:
+            writer.write(refusal(400, "Bad Request", "Not a proxy request."))
+            return
+        method, host, port, rest = parsed
+        policy = policies.get()
+        name = normal_host(host)
+        if policy["level"] != "limited" or not site_allowed(host, policy["sites"]):
+            shown = name or host[:253]
+            record_blocked(shown)
+            writer.write(refusal(403, "Forbidden", blocked_text(shown, policy["level"])))
+            return
+        try:
+            address = await asyncio.wait_for(resolve_public(name, port), CONNECT_TIMEOUT_S)
+        except (OSError, asyncio.TimeoutError):
+            address = None
+            writer.write(refusal(502, "Bad Gateway", f"{name} could not be resolved."))
+            return
+        if address is None:
+            record_blocked(name)
+            writer.write(
+                refusal(403, "Forbidden", f"{name} points to a private address, so it was not reached.")
+            )
+            return
+        try:
+            upstream_reader, upstream_writer = await asyncio.wait_for(
+                asyncio.open_connection(address, port), CONNECT_TIMEOUT_S
+            )
+        except (OSError, asyncio.TimeoutError):
+            writer.write(refusal(502, "Bad Gateway", f"{name} did not answer."))
+            return
+        if method == "CONNECT":
+            writer.write(b"HTTP/1.1 200 Connection Established\r\n\r\n")
+        else:
+            upstream_writer.write(rest)
+        await writer.drain()
+        await asyncio.gather(pipe(reader, upstream_writer), pipe(upstream_reader, writer))
+    finally:
+        active.discard(asyncio.current_task())
+        try:
+            await writer.drain()
+            writer.close()
+        except OSError:
+            pass
+
+
+async def main():
+    policies = PolicyCache()
+    active = set()
+    server = await asyncio.start_server(
+        lambda r, w: handle(r, w, policies, active),
+        LISTEN_HOST,
+        LISTEN_PORT,
+        limit=MAX_HEADER_BYTES,
+        reuse_address=True,
+    )
+    async with server:
+        await server.serve_forever()
+
+
+if __name__ == "__main__":
+    try:
+        asyncio.run(main())
+    except KeyboardInterrupt:
+        sys.exit(0)

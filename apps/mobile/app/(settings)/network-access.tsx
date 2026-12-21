@@ -68,7 +68,7 @@ export default function NetworkAccess() {
   return (
     <SettingsScreen>
       <SettingsGroup
-        footer={t`This covers the code your bots run on their computers: commands, scripts and installs. The browser isn't covered.`}
+        footer={t`This covers the code your bots run on privacychad's computers: commands, scripts and installs. On Limited and None, the computer's firewall lets that code reach only the sites below. The browser, and computers of your own that you connect, aren't covered.`}
       >
         {levels.map((level) => (
           <SettingsRow

@@ -23,6 +23,7 @@ import { pageDiffForModel } from "../../browser/page-diff.js";
 import { BACKGROUND_WORK_LAUNCH } from "../../computers/computer-idle.js";
 import { nativeShellCommandArgv } from "../../computers/host/native-shell.js";
 import { redactShellStreams } from "../../computers/sandbox/agent-environment.js";
+import { codeNetworkFor } from "../../computers/sandbox/code-network.js";
 import { sandboxKindCapabilities } from "../../computers/sandbox/sandbox-kind-capabilities.js";
 import {
   isRunningShellCommand,
@@ -689,6 +690,10 @@ export const computerTools: ToolHandlers = {
             commandEnvironment.env,
             commandEnvironment.unsetEnv,
           );
+      // Settings > Network access, for providers that enforce it; never on a person's own computer.
+      const codeNetwork = shellEnvironment
+        ? undefined
+        : await codeNetworkFor(ctx.deps.prisma, ctx.run.userId, computer.kind);
       // The computer is sent the command with its variables here, so each is a use from then on,
       // recorded once the command answers, fails or runs on. One stopped before this got none.
       const observed = await observeShellCommand(
@@ -714,6 +719,7 @@ export const computerTools: ToolHandlers = {
             env: Object.keys(proxied.env).length > 0 ? proxied.env : undefined,
             unsetEnv: commandEnvironment.unsetEnv,
             timeoutMs: sandboxCommandTimeoutMs(),
+            ...(codeNetwork ? { codeNetwork } : {}),
           },
           context,
         ),

@@ -18,6 +18,10 @@ const STREAM_OUTPUT_HALF_CHARS = Math.floor((1024 * 1024 - 128) / 6);
 
 interface ContainerCommandOptions {
   workingDir?: string;
+  /** Docker exec user, such as "1000:1001"; the image's default user when unset. */
+  user?: string;
+  /** Root with every capability, for the supervisor's own setup only; never a bot's command. */
+  privileged?: boolean;
   env?: string[];
   timeoutMs?: number;
   signal?: AbortSignal;
@@ -63,6 +67,8 @@ async function execContainerCommand(
     AttachStderr: true,
     ...(options.signal ? { AttachStdin: true } : {}),
     WorkingDir: options.workingDir ?? "/home/rakazo",
+    ...(options.user ? { User: options.user } : {}),
+    ...(options.privileged ? { Privileged: true } : {}),
     Env: options.env ?? [
       "DISPLAY=:1",
       "HOME=/home/rakazo",
