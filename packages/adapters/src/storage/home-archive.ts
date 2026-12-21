@@ -1,3 +1,5 @@
+import type { Hash } from "node:crypto";
+import { createHash } from "node:crypto";
 import { constants } from "node:fs";
 import type { FileHandle } from "node:fs/promises";
 import { lstat, mkdir, open, readdir, realpath } from "node:fs/promises";
@@ -11,6 +13,7 @@ import {
   shouldSkipPortableWorkspaceFile,
   WORKSPACE_SAVE_LIMITS,
 } from "./workspace-save-policy.js";
+import { workspaceStaging, writeStagedChunk } from "./workspace-staging.js";
 
 /**
  * A home as one byte stream, so a revision is a single stored object however many files it
@@ -32,7 +35,7 @@ const MAGIC = Buffer.from("RKZH\x01", "latin1");
 const END = 0;
 const DIRECTORY = 1;
 const FILE = 2;
-const READ_CHUNK = 1024 * 1024;
+export const READ_CHUNK = 1024 * 1024;
 const MAX_PATH_BYTES = 4096;
 const MAX_SEGMENT_BYTES = 255;
 
@@ -66,6 +69,8 @@ export async function* packHome(
   limits: HomeArchiveLimits = DEFAULT_HOME_ARCHIVE_LIMITS,
   /** What a save may hold; the read bounds above never raise it. */
   saveLimits: WorkspaceExportLimits = WORKSPACE_SAVE_LIMITS,
+  onEntry?: (relative: string, fileBytes?: number) => void,
+  reuse?: ReadonlySet<string>,
 ): AsyncGenerator<Buffer> {
   limits = {
     maxBytes: Math.min(limits.maxBytes, saveLimits.maxBytes),
@@ -83,6 +88,8 @@ export async function* packHome(
       counts,
       limits,
       saveLimits.maxFiles,
+      onEntry,
+      reuse,
     );
     yield Buffer.from([END]);
   }
@@ -90,6 +97,14 @@ export async function* packHome(
   let held: Buffer[] = [];
   let length = 0;
   for await (const part of entries()) {
+    // Keep a full file block independent of preceding headers and small edits.
+    if (part.length === READ_CHUNK) {
+      if (length) yield Buffer.concat(held);
+      held = [];
+      length = 0;
+      yield part;
+      continue;
+    }
     held.push(part);
     length += part.length;
     if (length >= READ_CHUNK) {
@@ -109,6 +124,8 @@ async function* packDirectory(
   counts: { bytes: number; entries: number; files: number },
   limits: HomeArchiveLimits,
   maxFiles: number,
+  onEntry?: (relative: string, fileBytes?: number) => void,
+  reuse?: ReadonlySet<string>,
 ): AsyncGenerator<Buffer> {
   const entries = await readdir(directory).catch(skipVanished([] as string[]));
   for (const name of entries.sort()) {
@@ -121,6 +138,7 @@ async function* packDirectory(
     if (info.isDirectory()) {
       if (visited.has(resolved) || (await isTaggedCacheDirectory(resolved))) continue;
       countEntry(counts, 0, limits);
+      onEntry?.(relative);
       yield entryHeader(DIRECTORY, relative);
       yield* packDirectory(
         root,
@@ -130,6 +148,8 @@ async function* packDirectory(
         counts,
         limits,
         maxFiles,
+        onEntry,
+        reuse,
       );
     } else if (info.isFile()) {
       if (++counts.files > maxFiles) throw new WorkspaceTooLargeError("files");
@@ -138,10 +158,22 @@ async function* packDirectory(
       try {
         const opened = await handle.stat();
         countEntry(counts, opened.size, limits);
+        onEntry?.(relative, opened.size);
         const header = entryHeader(FILE, relative);
         const meta = Buffer.alloc(10);
         meta.writeUInt16BE(opened.mode & 0o777, 0);
         meta.writeBigUInt64BE(BigInt(opened.size), 2);
+        // Restore-only wire extension. Stored archives never contain references.
+        if (reuse?.size && opened.size) {
+          const hash = createHash("sha256").update(relative).update("\0");
+          for await (const part of readExactly(handle, opened.size)) hash.update(part);
+          const digest = hash.digest();
+          if (reuse.has(digest.toString("hex"))) {
+            header[0] = 3;
+            yield Buffer.concat([header, meta, digest]);
+            continue;
+          }
+        }
         yield Buffer.concat([header, meta]);
         yield* readExactly(handle, opened.size);
       } finally {
@@ -164,7 +196,7 @@ function skipVanished<T>(fallback: T) {
 }
 
 /** Opens a regular file and checks the opened object, not the name, is inside the home. */
-async function openContained(root: string, file: string): Promise<FileHandle | undefined> {
+export async function openContained(root: string, file: string): Promise<FileHandle | undefined> {
   const handle = await open(
     file,
     constants.O_RDONLY | (constants.O_NOFOLLOW ?? 0) | (constants.O_NONBLOCK ?? 0),
@@ -243,110 +275,153 @@ export async function unpackHome(
   source: AsyncIterable<Uint8Array>,
   dest: string,
   limits: HomeArchiveLimits = DEFAULT_HOME_ARCHIVE_LIMITS,
+  signal?: AbortSignal,
+  peers?: () => Promise<number>,
 ): Promise<void> {
-  await readArchive(source, limits, {
-    directory: async (relative) => {
-      if (shouldSkipPortableWorkspaceFile(relative, true)) return;
-      await mkdir(path.join(dest, relative), { recursive: true, mode: 0o700 });
-    },
-    file: async (relative, mode, body) => {
-      if (shouldSkipPortableWorkspaceFile(relative)) {
-        for await (const _chunk of body);
-        return;
-      }
-      const target = path.join(dest, relative);
-      await mkdir(path.dirname(target), { recursive: true, mode: 0o700 });
-      const handle = await open(
-        target,
-        constants.O_WRONLY | constants.O_CREAT | constants.O_EXCL | (constants.O_NOFOLLOW ?? 0),
-        0o600,
-      );
-      try {
-        for await (const chunk of body) {
-          for (let offset = 0; offset < chunk.length; ) {
-            const { bytesWritten } = await handle.write(chunk, offset, chunk.length - offset);
-            offset += bytesWritten;
-          }
+  const disk = await workspaceStaging(dest, undefined, peers);
+  const reserve = async (bytes?: number) => {
+    if (!(await disk.fits(bytes)))
+      throw new HomeArchiveError("Insufficient disk space to restore home");
+  };
+  await readHomeArchive(
+    source,
+    limits,
+    {
+      directory: async (relative) => {
+        if (shouldSkipPortableWorkspaceFile(relative, true)) return;
+        await reserve();
+        await mkdir(path.join(dest, relative), { recursive: true, mode: 0o700 });
+      },
+      file: async (relative, mode, body) => {
+        if (shouldSkipPortableWorkspaceFile(relative)) {
+          for await (const _chunk of body);
+          return;
         }
-        await handle.chmod(mode | 0o600);
-      } finally {
-        await handle.close();
-      }
+        await reserve();
+        const target = path.join(dest, relative);
+        await mkdir(path.dirname(target), { recursive: true, mode: 0o700 });
+        const handle = await open(
+          target,
+          constants.O_WRONLY | constants.O_CREAT | constants.O_EXCL | (constants.O_NOFOLLOW ?? 0),
+          0o600,
+        );
+        try {
+          for await (const chunk of body) {
+            await writeStagedChunk(handle, chunk, reserve);
+          }
+          await handle.chmod(mode | 0o600);
+        } finally {
+          await handle.close();
+        }
+      },
     },
-  });
+    signal,
+  );
 }
 
 /** Reads and checks a whole archive without writing anything, to verify an upload. */
 export async function checkHomeArchive(
   source: AsyncIterable<Uint8Array>,
   limits: HomeArchiveLimits = DEFAULT_HOME_ARCHIVE_LIMITS,
+  onEntry?: (relative: string) => void,
 ): Promise<{ entries: number; bytes: number }> {
-  return readArchive(source, limits, {
-    directory: async () => undefined,
-    file: async (_relative, _mode, body) => {
+  return readHomeArchive(source, limits, {
+    directory: async (relative) => onEntry?.(relative),
+    file: async (relative, _mode, body) => {
+      onEntry?.(relative);
       for await (const _chunk of body);
     },
   });
 }
 
-async function readArchive(
+export async function readHomeArchive(
   source: AsyncIterable<Uint8Array>,
   limits: HomeArchiveLimits,
   sink: {
     directory(relative: string): Promise<void>;
     file(relative: string, mode: number, body: AsyncIterable<Buffer>): Promise<void>;
   },
+  signal?: AbortSignal,
 ): Promise<{ entries: number; bytes: number }> {
-  const reader = new ByteReader(source);
-  if (!(await reader.read(MAGIC.length)).equals(MAGIC))
-    throw new HomeArchiveError("Not a home archive");
-  const counts = { bytes: 0, entries: 0 };
-  const seen = new Set<string>();
-  const decoder = new TextDecoder("utf-8", { fatal: true });
-  for (;;) {
-    const kind = (await reader.read(1))[0];
-    if (kind === END) break;
-    if (kind !== DIRECTORY && kind !== FILE)
-      throw new HomeArchiveError("Home archive has an unsupported entry");
-    const length = (await reader.read(2)).readUInt16BE(0);
-    let relative: string;
-    try {
-      relative = decoder.decode(await reader.read(length));
-    } catch {
-      throw new HomeArchiveError("Home archive has a path that is not UTF-8");
+  const reader = new ByteReader(source, signal);
+  try {
+    if (!(await reader.read(MAGIC.length)).equals(MAGIC))
+      throw new HomeArchiveError("Not a home archive");
+    const counts = { bytes: 0, entries: 0 };
+    const seen = new Set<string>();
+    const decoder = new TextDecoder("utf-8", { fatal: true });
+    for (;;) {
+      const kind = (await reader.read(1))[0];
+      if (kind === END) break;
+      if (kind !== DIRECTORY && kind !== FILE)
+        throw new HomeArchiveError("Home archive has an unsupported entry");
+      const length = (await reader.read(2)).readUInt16BE(0);
+      const encodedPath = await reader.read(length);
+      let relative: string;
+      try {
+        relative = decoder.decode(encodedPath);
+      } catch {
+        throw new HomeArchiveError("Home archive has a path that is not UTF-8");
+      }
+      if (!isArchivePath(relative)) throw new HomeArchiveError("Home archive path is not allowed");
+      if (seen.has(relative)) throw new HomeArchiveError("Home archive repeats an entry");
+      seen.add(relative);
+      if (kind === DIRECTORY) {
+        countEntry(counts, 0, limits);
+        await sink.directory(relative);
+        continue;
+      }
+      const meta = await reader.read(10);
+      const size = meta.readBigUInt64BE(2);
+      if (size > BigInt(limits.maxBytes)) throw new WorkspaceTooLargeError("bytes");
+      countEntry(counts, Number(size), limits);
+      await sink.file(relative, meta.readUInt16BE(0) & 0o777, reader.stream(Number(size)));
     }
-    if (!isArchivePath(relative)) throw new HomeArchiveError("Home archive path is not allowed");
-    if (seen.has(relative)) throw new HomeArchiveError("Home archive repeats an entry");
-    seen.add(relative);
-    if (kind === DIRECTORY) {
-      countEntry(counts, 0, limits);
-      await sink.directory(relative);
-      continue;
-    }
-    const meta = await reader.read(10);
-    const size = meta.readBigUInt64BE(2);
-    if (size > BigInt(limits.maxBytes)) throw new WorkspaceTooLargeError("bytes");
-    countEntry(counts, Number(size), limits);
-    await sink.file(relative, meta.readUInt16BE(0) & 0o777, reader.stream(Number(size)));
+    if (!(await reader.atEnd())) throw new HomeArchiveError("Home archive has trailing data");
+    return counts;
+  } finally {
+    await reader.close();
   }
-  if (!(await reader.atEnd())) throw new HomeArchiveError("Home archive has trailing data");
-  return counts;
 }
 
 /** Exact-length reads over a chunked stream, without holding more than one chunk. */
-class ByteReader {
+export class ByteReader {
   private readonly iterator: AsyncIterator<Uint8Array>;
   private pending = Buffer.alloc(0);
 
-  constructor(source: AsyncIterable<Uint8Array>) {
+  constructor(
+    source: AsyncIterable<Uint8Array>,
+    private readonly signal?: AbortSignal,
+  ) {
     this.iterator = source[Symbol.asyncIterator]();
   }
 
+  async close() {
+    await this.iterator.return?.();
+  }
+
   private async fill(): Promise<boolean> {
+    this.signal?.throwIfAborted();
     while (this.pending.length === 0) {
       const next = await this.iterator.next();
+      this.signal?.throwIfAborted();
       if (next.done) return false;
       this.pending = Buffer.from(next.value);
+    }
+    return true;
+  }
+
+  /** Compare without collecting a second copy. Only a fully consumed stream
+   * can match, including the authenticated end of the stored object. */
+  async matches(bytes: Buffer) {
+    let offset = 0;
+    while (offset < bytes.length) {
+      if (!(await this.fill())) return false;
+      const take = Math.min(bytes.length - offset, this.pending.length);
+      if (!this.pending.subarray(0, take).equals(bytes.subarray(offset, offset + take)))
+        return false;
+      this.pending = this.pending.subarray(take);
+      offset += take;
     }
     return true;
   }
@@ -369,7 +444,26 @@ class ByteReader {
     }
   }
 
+  async *rest() {
+    while (await this.fill()) {
+      yield this.pending;
+      this.pending = Buffer.alloc(0);
+    }
+  }
+
   async atEnd(): Promise<boolean> {
     return !(await this.fill());
+  }
+}
+
+export async function* hashHomeArchive<T extends Uint8Array>(
+  source: AsyncIterable<T>,
+  hash: Hash,
+  signal?: AbortSignal,
+): AsyncGenerator<T> {
+  for await (const chunk of source) {
+    signal?.throwIfAborted();
+    hash.update(chunk);
+    yield chunk;
   }
 }

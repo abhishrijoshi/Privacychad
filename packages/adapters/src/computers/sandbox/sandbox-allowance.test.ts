@@ -233,13 +233,13 @@ describe("computer allowance", () => {
     expect(prisma.accessGrant.aggregate).not.toHaveBeenCalled();
   });
 
-  it("gives a trial $3 and a cancelled trial nothing", async () => {
+  it("gives a trial $1 and a cancelled trial nothing", async () => {
     const trial = allowanceDeps({
       billing: true,
       mode: "byok",
       subscription: { status: "trialing" },
     });
-    expect((await sandboxAllowance(trial.deps, "organization"))?.limitMicros).toBe(3_000_000);
+    expect((await sandboxAllowance(trial.deps, "organization"))?.limitMicros).toBe(1_000_000);
     const cancelled = allowanceDeps({
       billing: true,
       mode: "byok",
@@ -490,7 +490,7 @@ describe("computer allowance used up", () => {
         kind: "desktop",
       }),
     ).toBe(false);
-    expect(await sandboxAllowanceUsedUp(usedUpDeps(25, null), paid)).toBe(false);
+    expect(await sandboxAllowanceUsedUp(usedUpDeps(37.5, null), paid)).toBe(false);
   });
 
   it("never stops a computer on its owner's own provider account", async () => {
@@ -522,6 +522,8 @@ describe("computer hours left", () => {
 
   it("shows tenths when less than an hour is left", () => {
     expect(sandboxHoursLeft({ limitMicros: 5_000_000, usedMicros: 4_900_000 })).toBe(0.5);
+    expect(sandboxHoursLeft({ limitMicros: 5_000_000, usedMicros: 4_999_999 })).toBe(1 / 200_000);
+    expect(sandboxHoursLeft({ limitMicros: 5_000_000, usedMicros: 5_000_000 })).toBe(0);
   });
 
   it("never goes below zero once spent", () => {

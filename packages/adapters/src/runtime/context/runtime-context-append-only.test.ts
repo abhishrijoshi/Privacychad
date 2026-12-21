@@ -2,12 +2,14 @@ import { createHash } from "node:crypto";
 import type { Api, Context, Message, Model } from "@earendil-works/pi-ai";
 import type { AgentRunRequest } from "@rakazo/adapter-kit";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { restoreTurnCheckpoint, serializeTurnCheckpoint } from "../../runs/turn/turn-checkpoint.js";
 import {
   ContextCacheTracker,
   estimateContextTokens,
   providerContextPrefix,
 } from "./context-selection.js";
-import { createRuntimeContextPolicy, rebuildPaysOff } from "./runtime-context.js";
+import { createRuntimeContextPolicy } from "./runtime-context.js";
+import { rebuildPaysOff, TurnCacheSchema, turnCache } from "./turn-cache.js";
 
 const model = {
   id: "synthetic-model",
@@ -481,28 +483,35 @@ describe("append-only run transcript boundaries", () => {
   it("rebuilds for stale text only from the minimum saving on", () => {
     const fresh = { tokens: 1_000, images: 0 };
     // Growth 0 isolates the minimum saving.
-    expect(rebuildPaysOff({ tokens: 17_383, images: 0 }, fresh, 17_383, 0)).toBe(false);
-    expect(rebuildPaysOff({ tokens: 17_384, images: 0 }, fresh, 17_384, 0)).toBe(true);
+    expect(rebuildPaysOff({ tokens: 17_383, images: 0 }, fresh, 1_000, 17_383, 0)).toBe(false);
+    expect(rebuildPaysOff({ tokens: 17_384, images: 0 }, fresh, 1_000, 17_384, 0)).toBe(true);
   });
 
   it("rebuilds exactly when stale content reaches the cost balance", () => {
     // stale 20,000; 25 × fresh 16,000 × growth 1,000 = 20,000²
     const kept = { tokens: 36_000, images: 0 };
     const fresh = { tokens: 16_000, images: 0 };
-    expect(rebuildPaysOff(kept, fresh, 32_000, 3)).toBe(true);
-    expect(rebuildPaysOff(kept, fresh, 31_996, 3)).toBe(false);
+    expect(rebuildPaysOff(kept, fresh, 16_000, 32_000, 3)).toBe(true);
+    expect(rebuildPaysOff(kept, fresh, 16_000, 31_996, 3)).toBe(false);
+  });
+
+  it("weighs only the part a rebuild rewrites, since the unchanged prefix stays cached", () => {
+    const kept = { tokens: 36_000, images: 0 };
+    const fresh = { tokens: 16_000, images: 0 };
+    expect(rebuildPaysOff(kept, fresh, 16_000, 31_996, 3)).toBe(false);
+    expect(rebuildPaysOff(kept, fresh, 15_000, 31_996, 3)).toBe(true);
   });
 
   it("rebuilds once eight stale images could be dropped, not at seven", () => {
     const fresh = { tokens: 1_000, images: 2 };
-    expect(rebuildPaysOff({ tokens: 1_000, images: 9 }, fresh, 1_000, 0)).toBe(false);
-    expect(rebuildPaysOff({ tokens: 1_000, images: 10 }, fresh, 1_000, 0)).toBe(true);
+    expect(rebuildPaysOff({ tokens: 1_000, images: 9 }, fresh, 1_000, 1_000, 0)).toBe(false);
+    expect(rebuildPaysOff({ tokens: 1_000, images: 10 }, fresh, 1_000, 1_000, 0)).toBe(true);
   });
 
   it("never rebuilds when the rebuilt transcript would be larger", () => {
-    expect(rebuildPaysOff({ tokens: 50_000, images: 0 }, { tokens: 80_000, images: 0 }, 0, 0)).toBe(
-      false,
-    );
+    expect(
+      rebuildPaysOff({ tokens: 50_000, images: 0 }, { tokens: 80_000, images: 0 }, 80_000, 0, 0),
+    ).toBe(false);
   });
 
   it("appends at exactly the available budget and rebuilds one token over it", () => {
@@ -729,7 +738,69 @@ describe("append-only run transcript boundaries", () => {
     );
     expect(thinkingAt).toEqual([null, true, null, true, null, false, null, false, null]);
     run.act(next, "e", "result e");
-    expect(extendsPrevious(next, run.send([...edited, ...run.messages.slice(-2)]))).toBe(true);
+    const original = [...edited, ...run.messages.slice(-2)];
+    const final = run.send(original);
+    expect(extendsPrevious(next, final)).toBe(true);
+
+    // A fresh worker loads each older turn with its original signed thinking.
+    const reply = {
+      role: "assistant",
+      content: [{ type: "text", text: "Done" }],
+      timestamp: 4,
+      [turnCache]: TurnCacheSchema.parse(JSON.parse(JSON.stringify(run.policy.turnCache()))),
+    } as unknown as Message;
+    const followUp = driver(request({ contextStrategy: "retrieval" }, 0));
+    const replay = followUp.send([...original, reply, ...followUp.messages]);
+    expect(extendsPrevious(final, replay)).toBe(true);
+    expect(staleThinking(replay)).toEqual([]);
+
+    const changed = driver(request({ contextStrategy: "retrieval" }, 0));
+    changed.send([...run.messages, reply, ...changed.messages]);
+    expect(changed.policy.getDecision()?.turnReuse).toMatchObject({
+      reason: "digest",
+      historyChanged: true,
+    });
+  });
+
+  it("replays history edits after a checkpoint moves the run to another worker", () => {
+    const run = driver(request({ contextStrategy: "retrieval" }, 0));
+    run.act(run.send(), "a", "original".repeat(900));
+    for (const id of ["b", "c", "d"]) run.act(run.send(), id, id.repeat(24000));
+    const original = run.messages.map((message, i) => ({
+      ...message,
+      rakazoHistory: true,
+      rakazoMessageId: String(i),
+    }));
+    const pause = driver(request({ contextStrategy: "retrieval" }, 0));
+    const { messages } = pause.send([...original, ...pause.messages]);
+    expect(JSON.stringify(messages)).not.toContain("original".repeat(900));
+    // Redaction drops signatures, even ones on historical calls.
+    const checkpoint = serializeTurnCheckpoint(
+      {
+        version: 1,
+        provider: model.provider,
+        model: model.id,
+        systemPrompt: run.state.systemPrompt,
+        pendingToolCallId: "",
+        messages,
+      },
+      ["45.500"],
+    );
+    const resumed = driver(
+      request({ contextStrategy: "retrieval", turnCheckpoint: checkpoint }, 0),
+    );
+    const sent = resumed.send(restoreTurnCheckpoint(checkpoint, model).messages);
+    const reply = {
+      role: "assistant",
+      content: [{ type: "text", text: "Done" }],
+      timestamp: 4,
+      [turnCache]: resumed.policy.turnCache(),
+    } as unknown as Message;
+    const follow = driver(request({ contextStrategy: "retrieval" }, 0));
+    const next = follow.send([...original, ...resumed.messages, reply, ...follow.messages]);
+    expect(follow.policy.getDecision()?.turnReuse?.reason).toBe("retained");
+    expect(extendsPrevious(sent, next)).toBe(true);
+    expect(staleThinking(next)).toEqual([]);
   });
 
   it("drops all earlier thinking when the tools change, then appends again", () => {
@@ -842,11 +913,15 @@ describe("local prompt cache declared off", () => {
 describe("rebuildPaysOff with the prompt cache off", () => {
   const kept = { tokens: 60_000, images: 0 };
   it("rebuilds from 3,000 stale tokens on, and never when nothing is stale", () => {
-    expect(rebuildPaysOff(kept, { tokens: 57_000, images: 0 }, 55_000, 4, true)).toBe(true);
-    expect(rebuildPaysOff(kept, { tokens: 57_001, images: 0 }, 55_000, 4, true)).toBe(false);
-    expect(rebuildPaysOff(kept, { tokens: 60_000, images: 0 }, 55_000, 4, true)).toBe(false);
+    expect(rebuildPaysOff(kept, { tokens: 57_000, images: 0 }, 57_000, 55_000, 4, true)).toBe(true);
+    expect(rebuildPaysOff(kept, { tokens: 57_001, images: 0 }, 57_001, 55_000, 4, true)).toBe(
+      false,
+    );
+    expect(rebuildPaysOff(kept, { tokens: 60_000, images: 0 }, 60_000, 55_000, 4, true)).toBe(
+      false,
+    );
   });
   it("leaves the cached cost balance alone by default", () => {
-    expect(rebuildPaysOff(kept, { tokens: 50_000, images: 0 }, 55_000, 4)).toBe(false);
+    expect(rebuildPaysOff(kept, { tokens: 50_000, images: 0 }, 50_000, 55_000, 4)).toBe(false);
   });
 });

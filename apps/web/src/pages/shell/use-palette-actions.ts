@@ -1,6 +1,7 @@
 import { useLingui } from "@lingui/react/macro";
 import type { Me } from "@rakazo/contracts";
 import {
+  FolderPlus,
   Import,
   Keyboard,
   LayoutTemplate,
@@ -29,6 +30,7 @@ export function usePaletteActions({
   messagingEnabled,
   onNewBot,
   onNewGroup,
+  onNewSection,
   onNewSpace,
   onShortcuts,
   setOverlay,
@@ -38,13 +40,14 @@ export function usePaletteActions({
   messagingEnabled: boolean;
   onNewBot: () => void;
   onNewGroup: () => void;
+  onNewSection: () => void;
   onNewSpace: () => void;
   onShortcuts: () => void;
   setOverlay: (overlay: ShellOverlay) => void;
   openSettings: (section: SettingsSection) => void;
 }): CommandPaletteAction[] {
   const { t } = useLingui();
-  const settingsNavItems = useSettingsNavItems({
+  const { navItems } = useSettingsNavItems({
     messaging: messagingEnabled,
     wallet: Boolean(me?.paymentWalletProvider),
     computer: me?.computerSettingsEnabled === true && computersAreUnavailable(me?.sandboxProvider),
@@ -71,6 +74,12 @@ export function usePaletteActions({
       label: t`New group chat`,
       icon: Users,
       onSelect: onNewGroup,
+    },
+    {
+      id: "new-section",
+      label: t`New section`,
+      icon: FolderPlus,
+      onSelect: onNewSection,
     },
     {
       id: "new-space",
@@ -108,9 +117,10 @@ export function usePaletteActions({
       icon: ScrollText,
       onSelect: () => setOverlay({ kind: "skills" }),
     },
-    ...settingsNavItems.map(({ id, label, icon }) => ({
+    ...navItems.map(({ id, label, icon, keywords }) => ({
       id: `settings-${id}`,
       label: t`Settings: ${label}`,
+      keywords,
       icon,
       onSelect: () => openSettings(id),
     })),

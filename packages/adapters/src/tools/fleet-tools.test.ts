@@ -12,6 +12,7 @@ import {
   ROUTINE_CHAT_TRIGGER_NOTE,
   ROUTINE_WEBHOOK_SETUP_NOTE,
 } from "../routines/routine-triggers.prompt.js";
+import { commandRedactionForms } from "../secrets/vault/vault-redaction.js";
 import type { FleetDeps, FleetPrepareDeps, FleetRun } from "./fleet-tools.js";
 import {
   createChildRoutine,
@@ -120,8 +121,8 @@ function fakeFleet(input: {
     bot: {
       findMany: vi.fn(async ({ where }: { where: Record<string, unknown> }) =>
         bots.filter((bot) =>
-          Object.entries(where).every(([key, condition]) =>
-            matches(bot[key as keyof typeof bot], condition),
+          Object.entries(where).every(
+            ([key, condition]) => key === "AND" || matches(bot[key as keyof typeof bot], condition),
           ),
         ),
       ),
@@ -1418,7 +1419,9 @@ describe("updateChildBot", () => {
       }),
     ).rejects.toThrow("write reached");
     expect(findFirst).toHaveBeenCalledWith(
-      expect.objectContaining({ where: { id: "img-1", spaceId: "space-1" } }),
+      expect.objectContaining({
+        where: expect.objectContaining({ id: "img-1", spaceId: "space-1" }),
+      }),
     );
     expect(update).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -1610,6 +1613,29 @@ describe("prepareFleetRequest set_child_instructions", () => {
         "set_child_instructions",
         { ...edit, instructions: "Call the API with sk-test-not-a-real-key." },
         ["sk-test-not-a-real-key"],
+      ),
+    ).toEqual({ ok: false, error: "instructions cannot contain credentials." });
+  });
+
+  it("accepts instructions that only contain a short command variable value", async () => {
+    const { deps } = fakeFleet({ bots });
+    const secrets = ["dev", "1"].flatMap(commandRedactionForms);
+    expect(
+      await prepareFleetRequest(
+        deps,
+        run,
+        "set_child_instructions",
+        { ...edit, instructions: "Deploy to the dev server once and report back." },
+        secrets,
+      ),
+    ).toMatchObject({ ok: true });
+    expect(
+      await prepareFleetRequest(
+        deps,
+        run,
+        "set_child_instructions",
+        { ...edit, instructions: "Use the token ZmFrZS10b2tlbi12YWx1ZQ== for the dev API." },
+        [...secrets, ...commandRedactionForms("fake-token-value")],
       ),
     ).toEqual({ ok: false, error: "instructions cannot contain credentials." });
   });
@@ -1823,6 +1849,7 @@ describe("createChildRoutine", () => {
           id: "routine-1",
           name: "Daily",
           crons: ["0 9 * * *"],
+          timezone: "America/New_York",
           nextRunAt: new Date("2026-10-18T09:00:00Z"),
         },
       ],
@@ -1833,7 +1860,7 @@ describe("createChildRoutine", () => {
       routineId: "routine-1",
       name: "Daily",
       cron: "0 9 * * *",
-      nextRunAt: "2026-10-18T09:00:00.000Z",
+      nextRunAt: "2026-10-18T05:00:00-04:00",
       oneShot: false,
       botId: "bot-writer",
       botName: "Writer",
@@ -1981,7 +2008,7 @@ describe("createChildRoutine", () => {
       routineId: "routine-1",
       name: "Daily",
       cron: "0 9 * * *",
-      nextRunAt: "2026-10-19T08:00:00.000Z",
+      nextRunAt: "2026-10-19T09:00:00+01:00",
       oneShot: false,
       botId: "bot-writer",
       botName: "Writer",

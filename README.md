@@ -135,14 +135,16 @@ decision models), and add anomaly alerts on outbound traffic.
 
 ## Running it
 
-You need Node 24, pnpm (through corepack) and Docker.
+You need Node.js 24.24.0 or newer in the 24.x line, or Node.js 26.15.1 or newer (Node.js 25.x is
+not supported), pnpm 12 (through corepack) and Docker.
 
 ```bash
 pnpm install
 cp .env.example .env
 # Merge infra/privacy/.env.privacy into .env, then fill in the required secrets
-# (BETTER_AUTH_SECRET, ENCRYPTION_KEY, ...). Generate each with: openssl rand -hex 32
-# Leave DATABASE_URL empty so `pnpm dev` starts its own Postgres in Docker.
+# (BETTER_AUTH_SECRET, ENCRYPTION_KEY, SCREEN_PROXY_SECRET, SANDBOX_SUPERVISOR_TOKEN, ...),
+# each an independent value. Generate each with: openssl rand -hex 32
+# Clear DATABASE_URL so `pnpm dev` starts its own Postgres in Docker.
 pnpm dev
 ```
 

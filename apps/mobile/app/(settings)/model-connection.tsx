@@ -1,12 +1,13 @@
 import { ph } from "@lingui/core/macro";
 import { useLingui } from "@lingui/react/macro";
-import { useListSearch } from "@rakazo/chat-ui/hooks";
+import { useListSearch, useStarterCreditRecovery } from "@rakazo/chat-ui/hooks";
 import { useCompatibleModelDiscovery } from "@rakazo/chat-ui/model-discovery";
 import type { ModelApiProtocol, ModelHeaderRow, ThinkingLevel } from "@rakazo/contracts";
 import {
   compatibleEndpointPresets,
   matchCompatibleEndpointPreset,
   modelConnectionNames,
+  modelMenuLabels,
   modelRoutingDirty,
   modelRoutingForm,
   OPENAI_COMPATIBLE_PROVIDER_ID,
@@ -16,30 +17,33 @@ import {
 import {
   compatibleConnectionReady,
   compatibleModelRows,
+  compatibleModelSearchText,
   connectionFormFields,
   connectionFormModelId,
   connectionModels,
   dataRetentionDirty,
   modelConnectionFormSecrets,
   modelConnectRequest,
+  pickCliModelId,
   sameCompatibleModelEndpoint,
   sanitizeModelConnectionError,
   savedCompatibleModelIds,
 } from "@rakazo/core";
-import { localizeModelEntry } from "@rakazo/i18n/model-provider";
+import { localizeModelEntry, modelApiKeyAdvice } from "@rakazo/i18n/model-provider";
 import { useFocusEffect, useIsFocused, useLocalSearchParams, useRouter } from "expo-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   AccessibilityInfo,
   ActivityIndicator,
+  Alert,
   Keyboard,
-  Linking,
   ScrollView,
   Text,
   TextInput,
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { CliConnectionSection } from "../../components/models/cli-connection-section";
 import { CompatibleEndpointForm } from "../../components/models/compatible-endpoint-form";
 import { ConnectionModelList } from "../../components/models/connection-model-list";
 import { DisclosureRow } from "../../components/models/model-connection-fields";
@@ -55,14 +59,16 @@ import { MenuPicker } from "../../components/ui/menu-picker";
 import type { MobileMe, MobileModel, MobileModelCredential } from "../../lib/api/mobile-types";
 import { errorText } from "../../lib/api/user-error";
 import { useSubscriptionSignIn } from "../../lib/auth/use-subscription-sign-in";
+import { useSideInsets } from "../../lib/layout/side-insets";
 import {
   MODEL_CONNECT_TIMEOUT_MS,
   modelConnectionRequest,
 } from "../../lib/models/model-connection-request";
 import { useConfirmModelDisconnect } from "../../lib/models/model-disconnect";
-import { analyticsClient } from "../../lib/native/analytics-surface";
+import { analyticsClient, reportStarterCreditRecovery } from "../../lib/native/analytics-surface";
 import { native, useThemedStyles } from "../../lib/native/native";
 import { useScreenHeader } from "../../lib/navigation/screen-header";
+import { openProviderPage } from "../../lib/platform/open-url";
 import { ACCOUNT_SETTINGS, settingsRpc } from "../../lib/query/settings-target";
 
 type ModelSelection = {
@@ -71,8 +77,25 @@ type ModelSelection = {
 
 type FeedbackAnchor = "model" | "connection";
 
+function StarterCreditRecoveryButton() {
+  const { t } = useLingui();
+  const router = useRouter();
+  const clicked = useStarterCreditRecovery(analyticsClient().surface, reportStarterCreditRecovery);
+  return (
+    <NativeActionButton
+      label={t`Try with Rakazo credits`}
+      prominence="plain"
+      onPress={() => {
+        clicked();
+        router.dismissTo("/");
+      }}
+    />
+  );
+}
+
 /** Connects or manages one provider for the model list that opened it. */
 export default function ModelConnection() {
+  const sideInsets = useSideInsets();
   const styles = useThemedStyles(createModelsStyles);
   const router = useRouter();
   const { requestId = "" } = useLocalSearchParams<{ requestId?: string }>();
@@ -92,7 +115,9 @@ export default function ModelConnection() {
   const [me, setMe] = useState<MobileMe | null>(null);
   const provider = request?.provider ?? "";
   // The provider whose optional personal-key form is open.
-  const [ownKeyProvider, setOwnKeyProvider] = useState<string | null>(null);
+  const [ownKeyProvider, setOwnKeyProvider] = useState<string | null>(
+    request?.auth === "key" ? request.provider : null,
+  );
   const [modelId, setModelId] = useState("");
   const [enabledModelIds, setEnabledModelIds] = useState<string[]>([]);
   const [apiKey, setApiKey] = useState("");
@@ -127,6 +152,7 @@ export default function ModelConnection() {
     discoverModels,
     modelProbe,
     probeError,
+    probeLabels,
     probeModels,
     probing,
     resetOpenAiCompatibleProbe,
@@ -135,9 +161,9 @@ export default function ModelConnection() {
       ? { baseUrl, apiKey, apiProtocol, headerRows, preset: matchedEndpoint, credential }
       : null,
     {
+      enabledModelIds,
       request: (input) =>
         rpc("models/probeOpenAiCompatible", input, { timeoutMs: MODEL_CONNECT_TIMEOUT_MS }),
-      onModels: (models) => setModelId((current) => current.trim() || models[0] || ""),
       errorMessage: (err) => connectionErrorText(err, t`Could not reach this model server`),
     },
   );
@@ -228,6 +254,7 @@ export default function ModelConnection() {
     pasteCode,
     setPasteCode,
     oauthPending,
+    pageOpen,
     cancelOAuth,
     leaveSignIn,
     openSignInPage,
@@ -252,7 +279,7 @@ export default function ModelConnection() {
   async function openSignInSetup(url: string) {
     clearFeedback();
     try {
-      await Linking.openURL(url);
+      await openProviderPage(url);
     } catch {
       publishFeedback("connection", { error: t`Could not open security settings. Try again.` });
     }
@@ -298,7 +325,6 @@ export default function ModelConnection() {
   const selectedProviderLabel = credential
     ? modelConnectionNames(selectedEntry, credential).connectionName
     : (endpointPreset?.name ?? providerDisplayName(selectedEntry));
-  useScreenHeader({ title: selectedProviderLabel || undefined });
   const { needsRouting, needsGateway, needsProject, routingReady } = modelRoutingForm(
     selected?.routingFields,
     {
@@ -314,13 +340,23 @@ export default function ModelConnection() {
     enabledModelIds,
     probeModels,
   );
+  const menuLabels = modelMenuLabels(compatibleRows, probeLabels, t`Other model…`);
   const search = useListSearch(compatibleRows, {
-    text: (id) => id,
+    text: (id) => compatibleModelSearchText(menuLabels, id),
     id: (id) => id,
     selectedIds: [modelId, ...enabledModelIds],
   });
-  const acceptsKey = selected?.auth !== "oauth";
-  const subscriptionSignIn = selected?.signIn !== undefined;
+  const acceptsKey =
+    selected?.auth !== "oauth" &&
+    selected?.auth !== "cli" &&
+    (Boolean(credential) || request?.auth !== "sign-in");
+  const isCli = selected?.auth === "cli";
+  const onCliModelsLoaded = useCallback((ids: string[], defaultModelId?: string) => {
+    setEnabledModelIds(ids);
+    setModelId((current) => pickCliModelId(ids, current, defaultModelId));
+  }, []);
+  const subscriptionSignIn =
+    selected?.signIn !== undefined && (Boolean(credential) || request?.auth !== "key");
   const busy = pending !== null || oauthPending;
   const openAiCompatibleReady = compatibleConnectionReady({
     apiKey,
@@ -335,6 +371,18 @@ export default function ModelConnection() {
   const gatewayDirty =
     modelRoutingDirty({ accountId, gatewayId, projectId, region }, credential) || retentionDirty;
   const gatewayOnlySave = (needsRouting || retentionDirty) && Boolean(credential) && !apiKey.trim();
+  useScreenHeader({
+    title: selectedProviderLabel || undefined,
+    action:
+      isOpenAiCompatible && selected
+        ? {
+            label: t`Save`,
+            disabled: !openAiCompatibleReady,
+            busy,
+            onPress: () => void connectKey(),
+          }
+        : null,
+  });
 
   function updateBaseUrl(nextBaseUrl: string) {
     setBaseUrl(nextBaseUrl);
@@ -346,7 +394,7 @@ export default function ModelConnection() {
     setEnabledModelIds(savedCompatibleModelIds(credential, nextBaseUrl));
     setModelId(
       savedCompatibleEndpointMatches(nextBaseUrl, credential?.baseUrl)
-        ? (credential?.modelId ?? "")
+        ? connectionFormModelId({ catalog, provider, credential })
         : "",
     );
     resetOpenAiCompatibleProbe();
@@ -375,12 +423,15 @@ export default function ModelConnection() {
   }
 
   async function disconnectCredential() {
-    if (!selected || !credential) return;
+    if (!credential) return;
     cancelOAuth();
     clearFeedback();
     setPending("disconnect");
     try {
-      await rpc("models/disconnect", { provider: selected.provider, credentialId: credential.id });
+      await rpc("models/disconnect", {
+        provider: selected?.provider ?? credential.provider,
+        credentialId: credential.id,
+      });
       publishFeedback("connection", {
         notice: t`Disconnected ${ph({ provider: selectedProviderLabel })}.`,
       });
@@ -447,9 +498,10 @@ export default function ModelConnection() {
         });
       }
     } catch (err) {
-      publishFeedback("connection", {
-        error: connectionErrorText(err, t`Could not connect this provider`),
-      });
+      const message = connectionErrorText(err, t`Could not connect this provider`);
+      // The compatible form saves from the header, out of sight of its message.
+      if (isOpenAiCompatible) Alert.alert(message);
+      publishFeedback("connection", { error: message });
     } finally {
       setPending(null);
     }
@@ -484,7 +536,12 @@ export default function ModelConnection() {
   }
 
   const feedback = error ? (
-    <Text style={styles.error}>{error}</Text>
+    <>
+      <Text style={styles.error}>{error}</Text>
+      {me?.starterCredits && target.scope === "account" && makeDefault && !credentialId && !busy ? (
+        <StarterCreditRecoveryButton />
+      ) : null}
+    </>
   ) : savedNotice ? (
     <Text style={styles.secondary}>{savedNotice}</Text>
   ) : null;
@@ -547,6 +604,9 @@ export default function ModelConnection() {
             value={apiKey}
           />
         ) : null}
+        {compatibleKeyRequired || (showApiKey && apiKey.trim()) ? (
+          <Text style={styles.secondary}>{modelApiKeyAdvice()}</Text>
+        ) : null}
       </View>
     ) : null;
 
@@ -571,6 +631,7 @@ export default function ModelConnection() {
       onSelectModel={setModelId}
       enabledModelIds={enabledModelIds}
       setEnabledModelIds={setEnabledModelIds}
+      probeLabels={menuLabels}
       probeModels={probeModels}
       showAdvanced={showAdvanced}
       onToggleAdvanced={toggleAdvanced}
@@ -648,7 +709,7 @@ export default function ModelConnection() {
                   <Text style={styles.code}>{oauth.userCode}</Text>
                   <NativeActionButton
                     fill
-                    label={t`Copy code and open`}
+                    label={pageOpen ? t`Copy code` : t`Copy code and open`}
                     onPress={() => void openSignInPage(oauth)}
                     style={{ marginTop: 12 }}
                   />
@@ -742,27 +803,38 @@ export default function ModelConnection() {
                   editable={!busy}
                   importantForAutofill="no"
                   onChangeText={updateApiKey}
-                  placeholder={credential?.hasKey ? t`Paste a replacement key` : t`sk-…`}
+                  placeholder={
+                    credential?.hasKey
+                      ? t`Paste a replacement key`
+                      : (selected?.keyPlaceholder ?? t`sk-…`)
+                  }
                   placeholderTextColor={native.tertiaryLabel}
                   secureTextEntry
                   style={styles.keyInput}
                   textContentType="none"
                   value={apiKey}
                 />
+                {!subscriptionSignIn || apiKey.trim() ? (
+                  <Text style={styles.secondary}>{modelApiKeyAdvice()}</Text>
+                ) : null}
               </>
             ) : null}
             {!credential && acceptsKey && modelsForProvider.length ? (
-              <MenuPicker
-                label={t`Model`}
-                choices={modelsForProvider.map((entry) => ({ key: entry.id, label: entry.label }))}
-                value={modelId}
-                onChange={(id) => {
-                  setModelId(id);
-                  setThinkingLevel(null);
-                }}
-                disabled={busy}
-                plain
-              />
+              <SettingsGroup>
+                <MenuPicker
+                  label={t`Model`}
+                  choices={modelsForProvider.map((entry) => ({
+                    key: entry.id,
+                    label: entry.label,
+                  }))}
+                  value={modelId}
+                  onChange={(id) => {
+                    setModelId(id);
+                    setThinkingLevel(null);
+                  }}
+                  disabled={busy}
+                />
+              </SettingsGroup>
             ) : null}
             {selected.dataRetentionControl ? (
               <SettingsGroup>
@@ -798,6 +870,22 @@ export default function ModelConnection() {
               style={{ marginTop: 12 }}
             />
           </View>
+        ) : null}
+        {isCli ? (
+          <CliConnectionSection
+            provider={provider}
+            signInCommand={selected.cliSetup?.signInCommand}
+            modelId={modelId}
+            hasCredential={Boolean(credential)}
+            busy={busy}
+            saving={pending === "connect" && feedbackAnchor === "connection"}
+            onModelsLoaded={onCliModelsLoaded}
+            onSelectModel={(id) => {
+              setModelId(id);
+              setThinkingLevel(null);
+            }}
+            onConnect={() => void connectKey()}
+          />
         ) : null}
         {selected.auth === "oauth" && !subscriptionSignIn ? (
           <Text style={styles.secondary}>
@@ -852,6 +940,7 @@ export default function ModelConnection() {
   return (
     <SafeAreaView edges={["bottom"]} style={styles.screen}>
       <ScrollView
+        style={sideInsets}
         contentContainerStyle={styles.content}
         contentInsetAdjustmentBehavior="automatic"
         keyboardDismissMode="on-drag"
@@ -861,12 +950,6 @@ export default function ModelConnection() {
           isOpenAiCompatible ? (
             <>
               {compatConfig}
-              <NativeActionButton
-                disabled={busy || !openAiCompatibleReady}
-                label={pending === "connect" ? t`Saving…` : t`Save`}
-                onPress={() => void connectKey()}
-                style={{ marginTop: 12 }}
-              />
               {feedback}
               {modelList}
               {disconnectButton}
@@ -902,6 +985,11 @@ export default function ModelConnection() {
               {feedback}
             </>
           )
+        ) : credential ? (
+          <>
+            {feedback}
+            {disconnectButton}
+          </>
         ) : (
           feedback
         )}

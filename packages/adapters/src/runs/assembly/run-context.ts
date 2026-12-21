@@ -4,6 +4,9 @@ import type {
   BrowserProvider,
   ComputerRef,
   ConnectorTool,
+  CredentialProxyProvider,
+  CredentialProxySession,
+  CredentialProxySignUp,
   MediaGenerationProvider,
   PaidServiceProvider,
   SandboxProvider,
@@ -69,6 +72,7 @@ import type { ToolRefusal } from "../turn/tool-refusal.js";
 import {
   restoreTurnCheckpoint,
   resumingTurnCheckpointCalls,
+  serializeTurnCheckpoint,
   unresolvedTurnCheckpointCalls,
 } from "../turn/turn-checkpoint.js";
 import type { ReplySnapshot } from "./reply-snapshot.js";
@@ -147,7 +151,7 @@ export interface ReplyState {
   /** What the bot wrote since its last step: empty means nothing follows the last step. */
   textSinceLastStep: string;
   /** The working line shows a note; tool status lines wait until the bot writes again. */
-  narrationStatusShowing: boolean;
+  narrationStatus: string | undefined;
   /**
    * Tool calls that land mid-sentence wait here until the narration catches up to a
    * sentence boundary, so the step chips never render in the middle of a clause.
@@ -207,6 +211,7 @@ export interface ScreenState {
 
 /** What one attempt changes while it runs. Every piece shares these objects by reference. */
 export interface RunState {
+  routineScript?: string;
   routineItemNotes?: RoutineItemNote[];
   lease: RunLeaseState;
   computerUse: RunComputerUseState;
@@ -275,9 +280,39 @@ export interface RunState {
    * changed: Auto Review treats what a page action types as going to a site the run was not given.
    */
   pageUrlUncertain?: boolean;
+  locationSecrets?: string[];
   vaultUses: Set<string>;
+  /** The run shared its answer to a team chat channel, so it may end without another reply. */
+  teamChatBroadcastSent?: boolean;
+  /** What this attempt opened with the credential proxy, made on first use. */
+  credentialProxy?: {
+    /** Each credential's session read, served until `until`, and the session's end as last read. */
+    sessions: Map<
+      string,
+      { read: Promise<CredentialProxySession>; until: number; end: number | undefined }
+    >;
+    /** The setup of each computer this attempt used, by its reference id and credential. */
+    setUp: Map<string, Promise<void>>;
+    /** Connect calls run one at a time, each after this one. */
+    connecting: Promise<unknown>;
+    /** Connect calls let through to wait, by execution id, and the sign-up each was let through for. */
+    waits: Map<string, CredentialProxySignUpState>;
+    /** A sign-up the bot started and no call has finished waiting on. */
+    signUp?: CredentialProxySignUpState;
+  };
   handedOff: boolean;
   terminalCheckpointComplete: boolean;
+}
+
+/** A credential proxy sign-up and what came of it. */
+export interface CredentialProxySignUpState {
+  request: CredentialProxySignUp;
+  /** The name it is saved under: the proxy's, or another with the same variable already saved. */
+  name: string;
+  /** The saved credential the proxy refused that it replaces, as read before it: only while so. */
+  replaces?: { id: string; ciphertext: string };
+  /** The answer of the call that finished waiting on it, for calls let through to wait on it too. */
+  outcome?: Record<string, unknown>;
 }
 
 export interface RunComputerContext {
@@ -345,6 +380,8 @@ export interface RunProviders {
   /** Where this run's images and videos come from. */
   media: RunMediaSources;
   paidServices: PaidServiceProvider | undefined;
+  /** Adds kept keys to the HTTPS calls of shell commands, for bots whose vault holds a credential. */
+  credentialProxy: CredentialProxyProvider | undefined;
   browser: BrowserProvider;
   cloudAgent: ExecutorDeps["cloudAgent"];
 }
@@ -370,6 +407,8 @@ export interface RunContext {
   /** Provider context for this run's calls; aborting the run aborts its signal. */
   context: AdapterContext;
   abortController: AbortController;
+  /** Stops unfinished tools when the stream fails without cancelling the backup. */
+  toolAbortController: AbortController;
   /** Stops the model and its next tool calls; the run's own signal stays live to save and finish. */
   runtimeAbortController: AbortController;
   fleetRun: FleetRun;
@@ -380,6 +419,7 @@ export interface RunContext {
   tools: RunTools;
   trust: RunTrust;
   memory: {
+    native: boolean;
     semantic: SemanticMemoryProvider | null;
     scope: ReturnType<typeof effectiveMemoryScope> | null;
   };
@@ -394,6 +434,7 @@ export interface RunContext {
   state: RunState;
   settleRunningHelpers: () => Promise<void>;
   stopHeartbeatAfterCompletion: () => void;
+  pauseComputerLeaseRenewal: () => Promise<void>;
 }
 
 export async function settleRunningHelpers(
@@ -588,17 +629,38 @@ export async function saveTurnCheckpoint(
   ctx: RunContext,
   checkpoint: string,
   reply?: ReplySnapshot,
+  pendingWorkspaceSave?: string,
 ) {
   const { deps, run, workerId, fence } = ctx;
   const effects = ctx.state.effects;
   const saved = JSON.parse(checkpoint);
+  // An intermediate pause can replace the transcript before the inherited save runs.
+  saved.pendingWorkspaceSave = pendingWorkspaceSave ?? ctx.computer.checkpoint.pendingTarget();
   saved.effectOccurrences = effects.occurrences;
   saved.ownInstructionsBaseline = ctx.state.ownInstructionsBaseline;
   if (reply) saved.reply = reply;
   if (ctx.tools.routineItems) saved.routineItemsEnabled = true;
   if (ctx.state.routineItemNotes) saved.routineItemNotes = ctx.state.routineItemNotes;
-  await saveRunTurnCheckpoint(deps.prisma, run, workerId, fence, JSON.stringify(saved));
+  const blob = ctx.state.locationSecrets
+    ? serializeTurnCheckpoint(saved, ctx.state.locationSecrets)
+    : JSON.stringify(saved);
+  await saveRunTurnCheckpoint(deps.prisma, run, workerId, fence, blob);
   effects.storedTurnCheckpoint = true;
+}
+
+export async function saveTurnForHandback(
+  ctx: RunContext,
+  checkpoint: string,
+  reply: ReplySnapshot | undefined,
+  target: string | undefined,
+) {
+  await saveTurnCheckpoint(ctx, checkpoint, reply, target);
+  if (target) return;
+  // Persist progress first so an interrupted export remains retryable. Clear the
+  // inherited target under the same lease before another worker can resume.
+  const workspace = ctx.computer.checkpoint;
+  const inherited = workspace.pendingTarget();
+  if ((await workspace.flush()) && inherited) await saveTurnCheckpoint(ctx, checkpoint, reply);
 }
 
 export async function persistTurnCheckpoint(ctx: RunContext, executionId?: string) {
@@ -647,16 +709,19 @@ export function restoreTurnCheckpointEffects(
     const saved = restoreTurnCheckpoint(turnCheckpoint, model);
     // An opted-out run starts fresh so a saved turn cannot bring its item context back.
     if (saved.routineItemsEnabled && !ctx.tools.routineItems) return undefined;
-    // The saved turn's tool results are outside content this run already read, and one the
-    // injection guard warned about keeps the run's risky actions asking.
-    for (const message of saved.messages)
-      if (message.role === "toolResult" && toolResultTaintsRun(message.toolName)) {
+    for (const message of saved.messages) {
+      if (message.role !== "toolResult") continue;
+      // The saved turn's tool results are outside content this run already read, and one the
+      // injection guard warned about keeps the run's risky actions asking.
+      if (toolResultTaintsRun(message.toolName)) {
         ctx.state.outsideText = appendOutsideText(ctx.state.outsideText, message.content);
         if (hasInjectionNotice(message.content))
           ctx.state.injectionSource ??= humanizeToolName(message.toolName);
       }
+    }
     const unresolved = new Set(unresolvedTurnCheckpointCalls(saved.messages));
-    const namedTools = namedAgentTools(partitionTools(ctx.tools.offered).listed);
+    const { listed, deferred } = partitionTools(ctx.tools.offered);
+    const namedTools = namedAgentTools(listed, deferred, ctx.run.botId);
     const available = new Set(namedTools.map((tool) => tool.name));
     if (computerMode) {
       // Only the authenticated saved role authorizes a runtime transition. Do not
@@ -723,7 +788,12 @@ export function restoreTurnCheckpointEffects(
     // baseline must match it, not the current row. Checkpoints without one (older saves)
     // leave it undefined, which refuses own instruction writes in this attempt.
     ctx.state.ownInstructionsBaseline = saved.ownInstructionsBaseline;
-    restoreReply(ctx.state.reply, saved.reply, ctx.runId);
+    const { reply } = ctx.state;
+    restoreReply(reply, saved.reply, ctx.runId);
+    if (typeof saved.pendingWorkspaceSave === "string")
+      ctx.computer.checkpoint.resume(saved.pendingWorkspaceSave);
+    // The first progress event replaces the wait status. The runtime only streams the suffix.
+    if (saved.quotaContinuation) reply.pendingProgress = reply.redactor.push(reply.assembled);
     if (ctx.tools.routineItems) {
       ctx.state.routineItemNotes = routineItemNotes.safeParse(saved.routineItemNotes).data;
     }

@@ -277,10 +277,12 @@ export class BillingEmulator implements BillingProvider {
     return { ...snapshot };
   }
 
-  async updateSeats(customerId: string, seats: number) {
+  async updateSeats(customerId: string, seats: number, beforeWrite?: () => Promise<void>) {
     const chosen = pickBillingSubscription(this.forCustomer(customerId));
-    if (chosen && chosen.priceId !== BYOK_PRICE_ID && holdsBillingSubscription(chosen.status))
+    if (chosen && chosen.priceId !== BYOK_PRICE_ID && holdsBillingSubscription(chosen.status)) {
+      await beforeWrite?.();
       chosen.seats = seats;
+    }
   }
 
   async cancelCustomerSubscriptions(customerId: string) {
@@ -334,6 +336,7 @@ export class BillingEmulator implements BillingProvider {
   ) {
     const checkout = this.checkouts.get(customerId);
     if (!checkout) throw new Error(`No checkout for ${customerId}`);
+    this.checkouts.delete(customerId);
     const n = ++this.sequence;
     const nowSeconds = Math.floor(this.now() / 1000);
     const trialEnd = checkout.trialDays ? nowSeconds + checkout.trialDays * 86_400 : null;
