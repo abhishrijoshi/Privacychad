@@ -845,6 +845,7 @@ app.get("/computers/:id/files", async (c) => {
       ].join("\n");
       const result = await runContainerCommand(container, [
         "python3",
+        "-I",
         "-c",
         script,
         target,
@@ -869,6 +870,7 @@ app.get("/computers/:id/files", async (c) => {
     ].join("\n");
     const result = await runContainerCommand(container, [
       "python3",
+      "-I",
       "-c",
       script,
       target,

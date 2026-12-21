@@ -209,7 +209,8 @@ async function writeFileInContainer(
     `os.chmod(target, ${executable ? "0o700" : "0o600"})`,
   ].join("\n");
   const exec = await container.exec({
-    Cmd: ["python3", "-c", script, target],
+    // -I: the bot can write its home, so a planted json.py there must not load.
+    Cmd: ["python3", "-I", "-c", script, target],
     AttachStdin: true,
     AttachStdout: true,
     AttachStderr: true,
