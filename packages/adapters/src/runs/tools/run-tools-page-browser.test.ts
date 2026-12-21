@@ -539,7 +539,8 @@ describe("browser_act types a saved card only where the user approved it", () =>
       "expiry",
       "cvc",
     ]);
-    expect(seen).toContain('\\"ok\\":true');
+    // A fill with no click comes back as a status, without the page.
+    expect(seen).toMatch(/\\?"ok\\?":true/);
     expect(seen).not.toContain("4242424242424242");
     expect(secrets).toContain("4242424242424242");
     // Approving the card named no amount, so placing the order still asks.
@@ -547,7 +548,7 @@ describe("browser_act types a saved card only where the user approved it", () =>
     // Each saved item the attempt typed is one use, however many fields or sign-ins; a login
     // typed for this run only was never saved.
     for (const secret of ["site_login", "site_login", "typed_login"]) {
-      expect(await signIn(secret)).toContain('\\"ok\\":true');
+      expect(await signIn(secret)).toMatch(/\\?"ok\\?":true/);
     }
     const [card, login] = db.rows();
     const event = { organizationId: "org-1", spaceId: "space", spaceName: "Home" };
@@ -593,7 +594,7 @@ describe("browser_act types a saved card only where the user approved it", () =>
     const stale = { kind: "fill_secret", ref: "e99", secret: "site_login", field: "Password" };
     expect(await refused.act([stale])).toContain("Stale element ref");
     expect(refused.used()).toEqual([]);
-    expect(await refused.signIn("site_login")).toContain('\\"ok\\":true');
+    expect(await refused.signIn("site_login")).toMatch(/\\?"ok\\?":true/);
     expect(refused.used()).toHaveLength(1);
   });
 });
@@ -698,7 +699,8 @@ describe("browser_act signs in with a login that asks first only as the user app
     const { secrets, used, approval, act } = await signIn();
     // A name with spaces around it is the one the approval names, as the gate reads it.
     const seen = await act(["Email", "Password"], approval(), " work ");
-    expect(seen).toContain('\\"ok\\":true');
+    // A fill with no click comes back as a status, without the page.
+    expect(seen).toMatch(/\\?"ok\\?":true/);
     expect(seen).not.toContain("saved-password-2");
     expect(secrets).toContain("saved-password-2");
     expect(used()).toHaveLength(1);

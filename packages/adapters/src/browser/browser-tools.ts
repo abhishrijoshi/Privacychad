@@ -496,6 +496,42 @@ export function parseBrowserActions(value: unknown): BrowserActInput[] {
 }
 
 /**
+ * Fills, typing and uploads rarely change what the bot needs to see next, yet the whole page after
+ * each one (up to ~3k tokens) stays in the run's context for every later call. After a batch of
+ * only those, a successful act returns its status and the page's address and title; a click, a
+ * failure or `snapshot: true` still returns the page. `snapshot: false` asks for status only.
+ */
+const PAGE_UNCHANGING_ACT_KINDS: ReadonlySet<string> = new Set([
+  "fill",
+  "type",
+  "upload",
+  "fill_secret",
+  "fill_card",
+  "fill_code",
+]);
+
+export function actResultForModel<T>(result: T, args: Record<string, unknown>): T {
+  if (!result || typeof result !== "object") return result;
+  const view = result as { ok?: unknown; tree?: unknown; elements?: unknown };
+  const { snapshot } = args;
+  const actions = Array.isArray(args.actions)
+    ? (args.actions as Array<{ kind?: unknown; text?: unknown }>)
+    : [];
+  if (view.ok !== true || snapshot === true || !actions.length) return result;
+  const wantsPage =
+    snapshot !== false &&
+    actions.some(
+      (action) =>
+        !PAGE_UNCHANGING_ACT_KINDS.has(String(action?.kind)) ||
+        // Typing a line break presses Enter, which can submit the form.
+        (typeof action?.text === "string" && /[\r\n]/.test(action.text)),
+    );
+  if (wantsPage || (view.tree === undefined && view.elements === undefined)) return result;
+  const { tree: _tree, elements: _elements, ...status } = view;
+  return { ...status, page: "Not included; call browser_snapshot to see the page." } as T;
+}
+
+/**
  * Page tool results with the run's secrets taken out. A snapshot writes control names and values as
  * quoted strings, so a secret with a quote, a backslash or a line break reads differently there:
  * hide it in that form too.

@@ -12,6 +12,7 @@ import { bestEffort, getLogger } from "@rakazo/logging";
 import { recordPagePayment } from "../../billing/spending-gate.js";
 import { getActiveTeachingSession } from "../../bots/teaching-session.js";
 import {
+  actResultForModel,
   browserActFromTool,
   browserNavigateFromTool,
   browserResultForModel,
@@ -491,6 +492,9 @@ export async function pageBrowserTool(ctx: RunContext, call: ToolCall) {
       name,
       result,
     );
+    // The page after a fill-only act stays out of the model's context unless it asked for it.
+    const pageResultForModel = (value: unknown) =>
+      browserResultForModel(name === "browser_act" ? actResultForModel(value, args) : value);
     // A snapshot that returned the page is the fresh look a person's use asked for.
     if (name === "browser_snapshot" && !(result as { error?: unknown } | null)?.error) {
       ctx.state.screen.turn.mustLook = false;
@@ -509,12 +513,12 @@ export async function pageBrowserTool(ctx: RunContext, call: ToolCall) {
         findSiteLogins(deps.prisma, run, now),
       );
       if (logins?.length)
-        return browserResultForModel({
+        return pageResultForModel({
           ...result,
           savedLogins: logins.map((login) => redactSecrets(login.name, ctx.secrets)),
         });
     }
-    return browserResultForModel(result);
+    return pageResultForModel(result);
   }, call.finish);
 }
 

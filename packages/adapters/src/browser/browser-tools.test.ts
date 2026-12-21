@@ -11,6 +11,7 @@ import {
 } from "../runs/tools/run-tool-selection.js";
 import { builtinAgentTools } from "../tools/builtin.tool-definition.js";
 import {
+  actResultForModel,
   browserActFromTool,
   browserNavigateFromTool,
   browserResultForModel,
@@ -1662,5 +1663,38 @@ describe("browser_act fill_code", () => {
     });
     expect(JSON.stringify(broken)).not.toContain("canary");
     expect(act).not.toHaveBeenCalled();
+  });
+});
+
+describe("actResultForModel", () => {
+  const page = {
+    ok: true,
+    completed: 1,
+    url: "https://example.com/",
+    title: "Example",
+    tree: "tree",
+    elements: [],
+  };
+  const acts = (...actions: Record<string, unknown>[]) => ({ actions });
+
+  it("returns status only after a batch of fills", () => {
+    const result = actResultForModel(page, acts({ kind: "fill", ref: "e1", text: "Ada" }));
+    expect(result).not.toHaveProperty("tree");
+    expect(result).not.toHaveProperty("elements");
+    expect(result).toMatchObject({ ok: true, url: "https://example.com/", title: "Example" });
+  });
+
+  it("keeps the page after a click, a typed Enter, a failure or when asked", () => {
+    expect(actResultForModel(page, acts({ kind: "click", ref: "e1" }))).toBe(page);
+    expect(actResultForModel(page, acts({ kind: "type", ref: "e1", text: "q\n" }))).toBe(page);
+    const failed = { ...page, ok: false };
+    expect(actResultForModel(failed, acts({ kind: "fill", ref: "e1", text: "x" }))).toBe(failed);
+    const asked = { ...acts({ kind: "fill", ref: "e1", text: "x" }), snapshot: true };
+    expect(actResultForModel(page, asked)).toBe(page);
+  });
+
+  it("skips the page after a click when told to", () => {
+    const skipped = { ...acts({ kind: "click", ref: "e1" }), snapshot: false };
+    expect(actResultForModel(page, skipped)).not.toHaveProperty("tree");
   });
 });
