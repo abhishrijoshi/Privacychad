@@ -463,7 +463,9 @@ export async function compactHistory(
       instructions: historyCompactionInstructions(),
       history: [],
       tools: [],
-      model,
+      // A summary needs little reasoning; the chat's own effort level can spend thousands of
+      // thinking tokens on every compaction.
+      model: { ...model, thinkingLevel: "low" },
       // An empty summarizer response must reach the retry guard below, not become Pi's
       // user-facing fallback text and advance the cursor without preserving any history.
       allowSilentEmpty: true,

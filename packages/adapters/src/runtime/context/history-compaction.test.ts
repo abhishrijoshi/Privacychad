@@ -560,6 +560,8 @@ describe("compactHistory", () => {
     expect(request.instructions).toContain(`under ${MAX_COMPACTED_SUMMARY_CHARS} characters`);
     expect(request.tools).toEqual([]);
     expect(request.model).toEqual({
+      // Compaction summarizes at low effort.
+      thinkingLevel: "low",
       billing: "deployment",
       provider: "openrouter",
       id: "anthropic/claude-haiku-5.5",
@@ -715,6 +717,8 @@ describe("compactHistory", () => {
       botId: "bot-1",
     });
     expect(harness.runtime.run.mock.calls[0]![0].model).toEqual({
+      // Compaction summarizes at low effort.
+      thinkingLevel: "low",
       provider: "anthropic",
       id: "claude-sonnet",
       apiKey: "user-model-key",
@@ -989,6 +993,8 @@ describe("compactHistory", () => {
 
     const [request] = harness.runtime.run.mock.calls[0]!;
     expect(request.model).toEqual({
+      // Compaction summarizes at low effort.
+      thinkingLevel: "low",
       billing: "deployment",
       provider: "openrouter",
       id: "deepseek/deepseek-v4-flash-0731",
@@ -1009,6 +1015,8 @@ describe("compactHistory", () => {
 
     const [request] = harness.runtime.run.mock.calls[0]!;
     expect(request.model).toEqual({
+      // Compaction summarizes at low effort.
+      thinkingLevel: "low",
       billing: "deployment",
       provider: "openrouter",
       id: "moonshotai/kimi-k2",
@@ -1028,6 +1036,8 @@ describe("compactHistory", () => {
 
     const [request] = harness.runtime.run.mock.calls[0]!;
     expect(request.model).toEqual({
+      // Compaction summarizes at low effort.
+      thinkingLevel: "low",
       billing: "deployment",
       provider: "amazon-bedrock",
       id: "eu.anthropic.claude-sonnet-5",
