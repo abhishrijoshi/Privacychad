@@ -49,6 +49,7 @@ const NOT_PASSED: Record<string, string> = {
   STRIPE_SECRET_KEY: "privacychad switches Stripe off; the API refuses to start with it set",
   STRIPE_WEBHOOK_SECRET: "privacychad switches Stripe off; the API refuses to start with it set",
   STRIPE_PRICE_ID: "privacychad switches Stripe off; the API refuses to start with it set",
+  PRIVACY_CACHE_DEBUG: "logs what changed between cached prompts while debugging; never in Compose",
   OWNER_EMAIL: "bootstrap-owner CLI input, passed on its own command line",
   OWNER_PASSWORD: "bootstrap-owner CLI input, passed on its own command line",
   DEMO_ACCOUNT_EMAIL: "publishes a shared login; only throwaway pull request previews set it",
@@ -105,7 +106,14 @@ const NOT_PASSED: Record<string, string> = {
  */
 const DENIED = {
   api: ["DATABASE_MIGRATION_URL"],
-  worker: ["BETTER_AUTH_SECRET", "DATABASE_MIGRATION_URL"],
+  // Billing runs in the API; the worker never holds the Razorpay keys.
+  worker: [
+    "BETTER_AUTH_SECRET",
+    "DATABASE_MIGRATION_URL",
+    "RAZORPAY_KEY_ID",
+    "RAZORPAY_KEY_SECRET",
+    "RAZORPAY_WEBHOOK_SECRET",
+  ],
 } as const;
 
 /** Reads a source scan cannot see: names held in constants or read by third-party SDKs. */
