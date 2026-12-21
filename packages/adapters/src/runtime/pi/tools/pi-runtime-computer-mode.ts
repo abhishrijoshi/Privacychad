@@ -103,7 +103,10 @@ export function computerTarget(
 }
 
 /** The steps model, held to the computer model's rules: its own key and image input. */
-export function stepsTarget(config: AgentRunModel, contextBudgetTokens?: number): RuntimeModelTarget {
+export function stepsTarget(
+  config: AgentRunModel,
+  contextBudgetTokens?: number,
+): RuntimeModelTarget {
   return roleTarget(config, "Steps model", contextBudgetTokens);
 }
 

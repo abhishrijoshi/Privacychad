@@ -1,5 +1,5 @@
-import type { Form, Swap } from "./fake-forms.js";
 import { hideEncodedForms } from "./encoded-forms.js";
+import type { Form, Swap } from "./fake-forms.js";
 import {
   coverForms,
   exactForm,

@@ -164,7 +164,12 @@ describe("routedStepStream", () => {
   it("keeps a step that writes a short line before its tool call", async () => {
     const message = reply("fast", [
       { type: "text", text: "Checking." },
-      { type: "toolCall", id: "call-1", name: "web_fetch", arguments: { url: "https://example.com" } },
+      {
+        type: "toolCall",
+        id: "call-1",
+        name: "web_fetch",
+        arguments: { url: "https://example.com" },
+      },
     ]);
     const main = vi.fn(() => answer("main", "unused"));
     const result = await finished(

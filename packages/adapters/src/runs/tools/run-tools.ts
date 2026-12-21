@@ -28,9 +28,9 @@ import { IMAGE_RETURNING_COMPUTER_TOOLS } from "../../models/model-vision.js";
 import { MODEL_CANNOT_SEE_MESSAGE } from "../../models/model-vision.prompt.js";
 import { personalCalendarTools } from "../../personal-calendar/personal-calendar.tool-definition.js";
 import { calendarTool } from "../../personal-calendar/run-calendar-tool.js";
+import { macAppTool } from "../../personal-calendar/run-mac-app-tool.js";
 import { leftoverFakeKinds } from "../../privacy/leftover-fakes.js";
 import { leftoverFakeRefusal } from "../../privacy/leftover-fakes.prompt.js";
-import { macAppTool } from "../../personal-calendar/run-mac-app-tool.js";
 import {
   replayRoutineItemResult,
   runRoutineItemsTool,
