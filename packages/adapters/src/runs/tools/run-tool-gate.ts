@@ -352,6 +352,10 @@ export async function gateToolCall(
   const { purchase, cardUse, loginUse } = request;
   // Saved logins that ask first require the owner on every use, like saved cards.
   const paying = Boolean(purchase) || Boolean(cardUse) || Boolean(loginUse);
+  // A local (stdio) MCP server is refused before anything runs, so asking to approve it first
+  // would only ask the person about a call that cannot happen.
+  const localMcpServerRefused =
+    (name === "add_mcp_server" || name === "connect_app") && args.transport === "stdio";
   const requiresApprovalByDefault =
     request.heldForApproval ||
     paying ||
@@ -361,6 +365,7 @@ export async function gateToolCall(
     siteGate === "new" ||
     unidentifiedAction ||
     (!toolDiscoveryRead &&
+      !localMcpServerRefused &&
       approvalToolNames.some(
         (toolName) =>
           toolRequiresApproval(

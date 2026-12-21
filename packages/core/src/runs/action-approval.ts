@@ -95,6 +95,9 @@ const APPROVAL_REQUIRED_BUILTIN_TOOLS = new Set<string>([
   "delete_shared_memory",
   "skill_delete",
   "remove_mcp_server",
+  // Adding one looks up its host name, which alone can carry data out through DNS, and leaves an
+  // enabled server with headers the caller chose; the owner sees the address first.
+  "add_mcp_server",
   // Permanent, and only for mail the bot received; its owner may still want it.
   "delete_email",
   "cloud_agent_launch",
