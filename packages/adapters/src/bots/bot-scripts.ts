@@ -136,7 +136,16 @@ export async function repeatedTaskReason(
   run: RepeatRun,
   now: Date = new Date(),
 ): Promise<ScriptReason | undefined> {
-  if (run.routineId) return "routine";
+  return (await repeatedTaskMatch(prisma, run, now))?.reason;
+}
+
+/** As repeatedTaskReason, with the latest earlier run of the same kind when there is one. */
+export async function repeatedTaskMatch(
+  prisma: RepeatReader,
+  run: RepeatRun,
+  now: Date = new Date(),
+): Promise<{ reason: ScriptReason; previousRunId?: string } | undefined> {
+  if (run.routineId) return { reason: "routine" };
   if (!run.sourceMessageId) return undefined;
   const current = await prisma.message.findUnique({
     where: { id: run.sourceMessageId },
@@ -156,13 +165,16 @@ export async function repeatedTaskReason(
     orderBy: { createdAt: "desc" },
   });
   let similar = 1;
+  let previousRunId: string | undefined;
   for (const other of recent) {
     if (other.id === run.id || !other.sourceMessage) continue;
     if (
       requestSimilarity(current.searchTokens, other.sourceMessage.searchTokens) >= REPEAT_SIMILARITY
-    )
+    ) {
       similar += 1;
-    if (similar >= REPEAT_MIN_RUNS) return "repeated";
+      previousRunId ??= other.id;
+    }
+    if (similar >= REPEAT_MIN_RUNS) return { reason: "repeated", previousRunId };
   }
   return undefined;
 }

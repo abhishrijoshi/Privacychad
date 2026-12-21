@@ -15,6 +15,7 @@ import {
   isKnownSandboxKind,
   supportedDevSandboxProviders,
 } from "../../computers/sandbox/sandbox-kind-capabilities.js";
+import { dismissAppSuggestion } from "../../integrations/app-suggestions.js";
 import { mcpEventToolError } from "../../mcp/events/event-client.js";
 import {
   desktopGuardApplies,
@@ -127,6 +128,9 @@ export const taskTools: ToolHandlers = {
       .catch(() => []);
     if (scripts.length === 0 || !catalog || typeof catalog !== "object") return catalog;
     return { ...catalog, savedScripts: scriptsForModel(scripts) };
+  },
+  async dismiss_app_suggestion(ctx, call) {
+    return call.finish(await dismissAppSuggestion(ctx, call.args.site));
   },
   async save_script(ctx, call) {
     const { deps, run, runId, bot } = ctx;

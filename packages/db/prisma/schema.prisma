@@ -91,6 +91,8 @@ model User {
   networkAccess               String                       @default("limited")
   /// Sites code may reach on Limited: exact hosts or *.example.com. Starts with the package sites.
   allowedSites                String[]                     @default(["registry.npmjs.org", "registry.yarnpkg.com", "pypi.org", "files.pythonhosted.org", "crates.io", "static.crates.io", "index.crates.io", "proxy.golang.org", "sum.golang.org", "rubygems.org", "repo.maven.apache.org", "repo1.maven.org", "github.com", "*.github.com", "*.githubusercontent.com", "codeload.github.com"])
+  /// Sites where the person said not to suggest an app instead of the browser again.
+  appSuggestionsDismissed String[] @default([])
   hiddenBuiltinSkills         String[]                     @default([])
   dismissedChangelogIds       String[]                     @default([])
   marketingEmailOptOutAt      DateTime?

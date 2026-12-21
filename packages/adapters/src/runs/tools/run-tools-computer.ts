@@ -50,6 +50,7 @@ import {
 } from "../../computers/screens/computer-tools.js";
 import { providerCodeFor, providerFillFor } from "../../credential-providers/external-login-use.js";
 import { credentialProxyEnvironment } from "../../credential-proxy/credential-proxy-shell.js";
+import { appSuggestionFor } from "../../integrations/app-suggestions.js";
 import { purchaseApprovalOf } from "../../payments/purchase-gate.js";
 import {
   resolvePurchaseCardFill,
@@ -529,9 +530,14 @@ export async function pageBrowserTool(ctx: RunContext, call: ToolCall) {
         return pageResultForModel({
           ...result,
           savedLogins: logins.map((login) => redactSecrets(login.name, ctx.secrets)),
+          ...(await appSuggestionField(ctx, name, current)),
         });
     }
-    return pageResultForModel(result);
+    return pageResultForModel(
+      result && typeof result === "object"
+        ? { ...result, ...(await appSuggestionField(ctx, name, current)) }
+        : result,
+    );
   }, call.finish);
 }
 
@@ -553,6 +559,13 @@ export async function captureBotScreen(
       ? observeCovered(ctx, computer)
       : ctx.deps.sandbox.observe(computer, ctx.context);
   });
+}
+
+/** Labs Recommendations: once per repeated-task run, a note to offer an app instead. */
+async function appSuggestionField(ctx: RunContext, name: string, current: URL | null) {
+  if (name !== "browser_navigate" || current?.protocol !== "https:") return {};
+  const note = await appSuggestionFor(ctx, current.hostname);
+  return note ? { appSuggestion: note } : {};
 }
 
 /** Counts a run of a saved script against it; the third failure in a row turns it off. */

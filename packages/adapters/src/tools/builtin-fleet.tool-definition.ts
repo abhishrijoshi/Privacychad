@@ -128,6 +128,18 @@ export const fleetTools: ConnectorTool[] = [
     },
   },
   {
+    name: "dismiss_app_suggestion",
+    description:
+      "Record that the person does not want to be offered an app in place of the browser for a site again. Call it only when they say so.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        site: { type: "string", description: "The site's host name, e.g. example.com." },
+      },
+      required: ["site"],
+    },
+  },
+  {
     name: "run_subagent",
     description:
       "Delegate a task to an independent subagent. Returns immediately; its result comes back later. You remain available to the user. Never call this because the user asked to create a bot — that is spawn_bot, and spawn_bot alone.",

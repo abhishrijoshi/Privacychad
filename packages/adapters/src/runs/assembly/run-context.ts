@@ -215,6 +215,8 @@ export interface ScreenState {
 /** What one attempt changes while it runs. Every piece shares these objects by reference. */
 export interface RunState {
   routineScript?: string;
+  /** This run already asked the bot to offer an app in place of the browser. */
+  appSuggestionOffered?: boolean;
   routineItemNotes?: RoutineItemNote[];
   lease: RunLeaseState;
   computerUse: RunComputerUseState;
