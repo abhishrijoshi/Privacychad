@@ -171,6 +171,7 @@ it.each([
       "collections",
       "brief_updates",
       "privacy_activity",
+      "swipe_agents",
     ],
     ticketBoardEnabled,
   });
@@ -180,7 +181,14 @@ it("reports a feature the deployment turns on as on and not switchable", async (
   const { client } = meDeps([], ["board"]);
   await expect(client.me()).resolves.toMatchObject({
     labs: ["board"],
-    labsAvailable: ["mail", "calendar", "collections", "brief_updates", "privacy_activity"],
+    labsAvailable: [
+      "mail",
+      "calendar",
+      "collections",
+      "brief_updates",
+      "privacy_activity",
+      "swipe_agents",
+    ],
     ticketBoardEnabled: true,
   });
 });

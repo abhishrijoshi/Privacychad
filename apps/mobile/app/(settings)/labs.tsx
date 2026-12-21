@@ -36,6 +36,10 @@ export default function Labs() {
       title: t`Privacy activity`,
       detail: t`A page in Settings on web and desktop showing what each model request hid from its provider`,
     },
+    swipe_agents: {
+      title: t`TikTok style agents`,
+      detail: t`Swipe up and down through your agents, one full screen each, with what they did and what they hid`,
+    },
   };
   const meRead = accountRpcQuery("me");
   const me = useScreenQuery(meRead).data;

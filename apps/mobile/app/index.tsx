@@ -44,6 +44,7 @@ import { InboxOrganizationFilter } from "../components/inbox/organization-menu";
 import { PickChatPane } from "../components/inbox/pick-chat-pane";
 import { PinnedPagesSection, usePinnedPages } from "../components/inbox/pinned-pages-section";
 import { useUnreadJumpPills } from "../components/inbox/unread-jump-overlay";
+import { SwipeAgentsFeed } from "../components/swipe/swipe-agents-feed";
 import { currentApiBase } from "../lib/api/api";
 import type { MobileBot, MobileGroup } from "../lib/api/mobile-types";
 import { useRosterSignals, useSpaceChanges } from "../lib/api/roster-signals";
@@ -653,6 +654,9 @@ function Home({
   );
 
   const workspaceApps = useMemo(() => enabledWorkspaceApps(me?.labs), [me?.labs]);
+  const swipeLab = Boolean(me?.labs?.includes("swipe_agents"));
+  const [swipeChoice, setSwipeView] = useState(true);
+  const swipeView = swipeLab && swipeChoice;
   useInboxHeader({
     nativeHeader,
     ready,
@@ -769,6 +773,17 @@ function Home({
     );
   }
   if (!hasSession) return <Redirect href={returningUser ? explicitSignInRoute : "/sign-in"} />;
+  // Labs: TikTok style agents takes the whole screen until the person asks for the list.
+  if (swipeView && !embedded && !onShareSelect && !reordering) {
+    return (
+      <SwipeAgentsFeed
+        bots={inboxSpaces.flatMap((space): (MobileBot | SpaceBot)[] => [...space.bots])}
+        privacyActivity={Boolean(me?.labs?.includes("privacy_activity"))}
+        onOpenChat={openBot}
+        onShowList={() => setSwipeView(false)}
+      />
+    );
+  }
   // With nothing to show, the failure takes the screen; over saved chats it stays one line.
   // Headings of empty saved Spaces are not chats, so they do not hide the failure.
   const showLoadFailure = Boolean(loadFailure) && inboxHasNoChats(listData);
@@ -782,8 +797,15 @@ function Home({
     !onShareSelect && !activityView && !showLoadFailure && !creatingFirstBot && checklist.visible;
   const rows = activityView || showLoadFailure ? [] : listData;
   const showFilter = !onShareSelect && !activityView && inbox.options.length > 1;
+  const showSwipeEntry = swipeLab && !swipeChoice && !onShareSelect && !embedded;
   const hasListHeader = Boolean(
-    showFilter || inlineError || spaceRecoveryId || showActivity || showPins || showOnboarding,
+    showSwipeEntry ||
+      showFilter ||
+      inlineError ||
+      spaceRecoveryId ||
+      showActivity ||
+      showPins ||
+      showOnboarding,
   );
   const openFirstBotRoutines = () => {
     const first = visible[0];
@@ -794,6 +816,15 @@ function Home({
   };
   const listHeader = (
     <>
+      {showSwipeEntry ? (
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => setSwipeView(true)}
+          style={styles.recoveryAction}
+        >
+          <Text style={styles.spaceTitle}>{t`Swipe through agents`}</Text>
+        </Pressable>
+      ) : null}
       {showFilter ? <InboxOrganizationFilter inbox={inbox} setFilter={setFilter} /> : null}
       {inlineError ? <Text style={styles.error}>{inlineError}</Text> : null}
       {spaceRecoveryId ? (

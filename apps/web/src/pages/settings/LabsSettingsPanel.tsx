@@ -65,6 +65,10 @@ export function useLabCopy() {
       title: t`Privacy activity`,
       description: t`A Settings page showing what each model request hid from its provider`,
     },
+    swipe_agents: {
+      title: t`TikTok style agents`,
+      description: t`On the phone app, swipe up and down through your agents, one full screen each`,
+    },
   };
 
   return copy;
