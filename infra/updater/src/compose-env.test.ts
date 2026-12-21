@@ -46,6 +46,9 @@ const PROTECTED_BROWSER_HOST =
   "the protected sign-in launcher uses host paths and runs on the container engine host";
 const NOT_PASSED: Record<string, string> = {
   VITEST: "set by the test runner",
+  STRIPE_SECRET_KEY: "privacychad switches Stripe off; the API refuses to start with it set",
+  STRIPE_WEBHOOK_SECRET: "privacychad switches Stripe off; the API refuses to start with it set",
+  STRIPE_PRICE_ID: "privacychad switches Stripe off; the API refuses to start with it set",
   OWNER_EMAIL: "bootstrap-owner CLI input, passed on its own command line",
   OWNER_PASSWORD: "bootstrap-owner CLI input, passed on its own command line",
   DEMO_ACCOUNT_EMAIL: "publishes a shared login; only throwaway pull request previews set it",

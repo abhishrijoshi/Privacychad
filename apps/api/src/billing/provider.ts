@@ -11,6 +11,21 @@ function localBillingProvider(env: AppEnv) {
   return new BillingEmulator({ modelCredits: true });
 }
 
+/**
+ * privacychad bills plans in rupees through Razorpay, and Stripe would charge them as US cents. The
+ * Stripe code stays so upstream changes merge cleanly, but a server with any Stripe setting refuses
+ * to start rather than bill through it.
+ */
+export function assertStripeOff(
+  env: Pick<AppEnv, "stripeSecretKey" | "stripeWebhookSecret" | "stripePriceId">,
+) {
+  if (env.stripeSecretKey || env.stripeWebhookSecret || env.stripePriceId) {
+    throw new Error(
+      "privacychad bills through Razorpay only: remove STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET and STRIPE_PRICE_ID",
+    );
+  }
+}
+
 export function billingProviders(env: AppEnv, billingOverride?: BillingProvider) {
   const { store, web } = configuredBillingProviders(env);
   return { store, billingProvider: billingOverride ?? web ?? localBillingProvider(env) };

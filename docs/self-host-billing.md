@@ -1,5 +1,8 @@
 # Billing
 
+> **privacychad:** plans bill through Razorpay only. Stripe is switched off: the server refuses to
+> start with any `STRIPE_` setting. The Stripe sections below are kept from Rakazo for reference.
+
 Charge for hosted use with Stripe: an own-key plan, monthly model credits and top-ups.
 
 ## Plans

@@ -66,7 +66,6 @@ import {
   ScriptedAgentRuntime,
   SpaceMemoryProviderResolver,
   startServerFoundation,
-  stripeBillingConfigFromEnv,
   UserDevices,
   verifyModelServesAgents,
   withHostComputerScreen,
@@ -116,7 +115,7 @@ import { mountUserDeviceRoutes } from "./auth/user-devices.js";
 import { mountWatchCallRoute, watchCallAccess } from "./auth/watch-call-access.js";
 import { createBillingService } from "./billing/billing.js";
 import { mountBillingRoutes } from "./billing/billing-webhook.js";
-import { billingProviders } from "./billing/provider.js";
+import { assertStripeOff, billingProviders } from "./billing/provider.js";
 import { migratedSeatPool, startSeatWorker } from "./billing/seat-count.js";
 import { mountBotAccess, prepareMcpAuthorization } from "./bot-access/public-api-routes.js";
 import { mountBotAvatarFiles } from "./bots/bot-avatar-file.js";
@@ -261,10 +260,9 @@ async function buildApp(overrides: CreateAppOverrides): Promise<AppHandles> {
   const runtimeEnv: RunRuntimeEnv = { ...env, inboundEmailDomain: env.inboundEmail?.domain };
   const logger = loggerOverride ?? createServiceLogger({ service: SERVICE_NAMES.api });
   installLogger(logger);
-  // Razorpay bills own-key plans in rupees. One web billing provider at a time.
+  // privacychad bills through Razorpay only. Stripe's code stays for upstream merges, never runs.
+  assertStripeOff(env);
   const razorpayBilling = razorpayBillingConfigFromEnv(process.env, env.webOrigin);
-  if (razorpayBilling && stripeBillingConfigFromEnv(env))
-    throw new Error("Configure one billing provider: Stripe or Razorpay, not both");
   const { store, billingProvider } = billingProviders(
     env,
     billingOverride ?? (razorpayBilling && new RazorpayBillingProvider(razorpayBilling)),
