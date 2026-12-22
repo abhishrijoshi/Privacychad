@@ -960,7 +960,7 @@ class DesktopPurchaseTest(unittest.TestCase):
 
     def purchases(self, answers, frames=()):
         found = object.__new__(RealPurchases)
-        found.client, found.session = Mock(), "page"
+        found.client, found.session, found.port = Mock(), "page", 9222
         asked = []
 
         def ask(session, world, call):
@@ -1018,10 +1018,61 @@ class DesktopPurchaseTest(unittest.TestCase):
     def test_desktop_click_places_zoomed_points_using_the_physical_display(self):
         found, asked = self.purchases({"pagePoint": {"x": 1200, "y": 600, "inside": True},
                                      "purchaseAt(1200, 600": {"purchase": PAY, "frames": False}})
-        with patch.object(helper.subprocess, "check_output", return_value=b"1280 800\n") as geometry:
+        with patch.object(helper.subprocess, "check_output", return_value=b"1280 800\n") as geometry, \
+                patch.object(helper, "vertical_tab_strip", return_value=None):
             self.assertEqual(found.desktop({"points": [{"x": 800, "y": 487}]}), PAY)
         geometry.assert_called_once()
-        self.assertIn(("page", "pagePoint(800, 487, [1280, 800])"), asked)
+        self.assertIn(("page", "pagePoint(800, 487, [1280, 800], null)"), asked)
+
+    def test_desktop_click_places_points_beside_a_vertical_tab_strip(self):
+        found, asked = self.purchases({"pagePoint": {"x": 360, "y": 220, "inside": True},
+                                       "purchaseAt(360, 220": {"purchase": PAY, "frames": False}})
+        with patch.object(helper.subprocess, "check_output", return_value=b"1280 800\n"), \
+                patch.object(helper, "vertical_tab_strip", return_value={"width": 240, "right": False}) as strip:
+            self.assertEqual(found.desktop({"points": [{"x": 600, "y": 267}]}), PAY)
+        strip.assert_called_once_with(9222)
+        self.assertIn(("page", 'pagePoint(600, 267, [1280, 800], {"width": 240, "right": false})'), asked)
+
+    @unittest.skipUnless(shutil.which("node"), "requires Node to run the browser helper's JavaScript")
+    def test_a_point_beside_vertical_tabs_maps_only_when_the_space_is_the_strips(self):
+        # The sizes and spots are Chrome 159's own, at 1280x800, read from real mouse events.
+        script = r"""
+            const assert = require("node:assert/strict");
+            const { readFileSync } = require("node:fs");
+            const { runInNewContext } = require("node:vm");
+            const helpers = readFileSync(0, "utf8");
+            const at = (innerWidth, innerHeight, x, y, strip, devicePixelRatio = 1) => {
+                const window = {
+                    devicePixelRatio, innerWidth, innerHeight,
+                    outerWidth: 1280, outerHeight: 800, screenX: 0, screenY: 0,
+                    screen: { width: 1280, height: 800 },
+                    visualViewport: { scale: 1, offsetLeft: 0, offsetTop: 0 },
+                };
+                runInNewContext(helpers, { window, document: { hasFocus: () => true } });
+                const spot = window.__rakazoPurchase.pagePoint(x, y, [1280, 800], strip);
+                return spot && [Math.round(spot.x), Math.round(spot.y), spot.inside];
+            };
+            const left = { width: 240, right: false }, right = { width: 240, right: true };
+            assert.deepEqual(at(1040, 753, 705, 260, left), [465, 213, true]);
+            assert.deepEqual(at(1040, 753, 705, 260, right), [705, 213, true], "right-to-left window");
+            assert.deepEqual(at(1224, 753, 705, 260, { width: 56, right: false }), [649, 213, true], "collapsed");
+            assert.deepEqual(at(1387, 1004, 510, 212, left, 0.75), [360, 220, true], "zoomed out");
+            assert.deepEqual(at(945, 685, 637, 290, left, 1.1), [361, 222, true], "zoomed in");
+            assert.equal(at(1040, 753, 30, 400, left)[2], false, "on the strip");
+            assert.equal(at(1040, 753, 1200, 400, right)[2], false, "on the strip at the right");
+            // Tabs on top, whether or not the profile still says otherwise.
+            assert.deepEqual(at(1280, 713, 705, 260, null), [705, 173, true]);
+            assert.deepEqual(at(1280, 713, 705, 260, left), [705, 173, true]);
+            // Developer tools or a side panel beside the strip, a width not saved yet, and no strip on record.
+            assert.equal(at(485, 753, 705, 260, left), null);
+            assert.equal(at(680, 753, 705, 260, left), null);
+            assert.equal(at(1109, 753, 705, 260, left), null);
+            assert.equal(at(1040, 753, 705, 260, null), null);
+            assert.equal(at(1040, 713, 705, 260, left), null, "a side panel under tabs on top");
+        """
+        result = subprocess.run(["node", "-e", script], input=helper.PURCHASE_HELPERS,
+                                capture_output=True, text=True, timeout=5)
+        self.assertEqual(result.returncode, 0, result.stderr)
 
     def test_a_key_or_a_click_that_cannot_be_placed_asks_when_the_page_shows_a_payment(self):
         shows = {**PAY, "reason": "payment_page"}
@@ -2878,6 +2929,49 @@ class DownloadTest(unittest.TestCase):
             self.assertEqual(current.act([{"kind": "click", "ref": "e8"}])["completed"], 1)
         self.assertEqual(self.client.download_links, [1.0])
         self.assertIn(["click", "@e8"], browser.sent)
+
+
+class VerticalTabStripTest(unittest.TestCase):
+    """The strip's width and side, from the running browser's own profile."""
+
+    def strip(self, prefs, state=None, **env):
+        with tempfile.TemporaryDirectory() as profile:
+            folder = Path(profile, (state or {}).get("profile", {}).get("last_used", "Default"))
+            folder.mkdir()
+            (folder / "Preferences").write_text(prefs if isinstance(prefs, str) else json.dumps(prefs))
+            if state:
+                Path(profile, "Local State").write_text(json.dumps(state))
+            browser = subprocess.Popen(["sleep", "30"], env={"PATH": os.environ["PATH"], **env})
+            try:
+                with patch.object(helper, "running_profile", return_value=(browser.pid, profile)):
+                    return helper.vertical_tab_strip(9222)
+            finally:
+                browser.kill()
+                browser.wait()
+
+    def test_reads_the_width_chrome_saved(self):
+        self.assertEqual(self.strip({"vertical_tabs": {"enabled": True}}), {"width": 240, "right": False})
+        saved = {"enabled": True, "collapsed_state": False, "uncollapsed_width": 171}
+        self.assertEqual(self.strip({"vertical_tabs": saved}), {"width": 171, "right": False})
+        self.assertEqual(self.strip({"vertical_tabs": {**saved, "collapsed_state": True}}),
+                         {"width": 56, "right": False})
+        self.assertEqual(self.strip({"vertical_tabs": saved}, {"profile": {"last_used": "Profile 1"}}),
+                         {"width": 171, "right": False})
+
+    def test_the_strip_is_on_the_right_in_a_right_to_left_language(self):
+        prefs = {"vertical_tabs": {"enabled": True}}
+        for language, right in (("ar", True), ("he_IL.UTF-8", True), ("en-US", False), ("de:en", False)):
+            self.assertEqual(self.strip(prefs, LANGUAGE=language, LANG="C.UTF-8"),
+                             {"width": 240, "right": right}, language)
+        # Chrome may use either of them.
+        self.assertIsNone(self.strip(prefs, LANGUAGE="xx:ar"))
+
+    def test_no_strip_without_the_setting_or_a_readable_profile(self):
+        for prefs in ({}, {"vertical_tabs": {"enabled": False, "uncollapsed_width": 240}},
+                      {"vertical_tabs": {"enabled": True, "uncollapsed_width": "wide"}}, "not json", "[]"):
+            self.assertIsNone(self.strip(prefs), prefs)
+        with patch.object(helper, "running_profile", return_value=(None, None)):
+            self.assertIsNone(helper.vertical_tab_strip(9222))
 
 
 class ForgetTest(unittest.TestCase):

@@ -2218,12 +2218,16 @@ PURCHASE_HELPERS = r"""
   }
   const FRAMES = ["iframe", "frame", "object", "embed"];
   const hasFrames = () => Boolean(document.querySelector("iframe,frame"));
-  // The window's page starts below its toolbar. Calibrated for a window with the plain toolbar and no side
-  // panel or docked tools: anything else moves the page, so a spot cannot be placed.
+  // The window's page starts below its toolbar and, with vertical tabs, beside the tab strip. Calibrated for a
+  // window with the plain toolbar and no side panel or docked tools: anything else moves the page, so a spot
+  // cannot be placed. With vertical tabs the toolbar has no row of tabs above it.
   const TOOLBAR_HEIGHT = 87;
+  const TOOLBAR_HEIGHT_VERTICAL_TABS = 47;
   window.__rakazoPurchase = {
-    // Where a physical screen point lands in the page's CSS pixels.
-    pagePoint(x, y, display) {
+    // Where a physical screen point lands in the page's CSS pixels. `strip`: the vertical tab strip's width in
+    // screen pixels, and whether it is on the right. The page cannot tell the strip from a side panel, so the
+    // space beside it must be exactly the strip's.
+    pagePoint(x, y, display, strip) {
       const ratio = window.devicePixelRatio;
       if (!Number.isFinite(x) || !Number.isFinite(y) || !Number.isFinite(ratio) || ratio <= 0) return null;
       if (ratio !== 1) {
@@ -2239,8 +2243,11 @@ PURCHASE_HELPERS = r"""
       const width = Math.round(window.innerWidth * ratio);
       const height = Math.round(window.innerHeight * ratio);
       const toolbar = window.outerHeight - height;
-      if (window.outerWidth !== width || Math.abs(toolbar - TOOLBAR_HEIGHT) > 2) return null;
-      const left = (x - window.screenX) / ratio;
+      const beside = window.outerWidth - width;
+      const vertical = Boolean(strip) && beside !== 0;
+      if (Math.abs(beside - (vertical ? strip.width : 0)) > (vertical ? 1 : 0)
+          || Math.abs(toolbar - (vertical ? TOOLBAR_HEIGHT_VERTICAL_TABS : TOOLBAR_HEIGHT)) > 2) return null;
+      const left = (x - window.screenX - (vertical && !strip.right ? strip.width : 0)) / ratio;
       const top = (y - window.screenY - toolbar) / ratio;
       return { x: left, y: top, inside: left >= 0 && top >= 0 && left < window.innerWidth && top < window.innerHeight };
     },
@@ -2320,6 +2327,7 @@ class Purchases:
     """The tab's purchase checks, in page_secrets' isolated world of each frame."""
 
     def __init__(self, port: int, target: str) -> None:
+        self.port = port
         self.client = page_secrets.connect(port)
         try:
             self.session = page_secrets.attach(self.client, target)
@@ -2525,9 +2533,9 @@ class Purchases:
             except (OSError, ValueError, subprocess.SubprocessError):
                 pass
         try:
+            window = [display, vertical_tab_strip(self.port)] if points else []
             for x, y in points:
-                placed = self.ask(self.session, None,
-                                  f"pagePoint({json.dumps(x)}, {json.dumps(y)}, {json.dumps(display)})")
+                placed = self.ask(self.session, None, f"pagePoint({', '.join(map(json.dumps, [x, y, *window]))})")
                 if not isinstance(placed, dict):
                     unknown = True
                 elif placed.get("inside"):
@@ -2731,6 +2739,49 @@ def running_profile(port: int) -> tuple[int | None, str | None]:
                 profile = args[index + 1]
         return int(entry), profile
     return None, None
+
+
+# Chrome's own widths for its vertical tab strip: collapsed, and expanded until someone drags it.
+COLLAPSED_STRIP_WIDTH = 56
+DEFAULT_STRIP_WIDTH = 240
+# The languages Chrome mirrors its window for, which puts the strip on the right.
+RIGHT_TO_LEFT = {"ar", "fa", "he", "iw", "ur"}
+
+
+def vertical_tab_strip(port: int) -> dict[str, Any] | None:
+    """The vertical tab strip beside the page, as the browser's profile records it, or None without one.
+
+    Chrome saves a collapse or a drag some seconds late. Until then the recorded width is not the one on
+    the screen, so the page places no spot and the check asks as for any window it does not know."""
+    try:
+        pid, profile = running_profile(port)
+        if pid is None or not profile:
+            return None
+
+        def saved(*path: str) -> dict[str, Any]:
+            with open(os.path.join(profile, *path), encoding="utf-8") as handle:
+                return json.load(handle)
+
+        try:
+            name = saved("Local State")["profile"]["last_used"]
+        except (OSError, ValueError, KeyError, TypeError):
+            name = "Default"
+        tabs = saved(name, "Preferences").get("vertical_tabs") or {}
+        if tabs.get("enabled") is not True:
+            return None
+        width = COLLAPSED_STRIP_WIDTH if tabs.get("collapsed_state") is True else tabs.get(
+            "uncollapsed_width", DEFAULT_STRIP_WIDTH)
+        with open(f"/proc/{pid}/environ", "rb") as handle:
+            env = dict(entry.partition("=")[::2] for entry in handle.read().decode("utf-8", "replace").split("\0"))
+        # Chrome takes its own language from LANGUAGE first, then the locale variables.
+        spoken = next((env[key] for key in ("LANGUAGE", "LC_ALL", "LC_MESSAGES", "LANG") if env.get(key)), "")
+        mirrored = {re.split(r"[-_.@]", language)[0].lower() in RIGHT_TO_LEFT
+                    for language in spoken.split(":") if language} or {False}
+        if type(width) is not int or width <= 0 or len(mirrored) != 1:
+            return None
+        return {"width": width, "right": mirrored.pop()}
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        return None
 
 
 def assigned_profile() -> str:
