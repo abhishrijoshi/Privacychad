@@ -745,4 +745,22 @@ describe("a look at the bots' browsers", () => {
     const response = await look({ command: "tabs", screens: ["first"] });
     expect(await response.text()).toBe('{"ok":false,"reason":"failed"}');
   });
+
+  it("names a computer whose image is older than the look", async () => {
+    mock.inspect.mockResolvedValue({ State: { Running: true }, Config: { Labels: labels } });
+    const refusal = JSON.stringify({ ok: false, error: "unknown command: tabs" });
+    const header = Buffer.alloc(8);
+    header[0] = 1;
+    header.writeUInt32BE(refusal.length, 4);
+    mock.exec.mockImplementation(async () => ({
+      start: async () =>
+        Duplex.from({
+          readable: Readable.from([Buffer.concat([header, Buffer.from(refusal)])]),
+          writable: new Writable({ write: (_chunk, _encoding, callback) => callback() }),
+        }),
+      inspect: async () => ({ ExitCode: 2 }),
+    }));
+    const response = await look({ command: "tabs", screens: ["first"] });
+    expect(await response.json()).toEqual({ ok: false, reason: "old_image" });
+  });
 });

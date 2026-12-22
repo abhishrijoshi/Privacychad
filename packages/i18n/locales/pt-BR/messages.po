@@ -6238,6 +6238,10 @@ msgstr "Não foi possível acessar o servidor"
 msgid "Could not reach this model server"
 msgstr "Não foi possível acessar este servidor de modelos"
 
+#: packages/i18n/src/browser-tabs.ts
+msgid "Could not read its tabs just now"
+msgstr "Não foi possível ler as abas dele agora"
+
 #: apps/web/src/pages/auth/ServerUpdateSection.tsx
 msgid "Could not read the server update status"
 msgstr "Não foi possível ler o status de atualização do servidor"
@@ -15119,6 +15123,10 @@ msgstr "Responses"
 msgid "Restart computer"
 msgstr "Reiniciar computador"
 
+#: packages/i18n/src/browser-tabs.ts
+msgid "Restart its computer to see its tabs"
+msgstr "Reinicie o computador dele para ver as abas"
+
 #: apps/web/src/components/computers/PhonePairingSettings.tsx
 msgid "Restart server"
 msgstr "Reiniciar servidor"
@@ -17609,6 +17617,10 @@ msgstr "Tab"
 #: apps/web/src/pages/space/Collections.tsx
 msgid "Table"
 msgstr "Tabela"
+
+#: packages/i18n/src/browser-tabs.ts
+msgid "tabs could not be read"
+msgstr "não foi possível ler as abas"
 
 #: apps/mobile/app/computer.tsx
 #: apps/web/src/components/computers/ComputerCard.tsx

@@ -6238,6 +6238,10 @@ msgstr "No se pudo alcanzar el servidor"
 msgid "Could not reach this model server"
 msgstr "No se pudo acceder a este servidor de modelos"
 
+#: packages/i18n/src/browser-tabs.ts
+msgid "Could not read its tabs just now"
+msgstr "No se pudieron leer sus pestañas en este momento"
+
 #: apps/web/src/pages/auth/ServerUpdateSection.tsx
 msgid "Could not read the server update status"
 msgstr "No se pudo leer el estado de actualización del servidor"
@@ -15119,6 +15123,10 @@ msgstr "Responses"
 msgid "Restart computer"
 msgstr "Reiniciar computadora"
 
+#: packages/i18n/src/browser-tabs.ts
+msgid "Restart its computer to see its tabs"
+msgstr "Reinicia su computadora para ver sus pestañas"
+
 #: apps/web/src/components/computers/PhonePairingSettings.tsx
 msgid "Restart server"
 msgstr "Reiniciar servidor"
@@ -17609,6 +17617,10 @@ msgstr "Tabulador"
 #: apps/web/src/pages/space/Collections.tsx
 msgid "Table"
 msgstr "Tabla"
+
+#: packages/i18n/src/browser-tabs.ts
+msgid "tabs could not be read"
+msgstr "no se pudieron leer las pestañas"
 
 #: apps/mobile/app/computer.tsx
 #: apps/web/src/components/computers/ComputerCard.tsx

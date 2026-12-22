@@ -6238,6 +6238,10 @@ msgstr "सर्वर से संपर्क नहीं हो सका"
 msgid "Could not reach this model server"
 msgstr "इस मॉडल सर्वर तक नहीं पहुँचा जा सका"
 
+#: packages/i18n/src/browser-tabs.ts
+msgid "Could not read its tabs just now"
+msgstr "अभी इसके टैब पढ़े नहीं जा सके"
+
 #: apps/web/src/pages/auth/ServerUpdateSection.tsx
 msgid "Could not read the server update status"
 msgstr "सर्वर अपडेट की स्थिति नहीं पढ़ी जा सकी"
@@ -15119,6 +15123,10 @@ msgstr "Responses"
 msgid "Restart computer"
 msgstr "कंप्यूटर रीस्टार्ट करें"
 
+#: packages/i18n/src/browser-tabs.ts
+msgid "Restart its computer to see its tabs"
+msgstr "इसके टैब देखने के लिए इसका कंप्यूटर रीस्टार्ट करें"
+
 #: apps/web/src/components/computers/PhonePairingSettings.tsx
 msgid "Restart server"
 msgstr "सर्वर रीस्टार्ट करें"
@@ -17609,6 +17617,10 @@ msgstr "Tab"
 #: apps/web/src/pages/space/Collections.tsx
 msgid "Table"
 msgstr "तालिका"
+
+#: packages/i18n/src/browser-tabs.ts
+msgid "tabs could not be read"
+msgstr "टैब पढ़े नहीं जा सके"
 
 #: apps/mobile/app/computer.tsx
 #: apps/web/src/components/computers/ComputerCard.tsx

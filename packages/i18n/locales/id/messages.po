@@ -6232,6 +6232,10 @@ msgstr "Tidak dapat menjangkau server"
 msgid "Could not reach this model server"
 msgstr "Tidak dapat menjangkau server model ini"
 
+#: packages/i18n/src/browser-tabs.ts
+msgid "Could not read its tabs just now"
+msgstr "Tabnya tidak dapat dibaca saat ini"
+
 #: apps/web/src/pages/auth/ServerUpdateSection.tsx
 msgid "Could not read the server update status"
 msgstr "Tidak dapat membaca status pembaruan server"
@@ -15113,6 +15117,10 @@ msgstr "Respons"
 msgid "Restart computer"
 msgstr "Mulai ulang komputer"
 
+#: packages/i18n/src/browser-tabs.ts
+msgid "Restart its computer to see its tabs"
+msgstr "Mulai ulang komputernya untuk melihat tabnya"
+
 #: apps/web/src/components/computers/PhonePairingSettings.tsx
 msgid "Restart server"
 msgstr "Mulai ulang server"
@@ -17603,6 +17611,10 @@ msgstr "Tab"
 #: apps/web/src/pages/space/Collections.tsx
 msgid "Table"
 msgstr "Tabel"
+
+#: packages/i18n/src/browser-tabs.ts
+msgid "tabs could not be read"
+msgstr "tab tidak dapat dibaca"
 
 #: apps/mobile/app/computer.tsx
 #: apps/web/src/components/computers/ComputerCard.tsx

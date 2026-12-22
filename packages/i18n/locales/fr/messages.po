@@ -6238,6 +6238,10 @@ msgstr "Impossible d'atteindre le serveur"
 msgid "Could not reach this model server"
 msgstr "Impossible de joindre ce serveur de modèles"
 
+#: packages/i18n/src/browser-tabs.ts
+msgid "Could not read its tabs just now"
+msgstr "Impossible de lire ses onglets pour le moment"
+
 #: apps/web/src/pages/auth/ServerUpdateSection.tsx
 msgid "Could not read the server update status"
 msgstr "Impossible de lire l’état de la mise à jour du serveur"
@@ -15119,6 +15123,10 @@ msgstr "Responses"
 msgid "Restart computer"
 msgstr "Redémarrer l'ordinateur"
 
+#: packages/i18n/src/browser-tabs.ts
+msgid "Restart its computer to see its tabs"
+msgstr "Redémarrez son ordinateur pour voir ses onglets"
+
 #: apps/web/src/components/computers/PhonePairingSettings.tsx
 msgid "Restart server"
 msgstr "Redémarrer le serveur"
@@ -17609,6 +17617,10 @@ msgstr "Tab"
 #: apps/web/src/pages/space/Collections.tsx
 msgid "Table"
 msgstr "Tableau"
+
+#: packages/i18n/src/browser-tabs.ts
+msgid "tabs could not be read"
+msgstr "impossible de lire les onglets"
 
 #: apps/mobile/app/computer.tsx
 #: apps/web/src/components/computers/ComputerCard.tsx

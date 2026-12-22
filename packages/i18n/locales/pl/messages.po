@@ -6238,6 +6238,10 @@ msgstr "Nie udało się połączyć z serwerem"
 msgid "Could not reach this model server"
 msgstr "Nie udało się połączyć z tym serwerem modelu"
 
+#: packages/i18n/src/browser-tabs.ts
+msgid "Could not read its tabs just now"
+msgstr "Nie udało się teraz odczytać jego kart"
+
 #: apps/web/src/pages/auth/ServerUpdateSection.tsx
 msgid "Could not read the server update status"
 msgstr "Nie udało się odczytać stanu aktualizacji serwera"
@@ -15119,6 +15123,10 @@ msgstr "Responses"
 msgid "Restart computer"
 msgstr "Uruchom ponownie komputer"
 
+#: packages/i18n/src/browser-tabs.ts
+msgid "Restart its computer to see its tabs"
+msgstr "Uruchom ponownie jego komputer, aby zobaczyć karty"
+
 #: apps/web/src/components/computers/PhonePairingSettings.tsx
 msgid "Restart server"
 msgstr "Uruchom ponownie serwer"
@@ -17609,6 +17617,10 @@ msgstr "Tab"
 #: apps/web/src/pages/space/Collections.tsx
 msgid "Table"
 msgstr "Tabela"
+
+#: packages/i18n/src/browser-tabs.ts
+msgid "tabs could not be read"
+msgstr "nie udało się odczytać kart"
 
 #: apps/mobile/app/computer.tsx
 #: apps/web/src/components/computers/ComputerCard.tsx

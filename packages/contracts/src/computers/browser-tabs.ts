@@ -21,6 +21,11 @@ export const BotBrowserSchema = z.object({
   botId: Id,
   /** The browser is running now. Otherwise `tabs` are the ones its bot last left open. */
   open: z.boolean(),
+  /**
+   * Its tabs could not be read, which is not the same as having none: `busy` may pass, and
+   * `old_computer` needs the computer to start again on the newer image.
+   */
+  unread: z.enum(["busy", "old_computer"]).optional(),
   /** The tab in front first. */
   tabs: z.array(BotBrowserTabSchema).max(40),
 });

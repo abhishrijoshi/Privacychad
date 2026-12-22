@@ -1,5 +1,5 @@
 import path from "node:path";
-import type { AdapterContext, BrowserLookCommand } from "@rakazo/adapter-kit";
+import type { AdapterContext, BrowserLookCommand, PageBrowserResult } from "@rakazo/adapter-kit";
 import {
   anotherPersonHoldsControl,
   memberComputerFor,
@@ -31,7 +31,11 @@ type LookDeps = Pick<RouterDeps, "prisma" | "sandbox" | "home">;
 
 const tabSchema = BotBrowserSchema.shape.tabs.element;
 const listedSchema = z.array(
-  z.object({ open: z.boolean(), tabs: z.array(tabSchema.partial({ id: true })).max(40) }),
+  z.object({
+    open: z.boolean(),
+    unread: z.boolean().optional(),
+    tabs: z.array(tabSchema.partial({ id: true })).max(40),
+  }),
 );
 const lastTabsSchema = z.object({ tabs: z.array(tabSchema.omit({ id: true })).max(40) });
 
@@ -40,6 +44,9 @@ function hasBotBrowsers(computer: Computer): boolean {
   const { runsOnUserMachine, unavailable } = sandboxKindCapabilities(computer.kind);
   return !runsOnUserMachine && !unavailable;
 }
+
+/** Null for a computer that is asleep, whose browsers are closed. */
+type Look = { result: PageBrowserResult } | { unread: NonNullable<BotBrowser["unread"]> } | null;
 
 /**
  * Asks a computer that is already running. It keeps no record of the look, so a computer still goes
@@ -50,9 +57,9 @@ async function look(
   computer: Computer,
   request: BrowserLookCommand,
   context: AdapterContext,
-) {
+): Promise<Look> {
   if (computer.state !== "running" || !computer.providerRef || computer.maintenanceId) return null;
-  if (!deps.sandbox.pageBrowser) return null;
+  if (!deps.sandbox.pageBrowser) return { unread: "busy" };
   const signal = deadlineSignal(LOOK_TIMEOUT_MS, context.signal);
   const bounded = { ...context, signal };
   const ref = toComputerRef(computer);
@@ -64,7 +71,16 @@ async function look(
     )
       return null;
     const result = await withAbort(deps.sandbox.pageBrowser(ref, request, bounded), signal);
-    return result.ok ? result : null;
+    if (result.ok) return { result };
+    if (result.reason === "asleep") return null;
+    // A tab or a page that is gone is an answer, not a fault.
+    if (result.reason !== "gone" && result.reason !== "not_drawn")
+      getLogger().warn("computer.browser_look_failed", {
+        "computer.id": computer.id,
+        command: request.command,
+        reason: result.reason === "old_image" ? "old_image" : "refused",
+      });
+    return { unread: result.reason === "old_image" ? "old_computer" : "busy" };
   } catch (error) {
     context.signal.throwIfAborted();
     getLogger().warn("computer.browser_look_failed", {
@@ -72,7 +88,7 @@ async function look(
       command: request.command,
       reason: error instanceof Error ? error.name : "unknown",
     });
-    return null;
+    return { unread: "busy" };
   }
 }
 
@@ -158,21 +174,27 @@ export async function listBotBrowsers(deps: LookDeps, actor: Actor): Promise<Bot
     [...byComputer.values()].map(async (group) => {
       const { computer } = group[0]!;
       const context = computerContext(actor, computer.homeKey, "browsers");
-      const result = await look(
+      const seen = await look(
         deps,
         computer,
         { command: "tabs", screens: group.map((bot) => bot.botId) },
         context,
       );
-      const listed = listedSchema.safeParse(result?.browsers);
+      const listed = listedSchema.safeParse(seen && "result" in seen ? seen.result.browsers : null);
       return Promise.all(
         group.map(async ({ botId }, index): Promise<BotBrowser> => {
           const answer = listed.success ? listed.data[index] : undefined;
           if (!answer)
-            return { botId, open: false, tabs: await lastTabs(deps, computer, botId, context) };
+            return {
+              botId,
+              open: false,
+              ...(seen ? { unread: "unread" in seen ? seen.unread : "busy" } : {}),
+              tabs: await lastTabs(deps, computer, botId, context),
+            };
           return {
             botId,
             open: answer.open,
+            ...(answer.unread ? { unread: "busy" } : {}),
             tabs: answer.tabs.map((tab) => ({ ...tab, id: answer.open ? (tab.id ?? null) : null })),
           };
         }),
@@ -190,7 +212,7 @@ export async function botTabImage(
 ): Promise<{ image: string | null }> {
   const { computer } = await getComputerBot(deps, actor, input.botId);
   if (!computer || !hasBotBrowsers(computer)) return { image: null };
-  const result = await inTurn(computer.id, () =>
+  const seen = await inTurn(computer.id, () =>
     look(
       deps,
       computer,
@@ -203,7 +225,7 @@ export async function botTabImage(
     .max(TAB_IMAGE_MAX_CHARS)
     // Every JPEG starts with these bytes.
     .regex(/^\/9j\/[A-Za-z0-9+/]+={0,2}$/)
-    .safeParse(result?.image);
+    .safeParse(seen && "result" in seen ? seen.result.image : null);
   return { image: image.success ? `data:image/jpeg;base64,${image.data}` : null };
 }
 
@@ -226,11 +248,11 @@ export async function openBotTab(
     botName: bot.name,
   });
   if (work.busyBotName) return { opened: false };
-  const result = await look(
+  const seen = await look(
     deps,
     computer,
     { command: "tab_open", screen: input.botId, tab: input.tabId },
     computerContext(actor, input.botId, "browser-tab-open"),
   );
-  return { opened: Boolean(result) };
+  return { opened: Boolean(seen && "result" in seen) };
 }

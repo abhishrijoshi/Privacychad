@@ -138,11 +138,20 @@ export function browserLookArguments(
     : { profile: browserProfilePathForScreen(request.screen, env), tab: request.tab };
 }
 
-/** A look's answer. It holds page titles, so an unreadable one is named by a fixed word, never quoted. */
-export function browserLookResult(stdout: string): { ok: boolean; reason?: string } {
+/**
+ * A look's answer. It holds page titles, so an unreadable one is named by a fixed word, never quoted:
+ * `old_image` when the computer runs an image from before looks, else `failed`.
+ */
+export function browserLookResult(output: { code: number; stdout: string }): {
+  ok: boolean;
+  reason?: string;
+} {
   try {
-    const reply = JSON.parse(stdout) as { ok?: unknown } | null;
-    if (reply && typeof reply.ok === "boolean") return reply as { ok: boolean };
+    const reply = JSON.parse(output.stdout) as { ok?: unknown; error?: unknown } | null;
+    if (output.code === 0 && reply && typeof reply.ok === "boolean")
+      return reply as { ok: boolean };
+    if (output.code === 2 && String(reply?.error).startsWith("unknown command"))
+      return { ok: false, reason: "old_image" };
   } catch {
     // An error from JSON.parse quotes what it read.
   }

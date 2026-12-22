@@ -362,9 +362,9 @@ export class LinuxDesktop {
       BROWSER_LOOK_TIMEOUT_MS,
       context,
     );
-    if (result.code !== 0 || Buffer.byteLength(result.stdout) > PAGE_BROWSER_MAX_OUTPUT)
+    if (Buffer.byteLength(result.stdout) > PAGE_BROWSER_MAX_OUTPUT)
       return { ok: false, reason: "failed" };
-    return browserLookResult(result.stdout);
+    return browserLookResult(result);
   }
 
   async stopBrowsers(computer: ComputerRef, context: AdapterContext) {

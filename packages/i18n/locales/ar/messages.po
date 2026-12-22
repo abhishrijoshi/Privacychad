@@ -6238,6 +6238,10 @@ msgstr "تعذّر الوصول إلى الخادم"
 msgid "Could not reach this model server"
 msgstr "تعذّر الوصول إلى خادم النموذج هذا"
 
+#: packages/i18n/src/browser-tabs.ts
+msgid "Could not read its tabs just now"
+msgstr "تعذّرت قراءة علامات تبويبه الآن"
+
 #: apps/web/src/pages/auth/ServerUpdateSection.tsx
 msgid "Could not read the server update status"
 msgstr "تعذّرت قراءة حالة تحديث الخادم"
@@ -15119,6 +15123,10 @@ msgstr "Responses"
 msgid "Restart computer"
 msgstr "إعادة تشغيل الحاسوب"
 
+#: packages/i18n/src/browser-tabs.ts
+msgid "Restart its computer to see its tabs"
+msgstr "أعد تشغيل حاسوبه لرؤية علامات تبويبه"
+
 #: apps/web/src/components/computers/PhonePairingSettings.tsx
 msgid "Restart server"
 msgstr "إعادة تشغيل الخادم"
@@ -17609,6 +17617,10 @@ msgstr "علامة التبويب"
 #: apps/web/src/pages/space/Collections.tsx
 msgid "Table"
 msgstr "جدول"
+
+#: packages/i18n/src/browser-tabs.ts
+msgid "tabs could not be read"
+msgstr "تعذّرت قراءة علامات التبويب"
 
 #: apps/mobile/app/computer.tsx
 #: apps/web/src/components/computers/ComputerCard.tsx

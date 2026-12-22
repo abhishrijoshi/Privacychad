@@ -6238,6 +6238,10 @@ msgstr "Không kết nối được máy chủ"
 msgid "Could not reach this model server"
 msgstr "Không kết nối được máy chủ mô hình này"
 
+#: packages/i18n/src/browser-tabs.ts
+msgid "Could not read its tabs just now"
+msgstr "Hiện không thể đọc các tab"
+
 #: apps/web/src/pages/auth/ServerUpdateSection.tsx
 msgid "Could not read the server update status"
 msgstr "Không đọc được trạng thái cập nhật máy chủ"
@@ -15119,6 +15123,10 @@ msgstr "Phản hồi"
 msgid "Restart computer"
 msgstr "Khởi động lại máy tính"
 
+#: packages/i18n/src/browser-tabs.ts
+msgid "Restart its computer to see its tabs"
+msgstr "Khởi động lại máy tính của tác nhân để xem các tab"
+
 #: apps/web/src/components/computers/PhonePairingSettings.tsx
 msgid "Restart server"
 msgstr "Khởi động lại máy chủ"
@@ -17609,6 +17617,10 @@ msgstr "Tab"
 #: apps/web/src/pages/space/Collections.tsx
 msgid "Table"
 msgstr "Bảng"
+
+#: packages/i18n/src/browser-tabs.ts
+msgid "tabs could not be read"
+msgstr "không thể đọc các tab"
 
 #: apps/mobile/app/computer.tsx
 #: apps/web/src/components/computers/ComputerCard.tsx

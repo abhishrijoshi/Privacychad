@@ -811,8 +811,8 @@ async function lookAtBrowsers(
         stdin: `${JSON.stringify(browserLookArguments(request))}\n`,
       },
     );
-    if (result.code !== 0 || Buffer.byteLength(result.stdout) > 512 * 1024) return failed;
-    return browserLookResult(result.stdout);
+    if (Buffer.byteLength(result.stdout) > 512 * 1024) return failed;
+    return browserLookResult(result);
   } catch (error) {
     logRequestFailure(error);
     return failed;

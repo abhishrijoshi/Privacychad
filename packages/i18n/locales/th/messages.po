@@ -6232,6 +6232,10 @@ msgstr "เชื่อมต่อเซิร์ฟเวอร์ไม่ส
 msgid "Could not reach this model server"
 msgstr "เชื่อมต่อเซิร์ฟเวอร์โมเดลนี้ไม่สำเร็จ"
 
+#: packages/i18n/src/browser-tabs.ts
+msgid "Could not read its tabs just now"
+msgstr "ไม่สามารถอ่านแท็บได้ในขณะนี้"
+
 #: apps/web/src/pages/auth/ServerUpdateSection.tsx
 msgid "Could not read the server update status"
 msgstr "ไม่สามารถอ่านสถานะการอัปเดตเซิร์ฟเวอร์ได้"
@@ -15113,6 +15117,10 @@ msgstr "Responses"
 msgid "Restart computer"
 msgstr "รีสตาร์ทคอมพิวเตอร์"
 
+#: packages/i18n/src/browser-tabs.ts
+msgid "Restart its computer to see its tabs"
+msgstr "รีสตาร์ทคอมพิวเตอร์ของเอเจนต์นี้เพื่อดูแท็บ"
+
 #: apps/web/src/components/computers/PhonePairingSettings.tsx
 msgid "Restart server"
 msgstr "รีสตาร์ทเซิร์ฟเวอร์"
@@ -17603,6 +17611,10 @@ msgstr "Tab"
 #: apps/web/src/pages/space/Collections.tsx
 msgid "Table"
 msgstr "ตาราง"
+
+#: packages/i18n/src/browser-tabs.ts
+msgid "tabs could not be read"
+msgstr "ไม่สามารถอ่านแท็บได้"
 
 #: apps/mobile/app/computer.tsx
 #: apps/web/src/components/computers/ComputerCard.tsx

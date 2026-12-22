@@ -6232,6 +6232,10 @@ msgstr "Impossibile raggiungere il server"
 msgid "Could not reach this model server"
 msgstr "Impossibile raggiungere questo server di modelli"
 
+#: packages/i18n/src/browser-tabs.ts
+msgid "Could not read its tabs just now"
+msgstr "Impossibile leggere le sue schede in questo momento"
+
 #: apps/web/src/pages/auth/ServerUpdateSection.tsx
 msgid "Could not read the server update status"
 msgstr "Impossibile leggere lo stato di aggiornamento del server"
@@ -15113,6 +15117,10 @@ msgstr "Risposte"
 msgid "Restart computer"
 msgstr "Riavvia computer"
 
+#: packages/i18n/src/browser-tabs.ts
+msgid "Restart its computer to see its tabs"
+msgstr "Riavvia il suo computer per vedere le sue schede"
+
 #: apps/web/src/components/computers/PhonePairingSettings.tsx
 msgid "Restart server"
 msgstr "Riavvia server"
@@ -17603,6 +17611,10 @@ msgstr "Scheda"
 #: apps/web/src/pages/space/Collections.tsx
 msgid "Table"
 msgstr "Tabella"
+
+#: packages/i18n/src/browser-tabs.ts
+msgid "tabs could not be read"
+msgstr "impossibile leggere le schede"
 
 #: apps/mobile/app/computer.tsx
 #: apps/web/src/components/computers/ComputerCard.tsx

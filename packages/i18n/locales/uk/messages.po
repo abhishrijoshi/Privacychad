@@ -6233,6 +6233,10 @@ msgstr "Не вдалося зв'язатися із сервером"
 msgid "Could not reach this model server"
 msgstr "Не вдалося зв'язатися із цим сервером моделей"
 
+#: packages/i18n/src/browser-tabs.ts
+msgid "Could not read its tabs just now"
+msgstr "Зараз не вдалося прочитати його вкладки"
+
 #: apps/web/src/pages/auth/ServerUpdateSection.tsx
 msgid "Could not read the server update status"
 msgstr "Не вдалося прочитати стан оновлення сервера"
@@ -15114,6 +15118,10 @@ msgstr "Відповіді"
 msgid "Restart computer"
 msgstr "Перезапустити комп'ютер"
 
+#: packages/i18n/src/browser-tabs.ts
+msgid "Restart its computer to see its tabs"
+msgstr "Перезапустіть його комп’ютер, щоб побачити вкладки"
+
 #: apps/web/src/components/computers/PhonePairingSettings.tsx
 msgid "Restart server"
 msgstr "Перезапустити сервер"
@@ -17604,6 +17612,10 @@ msgstr "Tab"
 #: apps/web/src/pages/space/Collections.tsx
 msgid "Table"
 msgstr "Таблиця"
+
+#: packages/i18n/src/browser-tabs.ts
+msgid "tabs could not be read"
+msgstr "не вдалося прочитати вкладки"
 
 #: apps/mobile/app/computer.tsx
 #: apps/web/src/components/computers/ComputerCard.tsx

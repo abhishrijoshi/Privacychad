@@ -6239,6 +6239,10 @@ msgstr "無法連線伺服器"
 msgid "Could not reach this model server"
 msgstr "無法連線到此模型伺服器"
 
+#: packages/i18n/src/browser-tabs.ts
+msgid "Could not read its tabs just now"
+msgstr "目前無法讀取它的分頁"
+
 #: apps/web/src/pages/auth/ServerUpdateSection.tsx
 msgid "Could not read the server update status"
 msgstr "無法讀取伺服器更新狀態"
@@ -15120,6 +15124,10 @@ msgstr "Responses"
 msgid "Restart computer"
 msgstr "重新啟動電腦"
 
+#: packages/i18n/src/browser-tabs.ts
+msgid "Restart its computer to see its tabs"
+msgstr "重新啟動它的電腦即可查看分頁"
+
 #: apps/web/src/components/computers/PhonePairingSettings.tsx
 msgid "Restart server"
 msgstr "重新啟動伺服器"
@@ -17610,6 +17618,10 @@ msgstr "Tab"
 #: apps/web/src/pages/space/Collections.tsx
 msgid "Table"
 msgstr "表格"
+
+#: packages/i18n/src/browser-tabs.ts
+msgid "tabs could not be read"
+msgstr "無法讀取分頁"
 
 #: apps/mobile/app/computer.tsx
 #: apps/web/src/components/computers/ComputerCard.tsx

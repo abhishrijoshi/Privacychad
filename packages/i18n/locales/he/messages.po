@@ -6238,6 +6238,10 @@ msgstr "אין גישה לשרת"
 msgid "Could not reach this model server"
 msgstr "לא ניתן להגיע לשרת המודלים הזה"
 
+#: packages/i18n/src/browser-tabs.ts
+msgid "Could not read its tabs just now"
+msgstr "לא ניתן היה לקרוא את הכרטיסיות שלו כרגע"
+
 #: apps/web/src/pages/auth/ServerUpdateSection.tsx
 msgid "Could not read the server update status"
 msgstr "לא ניתן לקרוא את סטטוס עדכון השרת"
@@ -15119,6 +15123,10 @@ msgstr "Responses"
 msgid "Restart computer"
 msgstr "הפעלה מחדש של המחשב"
 
+#: packages/i18n/src/browser-tabs.ts
+msgid "Restart its computer to see its tabs"
+msgstr "יש להפעיל מחדש את המחשב שלו כדי לראות את הכרטיסיות"
+
 #: apps/web/src/components/computers/PhonePairingSettings.tsx
 msgid "Restart server"
 msgstr "הפעלה מחדש של השרת"
@@ -17609,6 +17617,10 @@ msgstr "Tab"
 #: apps/web/src/pages/space/Collections.tsx
 msgid "Table"
 msgstr "טבלה"
+
+#: packages/i18n/src/browser-tabs.ts
+msgid "tabs could not be read"
+msgstr "לא ניתן היה לקרוא את הכרטיסיות"
 
 #: apps/mobile/app/computer.tsx
 #: apps/web/src/components/computers/ComputerCard.tsx

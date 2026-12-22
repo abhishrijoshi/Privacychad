@@ -2,7 +2,7 @@ import { randomBytes } from "node:crypto";
 import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { createRouterClient } from "@orpc/server";
-import type { ComputerRef, PageBrowserCommand } from "@rakazo/adapter-kit";
+import type { ComputerRef, PageBrowserCommand, PageBrowserResult } from "@rakazo/adapter-kit";
 import { LocalAgentHomeStore } from "@rakazo/adapters";
 import type { Actor } from "@rakazo/contracts";
 import { browserProfilePathForScreen } from "@rakazo/core/node/desktop-runtime";
@@ -44,10 +44,12 @@ describe.skipIf(!enabled)("all bots' browsers (PostgreSQL)", () => {
   let dataDir: string;
   let teamId: string;
   let answer: (request: PageBrowserCommand) => object;
-  const pageBrowser = vi.fn(async (_computer: ComputerRef, request: PageBrowserCommand) => ({
-    ok: true,
-    ...answer(request),
-  }));
+  const pageBrowser = vi.fn(
+    async (_computer: ComputerRef, request: PageBrowserCommand): Promise<PageBrowserResult> => ({
+      ok: true,
+      ...answer(request),
+    }),
+  );
   const sandbox = {
     pageBrowser,
     billsWhileRunning: vi.fn(() => false),
@@ -259,9 +261,25 @@ describe.skipIf(!enabled)("all bots' browsers (PostgreSQL)", () => {
     expect(pageBrowser).not.toHaveBeenCalled();
     sandbox.billsWhileRunning.mockReturnValue(false);
     sandbox.isRunning.mockResolvedValue(true);
-    // An older computer image does not know the look, and a computer can stop answering.
+  });
+
+  it("says when a running computer's tabs could not be read, never that there are none", async () => {
+    const first = async () => (await as(carol).browsers())[0];
     pageBrowser.mockRejectedValueOnce(new Error("My private inbox"));
-    expect((await only(carol))[0]).toEqual(asleep[0]);
+    expect(await first()).toMatchObject({ botId: shared, open: false, unread: "busy" });
+    pageBrowser.mockResolvedValueOnce({ ok: false, reason: "failed" });
+    expect(await first()).toMatchObject({ open: false, unread: "busy" });
+    pageBrowser.mockResolvedValueOnce({ ok: false, reason: "old_image" });
+    expect(await first()).toMatchObject({ open: false, unread: "old_computer" });
+    // One browser on the computer that does not answer.
+    pageBrowser.mockResolvedValueOnce({
+      ok: true,
+      browsers: [{ open: false, unread: true, tabs: [] }],
+    });
+    expect(await first()).toMatchObject({ open: false, unread: "busy" });
+    // Its container stopped, so it is asleep.
+    pageBrowser.mockResolvedValueOnce({ ok: false, reason: "asleep" });
+    expect(await first()).not.toHaveProperty("unread");
   });
 
   it("shows nothing a computer sends that is not a tab or a picture", async () => {
