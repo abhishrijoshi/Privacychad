@@ -1,4 +1,4 @@
-appId: com.rakazo.app
+appId: com.privacychad.app
 name: Rakazo mobile smoke
 ---
 - launchApp:

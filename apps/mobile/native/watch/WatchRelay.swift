@@ -16,7 +16,7 @@ final class WatchRelay: NSObject, WCSessionDelegate {
   static let shared = WatchRelay()
   private static let surfaceHeader = "x-rakazo-client-surface"
   private static let unfiledCallsKey = "rakazo.watch_unfiled_calls"
-  private static let logger = Logger(subsystem: "com.rakazo.app", category: "WatchRelay")
+  private static let logger = Logger(subsystem: "com.privacychad.app", category: "WatchRelay")
   private var scope: UUID?
   private var identityRevision = UUID()
   private var rosterRevision = UUID()

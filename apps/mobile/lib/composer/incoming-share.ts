@@ -21,7 +21,7 @@ let chosen: { generation: number; threadKey: string } | null = null;
 let expiry: ReturnType<typeof setTimeout> | undefined;
 const listeners = new Set<() => void>();
 
-const DEFAULT_IOS_SHARE_APP_GROUP = "group.com.rakazo.app";
+const DEFAULT_IOS_SHARE_APP_GROUP = "group.com.privacychad.app";
 
 /** The app group where the iOS share extension copies shared files: app.json's, or the
  * self-signed build's own (app.config.ts sets extra.iosAppGroup for RAKAZO_IOS_BUNDLE_ID). */

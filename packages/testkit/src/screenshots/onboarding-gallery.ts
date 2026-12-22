@@ -32,7 +32,7 @@ import { renderOnboardingGallery } from "./render-onboarding-gallery.js";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../../..");
 const CATALOG_DIR = path.join(ROOT, "apps", "mobile", "e2e", "ios-screenshots");
-const APP_ID = "com.rakazo.app";
+const APP_ID = "com.privacychad.app";
 const API_PORT = 3112;
 const WEB_PORT = 5182;
 const DEFAULT_METRO_PORT = 8081;
