@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "Rakazo",
+    "name": "privacychad",
     "slug": "rakazo",
     "owner": "inbox-zero",
     "scheme": "rakazo",
@@ -32,7 +32,7 @@
       [
         "expo-speech-recognition",
         {
-          "speechRecognitionPermission": "Rakazo turns your speech into messages during voice calls.",
+          "speechRecognitionPermission": "privacychad turns your speech into messages during voice calls.",
           "microphonePermission": "privacychad uses the microphone for voice calls and to record meetings, including while the screen is locked."
         }
       ],
@@ -40,15 +40,15 @@
       [
         "expo-media-library",
         {
-          "savePhotosPermission": "Rakazo saves photos and videos you download from Artifacts to your photo library.",
+          "savePhotosPermission": "privacychad saves photos and videos you download from Artifacts to your photo library.",
           "granularPermissions": []
         }
       ],
       [
         "expo-calendar",
         {
-          "calendarPermission": "Allow Rakazo to read and add events in calendars you choose for your bots.",
-          "remindersPermission": "Allow Rakazo to create and complete reminders in lists you choose for your bots."
+          "calendarPermission": "Allow privacychad to read and add events in calendars you choose for your bots.",
+          "remindersPermission": "Allow privacychad to create and complete reminders in lists you choose for your bots."
         }
       ],
       "@react-native-vector-icons/ionicons",
@@ -62,8 +62,8 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "Rakazo uses your photo library so you can attach images to a bot message.",
-          "cameraPermission": "Rakazo uses the camera so you can attach photos to a bot message.",
+          "photosPermission": "privacychad uses your photo library so you can attach images to a bot message.",
+          "cameraPermission": "privacychad uses the camera so you can attach photos to a bot message.",
           "microphonePermission": "privacychad uses the microphone for voice calls and to record meetings, including while the screen is locked."
         }
       ],
@@ -144,9 +144,9 @@
         "usesNonExemptEncryption": false
       },
       "infoPlist": {
-        "NSCameraUsageDescription": "Rakazo uses the camera so you can attach photos to a bot message.",
-        "NSPhotoLibraryUsageDescription": "Rakazo uses your photo library so you can attach images to a bot message.",
-        "NSLocalNetworkUsageDescription": "Rakazo connects to a self-hosted Rakazo server on your local network.",
+        "NSCameraUsageDescription": "privacychad uses the camera so you can attach photos to a bot message.",
+        "NSPhotoLibraryUsageDescription": "privacychad uses your photo library so you can attach images to a bot message.",
+        "NSLocalNetworkUsageDescription": "privacychad connects to a self-hosted privacychad server on your local network.",
         "NSAppTransportSecurity": {
           "NSAllowsLocalNetworking": true
         },

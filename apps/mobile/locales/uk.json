@@ -1,11 +1,11 @@
 {
   "ios": {
-    "NSCameraUsageDescription": "Rakazo використовує камеру, щоб ви могли додавати фото до повідомлень ботові.",
-    "NSPhotoLibraryUsageDescription": "Rakazo використовує бібліотеку фото, щоб ви могли додавати фото до повідомлень ботові.",
-    "NSPhotoLibraryAddUsageDescription": "Rakazo зберігає фото й відео, які ви завантажуєте з артефактів, у вашу бібліотеку фото.",
-    "NSLocalNetworkUsageDescription": "Rakazo з'єднується з вашим власним сервером Rakazo у локальній мережі.",
-    "NSMicrophoneUsageDescription": "Rakazo використовує мікрофон, коли ви говорите з ботом голосом.",
-    "NSSpeechRecognitionUsageDescription": "Rakazo перетворює вашу мову на текст, коли ви говорите з ботом голосом.",
-    "NSFaceIDUsageDescription": "Дозвольте Rakazo використовувати Face ID"
+    "NSCameraUsageDescription": "privacychad використовує камеру, щоб ви могли додавати фото до повідомлень ботові.",
+    "NSPhotoLibraryUsageDescription": "privacychad використовує бібліотеку фото, щоб ви могли додавати фото до повідомлень ботові.",
+    "NSPhotoLibraryAddUsageDescription": "privacychad зберігає фото й відео, які ви завантажуєте з артефактів, у вашу бібліотеку фото.",
+    "NSLocalNetworkUsageDescription": "privacychad з'єднується з вашим власним сервером privacychad у локальній мережі.",
+    "NSMicrophoneUsageDescription": "privacychad використовує мікрофон, коли ви говорите з ботом голосом.",
+    "NSSpeechRecognitionUsageDescription": "privacychad перетворює вашу мову на текст, коли ви говорите з ботом голосом.",
+    "NSFaceIDUsageDescription": "Дозвольте privacychad використовувати Face ID"
   }
 }
