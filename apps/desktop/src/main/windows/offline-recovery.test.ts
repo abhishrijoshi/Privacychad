@@ -74,7 +74,7 @@ describe("offline recovery", () => {
     expect(win.loadFile).toHaveBeenCalledTimes(1);
     expect(offlineStateFor(webContents)).toMatchObject({
       isCloud: true,
-      host: "app.rakazo.com",
+      host: "privacychad.com",
       detail: "Timed out reaching that address.",
       retrying: false,
     });
@@ -148,7 +148,7 @@ describe("offline recovery", () => {
     expect(
       fromOfflineFrame({
         sender: webContents,
-        senderFrame: { url: "https://app.rakazo.com/" } as never,
+        senderFrame: { url: "https://privacychad.com/" } as never,
       }),
     ).toBe(false);
     expect(fromOfflineFrame({ sender: webContents, senderFrame: null })).toBe(false);

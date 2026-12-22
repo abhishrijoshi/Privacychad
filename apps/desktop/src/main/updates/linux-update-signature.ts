@@ -10,7 +10,15 @@ MCowBQYDK2VwAyEAklTbtzcfz7ZoFLioFRxwpa97Zs/N4/8oZNblx2Dfi/4=
 -----END PUBLIC KEY-----
 `;
 
-const RELEASES = "https://github.com/elie222/rakazo/releases/download";
+/**
+ * Where a privacychad release keeps its AppImage signatures, as `<url>/v<version>/<file>.sig`.
+ * privacychad publishes no desktop releases yet, so there is no default: without it a Linux update
+ * cannot be verified and is never installed.
+ */
+function releasesUrl(): string | null {
+  const url = process.env.RAKAZO_UPDATE_RELEASES_URL?.trim().replace(/\/+$/, "");
+  return url?.startsWith("https://") ? url : null;
+}
 const MAX_SIGNATURE_BYTES = 1_024;
 const UPDATE_FILE = /^[A-Za-z0-9][A-Za-z0-9._-]*\.AppImage$/;
 const VERSION = /^\d+\.\d+\.\d+$/;
@@ -66,13 +74,14 @@ export async function fetchLinuxUpdateSignature(
   fetchUrl: SignatureFetch,
   timeoutMs = 30_000,
 ) {
-  if (!VERSION.test(version) || !UPDATE_FILE.test(fileName)) {
+  const releases = releasesUrl();
+  if (releases === null || !VERSION.test(version) || !UPDATE_FILE.test(fileName)) {
     throw new Error("Linux update signature cannot be located.");
   }
   const signal = AbortSignal.timeout(timeoutMs);
   let response: Response;
   try {
-    response = await fetchUrl(`${RELEASES}/v${version}/${fileName}.sig`, signal);
+    response = await fetchUrl(`${releases}/v${version}/${fileName}.sig`, signal);
   } catch (error) {
     throw new SignatureUnreachableError({ cause: error });
   }

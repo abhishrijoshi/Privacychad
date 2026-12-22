@@ -37,5 +37,5 @@ export function uniqueBundleName(
 export const PAGE_APP_ID = /^[A-Za-z0-9_-]{1,64}$/;
 
 export function pageAppBundleId(appId: string): string {
-  return `dev.rakazo.page-app.${appId.toLowerCase().replace(/_/g, "-")}`;
+  return `com.privacychad.page-app.${appId.toLowerCase().replace(/_/g, "-")}`;
 }

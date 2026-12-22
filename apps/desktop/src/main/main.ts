@@ -179,7 +179,10 @@ const updaterEnvironment = {
   // A `--dir` build has no update feed to read.
   packaged: app.isPackaged && existsSync(path.join(process.resourcesPath, "app-update.yml")),
   version: app.getVersion(),
-  disabled: process.env.RAKAZO_DISABLE_AUTO_UPDATE === "1",
+  // privacychad publishes no desktop update feed yet, so updates stay off unless a build that has
+  // one turns them on.
+  disabled:
+    process.env.RAKAZO_ENABLE_AUTO_UPDATE !== "1" || process.env.RAKAZO_DISABLE_AUTO_UPDATE === "1",
   installedVersion: process.platform === "darwin" ? installedBundleVersion : undefined,
 };
 let hostScreen: HostScreen | undefined;

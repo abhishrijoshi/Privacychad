@@ -38,7 +38,7 @@
     "yaml": "2.9.1"
   },
   "build": {
-    "appId": "dev.rakazo.desktop",
+    "appId": "com.privacychad.desktop",
     "afterPack": "./scripts/verify-mac-helpers.cjs",
     "protocols": [
       {
@@ -75,7 +75,7 @@
       }
     ],
     "extraMetadata": {
-      "name": "rakazo",
+      "name": "privacychad",
       "main": "dist/launch.js"
     },
     "mac": {
@@ -166,7 +166,7 @@
       "verifyUpdateCodeSignature": true
     },
     "linux": {
-      "executableName": "rakazo",
+      "executableName": "privacychad",
       "extraResources": [
         {
           "from": "native/point/point-linux.py",
@@ -200,12 +200,6 @@
         }
       }
     },
-    "publish": [
-      {
-        "provider": "github",
-        "owner": "elie222",
-        "repo": "rakazo"
-      }
-    ]
+    "publish": null
   }
 }

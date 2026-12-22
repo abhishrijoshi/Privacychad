@@ -15,13 +15,13 @@ describe("pageAppInfo", () => {
         ElectronAsarIntegrity: { "Resources/app.asar": { hash: "abc" } },
       },
       "Deal Tracker",
-      "dev.rakazo.page-app.app1",
+      "com.privacychad.page-app.app1",
     );
     expect(info).toEqual({
       CFBundleExecutable: "Deal Tracker",
       CFBundleName: "Deal Tracker",
       CFBundleDisplayName: "Deal Tracker",
-      CFBundleIdentifier: "dev.rakazo.page-app.app1",
+      CFBundleIdentifier: "com.privacychad.page-app.app1",
       CFBundleIconFile: "icon.icns",
       CFBundleShortVersionString: "0.16.0",
       ElectronAsarIntegrity: { "Resources/app.asar": { hash: "abc" } },
@@ -39,13 +39,13 @@ describe("helperInfo", () => {
         },
         "Deal Tracker Helper (GPU)",
         "dev.rakazo.desktop",
-        "dev.rakazo.page-app.app1",
+        "com.privacychad.page-app.app1",
       ),
     ).toEqual({
       CFBundleExecutable: "Deal Tracker Helper (GPU)",
       CFBundleName: "Deal Tracker Helper (GPU)",
       CFBundleDisplayName: "Deal Tracker Helper (GPU)",
-      CFBundleIdentifier: "dev.rakazo.page-app.app1.helper.GPU",
+      CFBundleIdentifier: "com.privacychad.page-app.app1.helper.GPU",
     });
   });
 });

@@ -2,7 +2,7 @@ import { createPublicKey, generateKeyPairSync, sign } from "node:crypto";
 import { existsSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { classifyUpdaterFailure } from "./auto-update.js";
 import {
   fetchLinuxUpdateSignature,
@@ -98,14 +98,30 @@ describe("verifyLinuxUpdate", () => {
   });
 });
 
+beforeEach(() => {
+  process.env.RAKAZO_UPDATE_RELEASES_URL = "https://releases.example.test/download/";
+});
+afterEach(() => {
+  delete process.env.RAKAZO_UPDATE_RELEASES_URL;
+});
+
 describe("fetchLinuxUpdateSignature", () => {
+  it("finds no signature, so installs no update, when no release address is set", async () => {
+    delete process.env.RAKAZO_UPDATE_RELEASES_URL;
+    const fetchUrl = respond("signature\n");
+    await expect(
+      fetchLinuxUpdateSignature("1.2.3", "privacychad-1.2.3.AppImage", fetchUrl),
+    ).rejects.toThrow("cannot be located");
+    expect(fetchUrl).not.toHaveBeenCalled();
+  });
+
   it("reads the signature beside the AppImage in the official release", async () => {
     const fetchUrl = respond("signature\n");
     expect(await fetchLinuxUpdateSignature("1.2.3", "privacychad-1.2.3.AppImage", fetchUrl)).toBe(
       "signature\n",
     );
     expect(fetchUrl).toHaveBeenCalledWith(
-      "https://github.com/elie222/rakazo/releases/download/v1.2.3/privacychad-1.2.3.AppImage.sig",
+      "https://releases.example.test/download/v1.2.3/privacychad-1.2.3.AppImage.sig",
       expect.any(AbortSignal),
     );
   });

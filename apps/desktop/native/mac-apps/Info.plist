@@ -4,7 +4,7 @@
 <plist version="1.0">
   <dict>
     <key>CFBundleIdentifier</key>
-    <string>dev.rakazo.desktop.mac-apps</string>
+    <string>com.privacychad.desktop.mac-apps</string>
     <key>CFBundleName</key>
     <string>privacychad</string>
     <key>NSCalendarsFullAccessUsageDescription</key>
