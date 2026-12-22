@@ -46,7 +46,7 @@ import { useComposerActions } from "./shell/composer/use-composer-actions";
 import { useComposerMentions } from "./shell/composer/use-composer-mentions";
 import { useComposerModelShortcuts } from "./shell/composer/use-composer-model-shortcuts";
 import { ComputerPanel } from "./shell/computers/computer-panel";
-import { useComputerControls, useComputerState } from "./shell/computers/use-computer";
+import { useComputerState, useShellComputerControls } from "./shell/computers/use-computer";
 import { HostComputerPrompt } from "./shell/host-computer-prompt";
 import { usePointAsk } from "./shell/point-ask/use-point-ask";
 import { KeyboardShortcuts, ShellDialogs, useShellDialogs } from "./shell/shell-dialogs";
@@ -463,7 +463,7 @@ function SpaceShell({ inbox }: { inbox: ReturnType<typeof useInboxNavigation> })
     resetRoutineTarget,
   });
   const helper = useHelperDetails(activeSnapshot?.messages, panel, setPanel, jumpToReplyMessage);
-  const computerControls = useComputerControls({
+  const computerControls = useShellComputerControls({
     rpc,
     state: computerState,
     panel,

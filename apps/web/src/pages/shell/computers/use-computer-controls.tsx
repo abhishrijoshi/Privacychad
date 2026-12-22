@@ -18,6 +18,7 @@ import { ComputerRestartButton } from "../../../components/computers/ComputerRes
 import { computersAreUnavailable } from "../../../components/computers/ComputersUnavailableHint";
 import { runsOnUserMachine } from "../../../lib/computers/computer-sandbox";
 import { bootComputerOnce, embeddableScreenUrl } from "../../../lib/computers/computer-screen";
+import { useRequestedComputer } from "../../../lib/computers/open-browser";
 import type { createSpaceRpc } from "../../../lib/query/rpc";
 import {
   computerBusyWithRun,
@@ -698,4 +699,11 @@ export function useComputerControls({
     screenProps,
     panelProps,
   };
+}
+
+/** The same in the chat shell, whose address can ask for the computer to be opened. */
+export function useShellComputerControls(options: Parameters<typeof useComputerControls>[0]) {
+  const controls = useComputerControls(options);
+  useRequestedComputer(options.active?.id, controls.openComputer);
+  return controls;
 }

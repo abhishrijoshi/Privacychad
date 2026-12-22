@@ -114,6 +114,9 @@ const NotFoundPage = lazyComponent(() =>
 const ArtifactsPage = lazyComponent(() =>
   import("./pages/space/Artifacts").then((module) => module.ArtifactsPage),
 );
+const AllBrowsersPage = lazyComponent(() =>
+  import("./pages/space/AllBrowsers").then((module) => module.AllBrowsersPage),
+);
 const BoardPage = lazyComponent(() =>
   import("./pages/space/Board").then((module) => module.BoardPage),
 );
@@ -564,6 +567,9 @@ function SessionApp() {
                   <Route path="/app" element={<ShellPage />} />
                   <Route path="/app/g/:groupId" element={<ShellPage />} />
                   <Route path="/app/:botId" element={<ShellPage />} />
+                  <Route element={<CallLayout />}>
+                    <Route path="/app/browsers" element={<AllBrowsersPage />} />
+                  </Route>
                   {mailEnabled ? (
                     <Route element={<CallLayout />}>
                       <Route path="/app/mail" element={<MailPage />} />

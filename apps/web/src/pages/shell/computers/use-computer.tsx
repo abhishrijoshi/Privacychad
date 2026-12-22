@@ -649,4 +649,4 @@ export function useComputerState({
 
 export type ComputerState = ReturnType<typeof useComputerState>;
 
-export { useComputerControls } from "./use-computer-controls";
+export { useComputerControls, useShellComputerControls } from "./use-computer-controls";

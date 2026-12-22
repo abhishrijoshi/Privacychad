@@ -56,6 +56,8 @@ const READS: Record<ReadChangeKind, readonly Procedure[]> = {
     ["routines", "history"],
     ["usage", "breakdown"],
     ["mail", "threads"],
+    // A bot opens and closes tabs while it works.
+    ["computer", "browsers"],
   ],
   routines: [
     ["routines", "list"],
