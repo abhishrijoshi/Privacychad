@@ -268,7 +268,17 @@ export type PageBrowserCommand =
   /** Hide private details in view before a screenshot; `uncover` checks none showed and undoes it. */
   | { command: "cover" | "uncover"; patterns: ScreenCoverPattern[] }
   /** Close the screen's browser and empty its profile, so the next task starts signed out. */
-  | { command: "forget" };
+  | { command: "forget" }
+  | BrowserLookCommand;
+
+/**
+ * For a person looking at all their bots' browsers. These never start a computer, screen or browser,
+ * and only `tab_open` changes which tab is in front. `screens` are bot ids; `tabs` answers for each,
+ * in that order.
+ */
+export type BrowserLookCommand =
+  | { command: "tabs"; screens: string[] }
+  | { command: "tab_image" | "tab_open"; screen: string; tab: string };
 
 /** A JavaScript regular expression for one private detail, matched in any case unless `cased`. */
 export interface ScreenCoverPattern {
@@ -286,6 +296,10 @@ export type PageBrowserResult = Partial<BrowserSnapshotResult & BrowserActResult
   purchase?: unknown;
   /** After `uncover`: a private detail was in view uncovered. */
   missed?: boolean;
-  /** Why a page could not be covered, as a fixed word. */
+  /** Why a page could not be covered, or a tab not shown, as a fixed word. */
   reason?: string;
+  /** After `tabs`: each browser's tabs. Page-controlled text: check it before use. */
+  browsers?: unknown;
+  /** After `tab_image`: a small JPEG in base64. */
+  image?: unknown;
 };

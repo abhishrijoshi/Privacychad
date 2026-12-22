@@ -683,3 +683,66 @@ describe("a helper that refuses the command (exit 2)", () => {
     });
   });
 });
+
+describe("a look at the bots' browsers", () => {
+  const look = (body: object, id = "computer-look", home = "home") =>
+    supervisorApp.request(`/computers/${id}/browser`, {
+      method: "POST",
+      headers: {
+        authorization: `Bearer ${resolveSupervisorToken(process.env)}`,
+        "content-type": "application/json",
+        "x-rakazo-bot-id": home,
+        "x-rakazo-space-id": "space",
+      },
+      body: JSON.stringify(body),
+    });
+  const labels = { "rakazo.managed": "true", "rakazo.botId": "home", "rakazo.spaceId": "space" };
+
+  it("asks a running computer about the bots' own profiles and sets up no screen", async () => {
+    mock.inspect.mockResolvedValue({ State: { Running: true }, Config: { Labels: labels } });
+    const response = await look({ command: "tabs", screens: ["first", "second"] });
+    expect(await response.json()).toMatchObject({ ok: true });
+    // The helper alone runs: no screen script, browser launch or window command.
+    expect(mock.exec).toHaveBeenCalledTimes(1);
+    expect(mock.exec.mock.calls[0]?.[0].Cmd.slice(-2)).toEqual([
+      "/usr/local/bin/rakazo-page-browser",
+      "tabs",
+    ]);
+    const { profiles } = JSON.parse(mock.stdin.join(""));
+    expect(profiles).toEqual([
+      expect.stringMatching(/^\/home\/rakazo\/\.browser-profiles\/chromium-bot-[0-9a-f]{32}$/),
+      expect.stringMatching(/^\/home\/rakazo\/\.browser-profiles\/chromium-bot-[0-9a-f]{32}$/),
+    ]);
+    expect(profiles[0]).not.toBe(profiles[1]);
+  });
+
+  it("leaves a stopped computer asleep", async () => {
+    mock.inspect.mockResolvedValue({ State: { Running: false }, Config: { Labels: labels } });
+    const response = await look({ command: "tabs", screens: ["first"] });
+    expect(await response.json()).toEqual({ ok: false, reason: "asleep" });
+    expect(mock.exec).not.toHaveBeenCalled();
+  });
+
+  it("refuses another computer's identity and an id that is not a tab's", async () => {
+    mock.inspect.mockResolvedValue({ State: { Running: true }, Config: { Labels: labels } });
+    const foreign = await look({ command: "tabs", screens: ["first"] }, "computer-look", "other");
+    expect(await foreign.json()).toEqual({ ok: false, reason: "failed" });
+    const path = await look({ command: "tab_open", screen: "first", tab: "../close/ABCDEF12" });
+    expect(path.status).toBe(400);
+    expect(mock.exec).not.toHaveBeenCalled();
+  });
+
+  it("never quotes output it cannot read", async () => {
+    mock.inspect.mockResolvedValue({ State: { Running: true }, Config: { Labels: labels } });
+    mock.exec.mockImplementation(async () => ({
+      start: async () =>
+        Duplex.from({
+          readable: Readable.from([Buffer.from("My private inbox {")]),
+          writable: new Writable({ write: (_chunk, _encoding, callback) => callback() }),
+        }),
+      inspect: async () => ({ ExitCode: 0 }),
+    }));
+    const response = await look({ command: "tabs", screens: ["first"] });
+    expect(await response.text()).toBe('{"ok":false,"reason":"failed"}');
+  });
+});

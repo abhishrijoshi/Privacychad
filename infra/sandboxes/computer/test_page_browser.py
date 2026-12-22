@@ -1,4 +1,5 @@
 """Offline tests for the page browser: the agent-browser wrapper and the saved-login, card and pay-token steps."""
+import contextlib
 import importlib.machinery
 import importlib.util
 from io import StringIO
@@ -7,6 +8,7 @@ import os
 from pathlib import Path
 import shutil
 import socket
+import stat
 import subprocess
 import sys
 import tempfile
@@ -2974,6 +2976,14 @@ class VerticalTabStripTest(unittest.TestCase):
             self.assertIsNone(helper.vertical_tab_strip(9222))
 
 
+@contextlib.contextmanager
+def all_of(*managers):
+    with contextlib.ExitStack() as stack:
+        for manager in managers:
+            stack.enter_context(manager)
+        yield
+
+
 class ForgetTest(unittest.TestCase):
     """Labs "Disposable browser": only a profile folder under ~/.browser-profiles is ever emptied."""
 
@@ -3026,6 +3036,123 @@ class ForgetTest(unittest.TestCase):
     def test_finds_the_screens_saved_profile(self):
         with patch.dict(os.environ, {"RAKAZO_BROWSER_PROFILE": self.profile}):
             self.assertEqual(helper.assigned_profile(), self.profile)
+
+
+class LookTest(unittest.TestCase):
+    """The All browsers page: a person looks at every bot's tabs, open or as they were left."""
+
+    def setUp(self):
+        self.home = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, self.home, True)
+        self.profile = os.path.join(self.home, ".browser-profiles", "chromium-bot-a")
+        os.makedirs(self.profile)
+        patcher = patch.dict(os.environ, {"HOME": self.home})
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
+    @staticmethod
+    def tab(ident, title, url):
+        return {"id": ident, "type": "page", "title": title, "url": url}
+
+    def browser(self, tabs, contexts=None, own="shared", version="ws://127.0.0.1:9222/devtools/browser/x"):
+        """A running browser with these tabs, each in the browsing profile `contexts` gives it."""
+        class Client:
+            def __init__(self, _url):
+                pass
+
+            def connect(self, timeout_s=0):
+                pass
+
+            def close(self):
+                pass
+
+            def call(self, method, _params=None, timeout_s=0):
+                if method == "Target.getBrowserContexts":
+                    return {"browserContextIds": [], **({"defaultBrowserContextId": own} if own else {})}
+                return {"targetInfos": [{"targetId": tab["id"], "browserContextId": (contexts or {}).get(tab["id"], "shared")}
+                                        for tab in tabs]}
+
+        answers = {"list": tabs, "version": {"webSocketDebuggerUrl": version}}
+        return all_of(
+            patch.object(helper, "CdpClient", Client),
+            patch.object(helper, "http_get_json", lambda url, timeout=0: answers[url.rsplit("/", 1)[1]]),
+            patch.object(helper, "open_browsers", return_value={self.profile: 9222}),
+            patch.object(helper, "running_profile", return_value=(1, self.profile)))
+
+    def test_a_label_never_holds_an_address(self):
+        for title, url, expected in (
+                ("  Flight\n deals \u202e", "https://www.flights.test/s?from=x", {"title": "Flight deals", "site": "www.flights.test"}),
+                ("Reuters: the news", "https://reuters.test/", {"title": "Reuters: the news", "site": "reuters.test"}),
+                # Chromium's own title for a page without one.
+                ("shop.test/reset?code=4711", "https://shop.test/reset?code=4711", {"title": "", "site": "shop.test"}),
+                ("https://shop.test/a b?code=1", "https://shop.test/a%20b?code=1", {"title": "", "site": "shop.test"}),
+                ("m\u00fcnchen.test/?token=1", "https://xn--mnchen-3ya.test/?token=1", {"title": "", "site": "xn--mnchen-3ya.test"}),
+                ("shop.test", "https://www.shop.test/", {"title": "", "site": "www.shop.test"}),
+                ("data:text/html,<b>my notes</b>", "data:text/html,<b>my notes</b>", {"title": "", "site": ""}),
+                ("New Tab", "chrome://newtab/", {"title": "New Tab", "site": ""})):
+            self.assertEqual(helper.tab_label(self.tab("A" * 32, title, url)), expected)
+        self.assertEqual(len(helper.tab_label(self.tab("A" * 32, "word " * 900, "https://a.test/"))["title"]), 160)
+
+    def test_lists_open_tabs_and_the_last_ones_of_a_closed_browser(self):
+        closed = os.path.join(self.home, ".browser-profiles", "chromium-bot-b")
+        os.makedirs(closed)
+        Path(closed, helper.LAST_TABS_FILE).write_text(json.dumps({"tabs": [{"title": "Docs", "site": "docs.test"}]}))
+        with self.browser([self.tab("A" * 32, "News", "https://news.test/a")]):
+            result = helper.look("tabs", {"profiles": [closed, self.profile, "/etc"]})
+        self.assertEqual(result, {"ok": True, "browsers": [
+            {"open": False, "tabs": [{"title": "Docs", "site": "docs.test"}]},
+            {"open": True, "tabs": [{"id": "A" * 32, "title": "News", "site": "news.test"}]},
+            {"open": False, "tabs": []}]})
+
+    def test_a_private_window_is_neither_listed_nor_kept_nor_shown(self):
+        tabs = [self.tab("A" * 32, "Secret", "https://secret.test/"), self.tab("B" * 32, "News", "https://news.test/")]
+        for own in ("shared", None):
+            with self.browser(tabs, {"A" * 32: "private"}, own=own):
+                helper.keep_last_tabs(9222, tabs)
+                listed = helper.look("tabs", {"profiles": [self.profile]})["browsers"][0]["tabs"]
+                self.assertEqual(helper.look("tab_image", {"profile": self.profile, "tab": "A" * 32}),
+                                 {"ok": False, "reason": "gone"})
+            # A Chromium that does not name its own profile leaves both out.
+            self.assertEqual([tab["title"] for tab in listed], ["News"] if own else [])
+            self.assertEqual([tab["title"] for tab in helper.last_tabs(self.profile)], ["News"] if own else [])
+
+    def test_the_last_tabs_go_with_the_profile(self):
+        tabs = [self.tab("A" * 32, "News", "https://news.test/private/path?code=1")]
+        with self.browser(tabs):
+            helper.keep_last_tabs(9222, tabs)
+        kept = Path(self.profile, helper.LAST_TABS_FILE)
+        self.assertEqual(json.loads(kept.read_text()), {"tabs": [{"title": "News", "site": "news.test"}]})
+        self.assertEqual(stat.S_IMODE(kept.stat().st_mode), 0o600)
+        self.assertEqual(os.listdir(self.profile), [helper.LAST_TABS_FILE])
+        # Disposable browser empties the profile after a task.
+        with patch.object(helper, "browser_closed", return_value=True), \
+                patch.object(helper, "assigned_profile", return_value=self.profile):
+            helper.forget_browser(9222)
+        self.assertEqual(helper.last_tabs(self.profile), [])
+
+    def test_a_broken_or_linked_file_lists_nothing(self):
+        path = Path(self.profile, helper.LAST_TABS_FILE)
+        for text in ("not json", "[]", '{"tabs": 3}', '{"tabs": [{"title": "x"}]}', '{"tabs": ["x"]}'):
+            path.write_text(text)
+            self.assertEqual(helper.last_tabs(self.profile), [], text)
+        path.unlink()
+        elsewhere = Path(self.home, "elsewhere.json")
+        elsewhere.write_text(json.dumps({"tabs": [{"title": "x", "site": ""}]}))
+        path.symlink_to(elsewhere)
+        self.assertEqual(helper.last_tabs(self.profile), [])
+
+    def test_only_a_listed_tab_is_brought_forward(self):
+        opened = []
+        with self.browser([self.tab("A" * 32, "News", "https://news.test/")]), \
+                patch.object(helper.urllib.request, "urlopen", lambda url, timeout=0: opened.append(url) or Mock()):
+            self.assertEqual(helper.look("tab_open", {"profile": self.profile, "tab": "A" * 32}), {"ok": True})
+            for tab in ("B" * 32, "../close/" + "A" * 32, None):
+                self.assertFalse(helper.look("tab_open", {"profile": self.profile, "tab": tab})["ok"])
+        self.assertEqual(opened, ["http://127.0.0.1:9222/json/activate/" + "A" * 32])
+
+    def test_a_failure_names_only_its_kind(self):
+        with patch.object(helper, "open_browsers", side_effect=RuntimeError("My private inbox")):
+            self.assertEqual(helper.look("tabs", {"profiles": [self.profile]}), {"ok": False, "reason": "failed"})
 
 
 if __name__ == "__main__":

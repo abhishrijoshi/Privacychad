@@ -1,6 +1,11 @@
 import { randomUUID } from "node:crypto";
 import { mkdir } from "node:fs/promises";
 import path from "node:path";
+import {
+  BROWSER_LOOK_TIMEOUT_MS,
+  browserLookArguments,
+  browserLookResult,
+} from "@rakazo/core/node/desktop-runtime";
 import { boundedSandboxCommandTimeoutMs } from "@rakazo/core/node/sandbox-command";
 import { getLogger } from "@rakazo/logging";
 import { requestLogging } from "@rakazo/logging/hono";
@@ -586,6 +591,16 @@ app.post("/computers/:id/browser", async (c) => {
       }),
       // Labs "Disposable browser": close the screen's browser and empty its profile after a task.
       z.object({ command: z.literal("forget") }),
+      // The All browsers page: look at the bots' tabs, or bring one to the front.
+      z.object({
+        command: z.literal("tabs"),
+        screens: z.array(z.string().min(1).max(200)).min(1).max(100),
+      }),
+      z.object({
+        command: z.enum(["tab_image", "tab_open"]),
+        screen: z.string().min(1).max(200),
+        tab: z.string().regex(/^[0-9A-Fa-f]{8,64}$/),
+      }),
       z.object({
         command: z.literal("purchase_check"),
         // Only clicks are looked at; `desktop` asks about a click or key on the screen instead.
@@ -674,6 +689,8 @@ app.post("/computers/:id/browser", async (c) => {
     );
   }
   const body = parsed.data;
+  if (body.command === "tabs" || body.command === "tab_image" || body.command === "tab_open")
+    return c.json(await lookAtBrowsers(c.req.param("id"), headers, body, signal));
   // Saved logins and cards, or the private details a screenshot must not show.
   const carriesPrivateValues =
     body.command === "cover" ||
@@ -764,6 +781,43 @@ app.post("/computers/:id/browser", async (c) => {
     });
   }
 });
+
+/**
+ * Only reads what is already running: no screen is set up and no browser is started. Titles and
+ * pictures are the bots' pages, so neither the answer nor the log ever quotes the helper's output.
+ */
+async function lookAtBrowsers(
+  id: string,
+  headers: ReturnType<typeof identityHeaders>,
+  request: Parameters<typeof browserLookArguments>[0],
+  signal: AbortSignal,
+) {
+  const failed = { ok: false, reason: "failed" };
+  try {
+    const { container, info } = await managedContainer(id, headers.botId, headers.spaceId);
+    if (!info.State?.Running) return { ok: false, reason: "asleep" };
+    const result = await runContainerCommand(
+      container,
+      ["/usr/local/bin/rakazo-page-browser", request.command],
+      {
+        env: [
+          "HOME=/home/rakazo",
+          "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+          "RAKAZO_BROWSER_WATCH_STDIN=1",
+          "RAKAZO_BROWSER_ARGS_STDIN=1",
+        ],
+        timeoutMs: BROWSER_LOOK_TIMEOUT_MS,
+        signal,
+        stdin: `${JSON.stringify(browserLookArguments(request))}\n`,
+      },
+    );
+    if (result.code !== 0 || Buffer.byteLength(result.stdout) > 512 * 1024) return failed;
+    return browserLookResult(result.stdout);
+  } catch (error) {
+    logRequestFailure(error);
+    return failed;
+  }
+}
 
 app.post("/computers/:id/observe", async (c) => {
   const headers = identityHeaders(c);

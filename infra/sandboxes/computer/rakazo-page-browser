@@ -9,6 +9,8 @@ Saved logins, cards and pay tokens go through page_secrets instead.
 
 from __future__ import annotations
 
+import base64
+import concurrent.futures
 import contextlib
 import json
 import math
@@ -173,9 +175,9 @@ INTERNAL_SCHEMES = ("chrome", "chrome-extension", "chrome-untrusted", "chrome-se
 INTERNAL_PAGE = "The browser is showing one of its own pages, which the page tools cannot read. Open a site with browser_navigate."
 
 
-def page_tabs(port: int) -> list[dict[str, Any]]:
+def page_tabs(port: int, timeout: float = 5.0) -> list[dict[str, Any]]:
     """The browser's tabs: Chromium lists them by when they were last brought to the front."""
-    return [target for target in http_get_json(f"http://127.0.0.1:{port}/json/list")
+    return [target for target in http_get_json(f"http://127.0.0.1:{port}/json/list", timeout=timeout)
             if isinstance(target, dict) and target.get("type") == "page"]
 
 
@@ -268,6 +270,9 @@ class Tabs:
         with open(temporary, "w", encoding="utf-8") as file:
             json.dump({"browser": self.browser_id, "tabs": [tab.get("id") for tab in tabs], "opened": self.opened}, file)
         os.replace(temporary, self.path)
+        # For the All browsers page, once this browser has closed. The bot's own call never waits on it.
+        with contextlib.suppress(Exception):
+            keep_last_tabs(self.port, tabs)
         return tabs, opened, flooded
 
     def close(self, ids: list[Any], keep: Any) -> list[Any]:
@@ -2741,6 +2746,191 @@ def running_profile(port: int) -> tuple[int | None, str | None]:
     return None, None
 
 
+# The All browsers page: the tabs of several bots' browsers, for a person who only looks. Nothing here
+# starts a browser, brings a window forward, or changes the size a page is drawn at.
+LOOK_COMMANDS = ("tabs", "tab_image", "tab_open")
+LAST_TABS_FILE = "rakazo-last-tabs.json"
+MAX_LISTED_TABS = 40
+MAX_LISTED_PROFILES = 100
+MAX_TAB_TITLE = 160
+LOOK_SECONDS = 2.0
+TAB_IMAGE_SECONDS = 4.0
+TAB_IMAGE_WIDTH = 480
+MAX_TAB_IMAGE_BYTES = 128 * 1024
+
+
+def tab_id(value: Any) -> str | None:
+    return value if isinstance(value, str) and re.fullmatch(r"[0-9A-Fa-f]{8,64}", value) else None
+
+
+def tab_label(target: dict[str, Any]) -> dict[str, str]:
+    """A tab's title and site. Never its address: that can hold a sign-in code or a private link, and
+    Chromium titles a page without a title of its own by its address."""
+    site = ""
+    with contextlib.suppress(ValueError):
+        parts = urlsplit(str(target.get("url") or ""))
+        if parts.scheme in ("http", "https"):
+            site = (parts.hostname or "")[:253]
+    title = " ".join("".join(" " if unicodedata.category(char)[0] in "CZ" else char
+                             for char in str(target.get("title") or "")[:2000]).split())
+    if re.match(r"(\S*://|(about|blob|data|file|javascript):)", title, re.IGNORECASE) or (
+            " " not in title and (re.search(r"[/?#=&:]", title) or title.lower().removeprefix("www.")
+                                  == site.removeprefix("www."))):
+        title = ""
+    return {"title": title[:MAX_TAB_TITLE], "site": site}
+
+
+def shared_tabs(port: int, tabs: list[dict[str, Any]], timeout: float = LOOK_SECONDS) -> list[dict[str, Any]]:
+    """The tabs of the browser's own profile, front first. A private window a person opened during a
+    takeover is theirs: it is neither listed nor kept."""
+    client = CdpClient(page_secrets.local_ws_url(
+        port, http_get_json(f"http://127.0.0.1:{port}/json/version", timeout=timeout).get("webSocketDebuggerUrl")))
+    try:
+        client.connect(timeout_s=timeout)
+        infos = client.call("Target.getTargets", {"filter": [{"type": "page"}]}, timeout_s=timeout).get("targetInfos") or []
+        context = {info.get("targetId"): info.get("browserContextId") for info in infos}
+        own = client.call("Target.getBrowserContexts", {}, timeout_s=timeout).get("defaultBrowserContextId")
+    finally:
+        client.close()
+    if own is None:
+        # An older Chromium does not name its own profile: with a private window open, it can't be told apart.
+        contexts = set(context.values())
+        if len(contexts) != 1:
+            return []
+        own = contexts.pop()
+    return [tab for tab in tabs if tab_id(tab.get("id")) and context.get(tab["id"]) == own]
+
+
+def keep_last_tabs(port: int, tabs: list[dict[str, Any]]) -> None:
+    """The titles and sites of the browser's tabs, inside its own profile: what empties or deletes the
+    profile (Disposable browser, deleting the bot) takes them too."""
+    _, profile = running_profile(port)
+    folder = disposable_profile(profile)
+    if folder is None:
+        return
+    # A bot's call waits on this, so it gets little time.
+    listed = [tab_label(tab) for tab in shared_tabs(port, tabs, timeout=0.5)[:MAX_LISTED_TABS]]
+    path = os.path.join(folder, LAST_TABS_FILE)
+    temporary = f"{path}.{os.getpid()}"
+    try:
+        # Written whole, readable by the bot's own user only, then moved into place.
+        with os.fdopen(os.open(temporary, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600),
+                       "w", encoding="utf-8") as file:
+            json.dump({"tabs": listed}, file)
+        os.replace(temporary, path)
+    except OSError:
+        with contextlib.suppress(OSError):
+            os.unlink(temporary)
+
+
+def last_tabs(profile: str) -> list[dict[str, str]]:
+    folder = disposable_profile(profile)
+    if folder is None:
+        return []
+    try:
+        with os.fdopen(os.open(os.path.join(folder, LAST_TABS_FILE), os.O_RDONLY | os.O_NOFOLLOW), "rb") as file:
+            saved = json.loads(file.read(64 * 1024))["tabs"][:MAX_LISTED_TABS]
+        return [{"title": str(tab["title"])[:MAX_TAB_TITLE], "site": str(tab["site"])[:253]} for tab in saved]
+    except (OSError, ValueError, TypeError, KeyError):
+        return []
+
+
+def open_browsers() -> dict[str, int]:
+    """The debugging port of each running browser, by its profile folder."""
+    found: dict[str, int] = {}
+    for entry in os.listdir("/proc"):
+        if not entry.isdigit():
+            continue
+        try:
+            with open(f"/proc/{entry}/cmdline", "rb") as handle:
+                args = handle.read(65536).decode("utf-8", "replace").split("\0")
+        except OSError:
+            continue
+        if any(arg.startswith("--type=") for arg in args):
+            continue
+        flags = dict(arg.split("=", 1) for arg in args if arg.startswith("--") and "=" in arg)
+        port, profile = flags.get("--remote-debugging-port", ""), flags.get("--user-data-dir")
+        if profile and re.fullmatch(r"[1-9][0-9]{0,4}", port):
+            found.setdefault(os.path.realpath(profile), int(port))
+    return found
+
+
+def list_browsers(profiles: Any) -> dict[str, Any]:
+    """Each profile's tabs, in the order asked. A browser that is closed, or too busy to answer in
+    time, lists the tabs its bot last left."""
+    asked = [str(profile) for profile in profiles or []][:MAX_LISTED_PROFILES]
+    running = open_browsers()
+
+    def tabs_of(profile: str) -> dict[str, Any]:
+        port = running.get(os.path.realpath(profile))
+        if port is not None:
+            with contextlib.suppress(Exception):
+                tabs = shared_tabs(port, page_tabs(port, LOOK_SECONDS))[:MAX_LISTED_TABS]
+                return {"open": True, "tabs": [{"id": tab["id"], **tab_label(tab)} for tab in tabs]}
+        return {"open": False, "tabs": last_tabs(profile)}
+
+    with concurrent.futures.ThreadPoolExecutor(max_workers=8) as pool:
+        return {"ok": True, "browsers": list(pool.map(tabs_of, asked))}
+
+
+def listed_target(profile: Any, tab: Any) -> tuple[int, dict[str, Any]] | None:
+    """The port and target of a tab that `list_browsers` lists for this profile."""
+    port = open_browsers().get(os.path.realpath(str(profile))) if profile and tab_id(tab) else None
+    if port is None:
+        return None
+    return next(((port, target) for target in shared_tabs(port, page_tabs(port, LOOK_SECONDS))
+                 if target.get("id") == tab), None)
+
+
+def tab_image(profile: Any, tab: Any) -> dict[str, Any]:
+    """A small picture of a tab, also one behind another. The page is drawn at its own size and shrunk
+    afterwards: asking Chromium for a smaller picture resizes the page, and a capture that times out
+    leaves it that way under the bot."""
+    found = listed_target(profile, tab)
+    if found is None:
+        return {"ok": False, "reason": "gone"}
+    port, target = found
+    client = CdpClient(page_secrets.local_ws_url(port, target.get("webSocketDebuggerUrl")))
+    try:
+        client.connect(timeout_s=LOOK_SECONDS)
+        shot = client.call("Page.captureScreenshot", {"format": "jpeg", "quality": 60, "optimizeForSpeed": True},
+                           timeout_s=TAB_IMAGE_SECONDS)
+    except (OSError, RuntimeError):
+        # A page showing a dialog, or one Chromium has put to sleep, draws nothing.
+        return {"ok": False, "reason": "not_drawn"}
+    finally:
+        client.close()
+    try:
+        small = subprocess.run(
+            ["convert", "-limit", "thread", "1", "jpeg:-", "-thumbnail", f"{TAB_IMAGE_WIDTH}x", "-strip", "-quality", "60", "jpeg:-"],
+            input=base64.b64decode(str(shot.get("data") or "")), stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+            timeout=LOOK_SECONDS * 2, check=True).stdout
+    except (OSError, ValueError, subprocess.SubprocessError):
+        return {"ok": False, "reason": "not_drawn"}
+    if not small or len(small) > MAX_TAB_IMAGE_BYTES:
+        return {"ok": False, "reason": "not_drawn"}
+    return {"ok": True, "image": base64.b64encode(small).decode("ascii")}
+
+
+def bring_tab_forward(profile: Any, tab: Any) -> dict[str, Any]:
+    found = listed_target(profile, tab)
+    if found is None:
+        return {"ok": False, "reason": "gone"}
+    urllib.request.urlopen(f"http://127.0.0.1:{found[0]}/json/activate/{tab}", timeout=LOOK_SECONDS).close()
+    return {"ok": True}
+
+
+def look(command: str, args: dict[str, Any]) -> dict[str, Any]:
+    """The All browsers commands. A failure says only its kind: an error's text could hold a page's."""
+    try:
+        if command == "tabs":
+            return list_browsers(args.get("profiles"))
+        action = tab_image if command == "tab_image" else bring_tab_forward
+        return action(args.get("profile"), args.get("tab"))
+    except Exception:
+        return {"ok": False, "reason": "failed"}
+
+
 # Chrome's own widths for its vertical tab strip: collapsed, and expanded until someone drags it.
 COLLAPSED_STRIP_WIDTH = 56
 DEFAULT_STRIP_WIDTH = 240
@@ -2862,7 +3052,8 @@ def run(argv: list[str]) -> int:
                           "fallback": "computer_act"}))
         return 2
     command = argv[1]
-    if command not in ("navigate", "snapshot", "act", "finish", "purchase_check", "cover", "uncover", "forget"):
+    if command not in ("navigate", "snapshot", "act", "finish", "purchase_check", "cover", "uncover", "forget",
+                       *LOOK_COMMANDS):
         print(json.dumps({"ok": False, "error": f"unknown command: {command}", "fallback": "computer_act"}))
         return 2
     raw_args = stdin_args if stdin_args is not None else (argv[2] if len(argv) >= 3 else "")
@@ -2873,6 +3064,9 @@ def run(argv: list[str]) -> int:
         except (OSError, RuntimeError):
             print(json.dumps({"downloads": [{"error": DOWNLOAD_FAILED}]}))
             return 1
+        return 0
+    if command in LOOK_COMMANDS:
+        print(json.dumps(look(command, args)))
         return 0
     port = cdp_port()
     if command == "forget":

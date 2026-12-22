@@ -3,6 +3,7 @@ import * as z from "zod";
 import { Id } from "../ids.js";
 import { botId } from "../rpc/inputs.js";
 import { SettingsScopeSchema } from "../settings-scope.js";
+import { BotBrowserSchema, BrowserTabIdSchema } from "./browser-tabs.js";
 import {
   AWAKE_HOURS,
   ComputerHomeVersionSchema,
@@ -74,6 +75,16 @@ export const computersRpc = {
       .output(z.object({ ok: z.literal(true) })),
     dismissUpdate: oc.input(z.object({ id: Id })).output(z.object({ ok: z.literal(true) })),
     dismissDiskWarning: oc.input(botId).output(z.object({ ok: z.literal(true) })),
+    /** The browser tabs of every bot whose screen the caller can open. Never wakes a computer. */
+    browsers: oc.output(z.array(BotBrowserSchema)),
+    /** A small still of one open tab as an image data URL, or null when it cannot be drawn. */
+    browserTabImage: oc
+      .input(botId.extend({ tabId: BrowserTabIdSchema }))
+      .output(z.object({ image: z.string().nullable() })),
+    /** Brings a tab to the front, unless the bot or another person is using that browser now. */
+    openBrowserTab: oc
+      .input(botId.extend({ tabId: BrowserTabIdSchema }))
+      .output(z.object({ opened: z.boolean() })),
     /** Earlier saved copies of the computer's home, newest first. */
     homeVersions: oc.input(botId).output(z.array(ComputerHomeVersionSchema)),
     /** Makes an earlier copy current; the stopped computer gets it on its next start. */

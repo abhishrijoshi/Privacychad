@@ -3,6 +3,7 @@ import { pathToFileURL } from "node:url";
 import type {
   AdapterContext,
   BrowserEgressRoute,
+  BrowserLookCommand,
   CommandRequest,
   ComputerAction,
   ComputerActionRequest,
@@ -21,8 +22,11 @@ import type { DesktopEnvironment } from "@rakazo/core/node/desktop-runtime";
 import {
   BROWSER_APPLICATIONS,
   BROWSER_EGRESS_PROXY_CONFIGURED_EXIT,
+  BROWSER_LOOK_TIMEOUT_MS,
   BROWSER_STILL_RUNNING_EXIT,
   browserLauncherPath,
+  browserLookArguments,
+  browserLookResult,
   browserProfilePathForScreen,
   configureBrowserEgressCommand,
   desktopControlCommand,
@@ -289,6 +293,12 @@ export class LinuxDesktop {
     request: PageBrowserCommand,
     context: AdapterContext,
   ): Promise<PageBrowserResult> {
+    if (
+      request.command === "tabs" ||
+      request.command === "tab_image" ||
+      request.command === "tab_open"
+    )
+      return this.lookAtBrowsers(computer, request, context);
     if (!this.host.runWithInput) throw new Error("This computer has no page browser.");
     const { layout, env, key } = await this.ensure(computer, context);
     const result = await this.host.runWithInput(
@@ -335,6 +345,26 @@ export class LinuxDesktop {
     }
     if (result.code !== 0) throw new Error(PAGE_BROWSER_INTERRUPTED);
     return JSON.parse(result.stdout) as PageBrowserResult;
+  }
+
+  /** Unlike the page tools, a look sets up no screen: a closed browser stays closed. */
+  private async lookAtBrowsers(
+    computer: ComputerRef,
+    request: BrowserLookCommand,
+    context: AdapterContext,
+  ): Promise<PageBrowserResult> {
+    if (!this.host.runWithInput) return { ok: false, reason: "failed" };
+    const env = await this.host.environment(computer, context);
+    const result = await this.host.runWithInput(
+      computer,
+      `HOME=${shellQuote(env.workspaceDir)} RAKAZO_BROWSER_ARGS_STDIN=1 /usr/local/bin/rakazo-page-browser ${request.command}`,
+      `${JSON.stringify(browserLookArguments(request, env))}\n`,
+      BROWSER_LOOK_TIMEOUT_MS,
+      context,
+    );
+    if (result.code !== 0 || Buffer.byteLength(result.stdout) > PAGE_BROWSER_MAX_OUTPUT)
+      return { ok: false, reason: "failed" };
+    return browserLookResult(result.stdout);
   }
 
   async stopBrowsers(computer: ComputerRef, context: AdapterContext) {

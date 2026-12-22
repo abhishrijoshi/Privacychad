@@ -66,6 +66,7 @@ import {
   visibleBotWhere,
 } from "@rakazo/db";
 import { bestEffort, getLogger } from "@rakazo/logging";
+import { botTabImage, listBotBrowsers, openBotTab } from "../computers/bot-browsers.js";
 import {
   acquireBootLease,
   answerComputerRequest,
@@ -924,6 +925,15 @@ export function computerRoutes(ctx: RouterContext) {
         const data = Buffer.from(observation.image).toString("base64");
         return { image: `data:${observation.mimeType};base64,${data}` };
       }),
+      browsers: authed.computer.browsers.handler(({ context }) =>
+        listBotBrowsers(deps, context.actor),
+      ),
+      browserTabImage: authed.computer.browserTabImage.handler(({ context, input }) =>
+        botTabImage(deps, context.actor, input),
+      ),
+      openBrowserTab: authed.computer.openBrowserTab.handler(({ context, input }) =>
+        openBotTab(deps, context.actor, input),
+      ),
       heartbeat: authed.computer.heartbeat.handler(async ({ context, input }) => {
         const bot = await getComputerBot(deps, context.actor, input.botId);
         const computer = bot.computer;

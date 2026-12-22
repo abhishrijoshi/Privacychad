@@ -123,6 +123,32 @@ export function browserProfilePathForScreen(screenId: string, env = DEFAULT_DESK
   return `${env.browserProfilesDir}/chromium-bot-${browserKeyForScreen(screenId)}`;
 }
 
+/** How long a look at the browsers' tabs may take. */
+export const BROWSER_LOOK_TIMEOUT_MS = 12_000;
+
+/** What the page browser helper reads for a look: the profile folders of the bots asked about. */
+export function browserLookArguments(
+  request:
+    | { command: "tabs"; screens: string[] }
+    | { command: "tab_image" | "tab_open"; screen: string; tab: string },
+  env = DEFAULT_DESKTOP_ENV,
+) {
+  return request.command === "tabs"
+    ? { profiles: request.screens.map((screen) => browserProfilePathForScreen(screen, env)) }
+    : { profile: browserProfilePathForScreen(request.screen, env), tab: request.tab };
+}
+
+/** A look's answer. It holds page titles, so an unreadable one is named by a fixed word, never quoted. */
+export function browserLookResult(stdout: string): { ok: boolean; reason?: string } {
+  try {
+    const reply = JSON.parse(stdout) as { ok?: unknown } | null;
+    if (reply && typeof reply.ok === "boolean") return reply as { ok: boolean };
+  } catch {
+    // An error from JSON.parse quotes what it read.
+  }
+  return { ok: false, reason: "failed" };
+}
+
 function browserPidPathForScreen(screenId: string) {
   return `/tmp/rakazo/browser-pid-${browserKeyForScreen(screenId)}`;
 }
