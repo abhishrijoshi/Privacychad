@@ -34,6 +34,7 @@ import {
   selectContext,
 } from "./context-selection.js";
 import { CONVERSATION_START } from "./history-replay.prompt.js";
+import { PRICE_STEP_SETTINGS, priceStepPaysOff, tokenScale } from "./price-step.js";
 import {
   UNSHORTENED_TOOL_RESULTS,
   VERBATIM_TOOL_RESULTS,
@@ -129,6 +130,7 @@ export const CONTEXT_POLICY_SETTINGS = {
   rebuildMaxStaleImages: REBUILD_MAX_STALE_IMAGES,
   rebuildHeadroom: REBUILD_HEADROOM,
   uncachedRebuildMinSavedTokens: UNCACHED_REBUILD_MIN_SAVED_TOKENS,
+  priceStep: PRICE_STEP_SETTINGS,
   shortHistoryMaxTokens: SHORT_HISTORY_MAX_TOKENS,
   snapshotRecentMessages: SNAPSHOT_RECENT_MESSAGES,
   snapshotCatalogMaxEntries: SNAPSHOT_CATALOG_MAX_ENTRIES,
@@ -259,6 +261,8 @@ export function createRuntimeContextPolicy(
   }
   let sent: SentTranscript | undefined;
   let lastRequest: { model: Model<Api>; startedAt: number; inputTokens?: number } | undefined;
+  /** Provider tokens per estimated one, from the latest call that reported them. */
+  let countedPerEstimate = 1;
 
   // Only remember shortening actually sent, never speculative rebuild candidates.
   const shortenedResults = new Map<string, Message>();
@@ -783,14 +787,21 @@ export function createRuntimeContextPolicy(
     }
     return length;
   }
+  /** What sending `after` in place of `before` writes to the provider's cache again. */
+  function rewrittenTokens(ctx: Context, before: Message[], after: Message[]): number {
+    return (
+      measure(ctx, after).tokens - measure(ctx, after.slice(0, firstChange(before, after))).tokens
+    );
+  }
   return {
     /**
      * Each model call in a run gets the transcript the previous call was sent, byte for byte,
      * followed by whatever the run appended since. Rewriting an earlier message breaks the
      * provider's cached prefix and invalidates every later signed thinking block, which
      * providers that bind reasoning to its conversation reject. The context is rebuilt only when
-     * that fixes a limit the appended transcript breaks (the model's window or image limit) or
-     * when rebuildPaysOff; thinking from the first rewritten message on is then dropped.
+     * that fixes a limit the appended transcript breaks (the model's window or image limit),
+     * when rebuildPaysOff, or when it keeps the prompt below a size the model charges more for
+     * (see priceStepPaysOff); thinking from the first rewritten message on is then dropped.
      */
     prepareContext(ctx: Context, model: Model<Api>, maxOutputTokens?: number): Context {
       const reserve = maxOutputTokens ?? outputReserve(model);
@@ -810,6 +821,16 @@ export function createRuntimeContextPolicy(
           firstChange,
         });
         if ("reason" in candidate) built.decision.turnReuse = candidate;
+        else if (
+          priceStepPaysOff(
+            model.cost,
+            candidate.decision.estimatedInputTokens,
+            built.decision.estimatedInputTokens,
+            rewrittenTokens(ctx, candidate.context.messages, built.context.messages),
+            countedPerEstimate,
+          )
+        )
+          built.decision.turnReuse = { ...candidate.decision.turnReuse, reason: "cost" };
         else built = candidate;
       }
       const appended =
@@ -843,22 +864,30 @@ export function createRuntimeContextPolicy(
             if (before.length === after.length && firstChange(before, after) === before.length)
               built = smaller;
           }
-        } else if (!(overImages(kept) && !overImages(fresh)))
+        } else if (!(overImages(kept) && !overImages(fresh))) {
+          const rewritten = rewrittenTokens(ctx, appended, built.context.messages);
+          const cacheOff = retention === 0 || Boolean(expired);
           append =
             overTokens(kept) ||
             overImages(kept) ||
-            !rebuildPaysOff(
-              kept,
-              fresh,
-              fresh.tokens -
-                measure(
-                  ctx,
-                  built.context.messages.slice(0, firstChange(appended, built.context.messages)),
-                ).tokens,
-              previous.rebuiltTokens,
-              previous.appends,
-              retention === 0 || expired,
+            !(
+              rebuildPaysOff(
+                kept,
+                fresh,
+                rewritten,
+                previous.rebuiltTokens,
+                previous.appends,
+                cacheOff,
+              ) ||
+              priceStepPaysOff(
+                model.cost,
+                kept.tokens,
+                fresh.tokens,
+                cacheOff ? 0 : rewritten,
+                countedPerEstimate,
+              )
             );
+        }
       }
       if (previous && appended && append) {
         const projection = [
@@ -943,6 +972,7 @@ export function createRuntimeContextPolicy(
         pendingProjection = undefined;
         return;
       }
+      countedPerEstimate = tokenScale(usage!, pending.prefixTokens) ?? countedPerEstimate;
       const pendingModel = pendingProjection?.model;
       if (
         pendingModel &&

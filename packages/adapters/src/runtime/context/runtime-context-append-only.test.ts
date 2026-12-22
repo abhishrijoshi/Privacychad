@@ -992,3 +992,66 @@ describe("a page and the changes sent after it", () => {
     expect(sent).toContain("Item number 119");
   });
 });
+
+describe("a model that charges more past a prompt size", () => {
+  const oneRate = {
+    ...model,
+    contextWindow: 1_000_000,
+    cost: { input: 0.1, output: 0.5, cacheRead: 0.01, cacheWrite: 0.125 },
+  } as Model<Api>;
+  const stepped = {
+    ...oneRate,
+    cost: {
+      ...oneRate.cost,
+      tiers: [
+        { inputTokensAbove: 100_000, input: 0.5, output: 2.5, cacheRead: 0.05, cacheWrite: 0.625 },
+      ],
+    },
+  } as Model<Api>;
+  const steps: Step[] = Array.from({ length: 60 }, (_, index) => ({
+    tool: "shell",
+    text: `output ${index} ${"synthetic shell output ".repeat(500)}`,
+  }));
+  const size = (context: Context) =>
+    estimateContextTokens(
+      providerContextPrefix(context.systemPrompt ?? "", context.tools ?? [], context.messages),
+    );
+  const run = (target: Model<Api>) =>
+    simulateRun(request({ contextStrategy: "retrieval" }), steps, { model: target });
+
+  it("keeps a long run below the step, trimming rarely", () => {
+    const plain = run(oneRate);
+    expect(Math.max(...plain.map(size))).toBeGreaterThan(100_000);
+    const sent = run(stepped);
+    expect(Math.max(...sent.map(size))).toBeLessThanOrEqual(100_000);
+    const rebuilt = rewrites(sent);
+    expect(rebuilt.length).toBeGreaterThan(0);
+    expect(rebuilt.length).toBeLessThan(steps.length / 10);
+    for (const context of sent) expect(staleThinking(context)).toEqual([]);
+    // The latest results are whole and the request is still there.
+    const last = JSON.stringify(sent.at(-1));
+    expect(last).toContain("Current objective");
+    expect(last).toContain(steps.at(-1) && `output 59 ${"synthetic shell output ".repeat(500)}`);
+  });
+
+  it("changes nothing for a run that stays below it", () => {
+    const short = steps.slice(0, 12);
+    const input = request({ contextStrategy: "retrieval", threadId: "same" });
+    expect(simulateRun(input, short, { model: stepped })).toEqual(
+      simulateRun(input, short, { model: oneRate }),
+    );
+  });
+
+  it("sends a request that needs more than the step whole", () => {
+    const input = request({
+      contextStrategy: "retrieval",
+      prompt: `Summarize this: ${"synthetic report text ".repeat(20_000)}`,
+    });
+    const sent = simulateRun(input, steps.slice(0, 3), { model: stepped });
+    for (const context of sent) {
+      expect(size(context)).toBeGreaterThan(100_000);
+      expect(JSON.stringify(context)).toContain("synthetic report text synthetic report text");
+    }
+    expect(rewrites(sent)).toEqual([]);
+  });
+});
