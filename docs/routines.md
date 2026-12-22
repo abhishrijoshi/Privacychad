@@ -43,7 +43,7 @@ and desktop). The label names your linked app. Existing routines start with this
 ### On a schedule
 
 Every hour, every day, weekdays, every week, every month, or a custom interval. **Advanced...**
-accepts a cron expression. Times use your timezone, set in **Settings → General**.
+accepts a cron expression. Times use your timezone, set in **Settings → Look and chat**.
 
 ### When something changes
 

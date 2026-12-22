@@ -74,8 +74,8 @@ test("command palette switches bots and runs actions", async ({ page }, testInfo
 
   await page.keyboard.press("ControlOrMeta+K");
   await search.fill("models");
-  await expect(page.getByRole("option", { name: "Settings: Models" })).toBeVisible();
+  await expect(page.getByRole("option", { name: "Settings: AI models" })).toBeVisible();
   await expect(page.getByRole("option", { name: /Chief/ })).toHaveCount(0);
-  await page.getByRole("option", { name: "Settings: Models" }).click();
+  await page.getByRole("option", { name: "Settings: AI models" }).click();
   await page.waitForURL(/[?&]settings=models/);
 });

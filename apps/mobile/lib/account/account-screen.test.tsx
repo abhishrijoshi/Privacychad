@@ -17,6 +17,10 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import Account from "../../app/(settings)/account";
 import General from "../../app/(settings)/general";
 import Labs from "../../app/(settings)/labs";
+import Advanced from "../../app/(settings)/menu/advanced";
+import Apps from "../../app/(settings)/menu/apps";
+import Plan from "../../app/(settings)/menu/plan";
+import Privacy from "../../app/(settings)/menu/privacy";
 import Profile from "../../app/(settings)/profile";
 import type * as Api from "../api/api";
 import { rpc, setSelectedSpace } from "../api/api";
@@ -1130,28 +1134,17 @@ it.each([false, true])(
         view.screen.querySelectorAll("[data-row]"),
         (row) => row.textContent,
       );
-      const links = [
-        "General",
-        "Models",
-        "Approvals",
-        "Vault",
-        "Computers",
-        "Spaces",
-        "Memory",
-        "Voice",
-        "Messaging",
-        "Integrations",
-        "Skills",
-        "Bot templates",
-        "Artifacts",
-        "Pages shared with you",
-      ];
       expect(titles).toEqual([
         "tester@example.test",
-        ...links,
-        "Usage",
-        "Network access",
+        "Look and chat",
+        "Privacy and approvals",
+        "Apps and logins",
+        "Memory",
+        "Plan and usage",
         "Labs",
+        "Advanced",
+        "Artifacts",
+        "Pages shared with you",
         // privacychad has no changelog page, so there is no Changelog row.
         "Send feedback",
       ]);
@@ -1174,13 +1167,13 @@ it.each([false, true])(
       );
       expect(events).toEqual(["/profile"]);
       for (const [title, href] of [
-        ["General", "/general"],
-        ["Models", "/models"],
-        ["Vault", "/vault"],
-        ["Computers", "/computers"],
+        ["Look and chat", "/general"],
+        ["Privacy and approvals", "/menu/privacy"],
+        ["Apps and logins", "/menu/apps"],
         ["Memory", "/memory"],
-        ["Messaging", "/messaging"],
-        ["Spaces", "/spaces"],
+        ["Plan and usage", "/menu/plan"],
+        ["Labs", "/labs"],
+        ["Advanced", "/menu/advanced"],
       ]) {
         events.length = 0;
         await view.press(title!);
@@ -1202,11 +1195,11 @@ it("lists trusted link sites only when there is one, each with a remove action",
   container = document.createElement("div");
   document.body.append(container);
   root = createRoot(container);
-  await act(async () => root?.render(<Profile />));
+  await act(async () => root?.render(<Privacy />));
   expect(container.querySelector('[aria-label="Trusted sites"]')).toBeNull();
 
   trusted.sites = ["alice.github.io", "example.com"];
-  await act(async () => root?.render(<Profile />));
+  await act(async () => root?.render(<Privacy />));
   const group = container.querySelector('[aria-label="Trusted sites"]');
   expect(group?.textContent).toContain("alice.github.io");
   expect(group?.textContent).toContain("example.com");
@@ -1218,7 +1211,7 @@ it("lists trusted link sites only when there is one, each with a remove action",
 });
 
 it("shows the approval mode as the Approvals row's value, with Rules only once there are some", async () => {
-  let view = await renderAccount();
+  let view = await renderAccount(Privacy);
   const approvals = view.button("Approvals")!;
   expect(approvals.dataset.value).toBe("Ask");
   expect(approvals.dataset.chevron).toBeUndefined();
@@ -1230,13 +1223,9 @@ it("shows the approval mode as the Approvals row's value, with Rules only once t
   act(() => root?.unmount());
   container?.remove();
   account.rules = [{ id: "rule-1" }, { id: "rule-2" }];
-  view = await renderAccount();
+  view = await renderAccount(Privacy);
   const titles = Array.from(view.screen.querySelectorAll("[data-row]"), (row) => row.textContent);
-  expect(titles.slice(titles.indexOf("Approvals"), titles.indexOf("Approvals") + 3)).toEqual([
-    "Approvals",
-    "Rules",
-    "Vault",
-  ]);
+  expect(titles.slice(0, 2)).toEqual(["Approvals", "Rules"]);
   expect(view.button("Rules")!.dataset.value).toBe("2");
   await view.press("Rules");
   expect(account.push).toHaveBeenCalledWith("/approvals");
@@ -1244,15 +1233,14 @@ it("shows the approval mode as the Approvals row's value, with Rules only once t
 
 it("hides Messaging when no chat app is connected to the server", async () => {
   account.messaging = { enabled: false };
-  const view = await renderAccount();
+  const view = await renderAccount(Apps);
   const titles = Array.from(view.screen.querySelectorAll("[data-row]"), (row) => row.textContent);
-  expect(titles).toContain("Skills");
+  expect(titles).toContain("Vault");
   expect(titles).not.toContain("Messaging");
 });
 
 it.each([true, false])("labels mobile Usage with catalog available: %s", async (available) => {
   const fallback = vi.mocked(rpc).getMockImplementation()!;
-  account.params = { focus: "usage" };
   vi.mocked(rpc).mockImplementation(async (...args) => {
     const provider = "openai-compatible";
     switch (args[0]) {
@@ -1279,7 +1267,7 @@ it.each([true, false])("labels mobile Usage with catalog available: %s", async (
     }
   });
   try {
-    const view = await renderAccount();
+    const view = await renderAccount(Plan);
     await act(flush);
     expect(view.screen.textContent).toContain("Local Chat");
     if (available) {
@@ -1293,7 +1281,6 @@ it.each([true, false])("labels mobile Usage with catalog available: %s", async (
       expect(view.screen.textContent).toContain("Model name unavailable");
     }
   } finally {
-    account.params = {};
     vi.mocked(rpc).mockImplementation(fallback);
   }
 });
@@ -1305,7 +1292,7 @@ it("shows the spending limit only once its read says so, and leaves it out when 
   vi.mocked(rpc).mockImplementation(async (...args) =>
     args[0] === "spendingLimit/get" ? ({ shown: true, limit: null } as never) : fallback(...args),
   );
-  const shown = await renderAccount();
+  const shown = await renderAccount(Plan);
   await act(flush);
   expect(rows(shown)).toContain("Spending limit");
   act(() => root?.unmount());
@@ -1315,10 +1302,10 @@ it("shows the spending limit only once its read says so, and leaves it out when 
     if (args[0] === "spendingLimit/get") throw new Error("offline");
     return fallback(...args);
   });
-  const failed = await renderAccount();
+  const failed = await renderAccount(Plan);
   await act(flush);
   expect(rows(failed)).not.toContain("Spending limit");
-  expect(rows(failed)).toContain("Skills");
+  expect(rows(failed)).toContain("Usage");
   vi.mocked(rpc).mockImplementation(fallback);
 });
 
@@ -1458,7 +1445,7 @@ it("hangs up the active call before signing out", async () => {
 });
 
 it("shows subscription allowances and credits only for members who have them", async () => {
-  let view = await renderAccount();
+  let view = await renderAccount(Plan);
   let titles = Array.from(view.screen.querySelectorAll("[data-row]"), (row) => row.textContent);
   expect(titles).not.toContain("Session");
   expect(titles).not.toContain("Credits");
@@ -1484,7 +1471,9 @@ it("shows subscription allowances and credits only for members who have them", a
     },
   ];
   account.billing = { funding: "credits", balanceUsd: 12.5 };
-  view = await renderAccount();
+  queryClient.clear();
+  view = await renderAccount(Plan);
+  await act(flush);
   titles = Array.from(view.screen.querySelectorAll("[data-row]"), (row) => row.textContent);
   expect(titles).toContain("Session");
   expect(titles).toContain("Allowance unavailable right now.");
@@ -1494,26 +1483,26 @@ it("shows subscription allowances and credits only for members who have them", a
 
 it("marks a cost some calls did not report as a lower bound", async () => {
   account.usage = { costUsd: 0.001 };
-  let view = await renderAccount();
+  let view = await renderAccount(Plan);
   expect(view.button("Usage")!.dataset.value).toBe("<$0.01");
 
   act(() => root?.unmount());
   container?.remove();
   account.usage = { ...account.usage, partial: ["costUsd"] };
-  view = await renderAccount();
+  view = await renderAccount(Plan);
   expect(view.button("Usage")!.dataset.value).toBe("$0.00+");
 });
 
-it("shows the Server row in Account only when another server is saved or active", async () => {
+it("shows the Server row in Advanced only when another server is saved or active", async () => {
   const custom = "https://custom.example.test";
-  let view = await renderAccount();
+  let view = await renderAccount(Advanced);
   expect(view.button("Server")).toBeUndefined();
 
   act(() => root?.unmount());
   container?.remove();
   await recordSavedServer(custom, {});
   try {
-    view = await renderAccount();
+    view = await renderAccount(Advanced);
     expect(view.button("Server")).toBeDefined();
     const addServer = view.screen.querySelector(
       '[data-menu-action="add-server"]',
@@ -1526,7 +1515,7 @@ it("shows the Server row in Account only when another server is saved or active"
   }
 });
 
-it("blocks sign-out during a pending server switch and skips dismissing if Account loses focus", async () => {
+it("skips dismissing after a server switch if Advanced loses focus", async () => {
   const custom = "https://custom.example.test";
   const save = deferred<{ ok: true }>();
   const fetchSpy = vi.spyOn(globalThis, "fetch").mockResolvedValue(
@@ -1541,7 +1530,7 @@ it("blocks sign-out during a pending server switch and skips dismissing if Accou
   account.focused = true;
   await recordSavedServer(custom, {});
   try {
-    const view = await renderAccount();
+    const view = await renderAccount(Advanced);
     const serverItem = view.screen.querySelector(
       `[data-menu-action="server:${custom}"]`,
     ) as HTMLButtonElement | null;
@@ -1551,8 +1540,6 @@ it("blocks sign-out during a pending server switch and skips dismissing if Accou
       await flush();
     });
     expect(account.saveApiBase).toHaveBeenCalledOnce();
-    await view.press("Sign out");
-    expect(signOut).not.toHaveBeenCalled();
 
     account.focused = false;
     await act(async () => {
@@ -1565,4 +1552,19 @@ it("blocks sign-out during a pending server switch and skips dismissing if Accou
     fetchSpy.mockRestore();
     await removeSavedServer(custom);
   }
+});
+
+it("keeps the technical pages under Advanced", async () => {
+  const view = await renderAccount(Advanced);
+  const titles = Array.from(view.screen.querySelectorAll("[data-row]"), (row) => row.textContent);
+  expect(titles).toEqual([
+    "AI models",
+    "Skills",
+    "Bot templates",
+    "Computers",
+    "Network access",
+    "Spaces",
+  ]);
+  await view.press("AI models");
+  expect(account.push).toHaveBeenLastCalledWith("/models");
 });

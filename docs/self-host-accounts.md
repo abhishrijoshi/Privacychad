@@ -21,7 +21,7 @@ Only the server operator can change signup policy or grant server admin access. 
 ## Server admin setup
 
 An account created through the [first-account setup link](#first-account-setup-link) is already a
-server admin. Any other account gets no special rights. In **Settings → General**, look under **Account**.
+server admin. Any other account gets no special rights. Look in **Settings → Account**.
 Choose **Set up admin** if the server has none, or **How to get access** if someone else
 already has access. The command is for the signed-in account. Only an operator with shell
 access to the API container can run it. Confirm the email belongs to the intended admin first.
@@ -67,7 +67,7 @@ they choose.
 2. **Give everyone a model.** Teammates without a model of their own use the
    [deployment model](./self-host-models.md#deployment-model), billed to the operator's key. Each
    person can still connect their own.
-3. **Invite them to the organization.** In **Settings → Organization → Members**, paste up to 50 email
+3. **Invite them to the organization.** In **Settings → Advanced → Organization → Members**, paste up to 50 email
    addresses separated by commas or line breaks and choose **Invite**. Check any addresses left
    in the field before retrying. Search by name or email and filter by role or **Invited**. The invitee signs in with that address and chooses **Join**. Without
    [email](#verification-and-password-recovery-email), nothing is sent: choose **Copy invite link**

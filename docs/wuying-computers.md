@@ -60,7 +60,7 @@ they are used.
 
 ### Each account's own desktop
 
-Every account can use **Settings → Computers**; admins expand **My computers** below the deployment
+Every account can use **Settings → Advanced → Computers**; admins expand **My computers** below the deployment
 form. This sets where that account's own Team Computers run: **Default** keeps them on
 the deployment's computers (the admin's choice above, or `SANDBOX_PROVIDER`), and **Wuying** runs
 them on a desktop the account brings, with its own AccessKey and MCP gateway. The same checks run

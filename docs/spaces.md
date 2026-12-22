@@ -48,7 +48,7 @@ private. They don't join your organization or take a seat. Its [audit log](./sel
 they do in the space, but never names their own vault items.
 
 To restrict new space access to organization members, turn off **Allow new guests** in
-**Settings → Organization → Policies**. This applies to existing invite links too. Guests
+**Settings → Advanced → Organization → Policies**. This applies to existing invite links too. Guests
 keep the spaces they already joined. Owners and admins can find each **Guest** in
 **Organization → Members** and remove them from all of the organization's spaces at once.
 
@@ -138,7 +138,7 @@ in a team organization that carries on passes to its longest-standing full membe
 
 ## Customize one space
 
-Right-click a space in the sidebar and choose **Settings**, or open **Settings → General** and choose
+Right-click a space in the sidebar and choose **Settings**, or open **Settings → Advanced → Spaces** and choose
 **Manage** next to the space.
 
 There you can rename the space, or give it its own **Models**, **Voice**, **Approvals** or **Vault**

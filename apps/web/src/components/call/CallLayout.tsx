@@ -57,7 +57,7 @@ export function CallLayout() {
 function useDesktopMenu() {
   const navigate = useNavigate();
   const step = useEffectEvent((delta: number) => void navigate(delta));
-  const openSettings = useEffectEvent(() => void navigate("/app?settings=general"));
+  const openSettings = useEffectEvent(() => void navigate("/app?settings=account"));
   useEffect(() => {
     const bridge = desktopBridge();
     const offCommand = bridge?.menu?.onCommand((command) => {

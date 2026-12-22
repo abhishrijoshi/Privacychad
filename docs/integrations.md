@@ -158,7 +158,7 @@ For a service with only an API key or a website login, ask the bot to save it. S
 
 ## Organization policies
 
-Owners and admins can restrict connections in **Settings → Organization → Policies**.
+Owners and admins can restrict connections in **Settings → Advanced → Organization → Policies**.
 The restrictions apply to all of the organization's spaces, including private ones.
 Space owners can further limit available tools but cannot override the organization.
 
@@ -172,7 +172,7 @@ Rakazo integrations. Use separate network controls for web access and commands o
 
 ## Organization inventory
 
-Owners and admins can open **Settings → Organization → Integrations** to see how many
+Owners and admins can open **Settings → Advanced → Organization → Integrations** to see how many
 members have saved connections and how many connections the organization shares.
 The inventory uses the last saved status without contacting providers. A provider-side
 revocation appears when the saved connection is updated. Pausing a Space keeps its saved

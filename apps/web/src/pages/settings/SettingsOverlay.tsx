@@ -11,9 +11,10 @@ import {
   ListSearchInput,
 } from "@rakazo/ui-web";
 import { useQuery } from "@tanstack/react-query";
-import { ChevronLeft, ChevronRight, XIcon } from "lucide-react";
+import { ChevronLeft, ChevronRight, LayoutTemplate, Plug, ScrollText, XIcon } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { PlanUsage } from "../../components/billing/PlanUsage";
+import { SpendingLimitSettings } from "../../components/billing/SpendingLimitSettings";
 import {
   CloudComputerSizes,
   useCloudComputers,
@@ -28,7 +29,9 @@ import { PhonePairingSettings } from "../../components/computers/PhonePairingSet
 import { DesktopUpdateSection } from "../../components/DesktopUpdates";
 import { NetworkAccessPanel } from "../../components/network/NetworkAccessPanel";
 import { PrivacyActivityLog } from "../../components/privacy/PrivacyActivityLog";
+import { ApiKeysSettings } from "../../components/settings/ApiKeysSettings";
 import { ApprovalRulesSettings } from "../../components/settings/ApprovalRulesSettings";
+import { McpClientsSettings } from "../../components/settings/McpClientsSettings";
 import { SETTINGS_CONTENT_WIDTH } from "../../components/settings/SettingsRows";
 import { VaultSettings } from "../../components/vault/VaultSettings";
 import { canChooseOwnComputer } from "../../lib/computers/computer-sandbox";
@@ -40,8 +43,13 @@ import { SpaceRpcProvider } from "../../lib/query/space-rpc";
 import { useEventListener } from "../../lib/use-event-listener";
 import { ModelSettingsOverlay } from "../model-settings/ModelSettingsOverlay";
 import type { SettingsSpace } from "../shell/create-delete-dialogs";
-import type { SettingsSection } from "../shell/shell-overlay-url";
-import { ComputerSettingsPanel, GeneralSettingsPanels } from "./AccountSettingsOverlay";
+import type { SettingsSection, ShellOverlay } from "../shell/shell-overlay-url";
+import {
+  AccountSettingsPanels,
+  ComputerSettingsPanel,
+  LookAndChatSettingsPanels,
+  PrivacySettingsPanels,
+} from "./AccountSettingsOverlay";
 import { BillingSettingsPanel } from "./BillingSettingsPanel";
 import { LabsSettingsPanel } from "./LabsSettingsPanel";
 import { MemorySettingsOverlay } from "./MemorySettingsOverlay";
@@ -50,9 +58,10 @@ import type { OrganizationPage } from "./OrganizationSettingsPanel";
 import { OrganizationOptionsMenu, OrganizationSettingsPanel } from "./OrganizationSettingsPanel";
 import { PaymentWalletSettingsPanel } from "./PaymentWalletSettingsPanel";
 import { PointAskSettings } from "./PointAskSettings";
+import { SettingsLinks } from "./SettingsLinks";
 import { SpaceSettingsPanel } from "./SpaceSettingsPanel";
 import { SpacesSettingsPanel } from "./SpacesSettingsPanel";
-import { useSettingsNavItems } from "./settings-nav";
+import { settingsMenuPage, settingsParent, useSettingsNavItems } from "./settings-nav";
 import { useSettingsSearch } from "./settings-search";
 import { UsageSettingsPanel } from "./UsageSettingsPanel";
 import { VoiceSettingsOverlay } from "./VoiceSettingsOverlay";
@@ -77,6 +86,7 @@ export function SettingsOverlay({
   onBotAvatarSetChange,
   onAccountImported,
   onImportAgent,
+  onOpenOverlay,
   onOpenBot,
   labs,
   labsAvailable,
@@ -114,6 +124,8 @@ export function SettingsOverlay({
   onBotAvatarSetChange?: (set: BotAvatarSet) => Promise<void>;
   onAccountImported?: () => Promise<void>;
   onImportAgent?: () => void;
+  /** Opens a page beside settings, such as the apps catalog. */
+  onOpenOverlay?: (overlay: ShellOverlay) => void;
   onOpenBot?: (bot: Bot) => void;
   labs: readonly LabFeature[];
   /** The Labs features this account can switch; Labs is hidden when there are none. */
@@ -199,6 +211,14 @@ export function SettingsOverlay({
     showServerAdmin,
   );
   const panelBusy = memoryBusy || voiceBusy;
+  const menuPage = settingsMenuPage(navItems, section);
+  const parent = settingsParent(navItems, section);
+  // An organization's inner pages carry their own way back.
+  const backTo = section === "organization" && organizationPage !== "main" ? undefined : parent;
+  const pagesUnder = (page: SettingsSection) =>
+    navItems
+      .filter((item) => item.parent === page)
+      .map((item) => ({ ...item, onOpen: () => onSectionChange(item.id) }));
   // Settings are the account's, so they name no Space and the server reads the default one. Only
   // a Space's own page names its Space; billing and the organization follow the one open.
   const spaceId =
@@ -274,6 +294,8 @@ export function SettingsOverlay({
 
   const sectionDescription =
     section === "space" ? undefined : navItems.find((item) => item.id === section)?.description;
+
+  const backLabel = navItems.find((item) => item.id === backTo)?.label ?? t`Settings`;
 
   const closeLabel =
     section === "models"
@@ -387,9 +409,7 @@ export function SettingsOverlay({
                 ) : null}
                 {search.visible.map(({ item, label }) => {
                   const Icon = item.icon;
-                  // A space's page is reached from Spaces, so Spaces stays marked.
-                  const active =
-                    !search.active && item.id === (section === "space" ? "spaces" : section);
+                  const active = !search.active && item.id === menuPage;
                   return (
                     <button
                       key={JSON.stringify([item.id, label])}
@@ -440,14 +460,15 @@ export function SettingsOverlay({
               className="flex shrink-0 items-start justify-between gap-4 border-b border-border px-6 pb-5 pt-6 sm:px-8 sm:pt-7"
             >
               <div className="flex min-w-0 items-center gap-2">
-                {section === "space" ? (
+                {backTo ? (
                   <Button
                     variant="ghost"
                     size="icon-sm"
                     className="-ms-2 shrink-0"
-                    aria-label={t`Back`}
+                    aria-label={t`Back to ${backLabel}`}
+                    data-testid="settings-page-back"
                     disabled={panelBusy}
-                    onClick={() => onSectionChange("spaces")}
+                    onClick={() => onSectionChange(backTo)}
                   >
                     <ChevronLeft className="rtl:rotate-180" />
                   </Button>
@@ -499,19 +520,72 @@ export function SettingsOverlay({
                   {section === "live" ? (
                     <PointAskSettings onSectionChange={onSectionChange} />
                   ) : null}
-                  {section === "general" ? (
-                    <GeneralSettingsPanels
+                  {section === "account" ? (
+                    <AccountSettingsPanels
                       email={email}
                       name={name}
                       onNameSaved={onNameSaved}
-                      timezone={timezone}
-                      onTimezoneChange={onTimezoneChange}
-                      botAvatarSet={botAvatarSet}
-                      onBotAvatarSetChange={onBotAvatarSetChange}
                       onAccountImported={onAccountImported}
                       onImportAgent={onImportAgent}
-                      onOpenBot={onOpenBot}
                     />
+                  ) : null}
+                  {section === "general" ? (
+                    <div className="space-y-8">
+                      <LookAndChatSettingsPanels
+                        timezone={timezone}
+                        onTimezoneChange={onTimezoneChange}
+                        botAvatarSet={botAvatarSet}
+                        onBotAvatarSetChange={onBotAvatarSetChange}
+                        onOpenBot={onOpenBot}
+                      />
+                      <SettingsLinks links={pagesUnder("general")} />
+                    </div>
+                  ) : null}
+                  {section === "apps" ? (
+                    <SettingsLinks
+                      links={[
+                        ...(onOpenOverlay
+                          ? [
+                              {
+                                id: "integrations",
+                                label: t`Connect apps`,
+                                icon: Plug,
+                                onOpen: () => onOpenOverlay({ kind: "integrations" }),
+                              },
+                            ]
+                          : []),
+                        ...pagesUnder("apps"),
+                      ]}
+                    />
+                  ) : null}
+                  {section === "advanced" ? (
+                    <SettingsLinks
+                      links={[
+                        ...pagesUnder("advanced"),
+                        ...(onOpenOverlay
+                          ? [
+                              {
+                                id: "skills",
+                                label: t`Skills`,
+                                icon: ScrollText,
+                                onOpen: () => onOpenOverlay({ kind: "skills" }),
+                              },
+                              {
+                                id: "templates",
+                                label: t`Bot templates`,
+                                icon: LayoutTemplate,
+                                onOpen: () => onOpenOverlay({ kind: "templates" }),
+                              },
+                            ]
+                          : []),
+                      ]}
+                    />
+                  ) : null}
+                  {section === "developer" ? (
+                    <div className="space-y-8">
+                      <ApiKeysSettings />
+                      <McpClientsSettings />
+                    </div>
                   ) : null}
                   {section === "spaces" ? (
                     <SpacesSettingsPanel
@@ -547,11 +621,17 @@ export function SettingsOverlay({
                       onBusyChange={setVoiceBusy}
                     />
                   ) : null}
-                  {section === "confirmations" ? <ApprovalRulesSettings scope="account" /> : null}
+                  {section === "confirmations" ? (
+                    <div className="space-y-8">
+                      <ApprovalRulesSettings scope="account" />
+                      <PrivacySettingsPanels />
+                      <SettingsLinks links={pagesUnder("confirmations")} />
+                    </div>
+                  ) : null}
                   {section === "vault" ? <VaultSettings scope="account" /> : null}
                   {section === "messaging" && messagingEnabled ? (
                     <MessagingSettingsPanel
-                      onAdminSetup={showServerAdmin ? () => onSectionChange("general") : undefined}
+                      onAdminSetup={showServerAdmin ? () => onSectionChange("account") : undefined}
                     />
                   ) : null}
                   {section === "wallet" && paymentWalletProvider ? (
@@ -559,6 +639,10 @@ export function SettingsOverlay({
                   ) : null}
                   {section === "usage" ? (
                     <>
+                      <div className={`mb-8 space-y-8 empty:hidden ${SETTINGS_CONTENT_WIDTH}`}>
+                        <SettingsLinks links={pagesUnder("usage")} />
+                        <SpendingLimitSettings />
+                      </div>
                       <PlanUsage />
                       <UsageSettingsPanel panelRef={usageRef} />
                     </>

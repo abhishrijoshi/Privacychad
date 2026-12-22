@@ -194,8 +194,9 @@ for (const enabled of [undefined, false]) {
     await page.route("**/rpc/me", disabledComputers);
     await page.route("**/rpc/bootstrap", disabledComputers);
     await page.reload();
-    const settings = await openUserSettings(page);
-    await expect(settings.getByTestId("settings-nav-computer")).toHaveCount(0);
+    const settings = await openUserSettings(page, "advanced");
+    await expect(settings.getByTestId("settings-link-models")).toBeVisible();
+    await expect(settings.getByTestId("settings-link-computer")).toHaveCount(0);
     await captureScreenshot(page, testInfo, "computer-settings-hidden");
   });
 }

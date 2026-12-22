@@ -10,7 +10,7 @@ Sign in to Rakazo and approve access to your bots.
 If you self-host, replace `https://app.rakazo.com` with your Rakazo base URL and keep
 `/api/mcp`. OAuth requires HTTPS except on HTTP loopback addresses for local development.
 
-Disconnect a signed-in client under **Settings → General → MCP clients**.
+Disconnect a signed-in client under **Settings → Advanced → API keys**.
 
 ## Connect with an API key
 

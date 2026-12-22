@@ -2,7 +2,7 @@ import { MenuView } from "@expo/ui/community/menu";
 import { useLingui } from "@lingui/react/macro";
 import type { AccountSecurity, SignInProvider } from "@rakazo/contracts";
 import { accountDisplay, displayName } from "@rakazo/core";
-import { useFocusEffect, useRouter } from "expo-router";
+import { useRouter } from "expo-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ActivityIndicator, Alert, Platform, ScrollView, Text } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -37,13 +37,8 @@ import { useResolvedAppearance, useThemedStyles } from "../../lib/native/native"
 import { accountRpcQuery, queryClient } from "../../lib/query/query";
 import { useScreenQuery } from "../../lib/query/screen-query";
 import { createSettingsPageStyles } from "../../lib/settings/settings-page-styles";
-import {
-  loadTrustedLinkSites,
-  removeTrustedLinkSite,
-  useTrustedLinkSites,
-} from "../../lib/settings/trusted-link-sites";
 
-/** Who the person is and how they sign in: name, password, passkeys, trusted sites, deletion. */
+/** Who the person is and how they sign in: name, password, passkeys, their data, deletion. */
 export default function Profile() {
   const sideInsets = useSideInsets();
   const { t } = useLingui();
@@ -101,7 +96,6 @@ export default function Profile() {
       setPasskeyLoadError(errorText(err, t`Could not continue`));
     }
   }, [t]);
-  const trustedSites = useTrustedLinkSites();
 
   useEffect(() => {
     void fetchAccountSecurity()
@@ -114,12 +108,6 @@ export default function Profile() {
       })
       .catch(() => undefined);
   }, [loadPasskeys]);
-
-  useFocusEffect(
-    useCallback(() => {
-      void loadTrustedLinkSites().catch(() => undefined);
-    }, []),
-  );
 
   async function passkeyAction(run: () => Promise<unknown>) {
     setPasskeyPending(true);
@@ -153,12 +141,6 @@ export default function Profile() {
         },
       ]);
     }
-  }
-
-  function removeTrustedSite(site: string) {
-    void removeTrustedLinkSite(site).catch((cause: unknown) =>
-      Alert.alert(t`Could not continue`, errorText(cause, t`Try again.`)),
-    );
   }
 
   return (
@@ -302,34 +284,17 @@ export default function Profile() {
           </SettingsGroup>
         ) : null}
 
-        {trustedSites.length > 0 ? (
-          <SettingsGroup accessibilityLabel={t`Trusted sites`} label={t`Trusted sites`}>
-            {trustedSites.map((site) => (
-              <MenuView
-                key={site}
-                actions={[
-                  {
-                    id: "remove",
-                    title: t`Remove`,
-                    image: "trash",
-                    attributes: { destructive: true },
-                  },
-                ]}
-                colorScheme={colorScheme}
-                onPressAction={() => removeTrustedSite(site)}
-                title={site}
-              >
-                <SettingsRow accessible accessibilityRole="button" title={site} />
-              </MenuView>
-            ))}
-          </SettingsGroup>
-        ) : null}
-
         <SettingsGroup>
           <SettingsRow
             title={t`Meeting recordings`}
             chevron="right"
             onPress={() => router.push({ pathname: "/meetings", params: { record: "saved" } })}
+          />
+          <SettingsRow
+            accessibilityRole="button"
+            chevron="right"
+            onPress={() => router.push("/agent-import")}
+            title={t`Import an agent`}
           />
         </SettingsGroup>
         <SettingsGroup>

@@ -38,7 +38,7 @@ the API and worker, for models that have no stored credential.
 
 ### Default for everyone
 
-[Server admins](./self-host-accounts.md#server-admin-setup) can set the deployment model in **Settings → General → Open admin → Server defaults**. Choose a provider, paste the key and pick the model.
+[Server admins](./self-host-accounts.md#server-admin-setup) can set the deployment model in **Settings → Account → Open admin → Server defaults**. Choose a provider, paste the key and pick the model.
 For **OpenAI-compatible**, enter the server URL, the exact model ID and an optional API key.
 The [same endpoint restrictions](#openai-compatible-connections) apply as for personal connections.
 Changing the server URL discards the saved key. Enter a new one if the new server needs it.
@@ -62,12 +62,12 @@ are turned on at startup only when the environment configures a model.
 DigitalOcean serverless inference runs models from several makers through one DigitalOcean API
 token. With `PI_DEFAULT_PROVIDER=digitalocean`, the deployment model uses `DIGITALOCEAN_TOKEN`, the
 same token as [DigitalOcean computers](./self-host-sandbox-providers.md#digitalocean-computers)
-and Action Gateway. People can also connect DigitalOcean in **Settings → Models** with their own
+and Action Gateway. People can also connect DigitalOcean in **Settings → Advanced → AI models** with their own
 token, and the model list comes from their account.
 
 ## Approvals
 
-Approvals have three modes in **Settings → Approvals**: Never ask skips ordinary approval prompts, Auto lets an
+Approvals have three modes in **Settings → Privacy and approvals**: Never ask skips ordinary approval prompts, Auto lets an
 approval model pass actions that fit the request, and Ask asks before any change. A space starts
 in Auto, which asks like Ask until an approval model is available. Each
 person can allow or block single tools and sites in every mode, and a space can customize its
@@ -75,7 +75,7 @@ approvals apart from the account.
 All modes still enforce block rules and safety checks. Purchases always require a person's approval;
 unattended runs that cannot request approval refuse them.
 
-In **Settings → Models → Approval model**, each user can select a model
+In **Settings → Advanced → AI models → Approval model**, each user can select a model
 from an existing connection and add ordered backups, independently of their main model. Personal
 connections use their own credentials; hosted calls follow the same Rakazo credit rules as chat.
 Backups are tried only when a checker fails. An explicit ask, including an uncertain decision,
@@ -226,7 +226,7 @@ settings and restart the API and workers.
 ## Claude Code CLI
 
 Claude Pro and Max plans already work on any install through **Sign in with Claude** in
-**Settings → Models** ([model subscriptions](./model-subscriptions.md)). As an alternative, a server
+**Settings → Advanced → AI models** ([model subscriptions](./model-subscriptions.md)). As an alternative, a server
 that only you use can run its deployment model through the official Claude Code CLI, signed in with your own account. For each model turn Rakazo starts the
 `claude` command installed on the server and reads its reply. Rakazo never reads, stores, forwards
 or refreshes your Claude sign-in, and every request to Anthropic is the CLI's own. Rakazo keeps the
@@ -267,7 +267,7 @@ The CLI runs in an empty private temporary directory with an allowlisted environ
 other server secrets, including `ANTHROPIC_API_KEY`, are never passed to it, so it always uses its
 own sign-in. `RAKAZO_CLAUDE_CODE_SETUP_TOKEN=1` adds only `CLAUDE_CODE_OAUTH_TOKEN`, which the CLI
 reads and Rakazo does not. Only the deployment model runs on Claude Code; it is not offered as a
-connection in **Settings → Models**.
+connection in **Settings → Advanced → AI models**.
 
 ## OpenCode CLI
 
@@ -313,7 +313,7 @@ for these runs. Your use of OpenCode and of the models it reaches is covered by 
 
 The CLI runs in a private working folder with an allowlisted environment: API keys and other server
 secrets are never passed to it. Only the deployment model runs on OpenCode; it is not offered as a
-connection in **Settings → Models**.
+connection in **Settings → Advanced → AI models**.
 
 ## Antigravity CLI
 
@@ -350,7 +350,7 @@ On Windows, run the same `agy` command in PowerShell. Rakazo starts the CLI with
 and lets the CLI manage its own sign-in, settings and sessions. The profile keeps your everyday
 Antigravity hooks, MCP servers and skills separate from the bots.
 
-Once signed in, open **Settings → Models**, choose **Add provider → Gemini (Antigravity CLI)**,
+Once signed in, open **Settings → Advanced → AI models**, choose **Add provider → Gemini (Antigravity CLI)**,
 pick a model from the list the CLI offers, and choose **Connect**. Rakazo verifies the CLI and
 lists its models without sending a prompt or enabling any CLI tools.
 
@@ -418,12 +418,12 @@ provider, and Rakazo shows no cost for these runs. Your use is covered by Kimi's
 
 ## Ollama Cloud
 
-In **Settings → Models**, choose **Ollama Cloud**, paste an API key from ollama.com, then choose a model from the list that loads. This uses an OpenAI-compatible connection with no environment configuration, and stays available when `RAKAZO_OPENAI_COMPAT_ALLOW_PUBLIC=0`. `RAKAZO_MODEL_PROVIDER_ALLOWLIST` without `ollama-cloud` removes the preset, and with `RAKAZO_OPENAI_COMPAT_ALLOW_PUBLIC=0` its host exemption too; see [Limiting model providers](#limiting-model-providers).
+In **Settings → Advanced → AI models**, choose **Ollama Cloud**, paste an API key from ollama.com, then choose a model from the list that loads. This uses an OpenAI-compatible connection with no environment configuration, and stays available when `RAKAZO_OPENAI_COMPAT_ALLOW_PUBLIC=0`. `RAKAZO_MODEL_PROVIDER_ALLOWLIST` without `ollama-cloud` removes the preset, and with `RAKAZO_OPENAI_COMPAT_ALLOW_PUBLIC=0` its host exemption too; see [Limiting model providers](#limiting-model-providers).
 
 ## OpenAI-compatible connections
 
 Each user can also connect their own OpenAI-compatible endpoint from **Connect a model** /
-**Settings → Models** on web and mobile. Choose **OpenAI-compatible**, enter the server base URL
+**Settings → Advanced → AI models** on web and mobile. Choose **OpenAI-compatible**, enter the server base URL
 (for example `http://127.0.0.1:8000/v1`), the exact model id, and an optional API key.
 A remote gateway that serves the OpenAI API connects the same way:
 
@@ -471,7 +471,7 @@ switched to it, and its runs fail with a clear error. An unset or empty list mea
 exactly the behavior without it.
 
 Hosted OpenAI-compatible presets include Ollama Cloud (`ollama-cloud`), Concentrate AI
-(`concentrate`) and DeepInfra (`deepinfra`). Choose one in **Settings → Models**, enter its API key, and select
+(`concentrate`) and DeepInfra (`deepinfra`). Choose one in **Settings → Advanced → AI models**, enter its API key, and select
 a model. Rakazo loads the list automatically. Their HTTPS hosts remain available with `RAKAZO_OPENAI_COMPAT_ALLOW_PUBLIC=0`.
 If you set a provider allowlist, include `openai-compatible` and the ids of the presets you
 want to keep. Leaving out a preset id hides it and removes its host exemption.
@@ -481,7 +481,7 @@ want to keep. Leaving out a preset id hides it and removes its host exemption.
 For servers that accept standard `reasoning_effort`, enable **Supports thinking** under
 **Advanced** when connecting. The setting is saved on the connection (no env var or restart).
 Existing connections default to disabled. Deployment-local models opt in through
-`RAKAZO_LOCAL_REASONING_MODELS`; reconnect through **Settings → Models** only to move to a personal
+`RAKAZO_LOCAL_REASONING_MODELS`; reconnect through **Settings → Advanced → AI models** only to move to a personal
 connection.
 
 Enabled connections default to medium thinking. Web and desktop expose **Thinking** in a bot's
@@ -623,15 +623,15 @@ Set `PHONE_CALLS_ENABLED=false` on both the API and worker to turn them off. `PH
 (default `2`) is the minimum time between a bot's calls to the same person, and `PHONE_CALL_RING_SECONDS`
 (default `45`) is how long an unanswered call rings.
 
-When a user connects **OpenAI**, **Google Gemini**, or **xAI** in **Settings → Voice** (either with an
-API key or by reusing their existing connection from **Settings → Models**), web and desktop calls
+When a user connects **OpenAI**, **Google Gemini**, or **xAI** in **Settings → Look and chat → Voice** (either with an
+API key or by reusing their existing connection from **Settings → Advanced → AI models**), web and desktop calls
 stream bidirectional audio over `/api/voice/live` using that provider's realtime speech-to-speech API,
 with automatic tool handoff back to the bot when actions or lookups are needed. Other voice providers
 and mobile calls use turn-based speech recognition and text-to-speech.
 
 - To supply a shared server-wide default voice provider for users without their own key, see
   [Deployment speech](./deployment-voice.md) (`DEPLOYMENT_VOICE`).
-- To point **Settings → Voice → Self-hosted** at a local Kokoro or Whisper server on loopback, LAN, or
+- To point **Settings → Look and chat → Voice → Self-hosted** at a local Kokoro or Whisper server on loopback, LAN, or
   the Docker network, set `MCP_ALLOW_PRIVATE_ENDPOINT=true` on the API and worker.
 - For outbound PSTN phone calls to businesses via Twilio (`TELEPHONY_PROVIDER=twilio`), see
   [Phone calls](./self-host-phone-calls.md).
@@ -640,7 +640,7 @@ and mobile calls use turn-based speech recognition and text-to-speech.
 
 ## Restrict personal model connections
 
-Under **Settings → Organization → Policies**, turn off **Allow personal model connections**
+Under **Settings → Advanced → Organization → Policies**, turn off **Allow personal model connections**
 to keep personal keys out of this organization's spaces. Configure an organization or deployment
 model first. Personal connections remain saved for other organizations. This setting governs
 Rakazo model connections. Use network controls separately to restrict other outbound traffic.

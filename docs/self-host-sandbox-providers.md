@@ -34,7 +34,7 @@ Changing a URL requires credentials again. **Default** uses `SANDBOX_PROVIDER`.
 Docker, Kubernetes, Incus, exe.dev, desktop, fake, and none remain environment-only. Settings overrides are disabled
 for desktop and fake deployments.
 
-The account form under **Settings → Computers → Cloud computer → Provider** offers only providers that declare support for account-owned computers.
+The account form under **Settings → Advanced → Computers → Cloud computer → Provider** offers only providers that declare support for account-owned computers.
 Team Computers follow their owner's account choice; Private Computers use the deployment choice. See [Wuying setup](./wuying-computers.md) for that adapter's fields and requirements.
 
 A computer on an account's own provider connection is billed by that provider to the account.
@@ -516,7 +516,7 @@ bot's uid 1000 cannot change it.
 ## `wuying`
 
 Bot computers run on one existing Wuying (无影) cloud computer. An admin can also set this up in
-**Settings → Computers** instead of these variables; see [Wuying cloud computers](./wuying-computers.md)
+**Settings → Advanced → Computers** instead of these variables; see [Wuying cloud computers](./wuying-computers.md)
 for the full setup. Each computer's home is a folder
 under the desktop user's profile (`%USERPROFILE%\rakazo\<home>`), and the desktop's own disk
 keeps it between stops, so nothing is copied in or out. Commands run in PowerShell; files,

@@ -285,6 +285,7 @@ export function SettingsOverlays({
           }}
           onAccountImported={refreshSpaces}
           onImportAgent={() => setOverlay({ kind: "import" })}
+          onOpenOverlay={setOverlay}
           onOpenBot={onOpenBot}
           onVoiceStatusMaybeChanged={async () => {
             invalidateVoiceConsent();

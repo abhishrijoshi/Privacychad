@@ -76,7 +76,7 @@ Rakazo 会在传入的 access token 快过期前刷新授权并重启进程，�
 
 ## 消息应用
 
-消息适配器是可选的。为你需要的平台配置凭据；用户在 **Settings → Messaging** 绑定自己的机器人。支持的私聊和群聊流程见[聊天应用](../messaging-apps.md)。Teams、WhatsApp、Feishu/Lark 和 Photon 仅支持私聊。Slack 频道使用工作区安装；Telegram 和 Sendblue iMessage 使用个人群聊绑定。
+消息适配器是可选的。为你需要的平台配置凭据；用户在 **Settings → Apps and logins → Messaging** 绑定自己的机器人。支持的私聊和群聊流程见[聊天应用](../messaging-apps.md)。Teams、WhatsApp、Feishu/Lark 和 Photon 仅支持私聊。Slack 频道使用工作区安装；Telegram 和 Sendblue iMessage 使用个人群聊绑定。
 
 每个平台只有在 API 和 worker 上拥有完整凭据集合时才启用。Webhook 地址是 `/api/v1/messaging/webhook/<provider>`。
 
@@ -123,7 +123,7 @@ Photon 通过 API 的出站流接收消息，因此不需要公开 URL。如要�
 3. 把机器人 messaging endpoint 设为 `https://your-domain.example/api/v1/messaging/webhook/teams`，必须可通过公网 HTTPS 访问。Microsoft JWT 校验保持开启。
 4. 在 Teams Developer Portal 创建 Teams 应用，使用已有机器人 app ID 和 `personal` scope。填写图标、网站、隐私政策和服务条款，验证并下载应用包。
 5. 请 Microsoft 365 管理员把包上传到组织的 Teams app catalog，并允许目标用户使用。在 Teams 中安装 catalog 应用并打开其私聊。
-6. 在 Rakazo 的 **Settings → Messaging** 下选择机器人，选择 `teams`，并在 10 分钟内把代码私聊发给 Teams 应用。
+6. 在 Rakazo 的 **Settings → Apps and logins → Messaging** 下选择机器人，选择 `teams`，并在 10 分钟内把代码私聊发给 Teams 应用。
 
 一个服务器注册服务多个个人绑定用户；它不会把部署绑定到一个 Rakazo 账号、Space 或机器人。回复使用每个用户的已绑定会话，服务器重启后也一样。不支持 Teams 频道、群聊和按用户地址发起新私聊。不需要 Microsoft Graph 历史权限。
 

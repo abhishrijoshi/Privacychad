@@ -68,11 +68,13 @@ test("A change asks without an approval model, and approvals settings shape what
   await expectComposerReady(page);
   await expect(page.getByRole("button", { name: "Allow once", exact: true })).toHaveCount(0);
 
-  const settings = await openUserSettings(page);
+  const settings = await openUserSettings(page, "account");
   await expect(settings).toHaveAttribute("role", "dialog");
   await expect(settings).toBeFocused();
   await settings.getByTestId("settings-nav-confirmations").click();
-  await expect(settings.getByRole("heading", { name: "Approvals", exact: true })).toBeVisible();
+  await expect(
+    settings.getByRole("heading", { name: "Privacy and approvals", exact: true }),
+  ).toBeVisible();
   const mode = settings.getByTestId("approval-mode");
   await expect(mode.getByRole("button", { name: "Auto", exact: true })).toHaveAttribute(
     "aria-pressed",

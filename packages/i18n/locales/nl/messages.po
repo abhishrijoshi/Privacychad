@@ -20345,3 +20345,36 @@ msgstr "Welkom bij privacychad"
 #: apps/web/src/components/account/SignupSurvey.tsx
 msgid "What do you most want privacychad to help with?"
 msgstr "Waarmee wil je het liefst hulp van privacychad?"
+
+#: apps/mobile/app/(settings)/_layout.tsx
+#: apps/mobile/app/(settings)/account.tsx
+#: apps/web/src/pages/settings/settings-nav.ts
+msgid "Look and chat"
+msgstr "Weergave en chat"
+
+#: apps/mobile/app/(settings)/_layout.tsx
+#: apps/mobile/app/(settings)/account.tsx
+#: apps/web/src/pages/settings/settings-nav.ts
+msgid "Privacy and approvals"
+msgstr "Privacy en goedkeuringen"
+
+#: apps/mobile/app/(settings)/_layout.tsx
+#: apps/mobile/app/(settings)/account.tsx
+#: apps/web/src/pages/settings/settings-nav.ts
+msgid "Apps and logins"
+msgstr "Apps en logins"
+
+#: apps/mobile/app/(settings)/_layout.tsx
+#: apps/mobile/app/(settings)/account.tsx
+#: apps/web/src/pages/settings/settings-nav.ts
+msgid "Plan and usage"
+msgstr "Abonnement en gebruik"
+
+#: apps/mobile/app/(settings)/menu/privacy.tsx
+#: apps/web/src/pages/settings/AccountSettingsOverlay.tsx
+msgid "Images and links"
+msgstr "Afbeeldingen en links"
+
+#: apps/web/src/pages/settings/SettingsOverlay.tsx
+msgid "Back to {backLabel}"
+msgstr "Terug naar {backLabel}"

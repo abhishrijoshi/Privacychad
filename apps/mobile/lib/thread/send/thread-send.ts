@@ -200,10 +200,7 @@ export function useThreadSend({
       if (settings) router.push(settings);
       return;
     }
-    router.push({
-      pathname: "/account",
-      params: action === "settings-usage" ? { focus: "usage" } : undefined,
-    });
+    router.push(action === "settings-usage" ? "/menu/plan" : "/account");
   }
 
   function followOwnSend() {

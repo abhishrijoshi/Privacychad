@@ -39,7 +39,7 @@ export function useShellSettings({
   }, [settingsSpaceGone]);
 
   function openSettings(
-    section: SettingsSection = "general",
+    section: SettingsSection = "account",
     spaceId: string | null = null,
     provider: string | null = null,
   ) {
@@ -73,7 +73,7 @@ export function useShellSettings({
   // The app menu owns Cmd+, because macOS takes it before the page sees a keydown.
   const openSettingsRef = useRef(openSettings);
   openSettingsRef.current = openSettings;
-  useEffect(() => desktopBridge()?.settings?.onOpen(() => openSettingsRef.current("general")), []);
+  useEffect(() => desktopBridge()?.settings?.onOpen(() => openSettingsRef.current("account")), []);
 
   useEffect(
     () => desktopBridge()?.settings?.onComputer?.(() => openSettingsRef.current("live")),

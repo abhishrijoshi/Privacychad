@@ -291,13 +291,13 @@ search the public directory on demand. Each service handles its own authorizatio
 ## Messaging apps
 
 Messaging adapters are optional. Configure credentials for the platforms you need; users link
-their own bots from **Settings → Messaging**. See [Chat apps](./messaging-apps.md) for the supported
+their own bots from **Settings → Apps and logins → Messaging**. See [Chat apps](./messaging-apps.md) for the supported
 direct-message and group flows. Teams, WhatsApp, Feishu/Lark, and Photon are direct-message only.
 Slack channels use workspace installations; Telegram and iMessage through Sendblue use personal
 group linking.
 
 To set up Slack, Microsoft Teams, Telegram and other server chat apps without editing
-`.env`, open **Settings → Messaging → Server chat apps** on web or desktop. Verified
+`.env`, open **Settings → Apps and logins → Messaging → Server chat apps** on web or desktop. Verified
 [server admins](./self-host-accounts.md#server-admin-setup) already have access. If you see **Self-hosted setup**,
 the operator can grant a verified account access to manage all server chat apps without
 granting other admin permissions. Run this once inside the API container:
@@ -391,7 +391,7 @@ Cross-company distribution has not been verified for this configuration.
 5. Have a Microsoft 365 administrator upload the package to the organization's Teams app catalog
    and allow the app for its intended users. Install that catalog app in Teams and open its
    personal chat.
-6. In Rakazo, pick a bot under **Settings → Messaging**, choose `teams`, and send the code in a
+6. In Rakazo, pick a bot under **Settings → Apps and logins → Messaging**, choose `teams`, and send the code in a
    direct message to the Teams app within 10 minutes.
 
 One server registration serves individually linked users; it does not bind the deployment to one

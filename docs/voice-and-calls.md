@@ -11,7 +11,7 @@ system may process speech online. The bot still receives the transcript.
 
 ## Set up a voice provider
 
-Your server may supply a default voice connection. To use your own, open **Settings → Voice**,
+Your server may supply a default voice connection. To use your own, open **Settings → Look and chat → Voice**,
 pick a **Provider** and add its **API key**:
 
 - **OpenAI**, **Google Gemini**, and **xAI** support live speech-to-speech calls on web and desktop
@@ -41,7 +41,7 @@ With **OpenAI**, **Call model** picks the model that talks during live calls:
   and tools. Your OpenAI account needs access to GPT Live. It has more voices than the other
   OpenAI models; replies read aloud use **Marin** when you pick one that only GPT Live has.
 - **GPT Live (ChatGPT)** is GPT Live on your ChatGPT plan instead of your OpenAI key. First choose
-  **Sign in with ChatGPT** under **OpenAI Codex** in **Settings → Models**. OpenAI does not
+  **Sign in with ChatGPT** under **OpenAI Codex** in **Settings → Advanced → AI models**. OpenAI does not
   document this route for apps like Rakazo, so it is unofficial and can stop working at any time.
   It has its own voices. A call never moves to your key: when the sign-in has expired, or your
   plan has no voice time left, the call ends and says why. Dictation, replies read aloud, voice
@@ -131,11 +131,11 @@ During a call you can
 transcript stays in the chat afterwards.
 
 To switch languages during a call, turn on **Detect call language automatically** in
-**Settings → Voice**. On calls with provider transcription, this takes effect on the next turn.
+**Settings → Look and chat → Voice**. On calls with provider transcription, this takes effect on the next turn.
 It uses the configured transcription provider instead of the device or browser recognizer
 and asks before sharing audio. Supported languages and any charges depend on the provider.
 
-To receive calls from bots, connect a voice provider in **Settings → Voice**. Built-in speech alone
+To receive calls from bots, connect a voice provider in **Settings → Look and chat → Voice**. Built-in speech alone
 supports calls you start. Once connected, try asking “Call me at 5 to go over the day.” You can
 answer or **Decline**. A missed call shows **Call back** in the chat.
 
@@ -153,14 +153,14 @@ the bot while it's on the line. See [Phone calls](./self-host-phone-calls.md) fo
 
 ## On mobile
 
-To use the phone’s built-in voice instead, choose **This device** in **Settings → Voice**.
+To use the phone’s built-in voice instead, choose **This device** in **Settings → Look and chat → Voice**.
 System voice quality varies. Choose **Device voice** in a bot’s settings to change its voice.
 Automatic call language still uses the configured provider to transcribe your microphone audio.
 
 During calls, the microphone stays closed while the bot speaks and reopens after a short pause to
 avoid picking up the reply from the speaker. When the app is in English, on-device speech
 recognition follows the phone's preferred language. To use Portuguese recognition on a phone
-set to English, choose **Português (Brasil)** in **Settings → General → Language**.
+set to English, choose **Português (Brasil)** in **Settings → Look and chat → Language**.
 
 On Android, a call keeps going with the screen off.
 

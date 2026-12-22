@@ -38,7 +38,7 @@ bash install-images.sh
 
 `SANDBOX_PROVIDER` มีค่าเริ่มต้นเป็น `docker` ไฟล์ Compose ของ images จะรัน sandbox supervisor (จาก app image บนเครือข่ายภายในเท่านั้น) และดึง `ghcr.io/elie222/rakazo/computer` การสมัครและ Docker computer บนเครื่องใช้งานได้โดยไม่ต้องมีบัญชี E2B ถ้าจะใช้ provider ระยะไกล ให้ตั้ง `SANDBOX_PROVIDER` เป็น `e2b`, `novita`, `daytona`, `createos` หรือ `boat` แล้วใส่ API key ที่ตรงกัน Compose stack ของ published images ต้องมี `SANDBOX_SUPERVISOR_TOKEN` สำหรับทุก provider ถ้าปล่อยว่าง `compose up` จะล้มเหลวแบบปิดไว้ก่อน
 
-ไม่บังคับ: ตั้ง `OPENROUTER_API_KEY` หรือเชื่อมต่อโมเดลใน UI หลังสมัคร Claude Pro หรือ Max และแพ็กเกจ ChatGPT ที่รองรับ เชื่อมต่อด้วยการลงชื่อเข้าใช้ของตัวเองใน **Settings → Models** ([model subscriptions](../model-subscriptions.md)) provider อื่น โมเดล local และการอนุมัติ ดูที่ [โมเดล](./self-host-models.md)
+ไม่บังคับ: ตั้ง `OPENROUTER_API_KEY` หรือเชื่อมต่อโมเดลใน UI หลังสมัคร Claude Pro หรือ Max และแพ็กเกจ ChatGPT ที่รองรับ เชื่อมต่อด้วยการลงชื่อเข้าใช้ของตัวเองใน **Settings → Advanced → AI models** ([model subscriptions](../model-subscriptions.md)) provider อื่น โมเดล local และการอนุมัติ ดูที่ [โมเดล](./self-host-models.md)
 
 ตัวอย่างใช้ค่าเริ่มต้น `latest` ซึ่งติดตามเฉพาะ release เสถียร ทุกการเผยแพร่เป็น multi-arch (`amd64` + `arm64`) โฮสต์ arm64 จึงไม่ต้องใช้ tag พิเศษ ต้องมี release เสถียรอยู่แล้ว การติดตั้งจะไม่ย้อนไปใช้ build จาก main การอัปเดตอัตโนมัติปิดไว้ตามค่าเริ่มต้น เปิดใช้ได้ที่ [อัปเดตรุ่นเสถียรตามกำหนดเวลา](./self-host-upgrading.md#อัปเดตรุ่นเสถียรตามกำหนดเวลา) ถ้าต้องการ
 

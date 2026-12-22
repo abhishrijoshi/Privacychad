@@ -79,7 +79,7 @@ test("disconnects a signed-in MCP client in account settings", async ({ page }, 
   );
   await page.goto(`${issuer}/app`);
 
-  const settings = await openUserSettings(page);
+  const settings = await openUserSettings(page, "developer");
   const disconnect = settings.getByRole("button", { name: "Disconnect client.example.test" });
   await disconnect.scrollIntoViewIfNeeded();
   await captureScreenshot(page, testInfo, "mcp-client-access");

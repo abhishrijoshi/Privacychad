@@ -152,7 +152,7 @@ export default function PairScreen() {
                   {t`Pairing is for privacychad running on your computer. For a separate server, enter its address on the Server screen.`}
                 </Text>
                 <Text style={{ color: tokens.mutedForeground, fontSize: 14, lineHeight: 20 }}>
-                  {t`On your computer, open Settings → Computers & phones. Turn on Phone access and choose Pair phone. Scan the QR code with your camera or paste the link below.`}
+                  {t`On your computer, open Settings → Advanced → Computers & phones. Turn on Phone access and choose Pair phone. Scan the QR code with your camera or paste the link below.`}
                 </Text>
               </View>
               <TextInput

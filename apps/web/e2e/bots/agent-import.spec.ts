@@ -94,7 +94,7 @@ const document = [
 ].join("\n");
 
 async function openImport(page: Page) {
-  await page.goto("/app?settings=general");
+  await page.goto("/app?settings=account");
   await page.getByTestId("agent-import-open").click();
   const panel = page.getByTestId("agent-import");
   await expect(panel.getByTestId("agent-import-choose")).toBeVisible();

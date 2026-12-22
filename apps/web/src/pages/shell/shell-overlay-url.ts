@@ -2,6 +2,7 @@ import type { AnalyticsScreen } from "@rakazo/contracts";
 import { carryPlanSelection } from "../../lib/billing/plan-selection";
 
 const SETTINGS_SECTIONS = [
+  "account",
   "general",
   "organization",
   "spaces",
@@ -11,6 +12,7 @@ const SETTINGS_SECTIONS = [
   "voice",
   "live",
   "confirmations",
+  "apps",
   "vault",
   "messaging",
   "wallet",
@@ -21,6 +23,8 @@ const SETTINGS_SECTIONS = [
   "network",
   "billing",
   "updates",
+  "developer",
+  "advanced",
 ] as const;
 
 export type SettingsSection = (typeof SETTINGS_SECTIONS)[number];

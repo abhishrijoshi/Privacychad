@@ -255,22 +255,43 @@ export async function createBotFromPicker(
   await expect(page.getByTestId("side-panel")).toHaveAttribute("data-panel", "closed");
 }
 
-export async function openUserSettings(
-  page: Page,
-  section?:
-    | "general"
-    | "models"
-    | "memory"
-    | "voice"
-    | "vault"
-    | "wallet"
-    | "usage"
-    | "computer"
-    | "billing"
-    | "organization"
-    | "labs"
-    | "updates",
-) {
+/** The menu page each settings page opens from; the rest are in the menu itself. */
+const SETTINGS_PARENTS = {
+  voice: "general",
+  messaging: "apps",
+  vault: "apps",
+  billing: "usage",
+  wallet: "usage",
+  models: "advanced",
+  computer: "advanced",
+  organization: "advanced",
+  spaces: "advanced",
+  developer: "advanced",
+  updates: "advanced",
+} as const;
+
+type SettingsPage =
+  | keyof typeof SETTINGS_PARENTS
+  | "account"
+  | "general"
+  | "confirmations"
+  | "memory"
+  | "usage"
+  | "labs"
+  | "advanced";
+
+/** Goes to a page of the open settings the way a person does: its menu row, then its own row. */
+export async function openSettingsPage(settings: Locator, section: SettingsPage) {
+  if (!(section in SETTINGS_PARENTS)) {
+    await settings.getByTestId(`settings-nav-${section}`).click();
+    return;
+  }
+  const parent = SETTINGS_PARENTS[section as keyof typeof SETTINGS_PARENTS];
+  await settings.getByTestId(`settings-nav-${parent}`).click();
+  await settings.getByTestId(`settings-link-${section}`).click();
+}
+
+export async function openUserSettings(page: Page, section: SettingsPage = "general") {
   // A reload keeps settings open because the URL holds them; closing clears the URL at once.
   if (!new URL(page.url()).searchParams.has("settings")) {
     await page.getByTestId("user-menu-trigger").click();
@@ -282,8 +303,9 @@ export async function openUserSettings(
   }
   const settings = page.getByTestId("user-settings");
   await expect(settings).toBeVisible();
-  if (section && section !== "general") {
-    await settings.getByTestId(`settings-nav-${section}`).click();
+  // Already there: leave focus on the dialog instead of a menu row.
+  if ((await settings.getAttribute("data-settings-section")) !== section) {
+    await openSettingsPage(settings, section);
   }
   return settings;
 }

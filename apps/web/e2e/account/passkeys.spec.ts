@@ -49,7 +49,7 @@ test("adds a passkey after signup and signs in with it", async ({ page }, testIn
     )
     .toBe(1);
 
-  const settings = await openUserSettings(page);
+  const settings = await openUserSettings(page, "account");
   const passkeys = settings.getByTestId("passkey-settings");
   await expect(passkeys.getByRole("listitem")).toHaveCount(1);
   await passkeys.getByRole("button", { name: "Rename" }).click();

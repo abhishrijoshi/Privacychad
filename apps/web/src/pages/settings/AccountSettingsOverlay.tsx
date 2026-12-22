@@ -30,17 +30,15 @@ import {
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 import { lazy, Suspense, useEffect, useId, useRef, useState } from "react";
-import { ConfirmDialog } from "../../components/ConfirmDialog";
 import { AccountAccess, LinkSsoRow } from "../../components/account/AccountAccess";
 import { PasskeySettings } from "../../components/account/PasskeySettings";
+import { ConfirmDialog } from "../../components/ConfirmDialog";
 import { ComputerProviderSettings } from "../../components/computers/ComputerProviderSettings";
 import {
   ComputersUnavailableHint,
   computersAreUnavailable,
 } from "../../components/computers/ComputersUnavailableHint";
 import { AccountDataSettings } from "../../components/settings/AccountDataSettings";
-import { ApiKeysSettings } from "../../components/settings/ApiKeysSettings";
-import { McpClientsSettings } from "../../components/settings/McpClientsSettings";
 import {
   SettingsGroup,
   SettingsRow,
@@ -77,34 +75,20 @@ import { AppIconPicker } from "./AppIconPicker";
 import { ColorThemePicker } from "./ColorThemePicker";
 import { ServerAdminRow } from "./ServerAdminRow";
 
-export type SettingsGeneralProps = {
-  email?: string | null;
-  name: string;
-  onNameSaved?: () => Promise<void>;
-  /** The user's saved IANA timezone, or null before one is set. */
-  timezone?: string | null;
-  onTimezoneChange?: (timezone: string, client: RpcClient) => Promise<void>;
-  /** The icon set new and unpinned bots wear; absent from servers that predate it. */
-  botAvatarSet?: BotAvatarSet;
-  onBotAvatarSetChange?: (set: BotAvatarSet) => Promise<void>;
-  onAccountImported?: () => Promise<void>;
-  onImportAgent?: () => void;
-  /** Opens a bot's chat, such as the one that makes a set of avatars. */
-  onOpenBot?: (bot: Bot) => void;
-};
-
-export function GeneralSettingsPanels({
+/** Who is signed in, how they sign in, and their data. */
+export function AccountSettingsPanels({
   email,
   name,
   onNameSaved,
-  timezone = null,
-  onTimezoneChange,
-  botAvatarSet,
-  onBotAvatarSetChange,
   onAccountImported,
   onImportAgent,
-  onOpenBot,
-}: SettingsGeneralProps) {
+}: {
+  email?: string | null;
+  name: string;
+  onNameSaved?: () => Promise<void>;
+  onAccountImported?: () => Promise<void>;
+  onImportAgent?: () => void;
+}) {
   const { t } = useLingui();
   const account = accountDisplay({ name, email }, t`You`);
   const [editingName, setEditingName] = useState(false);
@@ -145,15 +129,6 @@ export function GeneralSettingsPanels({
   }
 
   const [accountSecurity, setAccountSecurity] = useState<AccountSecurity | null>(null);
-  const [locale, setLocale] = useState<UiLocale>(() => getActiveUiLocale());
-  const localeRequestRef = useRef(0);
-  const sidebarDensity = botsSidebarDensityPreference.use();
-  const sidebarDensityLabelId = useId();
-  const showToolActivity = toolActivityPreference.use();
-  const enterToSend = composerEnterToSendPreference.use();
-  const loadRemoteImages = remoteImagesPreference.use();
-  const [confirmRemoteImages, setConfirmRemoteImages] = useState(false);
-  const timezoneId = useId();
   const showPassword = Boolean(
     accountSecurity?.hasPassword && accountSecurity.passwordChangeEnabled !== false,
   );
@@ -177,66 +152,7 @@ export function GeneralSettingsPanels({
       )
     : [];
   const canLinkSso = Boolean(accountSecurity?.sso && !accountSecurity.ssoLinked);
-  const queries = useSpaceQueries();
-  const queryUserId = useQueryUserId();
-  const queryClient = useQueryClient();
-  const { organizations } = useOrganizations();
-  const meRead = chatPreferencesQuery(queries, queryUserId);
-  const { data: me, isLoading: loadingAccount } = useQuery(meRead);
-  const chat = useChatPreferences(me?.chatPreferences);
-  const chatSave = useSave({
-    save: async (chatPreferences: AccountChatPreferencesPatch, client) => {
-      const saved = await client.preferences.update({ chatPreferences });
-      queryClient.setQueryData(
-        meRead.queryKey,
-        (current) => current && { ...current, chatPreferences: saved.chatPreferences },
-      );
-    },
-    stale: [meRead.queryKey],
-    failed: t`Could not save`,
-  });
-  const chatSaveDisabled = chatSave.pending || loadingAccount;
-
-  function changeChatPreference(key: keyof typeof deviceChatPreferences, value: boolean) {
-    if (me?.chatPreferences) chatSave.run({ [key]: value });
-    else deviceChatPreferences[key].set(value);
-  }
-
-  const deviceTimezone = localTimezone();
-  const botStyle = useSave({
-    save: async (next: BotAvatarSet) => onBotAvatarSetChange?.(next),
-    failed: t`Couldn't update bot style`,
-  });
-  const timezoneSave = useSave({
-    save: async (next: string, client) => {
-      await onTimezoneChange?.(next, client);
-      // A zone picked by hand answers the device's prompt too, so it does not ask right after,
-      // even when Settings closed while it saved.
-      const device = localTimezone();
-      if (queryUserId && !sameTimeZone(next, device))
-        keepTimezone(queryUserId, { device, account: next });
-    },
-    // Usage is grouped by day in the account's timezone.
-    stale: [queries.usage.breakdown.key()],
-    failed: t`Couldn't update your timezone`,
-  });
-  const timezonePending = timezoneSave.pending;
-  const selectedTimezone = timezone ?? deviceTimezone;
-
-  function chooseLocale(next: UiLocale) {
-    if (next === locale) return;
-    const requestId = ++localeRequestRef.current;
-    setLocale(next);
-    void setUiLocale(next).then((activated) => {
-      if (requestId !== localeRequestRef.current) return;
-      setLocale(activated);
-    });
-  }
-
-  function chooseTimezone(next: string) {
-    if (!onTimezoneChange || timezonePending || next === timezone) return;
-    timezoneSave.run(next);
-  }
+  const { data: me } = useAccountPreferences();
 
   return (
     <div className="space-y-8">
@@ -320,6 +236,108 @@ export function GeneralSettingsPanels({
         ) : null}
       </SettingsGroup>
 
+      {showPassword || canLinkSso || passkeysSupported || unlinkedProviders.length > 0 ? (
+        <SettingsGroup title={<Trans>Security</Trans>}>
+          {showPassword ? <ChangePasswordRow email={email} /> : null}
+          {canLinkSso ? (
+            <LinkSsoRow
+              provider={
+                accountSecurity?.sso ? { id: "oidc", name: accountSecurity.sso.name } : undefined
+              }
+              onSecurity={setAccountSecurity}
+            />
+          ) : null}
+          {unlinkedProviders.map((provider) => (
+            <LinkSsoRow key={provider.id} provider={provider} onSecurity={setAccountSecurity} />
+          ))}
+          <PasskeySettings />
+        </SettingsGroup>
+      ) : null}
+
+      <SettingsGroup title={<Trans>Data</Trans>} data-testid="account-data">
+        <AccountDataSettings onImported={onAccountImported} onImportAgent={onImportAgent} />
+        <RecordingSettings />
+        <AccountAccess onSecurity={setAccountSecurity} />
+      </SettingsGroup>
+    </div>
+  );
+}
+
+/** How the app looks and how chats behave on this account. */
+export function LookAndChatSettingsPanels({
+  timezone = null,
+  onTimezoneChange,
+  botAvatarSet,
+  onBotAvatarSetChange,
+  onOpenBot,
+}: {
+  /** The user's saved IANA timezone, or null before one is set. */
+  timezone?: string | null;
+  onTimezoneChange?: (timezone: string, client: RpcClient) => Promise<void>;
+  /** The icon set new and unpinned bots wear; absent from servers that predate it. */
+  botAvatarSet?: BotAvatarSet;
+  onBotAvatarSetChange?: (set: BotAvatarSet) => Promise<void>;
+  /** Opens a bot's chat, such as the one that makes a set of avatars. */
+  onOpenBot?: (bot: Bot) => void;
+}) {
+  const { t } = useLingui();
+  const [locale, setLocale] = useState<UiLocale>(() => getActiveUiLocale());
+  const localeRequestRef = useRef(0);
+  const sidebarDensity = botsSidebarDensityPreference.use();
+  const sidebarDensityLabelId = useId();
+  const showToolActivity = toolActivityPreference.use();
+  const enterToSend = composerEnterToSendPreference.use();
+  const timezoneId = useId();
+  const queries = useSpaceQueries();
+  const queryUserId = useQueryUserId();
+  const { organizations } = useOrganizations();
+  const { data: me } = useAccountPreferences();
+  const chat = useChatPreferences(me?.chatPreferences);
+  const { chatSave, chatSaveDisabled } = useChatSave();
+
+  function changeChatPreference(key: keyof typeof deviceChatPreferences, value: boolean) {
+    if (me?.chatPreferences) chatSave.run({ [key]: value });
+    else deviceChatPreferences[key].set(value);
+  }
+
+  const deviceTimezone = localTimezone();
+  const botStyle = useSave({
+    save: async (next: BotAvatarSet) => onBotAvatarSetChange?.(next),
+    failed: t`Couldn't update bot style`,
+  });
+  const timezoneSave = useSave({
+    save: async (next: string, client) => {
+      await onTimezoneChange?.(next, client);
+      // A zone picked by hand answers the device's prompt too, so it does not ask right after,
+      // even when Settings closed while it saved.
+      const device = localTimezone();
+      if (queryUserId && !sameTimeZone(next, device))
+        keepTimezone(queryUserId, { device, account: next });
+    },
+    // Usage is grouped by day in the account's timezone.
+    stale: [queries.usage.breakdown.key()],
+    failed: t`Couldn't update your timezone`,
+  });
+  const timezonePending = timezoneSave.pending;
+  const selectedTimezone = timezone ?? deviceTimezone;
+
+  function chooseLocale(next: UiLocale) {
+    if (next === locale) return;
+    const requestId = ++localeRequestRef.current;
+    setLocale(next);
+    void setUiLocale(next).then((activated) => {
+      if (requestId !== localeRequestRef.current) return;
+      setLocale(activated);
+    });
+  }
+
+  function chooseTimezone(next: string) {
+    if (!onTimezoneChange || timezonePending || next === timezone) return;
+    timezoneSave.run(next);
+  }
+
+  return (
+    <div className="space-y-8">
       <SettingsGroup title={<Trans>Preferences</Trans>}>
         <SettingsRow label={<Trans>Appearance</Trans>} control={<AppearancePicker />} />
         <ColorThemePicker />
@@ -451,12 +469,37 @@ export function GeneralSettingsPanels({
           checked={showToolActivity}
           onCheckedChange={(checked) => toolActivityPreference.set(checked)}
         />
+      </SettingsGroup>
+
+      {desktopBridge() && me?.chatPreferences?.notificationSounds !== undefined ? (
+        <SettingsGroup title={<Trans>Notifications</Trans>}>
+          <SettingsSwitchRow
+            label={<Trans>Sound for alerts that need attention</Trans>}
+            checked={me.chatPreferences.notificationSounds}
+            disabled={chatSaveDisabled}
+            onCheckedChange={(notificationSounds) => chatSave.run({ notificationSounds })}
+          />
+        </SettingsGroup>
+      ) : null}
+    </div>
+  );
+}
+
+/** What a reply may load or open without a tap. */
+export function PrivacySettingsPanels() {
+  const loadRemoteImages = remoteImagesPreference.use();
+  const [confirmRemoteImages, setConfirmRemoteImages] = useState(false);
+  const { data: me } = useAccountPreferences();
+  const { chatSave, chatSaveDisabled } = useChatSave();
+  return (
+    <div className="space-y-8">
+      <SettingsGroup title={<Trans>Images and links</Trans>}>
         <SettingsSwitchRow
           label={<Trans>Load web images automatically</Trans>}
           description={
             <Trans>
-              Not recommended. An image in a reply can carry what you told your bot to whoever
-              wrote its address, with no tap from you. Keep this off and tap an image to see it.
+              Not recommended. An image in a reply can carry what you told your bot to whoever wrote
+              its address, with no tap from you. Keep this off and tap an image to see it.
             </Trans>
           }
           data-testid="remote-images-toggle"
@@ -472,9 +515,9 @@ export function GeneralSettingsPanels({
           description={
             <Trans>
               A web page or email your bot reads can tell it to put an image in its reply whose
-              address holds your chat, memory or mail. With this on, the image loads as soon as
-              the reply shows, and that data goes to the image's site. privacychad strips what it
-              can from the address, but it can't catch everything.
+              address holds your chat, memory or mail. With this on, the image loads as soon as the
+              reply shows, and that data goes to the image's site. privacychad strips what it can
+              from the address, but it can't catch everything.
             </Trans>
           }
           confirmLabel={<Trans>Turn on anyway</Trans>}
@@ -494,48 +537,35 @@ export function GeneralSettingsPanels({
           />
         ) : null}
       </SettingsGroup>
-
-      {desktopBridge() && me?.chatPreferences?.notificationSounds !== undefined ? (
-        <SettingsGroup title={<Trans>Notifications</Trans>}>
-          <SettingsSwitchRow
-            label={<Trans>Sound for alerts that need attention</Trans>}
-            checked={me.chatPreferences.notificationSounds}
-            disabled={chatSaveDisabled}
-            onCheckedChange={(notificationSounds) => chatSave.run({ notificationSounds })}
-          />
-        </SettingsGroup>
-      ) : null}
-
       <TrustedLinkSitesSettings />
-
-      {showPassword || canLinkSso || passkeysSupported || unlinkedProviders.length > 0 ? (
-        <SettingsGroup title={<Trans>Security</Trans>}>
-          {showPassword ? <ChangePasswordRow email={email} /> : null}
-          {canLinkSso ? (
-            <LinkSsoRow
-              provider={
-                accountSecurity?.sso ? { id: "oidc", name: accountSecurity.sso.name } : undefined
-              }
-              onSecurity={setAccountSecurity}
-            />
-          ) : null}
-          {unlinkedProviders.map((provider) => (
-            <LinkSsoRow key={provider.id} provider={provider} onSecurity={setAccountSecurity} />
-          ))}
-          <PasskeySettings />
-        </SettingsGroup>
-      ) : null}
-
-      <ApiKeysSettings />
-      <McpClientsSettings />
-
-      <SettingsGroup title={<Trans>Data</Trans>} data-testid="account-data">
-        <AccountDataSettings onImported={onAccountImported} onImportAgent={onImportAgent} />
-        <RecordingSettings />
-        <AccountAccess onSecurity={setAccountSecurity} />
-      </SettingsGroup>
     </div>
   );
+}
+
+/** The account's saved preferences; null fields come from servers that predate them. */
+function useAccountPreferences() {
+  return useQuery(chatPreferencesQuery(useSpaceQueries(), useQueryUserId()));
+}
+
+function useChatSave() {
+  const { t } = useLingui();
+  const queries = useSpaceQueries();
+  const queryUserId = useQueryUserId();
+  const queryClient = useQueryClient();
+  const meRead = chatPreferencesQuery(queries, queryUserId);
+  const { isLoading } = useQuery(meRead);
+  const chatSave = useSave({
+    save: async (chatPreferences: AccountChatPreferencesPatch, client) => {
+      const saved = await client.preferences.update({ chatPreferences });
+      queryClient.setQueryData(
+        meRead.queryKey,
+        (current) => current && { ...current, chatPreferences: saved.chatPreferences },
+      );
+    },
+    stale: [meRead.queryKey],
+    failed: t`Could not save`,
+  });
+  return { chatSave, chatSaveDisabled: chatSave.pending || isLoading };
 }
 
 export function ComputerSettingsPanel({

@@ -318,7 +318,7 @@ test("linked social accounts use a supported deletion confirmation method", asyn
       },
     }),
   );
-  const settings = await openUserSettings(page);
+  const settings = await openUserSettings(page, "account");
   await settings.getByTestId("delete-account").click();
   await expect(
     settings.getByRole("button", { name: "Send deletion code", exact: true }),

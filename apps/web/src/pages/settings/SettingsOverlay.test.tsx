@@ -29,8 +29,10 @@ vi.mock("@rakazo/ui-web", async (importOriginal) => ({
 }));
 
 vi.mock("./AccountSettingsOverlay", () => ({
+  AccountSettingsPanels: () => null,
   ComputerSettingsPanel: ({ children }: { children?: ReactNode }) => <>{children}</>,
-  GeneralSettingsPanels: () => null,
+  LookAndChatSettingsPanels: () => null,
+  PrivacySettingsPanels: () => null,
 }));
 
 vi.mock("./UsageSettingsPanel", () => ({ UsageSettingsPanel: () => null }));
@@ -47,6 +49,10 @@ vi.mock("../../lib/query/rpc", () => ({
   rpcForSpace: (spaceId: string) => ({
     memory: { providerConfig: () => providerConfig(spaceId) },
   }),
+}));
+vi.mock("../../components/billing/PlanUsage", () => ({ PlanUsage: () => null }));
+vi.mock("../../components/billing/SpendingLimitSettings", () => ({
+  SpendingLimitSettings: () => null,
 }));
 vi.mock("./BillingSettingsPanel", () => ({ BillingSettingsPanel: () => null }));
 vi.mock("./PaymentWalletSettingsPanel", () => ({ PaymentWalletSettingsPanel: () => null }));
@@ -238,12 +244,14 @@ it("titles a space's page with its name and leads back to Spaces", async () => {
   try {
     expect(container.querySelector("h2")?.textContent).toBe("Acme");
     expect(
-      container.querySelector('[data-testid="settings-nav-spaces"]')?.getAttribute("aria-current"),
+      container
+        .querySelector('[data-testid="settings-nav-advanced"]')
+        ?.getAttribute("aria-current"),
     ).toBe("page");
     const panel = container.querySelector<HTMLButtonElement>('[data-testid="space-settings"]');
     await act(async () => panel?.click());
     expect(onDeleteSpace).toHaveBeenCalledWith("space-a");
-    await act(async () => button(container, "Back").click());
+    await act(async () => button(container, "Back to Spaces").click());
     expect(onSectionChange).toHaveBeenCalledWith("spaces");
   } finally {
     await cleanup();
@@ -287,9 +295,8 @@ it("edits the account's models, voice, confirmations, and vault", async () => {
     for (const section of ["models", "voice", "confirmations", "vault"] as const) {
       await rerender({ ...props, section });
     }
-    const vaultNav = container.querySelector('[data-testid="settings-nav-vault"]');
-    expect(vaultNav?.textContent).toBe("Vault");
-    expect(vaultNav?.getAttribute("aria-current")).toBe("page");
+    const appsNav = container.querySelector('[data-testid="settings-nav-apps"]');
+    expect(appsNav?.getAttribute("aria-current")).toBe("page");
     expect(container.querySelector("h2")?.textContent).toBe("Vault");
     expect(new Set(scopes)).toEqual(
       new Set(["models:account", "voice:account", "confirmations:account", "vault:account"]),
@@ -310,11 +317,12 @@ it("reads account settings without naming the Space the app is showing", async (
   }
 });
 
-const updatesNav = (container: HTMLElement) =>
-  container.querySelector('[data-testid="settings-nav-updates"]');
+const link = (container: HTMLElement, id: string) =>
+  container.querySelector(`[data-testid="settings-link-${id}"]`);
+const updatesNav = (container: HTMLElement) => link(container, "updates");
 
 it("hides server updates and never requests server authority", async () => {
-  const { container, cleanup } = await render({});
+  const { container, cleanup } = await render({ section: "advanced" });
   try {
     expect(updatesNav(container)).toBeNull();
     expect(updaterStatus).not.toHaveBeenCalled();
@@ -325,7 +333,7 @@ it("hides server updates and never requests server authority", async () => {
 
 it("shows Updates in the desktop app", async () => {
   vi.stubGlobal("rakazoDesktop", { update: {} });
-  const { container, cleanup } = await render({});
+  const { container, cleanup } = await render({ section: "advanced" });
   try {
     expect(updatesNav(container)).not.toBeNull();
   } finally {
@@ -334,14 +342,17 @@ it("shows Updates in the desktop app", async () => {
 });
 
 it("offers Wallet only when the deployment has a wallet provider", async () => {
-  const { container, rerender, cleanup } = await render({ section: "wallet" });
+  const paymentWalletProvider = { id: "link", name: "Link" };
+  const { container, rerender, cleanup } = await render({ section: "usage" });
   const shown = () =>
     container.querySelector("[data-settings-section]")?.getAttribute("data-settings-section");
   try {
-    expect(container.querySelector('[data-testid="settings-nav-wallet"]')).toBeNull();
+    expect(link(container, "wallet")).toBeNull();
+    await rerender({ section: "wallet" });
     expect(shown()).toBe("general");
-    await rerender({ section: "wallet", paymentWalletProvider: { id: "link", name: "Link" } });
-    expect(container.querySelector('[data-testid="settings-nav-wallet"]')).not.toBeNull();
+    await rerender({ section: "usage", paymentWalletProvider });
+    expect(link(container, "wallet")).not.toBeNull();
+    await rerender({ section: "wallet", paymentWalletProvider });
     expect(shown()).toBe("wallet");
   } finally {
     await cleanup();
@@ -383,7 +394,6 @@ it("says what a page is for only where its name does not", async () => {
 it("offers Computers once the account has a cloud computer, with its size and paired computers", async () => {
   const none = await render({ section: "computer" });
   try {
-    expect(none.container.querySelector('[data-testid="settings-nav-computer"]')).toBeNull();
     expect(none.container.querySelector('[data-testid="cloud-computers"]')).toBeNull();
   } finally {
     await none.cleanup();
@@ -391,9 +401,7 @@ it("offers Computers once the account has a cloud computer, with its size and pa
   cloudComputerSize.current = true;
   const some = await render({ section: "computer" });
   try {
-    expect(some.container.querySelector('[data-testid="settings-nav-computer"]')?.textContent).toBe(
-      "Computers",
-    );
+    expect(some.container.querySelector("h2")?.textContent).toBe("Computers");
     expect(some.container.querySelector('[data-testid="cloud-computers"]')).not.toBeNull();
     expect(some.container.querySelector('[data-testid="computer-devices"]')).not.toBeNull();
   } finally {
@@ -497,6 +505,54 @@ it("moves focus to the matching setting after its page mounts", async () => {
     const toggle = container.querySelector('[data-testid="lab-board-toggle"]');
     expect(toggle).not.toBeNull();
     expect(document.activeElement).toBe(toggle);
+  } finally {
+    await cleanup();
+  }
+});
+
+it("keeps the menu to everyday pages and opens the technical ones from Advanced", async () => {
+  const onSectionChange = vi.fn();
+  const { container, rerender, cleanup } = await render({
+    messagingEnabled: true,
+    billingEnabled: true,
+    onSectionChange,
+  });
+  try {
+    expect([...container.querySelectorAll("nav button")].map((row) => row.textContent)).toEqual([
+      "Account",
+      "Look and chat",
+      "Privacy and approvals",
+      "Apps and logins",
+      "Memory",
+      "Plan and usage",
+      "Labs",
+      "Advanced",
+    ]);
+    await rerender({ section: "advanced", onSectionChange });
+    await act(async () => link(container, "models")?.closest("button")?.click());
+    expect(onSectionChange).toHaveBeenCalledWith("models");
+
+    // A link straight to a page still opens it, with its way back.
+    await rerender({ section: "models", onSectionChange });
+    await act(async () => button(container, "Back to Advanced").click());
+    expect(onSectionChange).toHaveBeenCalledWith("advanced");
+  } finally {
+    await cleanup();
+  }
+});
+
+it("finds a page under Advanced from the search", async () => {
+  const { container, cleanup } = await render({});
+  try {
+    const input = container.querySelector<HTMLInputElement>('input[type="search"]')!;
+    await act(async () => {
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(
+        input,
+        "network",
+      );
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    expect(container.querySelector('[data-testid="settings-nav-network"]')).not.toBeNull();
   } finally {
     await cleanup();
   }

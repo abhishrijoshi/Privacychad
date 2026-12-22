@@ -28,7 +28,7 @@ SIGNUP_ALLOWLIST=you@example.com,@company.com
 
 1. **让队友能够注册。** 邀请不会绕过注册策略。保持 `SIGNUPS_ENABLED=true`，并在 `SIGNUP_ALLOWLIST` 中列出团队的邮箱或域名，或者通过 [SSO](#openid-connect-sso) 或 [SCIM](#目录供应scim) 供应账号。
 2. **给每个人一个模型。** 没有自己模型的队友使用[部署默认模型](./self-host-models.md#部署默认模型)，费用记在操作者的密钥上。每个人仍然可以连接自己的模型。
-3. **邀请他们加入组织。** 在 **Settings → Organization → Members** 中输入邮箱并选择 **Invite**。受邀者用该邮箱登录并选择 **Join**。没有配置[邮件](#验证与找回密码邮件)时不会发送任何内容：在待处理的邀请上选择 **Copy invite link**，自己发给对方。邀请 7 天后过期。
+3. **邀请他们加入组织。** 在 **Settings → Advanced → Organization → Members** 中输入邮箱并选择 **Invite**。受邀者用该邮箱登录并选择 **Join**。没有配置[邮件](#验证与找回密码邮件)时不会发送任何内容：在待处理的邀请上选择 **Copy invite link**，自己发给对方。邀请 7 天后过期。
 4. **共享 Space。** 在 Space 的 **Settings** 中，**Invite** 会列出可直接添加的组织成员。见 [Share a space](../spaces.md#share-a-space)。
 
 拥有者和管理员可以邀请成员、修改角色和移除成员；拥有者不能被移除。被移除成员的 Space 如果没有其他人使用，会转给执行移除的人。

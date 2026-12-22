@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test";
 import {
   captureScreenshot,
   completeOnboarding,
+  openSettingsPage,
   openUserSettings,
   rpc,
   signup,
@@ -15,10 +16,11 @@ test("shows the spending limit once a card is saved, sets a monthly limit, and l
   const settings = await openUserSettings(page);
   await settings.getByTestId("settings-nav-confirmations").click();
   await expect(settings.getByTestId("approval-mode")).toBeVisible();
+  await openSettingsPage(settings, "usage");
   // Nothing can pay yet, so there is nothing to limit.
   await expect(settings.getByTestId("spending-limit")).toHaveCount(0);
 
-  await settings.getByTestId("settings-nav-vault").click();
+  await openSettingsPage(settings, "vault");
   await settings.getByTestId("vault").getByTestId("vault-new").click();
   await page.getByTestId("vault-new-card").click();
   const editor = page.getByTestId("vault-editor");
@@ -28,7 +30,7 @@ test("shows the spending limit once a card is saved, sets a monthly limit, and l
   await editor.getByRole("button", { name: "Save", exact: true }).click();
   await expect(editor).toHaveCount(0);
 
-  await settings.getByTestId("settings-nav-confirmations").click();
+  await openSettingsPage(settings, "usage");
   const limit = settings.getByTestId("spending-limit");
   await expect(limit).toContainText("None");
   await limit.getByRole("button", { name: "Set", exact: true }).click();
@@ -52,8 +54,7 @@ test("shows the spending limit once a card is saved, sets a monthly limit, and l
     timeout: 60_000,
   });
 
-  const reopened = await openUserSettings(page);
-  await reopened.getByTestId("settings-nav-confirmations").click();
+  const reopened = await openUserSettings(page, "usage");
   const payments = reopened.getByTestId("spending-payments");
   await expect(payments.getByRole("listitem")).toHaveCount(1);
   await expect(payments).toContainText("shop.example.test");
@@ -100,8 +101,7 @@ test("shows zero- and three-decimal currencies in payment history", async ({ pag
       },
     }),
   );
-  const settings = await openUserSettings(page);
-  await settings.getByTestId("settings-nav-confirmations").click();
+  const settings = await openUserSettings(page, "usage");
   const payments = settings.getByTestId("spending-payments");
   await expect(
     payments.getByRole("listitem").filter({ hasText: "yen.example.test" }),

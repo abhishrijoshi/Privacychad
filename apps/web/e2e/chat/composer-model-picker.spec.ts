@@ -44,7 +44,7 @@ test("a missing model opens Models in account Settings from chat", async ({ page
   await page.getByRole("button", { name: "Send", exact: true }).click();
   await page.getByRole("button", { name: MODEL_REQUIRED_SEND_ERROR }).click();
   const settings = page.getByTestId("user-settings");
-  await expect(settings.getByRole("heading", { name: "Models", exact: true })).toBeVisible();
+  await expect(settings.getByRole("heading", { name: "AI models", exact: true })).toBeVisible();
   const main = settings.getByTestId("model-role-main");
   const connect = main.getByRole("button", { name: "Connect a model", exact: true });
   await expect(connect).toBeVisible();

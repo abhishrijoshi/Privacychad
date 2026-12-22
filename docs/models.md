@@ -5,7 +5,7 @@ model you run yourself.
 
 ## Connect a provider
 
-Open **Settings → Models**. Under **Add provider**, pick a provider and connect it:
+Open **Settings → Advanced → AI models**. Under **Add provider**, pick a provider and connect it:
 
 - **Sign in with ChatGPT** to use an eligible plan's Codex allowance.
 - **Connect API key** for OpenAI, Anthropic, Google, OpenRouter and many others.
@@ -57,7 +57,7 @@ model, for example a cheaper one for a simple daily check.
 
 ## Usage
 
-On web and desktop, **Settings → Usage** shows runs, tokens and cost by model, plus remaining
+On web and desktop, **Settings → Plan and usage** shows runs, tokens and cost by model, plus remaining
 allowance and reset times for connected ChatGPT and Claude subscriptions (with a refresh button per
 connection). On mobile, **Settings** shows a **Usage** summary and subscription allowances under
 **Account**. For a breakdown by model, type `/` at the start of a draft

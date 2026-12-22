@@ -24,9 +24,12 @@ export function useSettingsSearch(
     const rows: Result[] = [{ item, keywords }];
     const add = (label: string, ...terms: string[]) => rows.push({ item, label, keywords: terms });
     switch (item.id) {
-      case "general":
-        add(t`Account`, t`Name`, t`Email`);
+      case "account":
         if (showServerAdmin) add(t`Server admin`, t`Set up admin`);
+        add(t`Security`, t`Password`, t`Passkeys`);
+        add(t`Data`, t`Import`, t`Export`);
+        break;
+      case "general":
         add(t`Appearance`, t`Theme`, t`Dark mode`);
         add(t`Sidebar density`, t`Compact`, t`Comfortable`);
         if (desktop?.appIcon) add(t`App icon`);
@@ -38,13 +41,11 @@ export function useSettingsSearch(
         add(t`Model picker in chat`);
         add(t`Stream replies`);
         add(t`Show tool activity and thinking`);
-        add(t`Load web images automatically`);
         if (desktop) add(t`Notifications`, t`Sound for alerts that need attention`);
-        add(t`Security`, t`Password`, t`Passkeys`);
-        add(t`Data`, t`Import`, t`Export`);
         break;
       case "confirmations":
         add(t`Mode`, t`Approval mode`, t`Permissions`);
+        add(t`Load web images automatically`);
         break;
       case "organization":
         add(t`Members`, t`Invite`);
@@ -114,7 +115,7 @@ export function useSettingsSearch(
     query,
     setQuery,
     active,
-    visible: active ? visible : sections,
+    visible: active ? visible : sections.filter(({ item }) => !item.parent),
     select,
     scrollRef,
     searchInput,

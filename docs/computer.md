@@ -51,7 +51,7 @@ If you have a [Boat](https://boat.dev) account, your Team Computers can run ther
 machines Rakazo provides. Boat bills you for the time they run, and that time doesn't count against
 your Rakazo computer allowance.
 
-1. Open **Settings → Computers**.
+1. Open **Settings → Advanced → Computers**.
 2. Under **Cloud computer → Provider**, choose **Boat**, then **Sign in to Boat** if offered.
 3. On Boat, check what Rakazo asks for and choose **Allow**.
 
@@ -97,7 +97,7 @@ where it can. Unsaved work is lost.
 ## Use your own computer
 
 In the [desktop app](./desktop-app.md), bots can also run commands and use apps on the computer the
-app is installed on. Turn on **Let bots use this computer** in **Settings → Computers** under
+app is installed on. Turn on **Let bots use this computer** in **Settings → Advanced → Computers** under
 **Your devices**. This works with Rakazo Cloud, an HTTPS server you connect to, and a
 loopback server. If you run Rakazo locally, choose **Sandbox** in **Computer Access…** in the
 app menu first. Pairing then leaves each bot’s Private or Team computer in place.

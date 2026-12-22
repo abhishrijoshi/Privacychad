@@ -3,6 +3,7 @@ import {
   captureScreenshot,
   chooseOption,
   completeOnboarding,
+  openSettingsPage,
   openUserSettings,
   rpc,
   signup,
@@ -23,7 +24,9 @@ test("changing language updates settings overflow without resizing", async ({ pa
   const language = settings.getByTestId("ui-locale-select");
   await language.click();
   await page.getByRole("option", { name: "Deutsch", exact: true }).click();
-  await expect(settings.getByRole("heading", { name: "Allgemein", exact: true })).toBeVisible();
+  await expect(
+    settings.getByRole("heading", { name: "Darstellung und Chat", exact: true }),
+  ).toBeVisible();
   // Longer German labels overflow further, and the scroll control follows without a resize.
   await expect.poll(overflow).toBeGreaterThan(english);
   await expect(next).toBeVisible();
@@ -32,7 +35,7 @@ test("changing language updates settings overflow without resizing", async ({ pa
 
   await language.click();
   await page.getByRole("option", { name: "English", exact: true }).click();
-  await expect(settings.getByRole("heading", { name: "General", exact: true })).toBeVisible();
+  await expect(settings.getByRole("heading", { name: "Look and chat", exact: true })).toBeVisible();
   await expect.poll(overflow).toBe(english);
 });
 
@@ -45,7 +48,7 @@ test("narrow settings reveals the active section and offers scroll controls", as
   const settings = await openUserSettings(page, "organization");
   const nav = settings.getByTestId("settings-nav");
   // The last section, so the nav has nothing further to scroll to.
-  const last = settings.getByTestId("settings-nav-organization");
+  const last = settings.getByTestId("settings-nav-advanced");
   const previous = settings.getByRole("button", { name: "Previous settings sections" });
   const next = settings.getByRole("button", { name: "Next settings sections" });
 
@@ -71,8 +74,8 @@ test("narrow settings reveals the active section and offers scroll controls", as
     const offset = await nav.evaluate((node) => node.scrollLeft);
     await previous.click();
     await expect.poll(() => nav.evaluate((node) => node.scrollLeft)).toBeLessThan(offset);
-    await settings.getByTestId("settings-nav-general").click();
-    await expect(settings).toHaveAttribute("data-settings-section", "general");
+    await settings.getByTestId("settings-nav-account").click();
+    await expect(settings).toHaveAttribute("data-settings-section", "account");
     await expect(next).toBeEnabled();
     await next.click();
     await expect.poll(() => nav.evaluate((node) => node.scrollLeft)).toBeGreaterThan(0);
@@ -87,7 +90,7 @@ test("narrow settings reveals the active section and offers scroll controls", as
     await expect(settings.getByRole("button", { name: "Close user settings" })).toBeVisible();
     await captureScreenshot(page, testInfo, `settings-narrow-scrolled-${width}`);
     await last.click();
-    await expect(settings).toHaveAttribute("data-settings-section", "organization");
+    await expect(settings).toHaveAttribute("data-settings-section", "advanced");
   }
   await page.setViewportSize({ width: 1280, height: 900 });
   await expect(previous).toBeHidden();
@@ -118,8 +121,7 @@ test("settings shell is two-pane and deep-links Models Memory Voice Usage", asyn
     "aria-current",
     "page",
   );
-  await expect(settings.getByRole("heading", { name: "General", exact: true })).toBeVisible();
-  await expect(settings.getByRole("heading", { name: "Account", exact: true })).toBeVisible();
+  await expect(settings.getByRole("heading", { name: "Look and chat", exact: true })).toBeVisible();
   const streamReplies = settings.getByTestId("response-streaming-toggle");
   await expect(streamReplies).toBeVisible();
   await expect(streamReplies).not.toBeChecked();
@@ -158,16 +160,17 @@ test("settings shell is two-pane and deep-links Models Memory Voice Usage", asyn
     .toBe(true);
   await page.reload();
   await expect(streamReplies).toBeChecked();
+  await openSettingsPage(settings, "account");
   const deleteAccount = settings.getByTestId("delete-account");
   await deleteAccount.scrollIntoViewIfNeeded();
   await expect(deleteAccount).toBeVisible();
-  await captureScreenshot(page, testInfo, "settings-general-delete-account");
+  await captureScreenshot(page, testInfo, "settings-account-delete-account");
   await deleteAccount.click();
   await expect(settings.getByLabel("Current password", { exact: true })).toBeVisible();
-  await captureScreenshot(page, testInfo, "settings-general-delete-confirmation");
+  await captureScreenshot(page, testInfo, "settings-account-delete-confirmation");
   await deleteAccount.click();
 
-  await settings.getByTestId("settings-nav-models").click();
+  await openSettingsPage(settings, "models");
   await expect(settings).toHaveAttribute("data-settings-section", "models");
   await expect(settings.getByTestId("model-settings")).toBeVisible();
   await expect(settings.getByTestId("model-role-main")).toBeVisible();
@@ -189,7 +192,7 @@ test("settings shell is two-pane and deep-links Models Memory Voice Usage", asyn
   await expect(memory.getByRole("button", { name: "Recall only" })).toBeVisible();
   await captureScreenshot(page, testInfo, "settings-shell-memory-serenity-advanced");
 
-  await settings.getByTestId("settings-nav-voice").click();
+  await openSettingsPage(settings, "voice");
   await expect(settings).toHaveAttribute("data-settings-section", "voice");
   await expect(settings.getByTestId("voice-settings")).toBeVisible();
   await captureScreenshot(page, testInfo, "settings-shell-voice");

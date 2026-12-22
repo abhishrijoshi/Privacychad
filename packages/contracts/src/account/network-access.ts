@@ -123,6 +123,6 @@ export const NetworkAccessUpdateSchema = z
 /** What the proxy answers, and the bot reads, when code reaches for a site that is not allowed. */
 export function blockedSiteMessage(host: string, level: NetworkAccessLevel): string {
   return level === "none"
-    ? `Network access is off for code on this computer, so ${host} was not reached. The person can change this in Settings > Network access.`
-    : `${host} is not on the allowed sites list, so it was not reached. Ask the person to add ${host} in Settings > Network access, or to choose Full.`;
+    ? `Network access is off for code on this computer, so ${host} was not reached. The person can change this in Settings > Advanced > Network access.`
+    : `${host} is not on the allowed sites list, so it was not reached. Ask the person to add ${host} in Settings > Advanced > Network access, or to choose Full.`;
 }

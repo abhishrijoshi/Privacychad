@@ -15,7 +15,7 @@ test("a self-hosted member can find the server admin command without receiving a
   const email = `setup-${Date.now()}@rakazo.test`;
   await signup(page, email, "password12", "Server setup");
   await completeOnboarding(page);
-  const settings = await openUserSettings(page);
+  const settings = await openUserSettings(page, "account");
   const search = settings.getByRole("searchbox");
   await search.fill("Server admin");
   await search.press("Enter");

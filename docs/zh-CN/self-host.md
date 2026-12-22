@@ -50,7 +50,7 @@ bash install-images.sh
 无论选择哪种提供商，这套 Compose 都要求配置 `SANDBOX_SUPERVISOR_TOKEN`；留空会拒绝启动。
 
 也可以设置 `OPENROUTER_API_KEY`；如需使用插件，再设置 `COMPOSIO_API_KEY`。
-也可以注册后在界面中连接模型。Claude Pro 或 Max 以及符合条件的 ChatGPT 套餐可以在 **Settings → Models** 中用各自的账号登录连接（见[模型订阅（英文）](../model-subscriptions.md)）。
+也可以注册后在界面中连接模型。Claude Pro 或 Max 以及符合条件的 ChatGPT 套餐可以在 **Settings → Advanced → AI models** 中用各自的账号登录连接（见[模型订阅（英文）](../model-subscriptions.md)）。
 
 默认镜像标签是 `latest`，仅跟随稳定发布版本；发布的镜像同时支持 `amd64` 和 `arm64`。
 安装前必须已有稳定发布版本；安装器不会回退到主分支构建。默认不启用自动更新；如需启用，

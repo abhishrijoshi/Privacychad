@@ -26,7 +26,7 @@ Compose 文件还会把智能体运行时自己读取的标准提供商密钥变
 
 ### 所有人的默认模型
 
-管理员（`RAKAZO_ADMIN_EMAILS`）也可以在 **Settings → Models → Default for everyone** 中设置部署模型：选择通过 API 密钥连接的提供商，粘贴密钥并选择模型。对于没有自己模型的所有人，它会取代 `PI_DEFAULT_PROVIDER` 和 `PI_DEFAULT_MODEL`，从下一次运行起生效，无需重启；选择 **Default** 则恢复环境中的设置。密钥加密保存，不会再次显示，并像环境中的密钥一样从运行输出中隐藏。每次更改都会记入安全审计日志。
+管理员（`RAKAZO_ADMIN_EMAILS`）也可以在 **Settings → Advanced → AI models → Default for everyone** 中设置部署模型：选择通过 API 密钥连接的提供商，粘贴密钥并选择模型。对于没有自己模型的所有人，它会取代 `PI_DEFAULT_PROVIDER` 和 `PI_DEFAULT_MODEL`，从下一次运行起生效，无需重启；选择 **Default** 则恢复环境中的设置。密钥加密保存，不会再次显示，并像环境中的密钥一样从运行输出中隐藏。每次更改都会记入安全审计日志。
 
 `RAKAZO_MODEL_PROVIDER_ALLOWLIST` 对它的作用与对任何账号连接相同：列表未包含的提供商不会提供，已保存的选择会停止服务，并重新使用环境中的模型。启用模型额度的部署始终使用运营方自己的连接，因此不提供此选项，已保存的选择也会被忽略。由运营方付费的调用（例如部署的审批检查器）继续使用环境中的密钥。开放注册的消息应用只在环境配置了模型时才会在启动时开启。
 
@@ -34,9 +34,9 @@ Compose 文件还会把智能体运行时自己读取的标准提供商密钥变
 
 ## 审批
 
-**Settings → Approvals** 中的审批有三种模式：“从不询问”（Never ask）跳过常规审批提示；“自动”（Auto）由审批模型放行符合请求的操作；“询问”（Ask）在任何更改前请求确认。新空间默认使用自动模式，但在审批模型可用之前，它会像询问模式一样请求确认。每个人在任何模式下都可以允许或阻止单个工具和站点；空间也可以使用独立于账号的审批设置。所有模式仍遵守阻止规则和安全检查。购买始终需要人工批准；无法请求批准的无人值守运行会拒绝购买。
+**Settings → Privacy and approvals** 中的审批有三种模式：“从不询问”（Never ask）跳过常规审批提示；“自动”（Auto）由审批模型放行符合请求的操作；“询问”（Ask）在任何更改前请求确认。新空间默认使用自动模式，但在审批模型可用之前，它会像询问模式一样请求确认。每个人在任何模式下都可以允许或阻止单个工具和站点；空间也可以使用独立于账号的审批设置。所有模式仍遵守阻止规则和安全检查。购买始终需要人工批准；无法请求批准的无人值守运行会拒绝购买。
 
-在 **Settings → Models → Approval model** 中，每个用户可以从已有连接选择模型，并按顺序添加备用模型，与主模型分别配置。个人连接使用自己的凭据；托管调用遵循与聊天相同的 Rakazo 额度规则。只有检查器失败时才尝试备用模型。明确要求确认（包括无法确定的判断）仍须由人处理。
+在 **Settings → Advanced → AI models → Approval model** 中，每个用户可以从已有连接选择模型，并按顺序添加备用模型，与主模型分别配置。个人连接使用自己的凭据；托管调用遵循与聊天相同的 Rakazo 额度规则。只有检查器失败时才尝试备用模型。明确要求确认（包括无法确定的判断）仍须由人处理。
 
 未选择审批模型时，默认使用部署检查器。使用 OpenRouter Jev 时，设置 `RAKAZO_AUTO_REVIEW_PROVIDER=openrouter` 和 `RAKAZO_AUTO_REVIEW_MODEL=typesafe/jev-1.14`；它使用 `OPENROUTER_API_KEY` 和 Decisions API。直接使用 TypeSafe 时设置 `RAKAZO_AUTO_REVIEW_PROVIDER=jev` 和 `TYPESAFE_API_KEY`。核心功能不依赖这两个托管服务。
 
@@ -77,7 +77,7 @@ Rakazo 在两次调用之间保持运行中较早的消息不变，让服务器�
 
 ## Claude Code CLI
 
-Claude Pro 和 Max 套餐已经可以在任何安装中通过 **Settings → Models** 里的 **Sign in with Claude** 使用（见[模型订阅（英文）](../model-subscriptions.md)）。另一种方式是：只有你自己使用的服务器可以通过官方 Claude Code CLI 运行部署默认模型，并用你自己的账号登录。每个模型回合，Rakazo 都会启动服务器上安装的 `claude` 命令并读取其回复。Rakazo 从不读取、存储、转发或刷新你的 Claude 登录，所有发往 Anthropic 的请求都由 CLI 自己发出。Rakazo 负责对话、工具、记忆和审批：CLI 只作为模型回答，其自身的工具、设置和项目文件都被关闭。每个模型回合都会延续 CLI 上一回合保存的会话，包括同一聊天中新消息的第一个回合，因此其提示词缓存可以延续；Rakazo 在继续之后会删除每个会话。
+Claude Pro 和 Max 套餐已经可以在任何安装中通过 **Settings → Advanced → AI models** 里的 **Sign in with Claude** 使用（见[模型订阅（英文）](../model-subscriptions.md)）。另一种方式是：只有你自己使用的服务器可以通过官方 Claude Code CLI 运行部署默认模型，并用你自己的账号登录。每个模型回合，Rakazo 都会启动服务器上安装的 `claude` 命令并读取其回复。Rakazo 从不读取、存储、转发或刷新你的 Claude 登录，所有发往 Anthropic 的请求都由 CLI 自己发出。Rakazo 负责对话、工具、记忆和审批：CLI 只作为模型回答，其自身的工具、设置和项目文件都被关闭。每个模型回合都会延续 CLI 上一回合保存的会话，包括同一聊天中新消息的第一个回合，因此其提示词缓存可以延续；Rakazo 在继续之后会删除每个会话。
 
 需要：
 
@@ -93,7 +93,7 @@ PI_DEFAULT_MODEL=claude-sonnet-5
 
 请使用 CLI 的 `claude --model` 接受的完整模型 ID，这样 Rakazo 才知道该模型的上下文和输出上限。用量计入你自己的 Claude 套餐及其限额，这些限额按普通个人使用设计；Rakazo 不显示这些运行的费用，达到套餐限额后，运行会以限流错误失败，直到额度重置。你对 Claude Code 的使用受 Anthropic 条款约束；见 [Legal and compliance](https://code.claude.com/docs/en/legal-and-compliance)。
 
-CLI 在一个空的私有临时目录中运行，环境变量采用允许列表。API 密钥和其他服务器密钥（包括 `ANTHROPIC_API_KEY`）永远不会传给它，因此它始终使用自己的登录。`RAKAZO_CLAUDE_CODE_SETUP_TOKEN=1` 只会额外传入 `CLAUDE_CODE_OAUTH_TOKEN`，由 CLI 读取，Rakazo 不读取。只有部署默认模型可以运行在 Claude Code 上；它不会作为连接出现在 **Settings → Models** 中。
+CLI 在一个空的私有临时目录中运行，环境变量采用允许列表。API 密钥和其他服务器密钥（包括 `ANTHROPIC_API_KEY`）永远不会传给它，因此它始终使用自己的登录。`RAKAZO_CLAUDE_CODE_SETUP_TOKEN=1` 只会额外传入 `CLAUDE_CODE_OAUTH_TOKEN`，由 CLI 读取，Rakazo 不读取。只有部署默认模型可以运行在 Claude Code 上；它不会作为连接出现在 **Settings → Advanced → AI models** 中。
 
 ## OpenCode CLI
 
@@ -115,7 +115,7 @@ PI_DEFAULT_MODEL=opencode/big-pickle
 
 请使用 `opencode models` 中的模型 ID。每个聊天都会延续 OpenCode 上一回合的会话，因此 OpenCode 会保留上下文和提示词缓存；重启后，下一回合会带着最近的聊天开始新会话。当 OpenCode 运行的模型接受图片时，OpenCode 上的机器人可以通过与其他机器人相同的工具和审批使用其计算机屏幕，并查看用户发送的图片。Rakazo 认识该模型时以自己的模型列表为准，因此纯文本模型两者都不会获得。用量计入你的 OpenCode 套餐或提供商，Rakazo 不显示这些运行的费用。你对 OpenCode 及其所访问模型的使用受它们各自的条款约束。
 
-CLI 在私有工作目录中运行，环境变量采用允许列表：API 密钥和其他服务器密钥永远不会传给它。只有部署默认模型可以运行在 OpenCode 上；它不会作为连接出现在 **Settings → Models** 中。
+CLI 在私有工作目录中运行，环境变量采用允许列表：API 密钥和其他服务器密钥永远不会传给它。只有部署默认模型可以运行在 OpenCode 上；它不会作为连接出现在 **Settings → Advanced → AI models** 中。
 
 ## Antigravity CLI
 
@@ -146,11 +146,11 @@ PI_DEFAULT_MODEL=<a model the CLI offers>
 
 ## Ollama Cloud
 
-在 **Settings → Models** 中选择 **Ollama Cloud**，粘贴来自 ollama.com 的 API 密钥，然后从加载出的列表中选择模型。这使用 OpenAI 兼容连接，无需配置环境变量；即使 `RAKAZO_OPENAI_COMPAT_ALLOW_PUBLIC=0` 也仍然可用。`RAKAZO_MODEL_PROVIDER_ALLOWLIST` 不含 `ollama-cloud` 时会移除该预设，在 `RAKAZO_OPENAI_COMPAT_ALLOW_PUBLIC=0` 下还会移除其主机豁免；见[限制模型提供商](#限制模型提供商)。
+在 **Settings → Advanced → AI models** 中选择 **Ollama Cloud**，粘贴来自 ollama.com 的 API 密钥，然后从加载出的列表中选择模型。这使用 OpenAI 兼容连接，无需配置环境变量；即使 `RAKAZO_OPENAI_COMPAT_ALLOW_PUBLIC=0` 也仍然可用。`RAKAZO_MODEL_PROVIDER_ALLOWLIST` 不含 `ollama-cloud` 时会移除该预设，在 `RAKAZO_OPENAI_COMPAT_ALLOW_PUBLIC=0` 下还会移除其主机豁免；见[限制模型提供商](#限制模型提供商)。
 
 ## OpenAI 兼容连接
 
-每个用户也可以在网页和移动端的 **Connect a model** / **Settings → Models** 中连接自己的 OpenAI 兼容端点。选择 **OpenAI-compatible**，填写服务器基础 URL（例如 `http://127.0.0.1:8000/v1`）、准确的模型 ID，以及可选的 API 密钥。可在 **Advanced** 中添加可选的请求头；其值加密保存，之后只显示名称。公网主机和普通主机名在接收 API 密钥或自定义请求头时需要 HTTPS，并且必须只解析到公网地址。在 API 和 worker 上设置 `RAKAZO_OPENAI_COMPAT_ALLOW_PUBLIC=0` 可以阻止它们。字面私有 IP、回环地址、mDNS `.local` 名称和 `host.docker.internal` 目标不受此限，但除非在 API 和 worker 上设置 `MCP_ALLOW_PRIVATE_ENDPOINT=true`（对所有用户生效），否则会被拒绝。保存时、模型发现时以及每次运行时都会检查。使用 Docker 镜像安装和桌面应用时，`localhost` 或 `127.0.0.1` 连接会（通过 `host.docker.internal`）访问运行 Docker 的计算机。在 Linux 上，模型服务器必须监听 Docker 网桥能访问的地址，而不能只监听 `127.0.0.1`。
+每个用户也可以在网页和移动端的 **Connect a model** / **Settings → Advanced → AI models** 中连接自己的 OpenAI 兼容端点。选择 **OpenAI-compatible**，填写服务器基础 URL（例如 `http://127.0.0.1:8000/v1`）、准确的模型 ID，以及可选的 API 密钥。可在 **Advanced** 中添加可选的请求头；其值加密保存，之后只显示名称。公网主机和普通主机名在接收 API 密钥或自定义请求头时需要 HTTPS，并且必须只解析到公网地址。在 API 和 worker 上设置 `RAKAZO_OPENAI_COMPAT_ALLOW_PUBLIC=0` 可以阻止它们。字面私有 IP、回环地址、mDNS `.local` 名称和 `host.docker.internal` 目标不受此限，但除非在 API 和 worker 上设置 `MCP_ALLOW_PRIVATE_ENDPOINT=true`（对所有用户生效），否则会被拒绝。保存时、模型发现时以及每次运行时都会检查。使用 Docker 镜像安装和桌面应用时，`localhost` 或 `127.0.0.1` 连接会（通过 `host.docker.internal`）访问运行 Docker 的计算机。在 Linux 上，模型服务器必须监听 Docker 网桥能访问的地址，而不能只监听 `127.0.0.1`。
 
 对于主机名解析到私有 IP 的自托管端点，请在 API 和 worker 的部署环境中设置 `RAKAZO_OPENAI_COMPAT_PRIVATE_HOSTS=models.example.test,other.example.test`，然后重建这些容器。条目必须是精确主机名（大小写不敏感，可带末尾点），不能使用 URL、后缀或通配符。按照惯例，mDNS `.local` 名称指向局域网主机，因此无需加入。mDNS 在 API 和 worker 运行的位置解析：原生安装和支持 mDNS 的主机可用，容器网桥 DNS 通常不行。这些主机忽略 `RAKAZO_OPENAI_COMPAT_ALLOW_PUBLIC`；DNS 的每个答案都必须是私有地址，元数据和链路本地目标仍会被阻止。这适用于模型发现和模型请求。HTTPS 仍会校验主机名的证书。和私有 IP 端点一样，受信任主机名也允许携带 API 密钥使用 HTTP；除非网络可信，否则请使用 HTTPS。只允许你自己控制的主机。私有端点要求部署设置 `MCP_ALLOW_PRIVATE_ENDPOINT=true`；任何应用账号都不能绕过该策略。
 
@@ -160,11 +160,11 @@ PI_DEFAULT_MODEL=<a model the CLI offers>
 
 在 API 和 worker 的部署环境中设置 `RAKAZO_MODEL_PROVIDER_ALLOWLIST=provider1,provider2`，然后重建这些容器，即可限制用户能连接的模型提供商。条目是模型注册表中的提供商 ID（例如 `openrouter`、`anthropic`，以及表示 OpenAI 兼容端点的 `openai-compatible`）。该列表作用于模型目录：不在列表中的提供商不会提供，其密钥在保存和导入时会被拒绝，机器人不能切换到它，其运行会以明确的错误失败。未设置或为空的列表表示允许所有提供商，行为与不设置完全相同。
 
-托管的 OpenAI 兼容预设包括 Ollama Cloud（`ollama-cloud`）、Concentrate AI（`concentrate`）和 DeepInfra（`deepinfra`）。在 **Settings → Models** 中选择其一，填写 API 密钥并选择模型，Rakazo 会自动加载模型列表。即使 `RAKAZO_OPENAI_COMPAT_ALLOW_PUBLIC=0`，它们的 HTTPS 主机仍然可用。设置提供商允许列表时，请包含 `openai-compatible` 以及要保留的预设 ID。省略某个预设 ID 会隐藏它并移除其主机豁免。
+托管的 OpenAI 兼容预设包括 Ollama Cloud（`ollama-cloud`）、Concentrate AI（`concentrate`）和 DeepInfra（`deepinfra`）。在 **Settings → Advanced → AI models** 中选择其一，填写 API 密钥并选择模型，Rakazo 会自动加载模型列表。即使 `RAKAZO_OPENAI_COMPAT_ALLOW_PUBLIC=0`，它们的 HTTPS 主机仍然可用。设置提供商允许列表时，请包含 `openai-compatible` 以及要保留的预设 ID。省略某个预设 ID 会隐藏它并移除其主机豁免。
 
 ## 思考能力
 
-对于接受标准 `reasoning_effort` 的服务器，连接时在 **Advanced** 中启用 **Supports thinking**。该设置保存在连接上（无需环境变量或重启）。已有连接默认不启用。部署本地模型通过 `RAKAZO_LOCAL_REASONING_MODELS` 启用；只有想改用个人连接时才需要通过 **Settings → Models** 重新连接。
+对于接受标准 `reasoning_effort` 的服务器，连接时在 **Advanced** 中启用 **Supports thinking**。该设置保存在连接上（无需环境变量或重启）。已有连接默认不启用。部署本地模型通过 `RAKAZO_LOCAL_REASONING_MODELS` 启用；只有想改用个人连接时才需要通过 **Settings → Advanced → AI models** 重新连接。
 
 启用后的连接默认使用中等思考强度。网页和桌面在机器人的高级设置中提供 **Thinking**；移动端遵循相同的后端策略。Rakazo 发送标准的 `reasoning_effort`（`minimal`、`low`、`medium`、`high`，关闭时为 `none`）；服务器负责针对具体模型的转换。服务器不支持标准强度参数时，请保持 **Supports thinking** 关闭。现有 token 上限仍然适用；强度不是单独的思考 token 预算。
 

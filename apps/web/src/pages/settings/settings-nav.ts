@@ -3,6 +3,7 @@ import {
   Brain,
   Building2,
   CloudDownload,
+  Code,
   Cpu,
   CreditCard,
   FlaskConical,
@@ -13,9 +14,12 @@ import {
   MessageCircle,
   Monitor,
   MousePointer2,
-  Settings,
+  Palette,
+  Plug,
   ShieldCheck,
   ShieldEllipsis,
+  SlidersHorizontal,
+  UserRound,
   Volume2,
   Wallet,
 } from "lucide-react";
@@ -26,6 +30,8 @@ import type { SettingsSection } from "../shell/shell-overlay-url";
 
 export type SettingsNavItem = {
   id: SettingsSection;
+  /** The page this one opens from. The menu lists only pages without one. */
+  parent?: SettingsSection;
   label: string;
   icon: ComponentType<{ className?: string; strokeWidth?: number }>;
   /** One line under the page title, only where the name alone does not say what the page is for. */
@@ -33,7 +39,7 @@ export type SettingsNavItem = {
   keywords?: string[];
 };
 
-/** The settings sections this deployment offers, in nav order; a Space's own page opens from Spaces. */
+/** The settings pages this deployment offers, in menu order; a Space's own page opens from Spaces. */
 export function useSettingsNavItems(available: {
   messaging: boolean;
   wallet: boolean;
@@ -48,54 +54,52 @@ export function useSettingsNavItems(available: {
   const desktop = desktopBridge();
   const live = desktop?.platform === "darwin" || desktop?.platform === "win32";
   const navItems: SettingsNavItem[] = [
-    // The essentials, then what bots can use, then how work is organized, then optional
-    // features, then the account's usage and billing, then experiments.
-    { id: "general", label: t`General`, icon: Settings },
+    // The menu is what most people change. Anything technical opens from Advanced.
+    { id: "account", label: t`Account`, icon: UserRound, keywords: [t`Name`, t`Email`] },
+    { id: "general", label: t`Look and chat`, icon: Palette, keywords: [t`General`] },
     {
-      id: "models",
-      label: t`Models`,
-      icon: Cpu,
-      keywords: [t`Providers`, t`Connections`, t`API key`],
-      description: t`Which LLMs your bots use.`,
+      id: "voice",
+      parent: "general",
+      label: t`Voice`,
+      icon: Volume2,
+      description: t`Calls, dictation, and replies read aloud.`,
     },
     {
       id: "confirmations",
-      label: t`Approvals`,
+      label: t`Privacy and approvals`,
       icon: ShieldCheck,
+      keywords: [t`Approvals`],
       description: t`When bots check with you before acting.`,
     },
+    ...(available.privacyActivity
+      ? [
+          {
+            id: "privacy" as const,
+            parent: "confirmations" as const,
+            label: t`Privacy activity`,
+            icon: ShieldEllipsis,
+            description: t`What each model request hid from its provider, for the last 7 days.`,
+          },
+        ]
+      : []),
+    { id: "apps", label: t`Apps and logins`, icon: Plug },
+    ...(available.messaging
+      ? [
+          {
+            id: "messaging" as const,
+            parent: "apps" as const,
+            label: t`Messaging`,
+            icon: MessageCircle,
+            description: t`Chat with your bots from other apps.`,
+          },
+        ]
+      : []),
     {
       id: "vault",
+      parent: "apps",
       label: t`Vault`,
       icon: KeyRound,
       description: t`Logins and keys your bots can use.`,
-    },
-    ...(available.wallet
-      ? [
-          {
-            id: "wallet" as const,
-            label: t`Wallet`,
-            icon: Wallet,
-            description: t`Where your bots pay from.`,
-          },
-        ]
-      : []),
-    ...(available.computer || phoneAccess
-      ? [
-          {
-            id: "computer" as const,
-            label: phoneAccess ? t`Computers & phones` : t`Computers`,
-            keywords: phoneAccess ? [t`Pair phone`, t`Phone access`] : undefined,
-            icon: Monitor,
-          },
-        ]
-      : []),
-    { id: "organization", label: t`Organization`, icon: Building2 },
-    {
-      id: "spaces",
-      label: t`Spaces`,
-      icon: Layers,
-      description: t`Spaces keep work apart. Bots, chats, memory and computers never cross between them.`,
     },
     {
       id: "memory",
@@ -103,16 +107,54 @@ export function useSettingsNavItems(available: {
       icon: Brain,
       description: t`What your bots remember between chats.`,
     },
+    { id: "usage", label: t`Plan and usage`, icon: Gauge, keywords: [t`Usage`] },
+    ...(available.billing
+      ? [
+          {
+            id: "billing" as const,
+            parent: "usage" as const,
+            label: t`Billing`,
+            icon: CreditCard,
+          },
+        ]
+      : []),
+    ...(available.wallet
+      ? [
+          {
+            id: "wallet" as const,
+            parent: "usage" as const,
+            label: t`Wallet`,
+            icon: Wallet,
+            description: t`Where your bots pay from.`,
+          },
+        ]
+      : []),
+    ...(available.labs ? [{ id: "labs" as const, label: t`Labs`, icon: FlaskConical }] : []),
+    { id: "advanced", label: t`Advanced`, icon: SlidersHorizontal },
     {
-      id: "voice",
-      label: t`Voice`,
-      icon: Volume2,
-      description: t`Calls, dictation, and replies read aloud.`,
+      id: "models",
+      parent: "advanced",
+      label: t`AI models`,
+      icon: Cpu,
+      keywords: [t`Models`, t`Providers`, t`Connections`, t`API key`],
+      description: t`Which LLMs your bots use.`,
     },
+    ...(available.computer || phoneAccess
+      ? [
+          {
+            id: "computer" as const,
+            parent: "advanced" as const,
+            label: phoneAccess ? t`Computers & phones` : t`Computers`,
+            keywords: phoneAccess ? [t`Pair phone`, t`Phone access`] : undefined,
+            icon: Monitor,
+          },
+        ]
+      : []),
     ...(desktop?.pointAskSettings
       ? [
           {
             id: "live" as const,
+            parent: "advanced" as const,
             label: live ? t`Live control` : t`Point and Ask`,
             icon: MousePointer2,
             keywords: [t`Point and Ask`, t`Point Ask`, t`Keyboard shortcut`, t`Menu bar`, t`Tray`],
@@ -122,39 +164,51 @@ export function useSettingsNavItems(available: {
           },
         ]
       : []),
-    ...(available.messaging
-      ? [
-          {
-            id: "messaging" as const,
-            label: t`Messaging`,
-            icon: MessageCircle,
-            description: t`Chat with your bots from other apps.`,
-          },
-        ]
-      : []),
     {
       id: "network",
+      parent: "advanced",
       label: t`Network access`,
       icon: Globe,
       keywords: [t`Allowed sites`, t`Internet`, t`Proxy`],
       description: t`Which sites the code your bots run can reach.`,
     },
-    { id: "usage", label: t`Usage`, icon: Gauge },
-    ...(available.billing ? [{ id: "billing" as const, label: t`Billing`, icon: CreditCard }] : []),
-    ...(available.privacyActivity
+    {
+      id: "spaces",
+      parent: "advanced",
+      label: t`Spaces`,
+      icon: Layers,
+      description: t`Spaces keep work apart. Bots, chats, memory and computers never cross between them.`,
+    },
+    { id: "organization", parent: "advanced", label: t`Organization`, icon: Building2 },
+    {
+      id: "developer",
+      parent: "advanced",
+      label: t`API keys`,
+      icon: Code,
+      keywords: [t`MCP clients`],
+    },
+    ...(available.updates
       ? [
           {
-            id: "privacy" as const,
-            label: t`Privacy activity`,
-            icon: ShieldEllipsis,
-            description: t`What each model request hid from its provider, for the last 7 days.`,
+            id: "updates" as const,
+            parent: "advanced" as const,
+            label: t`Updates`,
+            icon: CloudDownload,
           },
         ]
       : []),
-    ...(available.labs ? [{ id: "labs" as const, label: t`Labs`, icon: FlaskConical }] : []),
-    ...(available.updates
-      ? [{ id: "updates" as const, label: t`Updates`, icon: CloudDownload }]
-      : []),
   ];
   return { navItems, hasPhoneAccess: Boolean(phoneAccess) };
+}
+
+/** The page `section` opens from; none for a page in the menu. */
+export function settingsParent(items: SettingsNavItem[], section: SettingsSection) {
+  return section === "space" ? "spaces" : items.find((item) => item.id === section)?.parent;
+}
+
+/** The menu row a page belongs to. */
+export function settingsMenuPage(items: SettingsNavItem[], section: SettingsSection) {
+  let page = section;
+  for (let up = settingsParent(items, page); up; up = settingsParent(items, page)) page = up;
+  return page;
 }

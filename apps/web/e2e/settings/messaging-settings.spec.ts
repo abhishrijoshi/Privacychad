@@ -1,5 +1,11 @@
 import { expect, test } from "@playwright/test";
-import { captureScreenshot, completeOnboarding, rpc, signup } from "../helpers/helpers";
+import {
+  captureScreenshot,
+  completeOnboarding,
+  openSettingsPage,
+  rpc,
+  signup,
+} from "../helpers/helpers";
 
 test.afterEach(async ({ page }) => {
   // Polling can leave a route.fetch response in use when the assertions finish.
@@ -183,7 +189,7 @@ test("messaging settings show linked chat apps, channels, connections, and team 
   await page.getByRole("button", { name: new RegExp(userName) }).click();
   await page.getByRole("button", { name: "Settings", exact: true }).click();
   const settings = page.getByTestId("user-settings");
-  await settings.getByTestId("settings-nav-messaging").click();
+  await openSettingsPage(settings, "messaging");
 
   const messagingSettings = page.getByTestId("messaging-settings");
   await expect(messagingSettings).toBeVisible();
@@ -234,8 +240,9 @@ test("messaging settings show linked chat apps, channels, connections, and team 
   await settings.getByTestId("settings-nav-general").click();
   await settings.getByTestId("ui-locale-select").click();
   await page.getByRole("option", { name: "한국어", exact: true }).click();
-  await expect(settings.getByTestId("settings-nav-messaging")).toHaveText("메시징");
-  await settings.getByTestId("settings-nav-messaging").click();
+  await settings.getByTestId("settings-nav-apps").click();
+  await expect(settings.getByTestId("settings-link-messaging")).toHaveText("메시징");
+  await settings.getByTestId("settings-link-messaging").click();
 
   await expect(messagingSettings).toBeVisible();
   await expect(messagingSettings.getByText("+15551230001, Chief")).toBeVisible();
@@ -316,7 +323,7 @@ test("Slack setup asks which bot answers, then opens workspace authorization", a
   await page.reload();
   await page.getByRole("button", { name: new RegExp(name) }).click();
   await page.getByRole("button", { name: "Settings", exact: true }).click();
-  await page.getByTestId("settings-nav-messaging").click();
+  await openSettingsPage(page.getByTestId("user-settings"), "messaging");
   const settings = page.getByTestId("messaging-settings");
   await expect(settings.getByText("Slack", { exact: true })).toBeVisible();
   const connect = settings.getByRole("button", { name: "Connect Slack", exact: true });

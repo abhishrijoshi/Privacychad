@@ -4,7 +4,7 @@ Moving from OpenClaw, Hermes Agent, Grok Bot or another assistant such as ChatGP
 can turn it into a new bot, with its instructions, memory and skills, next to the bots you already
 have.
 
-Open **Settings → General** and choose **Import an agent**, then pick where the agent comes from.
+Open **Settings → Account** and choose **Import an agent**, then pick where the agent comes from.
 Your first bot's opening question also offers **Move from another assistant**, which opens it.
 Import is available in the web app, the desktop app, and for Grok Bot `.zip` exports on iOS and Android.
 

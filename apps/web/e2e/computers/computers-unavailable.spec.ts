@@ -83,7 +83,7 @@ test("unavailable computers say so plainly and link setup help", async ({ page }
   await hint.getByRole("button", { name: "Open computer settings" }).click();
   const settings = page.getByTestId("user-settings");
   await expect(settings).toHaveAttribute("data-settings-section", "computer");
-  await expect(settings.getByTestId("settings-nav-computer")).toHaveAttribute(
+  await expect(settings.getByTestId("settings-nav-advanced")).toHaveAttribute(
     "aria-current",
     "page",
   );

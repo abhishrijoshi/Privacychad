@@ -38,7 +38,6 @@ import { useRef, useState } from "react";
 import { useSave, useSpaceQueries } from "../../lib/query/query";
 import type { RpcClient } from "../../lib/query/rpc";
 import { errorText } from "../../lib/query/user-error";
-import { SpendingLimitSettings } from "../billing/SpendingLimitSettings";
 import { Notice } from "../Notice";
 import { SettingsGroup, SettingsRow } from "./SettingsRows";
 
@@ -158,8 +157,6 @@ export function ApprovalRulesSettings({ scope }: { scope: SettingsScope }) {
           ) : null}
         </SettingsRow>
       </SettingsGroup>
-      {/* Spending is the person's own across every Space, so it is set with the account's approvals. */}
-      {scope === "account" ? <SpendingLimitSettings /> : null}
       <section className="space-y-4">
         <div className="flex items-center justify-between gap-3">
           <SectionHeading variant="heading">

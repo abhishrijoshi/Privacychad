@@ -137,7 +137,7 @@ Perform only after the eligibility and spend decisions; none of these external c
    [webhook permissions and fields](https://developers.facebook.com/documentation/business-messaging/whatsapp/webhooks/overview),
    [account API reference](https://developers.facebook.com/docs/graph-api/reference/whats-app-business-account/).
 7. Keep `MESSAGING_OPEN_SIGNUP` unset/false. Use an existing Rakazo account with a configured reasoning
-   connection, then Settings → Messaging → choose bot → WhatsApp → send the temporary link code to
+   connection, then Settings → Apps and logins → Messaging → choose bot → WhatsApp → send the temporary link code to
    the operator's number. No new messaging signup or model-credit behavior is introduced here.
 
 ## Code audit and release gates

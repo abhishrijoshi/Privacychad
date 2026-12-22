@@ -619,7 +619,7 @@ function ShellSidebarFooter({
         }}
         onSettings={() => {
           setMenuOpen(false);
-          openSettings("general");
+          openSettings("account");
         }}
         usage={usage}
         onUsage={() => {

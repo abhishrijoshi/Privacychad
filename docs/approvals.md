@@ -4,7 +4,7 @@ Decide how much a bot can do without asking you first.
 
 ## Choose a mode
 
-Open **Settings → Approvals** and pick a **Mode**:
+Open **Settings → Privacy and approvals** and pick a **Mode**:
 
 - **Ask**: the bot asks before any action that changes something, costs money or sends something
   out, such as sending an email or editing a document, and before reading a site you didn't name.
@@ -21,7 +21,7 @@ Open **Settings → Approvals** and pick a **Mode**:
 
 The mode works the same in a routine and in a chat app you linked as in the app itself.
 
-**Auto** needs an **Approval model**, set in **Settings → Models**. See [Models](./models.md).
+**Auto** needs an **Approval model**, set in **Settings → Advanced → AI models**. See [Models](./models.md).
 
 > [!TIP]
 > Start with **Ask** or **Auto**. As you approve the same action again and again, choose
@@ -45,7 +45,7 @@ reply. `UNATTENDED_APPROVAL_EXPIRE_AFTER_MS` changes that window for the whole d
 
 ## Allow and Block lists
 
-Every **Always allow** choice is saved in **Settings → Approvals**. Switch any entry between
+Every **Always allow** choice is saved in **Settings → Privacy and approvals**. Switch any entry between
 **Allow** and **Block**, or **Remove** it. A blocked action is refused without a card, in every
 mode. **Preview** shows what would happen for a given tool before you change anything.
 
@@ -55,7 +55,7 @@ there now and where it applies; nothing changes until you choose **Apply now**. 
 allowing, asking first, blocking, or removing your rule for one tool or one site. In **Never ask**
 only a block takes effect, so there it only suggests adding or removing a block. It suggests loosening a rule only
 while the conversation holds no tool result, page, email or another bot's message, and never in a
-routine, a webhook or another bot's message; otherwise change it in **Settings → Approvals**.
+routine, a webhook or another bot's message; otherwise change it in **Settings → Privacy and approvals**.
 
 To stop one bot from ever using a tool, open the bot's settings, expand **Advanced**, and use
 **Disable a tool** under **Tools**.
@@ -75,7 +75,7 @@ another owner's bot connection when someone else started the run or outside cont
 
 ## Spending limit
 
-Once a bot can pay, with a card in the Vault or a connected wallet, **Settings → Approvals** also
+Once a bot can pay, with a card in the Vault or a connected wallet, **Settings → Privacy and approvals** also
 shows a **Spending limit**: an amount, in US dollars, euros, pounds or shekels, that resets every
 day, week or month, or never. Days and months follow your timezone; weeks start on Monday. It
 covers every bot and space on your account, and only you can change it.
@@ -108,7 +108,7 @@ different rules, open its settings and choose **Customize** next to **Approvals*
 ## Organization policies
 
 Owners and admins can turn off **Allow Never ask mode** or **Allow permanent approvals** in
-**Settings → Organization → Policies**. In that organization's spaces, a saved Never ask mode
+**Settings → Advanced → Organization → Policies**. In that organization's spaces, a saved Never ask mode
 then acts as Ask, or saved Always allow rules stop applying, respectively. Turn off both to
 prevent either shortcut. Auto review, Ask and Block rules still apply. Personal settings stay
 intact for other organizations. Changes apply to subsequent tool checks, including in routines,

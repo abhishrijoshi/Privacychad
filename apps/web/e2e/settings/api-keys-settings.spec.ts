@@ -11,7 +11,7 @@ test("creates an API key in Settings, shows it once, and deletes it", async ({
 }, testInfo) => {
   await signup(page, `api-keys-${Date.now()}@rakazo.test`, "password12", "API keys");
   await completeOnboarding(page);
-  const settings = await openUserSettings(page);
+  const settings = await openUserSettings(page, "developer");
   const group = settings.getByTestId("api-keys");
   await group.scrollIntoViewIfNeeded();
   await group.getByRole("button", { name: "Create key" }).click();

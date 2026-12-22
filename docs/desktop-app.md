@@ -18,7 +18,7 @@ The first time it opens, the app asks which server to use:
   installed and open; if Docker is installed but stopped, the app opens it. Everything, including
   your bots' computers, then runs on your machine. It is yours alone: once you create your account,
   only this desktop app can create accounts on it, and only this computer can reach it by default.
-  To connect a phone on an always-on host, turn on **Phone access** in **Settings → Computers & phones**
+  To connect a phone on an always-on host, turn on **Phone access** in **Settings → Advanced → Computers & phones**
   and scan the pairing QR code from the mobile app
   ([details](./self-host-clients.md#desktop-this-computer-servers)).
 - **Existing instance**: connect to a Rakazo server you or your team already run. Enter its
@@ -43,7 +43,7 @@ files.
   let them work directly on yours. **Computer Access…** in the app menu changes this later, and
   **Revoke Local Computer Access** turns it off.
 - With **Sandbox**, Rakazo Cloud, or another HTTPS or loopback server, turn on **Let bots use this computer**
-  in **Settings → Computers** under **Your devices**. Bots keep their own computers and can also use
+  in **Settings → Advanced → Computers** under **Your devices**. Bots keep their own computers and can also use
   yours. Your computer then shows as **Connected** or
   **Offline** there. Access belongs to the account that turned it on and ends when that account
   signs out, resets its password or signs out everywhere. Signing back in to the same account
@@ -98,7 +98,7 @@ The app checks for updates and downloads them in the background. When one is rea
 ## Calls and dictation
 
 **This computer** enables in-app calls with bots. Choose **Start voice chat** in a bot chat.
-To receive calls from bots, connect a voice provider in **Settings → Voice**.
+To receive calls from bots, connect a voice provider in **Settings → Look and chat → Voice**.
 On Mac, [calls you start](./voice-and-calls.md#call-a-bot) can use the Mac’s speech recognition
 and installed voices without a voice API key, even when the server runs in Docker. To disable calls, set
 `PHONE_CALLS_ENABLED=false` in the desktop stack’s `.env` and restart the server. The desktop app accepts

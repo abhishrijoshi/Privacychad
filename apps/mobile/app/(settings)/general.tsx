@@ -19,6 +19,7 @@ import {
   SettingsRow,
   SettingsSwitch,
 } from "../../components/settings/settings-group";
+import { SettingsLinkRow } from "../../components/settings/settings-link-row";
 import { SettingsScreen } from "../../components/settings/settings-screen";
 import { currentApiBase, selectedSpaceId, subscribeSpaceSelection } from "../../lib/api/api";
 import type { MobileMe } from "../../lib/api/mobile-types";
@@ -61,11 +62,6 @@ import {
   setLiveNotificationSettings,
 } from "../../lib/notifications/live-notifications";
 import { registerPushToken } from "../../lib/notifications/push";
-import {
-  getCachedRemoteImagesEnabled,
-  setRemoteImagesPreference,
-  subscribeRemoteImages,
-} from "../../lib/preferences/remote-images-preference";
 import {
   getCachedResponseStreamingEnabled,
   setResponseStreamingPreference,
@@ -151,11 +147,6 @@ export default function General() {
   const deviceStreamReplies = useSyncExternalStore(
     subscribeResponseStreaming,
     getCachedResponseStreamingEnabled,
-    () => false,
-  );
-  const loadRemoteImages = useSyncExternalStore(
-    subscribeRemoteImages,
-    getCachedRemoteImagesEnabled,
     () => false,
   );
   const deviceModelPicker = useSyncExternalStore(
@@ -470,49 +461,12 @@ export default function General() {
             onChange={(checked) => void setComposerEnterToSendPreference(checked)}
           />
         ) : null}
-        <SettingsSwitch
-          label={t`Load web images automatically`}
-          detail={t`Not recommended. An image in a reply can carry what you told your bot to whoever wrote its address.`}
-          value={loadRemoteImages}
-          onChange={(checked) => {
-            if (!checked) {
-              void setRemoteImagesPreference("off");
-              return;
-            }
-            Alert.alert(
-              t`Load web images without asking?`,
-              t`A web page or email your bot reads can tell it to put an image in its reply whose address holds your chat, memory or mail. With this on, the image loads as soon as the reply shows, and that data goes to the image's site.`,
-              [
-                { text: t`Keep it off`, style: "cancel" },
-                {
-                  text: t`Turn on anyway`,
-                  style: "destructive",
-                  onPress: () => void setRemoteImagesPreference("on"),
-                },
-              ],
-            );
-          }}
-        />
-        {me?.chatPreferences?.openLinksWithoutPrompt === undefined ? null : (
-          <SettingsSwitch
-            label={t`Open links without asking`}
-            detail={t`A link from a bot can lead somewhere other than it shows.`}
-            value={me.chatPreferences.openLinksWithoutPrompt}
-            disabled={chatSaveDisabled}
-            onChange={(openLinksWithoutPrompt) => chatSave.run({ openLinksWithoutPrompt })}
-          />
-        )}
-        <SettingsRow
-          accessibilityRole="button"
-          chevron="right"
-          onPress={() => router.push("/agent-import")}
-          title={t`Import an agent`}
-        />
-        <SettingsRow
-          accessibilityRole="button"
-          chevron="right"
-          onPress={() => router.push("/ai-data-sharing")}
-          title={t`AI data sharing`}
+      </SettingsGroup>
+      <SettingsGroup>
+        <SettingsLinkRow
+          title={t`Voice`}
+          href="/voice"
+          icon={{ ios: "speaker.wave.2", android: "volume-high-outline" }}
         />
       </SettingsGroup>
     </SettingsScreen>

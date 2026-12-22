@@ -53,7 +53,7 @@ These changes are recorded as security events.
 ## Logins from the provider's catalog
 
 Every item a paired provider lists is a login in the vault without anyone saving it: the provider's
-own policy decides what may be used. When a vault is read (Settings → Vault, the provider
+own policy decides what may be used. When a vault is read (Settings → Apps and logins → Vault, the provider
 settings, or a bot's `list_secrets`), each paired provider's catalog is read again if it was last
 tried 10 minutes ago or more, answered or not. The read waits at most 3 seconds; a later answer is
 applied when it arrives. When and whether a provider was last tried is kept with its saved catalog,

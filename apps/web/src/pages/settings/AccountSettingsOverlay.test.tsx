@@ -152,7 +152,11 @@ import {
   composerEnterToSendPreference,
 } from "../../lib/composer/composer-enter-to-send-pref";
 import { remoteImagesPreference } from "../../lib/preferences/remote-images-preference";
-import { GeneralSettingsPanels } from "./AccountSettingsOverlay";
+import {
+  AccountSettingsPanels,
+  LookAndChatSettingsPanels,
+  PrivacySettingsPanels,
+} from "./AccountSettingsOverlay";
 
 afterEach(() => {
   localStorage.clear();
@@ -176,11 +180,7 @@ it.each([undefined, null, "device", "different"])(
     try {
       await act(async () =>
         root.render(
-          <GeneralSettingsPanels
-            name="Test"
-            timezone={timezone}
-            onTimezoneChange={async () => {}}
-          />,
+          <LookAndChatSettingsPanels timezone={timezone} onTimezoneChange={async () => {}} />,
         ),
       );
       expect(container.querySelector('[data-testid="timezone-select"]')?.textContent).toBe(
@@ -203,7 +203,7 @@ it("flips the stored tool activity preference from the settings toggle", async (
   const root = createRoot(container);
   try {
     await act(async () => {
-      root.render(<GeneralSettingsPanels name="Jamie" />);
+      root.render(<LookAndChatSettingsPanels />);
     });
 
     const toggle = container.querySelector<HTMLButtonElement>(
@@ -239,7 +239,7 @@ it("asks before turning loading web images on, and turns it off at once", async 
   const root = createRoot(container);
   try {
     await act(async () => {
-      root.render(<GeneralSettingsPanels name="Jamie" />);
+      root.render(<PrivacySettingsPanels />);
     });
 
     const toggle = container.querySelector<HTMLButtonElement>(
@@ -282,7 +282,7 @@ it.each([undefined, true, false])("respects the password-change policy (%s)", as
   const container = document.createElement("div");
   const root = createRoot(container);
   try {
-    await act(async () => root.render(<GeneralSettingsPanels name="Test" />));
+    await act(async () => root.render(<AccountSettingsPanels name="Test" />));
     expect(container.textContent?.includes("Change password")).toBe(enabled !== false);
   } finally {
     await act(async () => root.unmount());
@@ -303,7 +303,7 @@ it("keeps the password form closed until asked and closes it after a change", as
     input.dispatchEvent(new Event("input", { bubbles: true }));
   };
   try {
-    await act(async () => root.render(<GeneralSettingsPanels name="Test" />));
+    await act(async () => root.render(<AccountSettingsPanels name="Test" />));
     expect(passwordFields()).toHaveLength(0);
 
     const open = [...container.querySelectorAll("button")].find(
@@ -338,7 +338,7 @@ it("updates the Enter preference from Settings and reflects external changes", a
   const root = createRoot(container);
   try {
     await act(async () => {
-      root.render(<GeneralSettingsPanels name="Test" />);
+      root.render(<LookAndChatSettingsPanels />);
     });
     const toggle = container.querySelector<HTMLButtonElement>(
       '[data-testid="composer-enter-to-send-toggle"]',
@@ -369,7 +369,7 @@ it("does not expose server integration configuration", async () => {
     await act(async () => {
       root.render(
         <MemoryRouter>
-          <GeneralSettingsPanels name="Jamie" />
+          <AccountSettingsPanels name="Jamie" />
         </MemoryRouter>,
       );
     });
@@ -390,7 +390,7 @@ async function renderNameEditor(name = "Alex Rivera") {
   const onNameSaved = vi.fn<() => Promise<void>>(async () => undefined);
   await act(async () =>
     root.render(
-      <GeneralSettingsPanels name={name} email="demo@example.com" onNameSaved={onNameSaved} />,
+      <AccountSettingsPanels name={name} email="demo@example.com" onNameSaved={onNameSaved} />,
     ),
   );
   const card = container.querySelector<HTMLElement>('[data-testid="account-card"]')!;
@@ -622,7 +622,7 @@ it("keeps bot style available without a saved value and saves an explicit Origin
   const root = createRoot(container);
   try {
     await act(async () => {
-      root.render(<GeneralSettingsPanels name="Tester" onBotAvatarSetChange={onChange} />);
+      root.render(<LookAndChatSettingsPanels onBotAvatarSetChange={onChange} />);
     });
     const picker = container.querySelector('[data-testid="bot-style-select"]');
     expect(picker).not.toBeNull();
@@ -651,7 +651,7 @@ it.each([undefined, ["social-one"], []])(
     const container = document.createElement("div");
     const root = createRoot(container);
     try {
-      await act(async () => root.render(<GeneralSettingsPanels name="Test" />));
+      await act(async () => root.render(<AccountSettingsPanels name="Test" />));
       expect(container.textContent?.includes("Security")).toBe(linkedProviderIds?.length === 0);
       expect(container.textContent?.includes("Link Provider")).toBe(
         linkedProviderIds?.length === 0,

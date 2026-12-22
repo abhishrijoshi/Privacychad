@@ -281,7 +281,7 @@ describe("user device client", () => {
       id: "a",
       frame: {
         error:
-          'Not allowed on this computer. In the desktop app, open Settings → Computers and turn on "Let bots use this computer".',
+          'Not allowed on this computer. In the desktop app, open Settings → Advanced → Computers and turn on "Let bots use this computer".',
       },
     });
 
@@ -343,7 +343,7 @@ describe("user device client", () => {
     await until(() => received.some((frame) => frame.id === "wait"));
     expect(received.find((frame) => frame.id === "wait")?.frame).toEqual({
       error:
-        'Not allowed on this computer. In the desktop app, open Settings → Computers and turn on "Let bots use this computer".',
+        'Not allowed on this computer. In the desktop app, open Settings → Advanced → Computers and turn on "Let bots use this computer".',
     });
     answer?.resolve(true);
     ask = false;

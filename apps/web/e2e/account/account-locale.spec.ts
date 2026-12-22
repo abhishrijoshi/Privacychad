@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test";
 import {
   captureScreenshot,
   completeOnboarding,
+  openSettingsPage,
   openUserSettings,
   signup,
 } from "../helpers/helpers";
@@ -10,7 +11,7 @@ for (const language of [
   {
     locale: "zh-CN",
     name: "简体中文",
-    general: "通用",
+    look: "外观和聊天",
     account: "账户",
     label: "语言",
     data: "你的数据",
@@ -19,7 +20,7 @@ for (const language of [
   {
     locale: "zh-TW",
     name: "繁體中文",
-    general: "一般",
+    look: "外觀和聊天",
     account: "帳號",
     label: "語言",
     data: "你的資料",
@@ -40,12 +41,8 @@ for (const language of [
     const picker = settings.getByTestId("ui-locale-select");
     await picker.click();
     await page.getByRole("option", { name: language.name, exact: true }).click();
-    await expect(
-      settings.getByRole("heading", { name: language.general, exact: true }),
-    ).toBeVisible();
-    await expect(
-      settings.getByRole("heading", { name: language.account, exact: true }),
-    ).toBeVisible();
+    await expect(settings.getByRole("heading", { name: language.look, exact: true })).toBeVisible();
+    await expect(settings.getByTestId("settings-nav-account")).toHaveText(language.account);
     await expect(settings.getByText(language.label, { exact: true })).toBeVisible();
     await expect(settings.getByRole("heading", { name: "聊天", exact: true })).toBeVisible();
     await expect(picker).toHaveText(language.name);
@@ -53,6 +50,7 @@ for (const language of [
     await expect(page.locator("html")).toHaveAttribute("dir", "ltr");
     await captureScreenshot(page, testInfo, `ui-locale-settings-${language.locale}`);
 
+    await openSettingsPage(settings, "account");
     const data = settings.getByTestId("account-data");
     await data.scrollIntoViewIfNeeded();
     await expect(data.getByText(language.data, { exact: true })).toBeVisible();
@@ -61,13 +59,14 @@ for (const language of [
 
     await page.reload();
     await expect(page.locator("html")).toHaveAttribute("lang", language.locale);
-    await expect(page.getByTestId("ui-locale-select")).toHaveText(language.name);
     await expect(
       page.getByTestId("account-data").getByText(language.data, { exact: true }),
     ).toBeVisible();
+    await openSettingsPage(settings, "general");
+    await expect(page.getByTestId("ui-locale-select")).toHaveText(language.name);
     await page.getByTestId("ui-locale-select").click();
     await page.getByRole("option", { name: "English", exact: true }).click();
     await expect(page.locator("html")).toHaveAttribute("lang", "en");
-    await expect(page.getByRole("heading", { name: "General", exact: true })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Look and chat", exact: true })).toBeVisible();
   });
 }

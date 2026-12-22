@@ -3,7 +3,7 @@
 Message your bots from Microsoft Teams, Slack, Telegram, WhatsApp, iMessage, SMS, or Feishu/Lark.
 Replies return to the same chat app.
 
-**Settings → Messaging** shows the chat apps configured on your server. Self-hosted operators
+**Settings → Apps and logins → Messaging** shows the chat apps configured on your server. Self-hosted operators
 set them up using the [messaging setup guide](./self-host-integrations.md#messaging-apps).
 
 | Chat app         | Direct messages        | Groups and channels                             |
@@ -17,7 +17,7 @@ set them up using the [messaging setup guide](./self-host-integrations.md#messag
 
 ## Link a bot to a chat app
 
-1. Open **Settings → Messaging**.
+1. Open **Settings → Apps and logins → Messaging**.
 2. Choose **Connect** next to the app. With more than one bot, pick the bot it should talk to.
 3. Send the code shown from that app within 10 minutes.
 
@@ -41,7 +41,7 @@ that owns the bot registration, then open its personal chat. Your Microsoft 365 
 may need to upload and allow the app in that tenant's app catalog. A public Teams Store listing
 is not required for this installation. Cross-company distribution is not yet verified.
 
-In **Settings → Messaging**, choose **Connect** next to Microsoft Teams and pick your bot. Send
+In **Settings → Apps and logins → Messaging**, choose **Connect** next to Microsoft Teams and pick your bot. Send
 the code to the Rakazo app in a Teams direct message within 10 minutes. Until you link it, an
 unlinked personal chat does not answer ordinary messages by default.
 
@@ -70,7 +70,7 @@ A [routine](./routines.md) can also start from a **Slack message**.
 
 ## Telegram
 
-Choose **Open Telegram** in **Settings → Messaging** to open the bot directly in one tap, or open
+Choose **Open Telegram** in **Settings → Apps and logins → Messaging** to open the bot directly in one tap, or open
 the Telegram bot supplied by your server operator and send the link code.
 If your server offers several Telegram bots, each can link to a different Rakazo bot.
 For groups, follow the privacy-mode instructions below.
@@ -92,7 +92,7 @@ link code. Group chats are not supported.
 
 Personal group linking is available on Telegram and supported iMessage connections. Add the Telegram
 bot or iMessage number to a group. The invite appears under **Requests** in
-**Settings → Messaging**; choose **Approve** or **Decline**. Approved groups are listed under
+**Settings → Apps and logins → Messaging**; choose **Approve** or **Decline**. Approved groups are listed under
 **Conversations**, where you can **Leave** one at any time.
 
 You can also answer an invite or a connection request by replying YES or NO to its message, within a

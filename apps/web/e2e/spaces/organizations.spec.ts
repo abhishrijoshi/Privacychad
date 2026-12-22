@@ -3,6 +3,7 @@ import { expect, test } from "@playwright/test";
 import {
   captureScreenshot,
   completeOnboarding,
+  openSettingsPage,
   openUserSettings,
   rpc,
   signup,
@@ -93,7 +94,7 @@ test("create, switch, rename and delete an organization", async ({ page }, testI
 
   // The avatar menu names the active organization and opens its switcher.
   let settings = await openUserSettings(page);
-  await settings.getByTestId("settings-nav-organization").click();
+  await openSettingsPage(settings, "organization");
   const single = settings.getByTestId("organization-settings");
   await expect(single.getByLabel("Name")).toHaveValue("Personal");
   await expect(single.getByRole("button", { name: /^Members/ })).toBeVisible();
@@ -265,7 +266,7 @@ test("create, switch, rename and delete an organization", async ({ page }, testI
   await expect(page).toHaveURL((url) => url.pathname === `/app/g/${standup.id}`);
 
   settings = await openUserSettings(page);
-  await settings.getByTestId("settings-nav-organization").click();
+  await openSettingsPage(settings, "organization");
   const organization = settings.getByTestId("organization-settings");
   const name = organization.getByLabel("Name");
   await expect(name).toHaveValue("Work");

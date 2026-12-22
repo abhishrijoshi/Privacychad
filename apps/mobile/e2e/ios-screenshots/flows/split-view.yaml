@@ -19,7 +19,7 @@ name: Split view
     commands:
       - tapOn: "Settings"
       - extendedWaitUntil:
-          visible: "General"
+          visible: "Look and chat"
           timeout: 10000
       - tapOn: "Dismiss"
       - extendedWaitUntil:

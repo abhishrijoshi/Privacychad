@@ -6,7 +6,7 @@ billing are often separate.
 
 ## ChatGPT
 
-**Yes, through ChatGPT sign-in.** Open **Settings → Models**, find **OpenAI Codex**, and choose
+**Yes, through ChatGPT sign-in.** Open **Settings → Advanced → AI models**, find **OpenAI Codex**, and choose
 **Sign in with ChatGPT**. You need an eligible plan with available Codex usage. Available models
 can differ from those in the ChatGPT app.
 
@@ -15,7 +15,7 @@ See the [official OpenAI authentication documentation](https://learn.chatgpt.com
 
 ## Claude
 
-**Yes, through Claude sign-in.** Open **Settings → Models**, find **Anthropic**, and choose
+**Yes, through Claude sign-in.** Open **Settings → Advanced → AI models**, find **Anthropic**, and choose
 **Sign in with Claude**. You need a Claude Pro or Max plan. Usage counts against your plan's
 limits.
 
@@ -29,7 +29,7 @@ If you self-host from a source checkout for yourself, you can also run models th
 
 ## OpenCode
 
-**Yes, for coding-agent workloads, through an OpenCode Go API key.** In **Settings → Models**, find **OpenCode Go**
+**Yes, for coding-agent workloads, through an OpenCode Go API key.** In **Settings → Advanced → AI models**, find **OpenCode Go**
 under **Add provider**, choose **Connect API key**, and paste your OpenCode key.
 
 Go is intended for coding-agent traffic, including compatible third-party coding agents. Check
@@ -52,7 +52,7 @@ Check the exact plan before connecting or buying it:
   Do not assume a Google AI app subscription funds API requests. On a personal local desktop
   install (macOS **This computer** running natively) or a personal source checkout, a Google plan
   that covers Antigravity can run your bots through the official
-  [Antigravity CLI](./self-host-models.md#antigravity-cli) in **Settings → Models → Add provider →
+  [Antigravity CLI](./self-host-models.md#antigravity-cli) in **Settings → Advanced → AI models → Add provider →
   Gemini (Antigravity CLI)**, or as the deployment model. It is not offered on hosted Rakazo,
   multi-account servers, or Docker-based stacks.
 - **Kimi:** Code membership and Moonshot's general API have different keys, endpoints, and billing.

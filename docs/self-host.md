@@ -59,7 +59,7 @@ Signup and local Docker computers work without an E2B account. Optional remote p
 Compose stack requires `SANDBOX_SUPERVISOR_TOKEN` for every provider; leave it empty and `compose up` fails closed.
 
 Optional: set `OPENROUTER_API_KEY` or connect a model in the UI after signup. Claude Pro or Max
-and eligible ChatGPT plans connect with their own sign-in in **Settings → Models**
+and eligible ChatGPT plans connect with their own sign-in in **Settings → Advanced → AI models**
 ([model subscriptions](./model-subscriptions.md)). Other providers,
 local models and approvals are covered in [models](./self-host-models.md).
 
@@ -68,7 +68,7 @@ The example defaults to `latest`, which follows stable releases only. Every publ
 falls back to a main build. Automatic updates are disabled by default; opt in to
 [scheduled stable updates](./self-host-upgrading.md#scheduled-stable-updates) if desired.
 
-Open [http://127.0.0.1:5173](http://127.0.0.1:5173). Signup never grants server-administration permissions. Open **Settings → General** for [server admin setup](./self-host-accounts.md#server-admin-setup). Put TLS in front of `:5173` for a public host and set the three public origins to
+Open [http://127.0.0.1:5173](http://127.0.0.1:5173). Signup never grants server-administration permissions. Open **Settings → Account** for [server admin setup](./self-host-accounts.md#server-admin-setup). Put TLS in front of `:5173` for a public host and set the three public origins to
 that HTTPS URL.
 
 Images Compose binds web to loopback (`127.0.0.1:5173`). Terminate TLS on the host and proxy
@@ -166,7 +166,7 @@ The script is safe to rerun, and the login message repeats the next step.
 3. Build the computer image: `pnpm sandbox:build` (Compose also builds it via the `computer` service).
 4. `docker compose --env-file .env -f infra/compose/docker-compose.yml up --build -d`. The services
    then come back after a crash or reboot; follow them with `logs -f` in place of `up --build -d`.
-5. Open the web origin (`http://127.0.0.1:5173` by default). Signup never grants server-administration permissions. Open **Settings → General** for [server admin setup](./self-host-accounts.md#server-admin-setup).
+5. Open the web origin (`http://127.0.0.1:5173` by default). Signup never grants server-administration permissions. Open **Settings → Account** for [server admin setup](./self-host-accounts.md#server-admin-setup).
 
 On Windows, if an older clone with `core.autocrlf=true` leaves the computer pane hung on boot (`bash\r` in sandbox logs): from a clean worktree, set `git config core.autocrlf false`, run `git add --renormalize . && git checkout -- .`, then rebuild with `pnpm sandbox:build`.
 

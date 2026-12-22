@@ -3,6 +3,7 @@ import {
   captureScreenshot,
   completeOnboarding,
   openNewSpace,
+  openSettingsPage,
   openUserSettings,
   rpc,
   signup,
@@ -90,9 +91,12 @@ test("a new space starts empty, is renamed in its settings, and is deleted with 
   await expect(memoryRow.getByText("Same as your account")).toBeVisible();
 
   // Back leads to Spaces, which lists every Space and explains what one is.
-  await settings.getByRole("button", { name: "Back", exact: true }).click();
+  await settings.getByRole("button", { name: "Back to Spaces", exact: true }).click();
   await expect(settings).toHaveAttribute("data-settings-section", "spaces");
-  await expect(settings.getByTestId("settings-nav-spaces")).toHaveAttribute("aria-current", "page");
+  await expect(settings.getByTestId("settings-nav-advanced")).toHaveAttribute(
+    "aria-current",
+    "page",
+  );
   await captureScreenshot(page, testInfo, "settings-spaces");
 
   // Memory has each Space's shared memory first, then the account's optional memory provider.
@@ -107,7 +111,7 @@ test("a new space starts empty, is renamed in its settings, and is deleted with 
   await captureScreenshot(page, testInfo, "settings-memory-note-editor");
   await notes.getByRole("button", { name: "Back", exact: true }).click();
   await expect(notes.locator("textarea")).toHaveCount(0);
-  await settings.getByTestId("settings-nav-spaces").click();
+  await openSettingsPage(settings, "spaces");
   await settings.getByRole("button", { name: "Manage Temporary" }).click();
   await expect(settings).toHaveAttribute("data-settings-section", "space");
 

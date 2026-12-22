@@ -16,7 +16,7 @@ the sign-in screen and enter its address. For a server on your local network, fo
 [Connecting a phone on the same network](./self-host-clients.md#connecting-a-phone-on-the-same-network);
 over Tailscale, follow [Connecting a phone over Tailscale](./self-host-clients.md#connecting-a-phone-over-tailscale).
 To connect to the desktop app's **This computer** server, turn on **Phone access** in desktop
-**Settings → Computers & phones** and scan the QR code or paste the pairing link under
+**Settings → Advanced → Computers & phones** and scan the QR code or paste the pairing link under
 **Pair with computer** on the sign-in screen. If a custom server is already selected, tap its
 address on sign-in and choose **Pair with computer** on the **Server** screen. See
 [Desktop "This computer" servers](./self-host-clients.md#desktop-this-computer-servers).

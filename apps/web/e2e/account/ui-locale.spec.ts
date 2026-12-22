@@ -15,8 +15,8 @@ test("Polish can be selected, survives reload, and switches back to English", as
   const picker = settings.getByTestId("ui-locale-select");
   await picker.click();
   await page.getByRole("option", { name: "Polski", exact: true }).click();
-  await expect(settings.getByRole("heading", { name: "Ogólne", exact: true })).toBeVisible();
-  await expect(settings.getByRole("heading", { name: "Konto", exact: true })).toBeVisible();
+  await expect(settings.getByRole("heading", { name: "Wygląd i czat", exact: true })).toBeVisible();
+  await expect(settings.getByTestId("settings-nav-account")).toHaveText("Konto");
   await expect(settings.getByText("Język", { exact: true })).toBeVisible();
   await expect(picker).toHaveText("Polski");
   await expect(page.locator("html")).toHaveAttribute("lang", "pl");
@@ -29,7 +29,7 @@ test("Polish can be selected, survives reload, and switches back to English", as
   await page.getByTestId("ui-locale-select").click();
   await page.getByRole("option", { name: "English", exact: true }).click();
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
-  await expect(page.getByRole("heading", { name: "General", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Look and chat", exact: true })).toBeVisible();
 });
 
 test("Thai can be selected, survives reload, and switches back to English", async ({
@@ -41,8 +41,8 @@ test("Thai can be selected, survives reload, and switches back to English", asyn
   const picker = settings.getByTestId("ui-locale-select");
   await picker.click();
   await page.getByRole("option", { name: "ไทย", exact: true }).click();
-  await expect(settings.getByRole("heading", { name: "ทั่วไป", exact: true })).toBeVisible();
-  await expect(settings.getByRole("heading", { name: "บัญชี", exact: true })).toBeVisible();
+  await expect(settings.getByRole("heading", { name: "รูปลักษณ์และแชท", exact: true })).toBeVisible();
+  await expect(settings.getByTestId("settings-nav-account")).toHaveText("บัญชี");
   await expect(settings.getByText("ภาษา", { exact: true })).toBeVisible();
   await expect(picker).toHaveText("ไทย");
   await expect(page.locator("html")).toHaveAttribute("lang", "th");
@@ -55,7 +55,7 @@ test("Thai can be selected, survives reload, and switches back to English", asyn
   await page.getByTestId("ui-locale-select").click();
   await page.getByRole("option", { name: "English", exact: true }).click();
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
-  await expect(page.getByRole("heading", { name: "General", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Look and chat", exact: true })).toBeVisible();
 });
 
 test("Vietnamese can be selected, survives reload, and switches back to English", async ({
@@ -67,8 +67,10 @@ test("Vietnamese can be selected, survives reload, and switches back to English"
   const picker = settings.getByTestId("ui-locale-select");
   await picker.click();
   await page.getByRole("option", { name: "Tiếng Việt", exact: true }).click();
-  await expect(settings.getByRole("heading", { name: "Chung", exact: true })).toBeVisible();
-  await expect(settings.getByRole("heading", { name: "Tài khoản", exact: true })).toBeVisible();
+  await expect(
+    settings.getByRole("heading", { name: "Giao diện và hội thoại", exact: true }),
+  ).toBeVisible();
+  await expect(settings.getByTestId("settings-nav-account")).toHaveText("Tài khoản");
   await expect(settings.getByText("Ngôn ngữ", { exact: true })).toBeVisible();
   await expect(picker).toHaveText("Tiếng Việt");
   await expect(page.locator("html")).toHaveAttribute("lang", "vi");
@@ -81,7 +83,7 @@ test("Vietnamese can be selected, survives reload, and switches back to English"
   await page.getByTestId("ui-locale-select").click();
   await page.getByRole("option", { name: "English", exact: true }).click();
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
-  await expect(page.getByRole("heading", { name: "General", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Look and chat", exact: true })).toBeVisible();
 });
 
 test("account settings language picker includes Hebrew and mirrors the UI right-to-left", async ({
@@ -100,8 +102,8 @@ test("account settings language picker includes Hebrew and mirrors the UI right-
   await captureScreenshot(page, testInfo, "ui-locale-picker-he");
 
   await page.getByRole("option", { name: "עברית", exact: true }).click();
-  await expect(settings.getByRole("heading", { name: "כללי", exact: true })).toBeVisible();
-  await expect(settings.getByRole("heading", { name: "חשבון", exact: true })).toBeVisible();
+  await expect(settings.getByRole("heading", { name: "מראה וצ׳אט", exact: true })).toBeVisible();
+  await expect(settings.getByTestId("settings-nav-account")).toHaveText("חשבון");
   await expect(settings.getByText("שפה", { exact: true })).toBeVisible();
   await expect(picker).toHaveText("עברית");
   await expect(page.locator("html")).toHaveAttribute("lang", "he");

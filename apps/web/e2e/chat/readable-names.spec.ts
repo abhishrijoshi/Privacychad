@@ -50,7 +50,7 @@ test("legacy opaque names never appear in navigation, account, chats or Activity
     await expect(page.getByTestId("account-menu-header")).toBeHidden();
     await expectReadableNames(page.locator("body"));
     await captureScreenshot(page, testInfo, "readable-names-sidebar-chat");
-    await openUserSettings(page);
+    await openUserSettings(page, "account");
     await expect(page.getByTestId("user-settings")).toContainText(email);
     await expectReadableNames(page.locator("body"));
     await captureScreenshot(page, testInfo, "readable-names-account");

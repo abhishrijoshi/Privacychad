@@ -1,5 +1,10 @@
 import { expect, test } from "@playwright/test";
-import { captureScreenshot, completeOnboarding, signup } from "../helpers/helpers";
+import {
+  captureScreenshot,
+  completeOnboarding,
+  openSettingsPage,
+  signup,
+} from "../helpers/helpers";
 
 test.afterEach(async ({ page }) => {
   await page.unrouteAll({ behavior: "wait" });
@@ -38,7 +43,7 @@ test("Slack Connect shows each bot's Space", async ({ page }, testInfo) => {
   await completeOnboarding(page);
   await page.getByRole("button", { name: new RegExp(name) }).click();
   await page.getByRole("button", { name: "Settings", exact: true }).click();
-  await page.getByTestId("settings-nav-messaging").click();
+  await openSettingsPage(page.getByTestId("user-settings"), "messaging");
   await page
     .getByTestId("messaging-settings")
     .getByRole("button", { name: "Connect Slack", exact: true })

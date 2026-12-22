@@ -153,7 +153,7 @@ A contact is a name, address, phone or email, the user's own or someone else's, 
 
 ## Managing the vault
 
-Owners can manage what is saved without asking the bot. Open **Settings → Vault** on web, the
+Owners can manage what is saved without asking the bot. Open **Settings → Apps and logins → Vault** on web, the
 desktop app or mobile. It lists every item by its title, which the owner can change (a card without
 one shows as "Visa ·· 4242", a login as its site), with a line from the item: a login's username, a
 card's expiry, a contact's name and city. New adds a login, card, contact, API key or variable.
@@ -163,7 +163,7 @@ the bot, or remove it after confirming. Remove deletes the saved value immediate
 to `forget_secret` a name only removes it; it does not list or replace one.
 
 A Space that keeps its own vault is managed from that Space's settings under **Vault**, not
-account **Settings → Vault**, which says so. Items its bots save with `request_secret` appear only there.
+account **Settings → Apps and logins → Vault**, which says so. Items its bots save with `request_secret` appear only there.
 
 Each item's **Bots** setting says which bots may use it. Every bot may by default. Block keeps every
 bot from it (a contact can't be blocked), and choosing bots limits it to those bots; none chosen

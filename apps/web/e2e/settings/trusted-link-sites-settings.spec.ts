@@ -11,7 +11,7 @@ test("lists a trusted site in Settings and removes it", async ({ page }, testInf
   await signup(page, `trusted-sites-${Date.now()}@rakazo.test`, "password12", "Trusted sites");
   await completeOnboarding(page);
   await rpc(page, "trustedLinkSites/trust", { url: "https://example.com/" });
-  const settings = await openUserSettings(page);
+  const settings = await openUserSettings(page, "confirmations");
   const group = settings.getByTestId("trusted-link-sites");
   const remove = group.getByRole("button", { name: "Remove example.com", exact: true });
   await expect(remove).toBeEnabled();
@@ -49,7 +49,7 @@ test("opens chat links directly by default and remembers when to ask", async ({
   await expect(bubble.getByRole("link", { name: "Bad" })).toHaveCount(0);
   await expect(bubble.locator('a[href^="javascript:"]')).toHaveCount(0);
 
-  const settings = await openUserSettings(page);
+  const settings = await openUserSettings(page, "confirmations");
   const toggle = settings.getByTestId("open-links-without-prompt-toggle");
   await toggle.scrollIntoViewIfNeeded();
   await expect(toggle).toHaveAttribute("aria-checked", "true");

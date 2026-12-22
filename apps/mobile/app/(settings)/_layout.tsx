@@ -68,7 +68,7 @@ export default function SettingsLayout() {
       <Stack.Screen
         name="general"
         options={{
-          ...glassHeaderOptions(t`General`),
+          ...glassHeaderOptions(t`Look and chat`),
           contentStyle: { backgroundColor: native.groupedPage },
         }}
       />
@@ -76,6 +76,34 @@ export default function SettingsLayout() {
         name="profile"
         options={{
           ...glassHeaderOptions(t`Account`),
+          contentStyle: { backgroundColor: native.groupedPage },
+        }}
+      />
+      <Stack.Screen
+        name="menu/privacy"
+        options={{
+          ...glassHeaderOptions(t`Privacy and approvals`),
+          contentStyle: { backgroundColor: native.groupedPage },
+        }}
+      />
+      <Stack.Screen
+        name="menu/apps"
+        options={{
+          ...glassHeaderOptions(t`Apps and logins`),
+          contentStyle: { backgroundColor: native.groupedPage },
+        }}
+      />
+      <Stack.Screen
+        name="menu/plan"
+        options={{
+          ...glassHeaderOptions(t`Plan and usage`),
+          contentStyle: { backgroundColor: native.groupedPage },
+        }}
+      />
+      <Stack.Screen
+        name="menu/advanced"
+        options={{
+          ...glassHeaderOptions(t`Advanced`),
           contentStyle: { backgroundColor: native.groupedPage },
         }}
       />
@@ -112,7 +140,7 @@ export default function SettingsLayout() {
         }}
       />
       <Stack.Screen name="this-phone" options={glassHeaderOptions(t`This phone`)} />
-      <Stack.Screen name="models" options={glassHeaderOptions(t`Models`)} />
+      <Stack.Screen name="models" options={glassHeaderOptions(t`AI models`)} />
       <Stack.Screen name="voice" options={glassHeaderOptions(t`Voice`)} />
       <Stack.Screen name="wallet" options={glassHeaderOptions(t`Wallet`)} />
       <Stack.Screen name="spending-limit" options={glassHeaderOptions(t`Spending limit`)} />

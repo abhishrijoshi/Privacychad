@@ -113,7 +113,7 @@ So Phase 1 became the missing piece, the privacy guard:
   - an audit event records the tool and site, never the content.
 
   It misses attacks worded like ordinary text, so keep the approval rules on as the main defence.
-- **Model for tool steps** (optional, in Settings → Models): a cheaper model takes the steps in
+- **Model for tool steps** (optional, in Settings → Advanced → AI models): a cheaper model takes the steps in
   the middle of a task, while your main model takes the first step and writes every reply. Leave
   it empty to use your main model throughout.
 
@@ -156,7 +156,7 @@ prints (a relative path will not be found):
 node scripts/privacy-model.mjs
 ```
 
-Open http://127.0.0.1:5173, connect a model under Settings → Models, and create a bot.
+Open http://127.0.0.1:5173, connect a model under Settings → Advanced → AI models, and create a bot.
 
 If it runs on a remote server, reach it through an SSH tunnel rather than exposing it on your
 network:
