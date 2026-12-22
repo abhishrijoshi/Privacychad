@@ -139,7 +139,7 @@ describe("billing checkout return", () => {
     const { app, syncForActor } = mount(() => null, { actor: null });
     const res = await app.request(`${BILLING_RETURN_PATH}?client=mobile`);
     expect(res.status).toBe(303);
-    expect(res.headers.get("location")).toBe("rakazo://billing");
+    expect(res.headers.get("location")).toBe("privacychad://billing");
     expect(syncForActor).not.toHaveBeenCalled();
   });
 
