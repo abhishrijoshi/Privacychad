@@ -122,7 +122,8 @@ export const pluginShareImagePath = (id: string) => `${pluginSharePath(id)}.jpg`
 export const INTEGRATION_CLAIMS_PATH = "/api/v1/integration-claims";
 /** Opened from the email that proves a claimant reads mail at the app's domain. */
 export const INTEGRATION_CLAIM_CONFIRM_PATH = "/api/v1/integration-claims/confirm";
-export const SUBMIT_PLUGIN_URL = "https://rakazo.com/plugins/submit/";
+/** privacychad has no public plugin submission page yet, so the Submit a plugin links stay hidden. */
+export const SUBMIT_PLUGIN_URL: string | null = null;
 export const INTEGRATIONS_DIRECTORY_URL = "https://rakazo.com/integrations/";
 export const integrationPageUrl = (slug: string) => `${INTEGRATIONS_DIRECTORY_URL}${slug}/`;
 

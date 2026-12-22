@@ -69,6 +69,7 @@ import { queryClient, rpcQuery } from "../../lib/query/query";
 import { useScreenQuery } from "../../lib/query/screen-query";
 import { activeOrganization, useOrganizations } from "../../lib/spaces/organizations";
 
+const submitPluginUrl = SUBMIT_PLUGIN_URL;
 export default function Integrations() {
   const sideInsets = useSideInsets();
   const router = useRouter();
@@ -709,11 +710,11 @@ export default function Integrations() {
                   onOpenPlugin={openPlugin}
                   renderAppTile={(item) => renderCatalogTile(item, item.name)}
                 />
-                {pluginsState !== "loading" ? (
+                {pluginsState !== "loading" && submitPluginUrl ? (
                   <NativeActionButton
                     fill={false}
                     label={t`Submit a plugin`}
-                    onPress={() => void openExternalUrl(SUBMIT_PLUGIN_URL)}
+                    onPress={() => void openExternalUrl(submitPluginUrl)}
                     prominence="quiet"
                     size="compact"
                     variant="text"
