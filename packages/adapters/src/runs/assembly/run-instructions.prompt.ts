@@ -237,14 +237,17 @@ export function dockerComputerToolInstruction(
   return parts.join(" ");
 }
 
+/** Each step re-reads the whole prompt, so lookups that could share a step should. */
+const LOOKUPS_TOGETHER = "When several lookups do not depend on each other, make them in one step.";
+
 function webLookupClause(disabled?: ReadonlySet<string>): string | undefined {
   const search = builtinOffered(disabled, "web_search");
   const fetch = builtinOffered(disabled, "web_fetch");
   if (search && fetch) {
-    return "Use web_search and web_fetch to look something up or read a page without a computer.";
+    return `Use web_search and web_fetch to look something up or read a page without a computer. ${LOOKUPS_TOGETHER}`;
   }
-  if (search) return "Use web_search to look something up without a computer.";
-  if (fetch) return "Use web_fetch to read a page without a computer.";
+  if (search) return `Use web_search to look something up without a computer. ${LOOKUPS_TOGETHER}`;
+  if (fetch) return `Use web_fetch to read a page without a computer. ${LOOKUPS_TOGETHER}`;
   return undefined;
 }
 
