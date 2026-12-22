@@ -2723,27 +2723,53 @@ def profiles_root() -> str:
     return os.path.realpath(os.path.join(os.path.expanduser("~"), PROFILE_ROOT_NAME))
 
 
-def running_profile(port: int) -> tuple[int | None, str | None]:
-    """The browser process that serves this debugging port, and its profile folder."""
-    flag = f"--remote-debugging-port={port}"
+def browser_arguments(raw: bytes) -> tuple[int, str | None] | None:
+    """The debugging port and profile folder on a browser's own command line, or None for any other
+    process. Some Chromium builds replace their arguments with one title, joined by spaces."""
+    text = os.fsdecode(raw).strip("\0")
+    args = text.split("\0")
+    profile = None
+    if len(args) == 1 and " --" in text:
+        head, flag, rest = text.partition(" --user-data-dir=")
+        if flag:
+            # The folder's own name may hold spaces, or text that looks like a flag, and pages to open
+            # may follow it: the longest part that is a real folder is the profile.
+            ends = [match.start() for match in re.finditer(" ", rest)] + [len(rest)]
+            end = next((end for end in reversed(ends) if os.path.isdir(rest[:end])), ends[0])
+            profile, text = rest[:end], head + rest[end:]
+        args = text.split(" ")
+    ports = []
+    for index, arg in enumerate(args):
+        if arg.startswith("--type="):
+            return None
+        if arg.startswith("--user-data-dir="):
+            profile = arg.split("=", 1)[1]
+        elif arg == "--user-data-dir" and index + 1 < len(args):
+            profile = args[index + 1]
+        elif re.fullmatch(r"--remote-debugging-port=[1-9][0-9]{0,4}", arg):
+            ports.append(int(arg.split("=", 1)[1]))
+    return (ports[-1], profile) if ports else None
+
+
+def running_browsers() -> list[tuple[int, int, str | None]]:
+    """The process, debugging port and profile folder of each browser running on this computer."""
+    found = []
     for entry in os.listdir("/proc"):
         if not entry.isdigit():
             continue
         try:
             with open(f"/proc/{entry}/cmdline", "rb") as handle:
-                args = handle.read(65536).decode("utf-8", "replace").split("\0")
+                browser = browser_arguments(handle.read(65536))
         except OSError:
             continue
-        if flag not in args or any(arg.startswith("--type=") for arg in args):
-            continue
-        profile = None
-        for index, arg in enumerate(args):
-            if arg.startswith("--user-data-dir="):
-                profile = arg.split("=", 1)[1]
-            elif arg == "--user-data-dir" and index + 1 < len(args):
-                profile = args[index + 1]
-        return int(entry), profile
-    return None, None
+        if browser:
+            found.append((int(entry), *browser))
+    return found
+
+
+def running_profile(port: int) -> tuple[int | None, str | None]:
+    """The browser process that serves this debugging port, and its profile folder."""
+    return next(((pid, profile) for pid, served, profile in running_browsers() if served == port), (None, None))
 
 
 # The All browsers page: the tabs of several bots' browsers, for a person who only looks. Nothing here
@@ -2796,7 +2822,7 @@ def shared_tabs(port: int, tabs: list[dict[str, Any]], timeout: float = LOOK_SEC
         # An older Chromium does not name its own profile: with a private window open, it can't be told apart.
         contexts = set(context.values())
         if len(contexts) != 1:
-            return []
+            raise RuntimeError("The browser's own tabs can't be told from a private window's")
         own = contexts.pop()
     return [tab for tab in tabs if tab_id(tab.get("id")) and context.get(tab["id"]) == own]
 
@@ -2838,26 +2864,15 @@ def last_tabs(profile: str) -> list[dict[str, str]]:
 def open_browsers() -> dict[str, int]:
     """The debugging port of each running browser, by its profile folder."""
     found: dict[str, int] = {}
-    for entry in os.listdir("/proc"):
-        if not entry.isdigit():
-            continue
-        try:
-            with open(f"/proc/{entry}/cmdline", "rb") as handle:
-                args = handle.read(65536).decode("utf-8", "replace").split("\0")
-        except OSError:
-            continue
-        if any(arg.startswith("--type=") for arg in args):
-            continue
-        flags = dict(arg.split("=", 1) for arg in args if arg.startswith("--") and "=" in arg)
-        port, profile = flags.get("--remote-debugging-port", ""), flags.get("--user-data-dir")
-        if profile and re.fullmatch(r"[1-9][0-9]{0,4}", port):
-            found.setdefault(os.path.realpath(profile), int(port))
+    for _, port, profile in running_browsers():
+        if profile:
+            found.setdefault(os.path.realpath(profile), port)
     return found
 
 
 def list_browsers(profiles: Any) -> dict[str, Any]:
-    """Each profile's tabs, in the order asked. A browser that is closed, or too busy to answer in
-    time, lists the tabs its bot last left."""
+    """Each profile's tabs, in the order asked. A closed browser lists the tabs its bot last left, and so
+    does a running one whose tabs could not be read, which says so."""
     asked = [str(profile) for profile in profiles or []][:MAX_LISTED_PROFILES]
     running = open_browsers()
 
@@ -2867,6 +2882,7 @@ def list_browsers(profiles: Any) -> dict[str, Any]:
             with contextlib.suppress(Exception):
                 tabs = shared_tabs(port, page_tabs(port, LOOK_SECONDS))[:MAX_LISTED_TABS]
                 return {"open": True, "tabs": [{"id": tab["id"], **tab_label(tab)} for tab in tabs]}
+            return {"open": False, "unread": True, "tabs": last_tabs(profile)}
         return {"open": False, "tabs": last_tabs(profile)}
 
     with concurrent.futures.ThreadPoolExecutor(max_workers=8) as pool:

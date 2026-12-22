@@ -3106,15 +3106,43 @@ class LookTest(unittest.TestCase):
 
     def test_a_private_window_is_neither_listed_nor_kept_nor_shown(self):
         tabs = [self.tab("A" * 32, "Secret", "https://secret.test/"), self.tab("B" * 32, "News", "https://news.test/")]
-        for own in ("shared", None):
+        # A Chromium that does not name its own profile leaves both out, and says it could not tell.
+        for own in (None, "shared"):
             with self.browser(tabs, {"A" * 32: "private"}, own=own):
-                helper.keep_last_tabs(9222, tabs)
-                listed = helper.look("tabs", {"profiles": [self.profile]})["browsers"][0]["tabs"]
-                self.assertEqual(helper.look("tab_image", {"profile": self.profile, "tab": "A" * 32}),
-                                 {"ok": False, "reason": "gone"})
-            # A Chromium that does not name its own profile leaves both out.
-            self.assertEqual([tab["title"] for tab in listed], ["News"] if own else [])
+                with contextlib.suppress(RuntimeError):
+                    helper.keep_last_tabs(9222, tabs)
+                (listed,) = helper.look("tabs", {"profiles": [self.profile]})["browsers"]
+                self.assertFalse(helper.look("tab_image", {"profile": self.profile, "tab": "A" * 32})["ok"])
+            self.assertEqual([tab["title"] for tab in listed["tabs"]], ["News"] if own else [])
+            self.assertEqual((listed["open"], "unread" in listed), (True, False) if own else (False, True))
             self.assertEqual([tab["title"] for tab in helper.last_tabs(self.profile)], ["News"] if own else [])
+
+    def test_a_running_browser_that_does_not_answer_is_not_one_without_tabs(self):
+        Path(self.profile, helper.LAST_TABS_FILE).write_text(json.dumps({"tabs": [{"title": "Docs", "site": "docs.test"}]}))
+        with patch.object(helper, "open_browsers", return_value={self.profile: 9222}), \
+                patch.object(helper, "http_get_json", side_effect=TimeoutError):
+            self.assertEqual(helper.look("tabs", {"profiles": [self.profile]}), {"ok": True, "browsers": [
+                {"open": False, "unread": True, "tabs": [{"title": "Docs", "site": "docs.test"}]}]})
+
+    def test_reads_a_browser_command_line_in_separate_arguments_or_one_title(self):
+        odd = os.path.join(self.home, "my --type=renderer --remote-debugging-port=1 profile")
+        os.makedirs(odd)
+        chromium = "/usr/lib/chromium/chromium"
+        for args, expected in (
+                (["--remote-debugging-port=9223", f"--user-data-dir={self.profile}"], (9223, self.profile)),
+                (["--remote-debugging-port=9223", f"--user-data-dir={self.profile}", "https://a.test/ x"], (9223, self.profile)),
+                ([f"--user-data-dir={self.profile}", "about:blank", "--remote-debugging-port=9223"], (9223, self.profile)),
+                (["--remote-debugging-port=9223", f"--user-data-dir={odd}"], (9223, odd)),
+                (["--remote-debugging-port=9223", "--user-data-dir=/gone/profile", "https://a.test/"], (9223, "/gone/profile")),
+                (["--remote-debugging-port=9223"], (9223, None)),
+                (["--type=renderer", "--remote-debugging-port=9223", f"--user-data-dir={self.profile}"], None),
+                ([f"--user-data-dir={self.profile}"], None)):
+            for joined in ("\0", " "):
+                raw = os.fsencode(joined.join([chromium, *args]) + "\0\0\0")
+                self.assertEqual(helper.browser_arguments(raw), expected, raw)
+        # A shell that only mentions a browser is not one.
+        self.assertIsNone(helper.browser_arguments(
+            os.fsencode(f"sh\0-c\0chromium --remote-debugging-port=9223 --user-data-dir={self.profile}\0")))
 
     def test_the_last_tabs_go_with_the_profile(self):
         tabs = [self.tab("A" * 32, "News", "https://news.test/private/path?code=1")]
