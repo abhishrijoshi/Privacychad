@@ -93,7 +93,7 @@ it("answers the desktop menu's Back, Forward and Settings off the chat screen", 
   menuListener?.("back");
   menuListener?.("forward");
   settingsListener?.();
-  expect(navigate.mock.calls).toEqual([[-1], [1], ["/app?settings=general"]]);
+  expect(navigate.mock.calls).toEqual([[-1], [1], ["/app?settings=account"]]);
 });
 
 it("leaves the chat's own menu commands to the shell", () => {
