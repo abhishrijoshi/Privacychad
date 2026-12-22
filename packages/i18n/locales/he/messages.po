@@ -93,11 +93,20 @@ msgstr "לא ניתן לאמת את הצ׳אט המקורי. ההקלטה שלך
 msgid " (unread)"
 msgstr " (לא נקראה)"
 
+#: apps/web/src/components/billing/CreditChoice.tsx
+msgid ", computers up to {size}"
+msgstr ", מחשבים עד {size}"
+
 #: apps/mobile/app/mail/index.tsx
 #: apps/web/src/pages/space/mail/MailThreadList.tsx
 #: apps/web/src/pages/space/mail/MailViewers.tsx
 msgid "(No subject)"
 msgstr "(ללא נושא)"
+
+#. placeholder {0}: browsers.length
+#: packages/i18n/src/browser-tabs.ts
+msgid "{0, plural, one {# agent} other {# agents}}"
+msgstr "{0, plural, one {סוכן #} two {# סוכנים} other {# סוכנים}}"
 
 #. placeholder {0}: item.claims
 #: apps/web/src/pages/auth/AdminAccessPage.tsx
@@ -264,6 +273,11 @@ msgstr "{0} לא עובד"
 msgid "{0} is running"
 msgstr "{0} פעיל"
 
+#. placeholder {0}: bot.name
+#: apps/web/src/pages/space/AllBrowsers.tsx
+msgid "{0} is working, so its browser stays on its own tab."
+msgstr "{0} עובד עכשיו, לכן הדפדפן שלו נשאר בלשונית שלו."
+
 #. placeholder {0}: (bytes / 1024).toFixed(1)
 #. placeholder {0}: parts.amount
 #: apps/mobile/app/(settings)/agent-import.tsx
@@ -365,6 +379,10 @@ msgstr "{agent} הוזמן אל {group}"
 msgid "{agent} was invited to a group"
 msgstr "{agent} הוזמן לקבוצה"
 
+#: packages/i18n/src/browser-tabs.ts
+msgid "{agents}, {tabs}"
+msgstr "{agents}, {tabs}"
+
 #: packages/i18n/src/billing.ts
 msgid "{amount} / {period}"
 msgstr "{amount} / {period}"
@@ -385,7 +403,7 @@ msgstr "{amount} לשבוע"
 msgid "{amount} in total"
 msgstr "{amount} בסך הכול"
 
-#: apps/mobile/app/(settings)/account.tsx
+#: apps/mobile/app/(settings)/menu/plan.tsx
 msgid "{amount} left"
 msgstr "נותרו {amount}"
 
@@ -443,7 +461,7 @@ msgstr "{busyBotName} משתמש בו"
 msgid "{bytes} B"
 msgstr "{bytes} בייט"
 
-#: apps/mobile/app/(settings)/account.tsx
+#: apps/mobile/app/(settings)/menu/plan.tsx
 msgid "{calls} calls, {tokens} tokens"
 msgstr "{calls} קריאות, {tokens} טוקנים"
 
@@ -491,6 +509,14 @@ msgstr "{count, plural, one {# נבחר} two {# נבחרו} other {# נבחרו}
 #: apps/web/src/components/integrations/skills-dialog.tsx
 msgid "{count, plural, one {# skill} other {# skills}}"
 msgstr "{count, plural, one {מיומנות אחת} two {# מיומנויות} other {# מיומנויות}}"
+
+#: packages/i18n/src/browser-tabs.ts
+msgid "{count, plural, one {# tab} other {# tabs}}"
+msgstr "{count, plural, one {לשונית #} two {# לשוניות} other {# לשוניות}}"
+
+#: packages/i18n/src/browser-tabs.ts
+msgid "{count, plural, one {Asleep: last tab} other {Asleep: last # tabs}}"
+msgstr "{count, plural, one {ישן, הלשונית האחרונה} two {ישן, # הלשוניות האחרונות} other {ישן, # הלשוניות האחרונות}}"
 
 #: apps/mobile/components/settings/space-bots-model.tsx
 msgid "{count, plural, one {Switch # bot to the space default?} other {Switch # bots to the space default?}}"
@@ -601,6 +627,10 @@ msgstr "{header}, עמודה {index}"
 msgid "{hidden, plural, one {+# earlier step} other {+# earlier steps}}"
 msgstr "{hidden, plural, one {+# שלב קודם} other {+# שלבים קודמים}}"
 
+#: apps/web/src/components/privacy/PrivacyActivityLog.tsx
+msgid "{hidden} hidden"
+msgstr "{hidden} הוסתרו"
+
 #: apps/web/src/pages/model-settings/compatible-model-fields.tsx
 msgid "{hiddenSelectedCount, plural, one {# selected model is hidden by your search.} other {# selected models are hidden by your search.}}"
 msgstr "{hiddenSelectedCount, plural, one {מודל נבחר אחד מוסתר בגלל החיפוש.} two {# מודלים נבחרים מוסתרים בגלל החיפוש.} other {# מודלים נבחרים מוסתרים בגלל החיפוש.}}"
@@ -616,6 +646,10 @@ msgstr "{hours} שעות מחשב לבוטים בחודש בגודל רגיל ·
 #: packages/i18n/src/computer-usage.ts
 msgid "{hours} hours"
 msgstr "{hours} שעות"
+
+#: apps/web/src/components/billing/CreditChoice.tsx
+msgid "{hours} hours of bot computer time a month"
+msgstr "{hours} שעות מחשב לבוט בחודש"
 
 #: apps/web/src/pages/auth/Invite.tsx
 #: apps/web/src/pages/auth/JoinOrganization.tsx
@@ -651,7 +685,7 @@ msgstr "{label}, למטה"
 msgid "{label}, empty"
 msgstr "{label}, ריק"
 
-#: apps/mobile/app/(settings)/account.tsx
+#: apps/mobile/app/(settings)/menu/plan.tsx
 msgid "{left} of {limit} left"
 msgstr "נותרו {left} מתוך {limit}"
 
@@ -799,6 +833,10 @@ msgstr "{names} ועוד {more} עלולים להפסיק לפעול עד שתת
 msgid "{names} may stop until you reconnect."
 msgstr "{names} עלולים להפסיק לפעול עד שתתחברו מחדש."
 
+#: packages/i18n/src/browser-tabs.ts
+msgid "{open, plural, one {# tab open} other {# tabs open}}"
+msgstr "{open, plural, one {לשונית # פתוחה} two {# לשוניות פתוחות} other {# לשוניות פתוחות}}"
+
 #: apps/mobile/app/(settings)/messaging.tsx
 #: apps/web/src/pages/settings/MessagingSettingsPanel.tsx
 msgid "{owner}'s {peer}"
@@ -821,7 +859,7 @@ msgstr "{peer} של {owner} רוצה להתחבר לבוט שלך"
 msgid "{percent}%"
 msgstr "{percent}%"
 
-#: apps/mobile/app/(settings)/account.tsx
+#: apps/mobile/app/(settings)/menu/plan.tsx
 msgid "{percent}% used"
 msgstr "נוצלו {percent}%"
 
@@ -962,7 +1000,7 @@ msgstr "{provider} לא הגיב בזמן. אפשר לנסות שוב."
 msgid "{remaining} left"
 msgstr "נותרו {remaining}"
 
-#: apps/mobile/app/(settings)/account.tsx
+#: apps/mobile/app/(settings)/menu/plan.tsx
 #: apps/web/src/components/billing/PlanUsage.tsx
 msgid "{remaining}% left"
 msgstr "נותרו {remaining}%"
@@ -972,7 +1010,7 @@ msgstr "נותרו {remaining}%"
 msgid "{reviews, plural, one {# review} other {# reviews}}"
 msgstr "{reviews, plural, one {ביקורת אחת (#)} two {# ביקורות} other {# ביקורות}}"
 
-#: apps/mobile/app/(settings)/account.tsx
+#: apps/mobile/app/(settings)/menu/plan.tsx
 msgid "{runs} runs, {tokens} tokens"
 msgstr "{runs} הרצות, {tokens} טוקנים"
 
@@ -1059,6 +1097,10 @@ msgstr "{summary} יתאפס ב-{date}."
 #: packages/i18n/src/run-error.ts
 msgid "{summary} Your backup models also failed."
 msgstr "{summary} גם מודלי הגיבוי נכשלו."
+
+#: packages/i18n/src/browser-tabs.ts
+msgid "{tabs}, working now"
+msgstr "{tabs}, עובד עכשיו"
 
 #: packages/i18n/src/routine-event.ts
 msgid "{text}; {part}"
@@ -1209,7 +1251,7 @@ msgstr "**יום חמישי**\n"
 msgid "/ month"
 msgstr "/ חודש"
 
-#: apps/mobile/app/(settings)/account.tsx
+#: apps/mobile/app/(settings)/menu/plan.tsx
 #: apps/web/src/pages/settings/UsageSettingsPanel.tsx
 msgid "+ means some calls did not report this figure."
 msgstr "+ מציין שחלק מהשיחות לא דיווחו על נתון זה."
@@ -1220,6 +1262,11 @@ msgstr "+ מציין שחלק מהשיחות לא דיווחו על נתון ז�
 #: apps/web/src/components/account/OnboardingChecklist.tsx
 msgid "+{0} credits"
 msgstr "+{0} קרדיטים"
+
+#. placeholder {0}: next.name
+#: apps/web/src/components/billing/CreditChoice.tsx
+msgid "<0>{0}</0> gives {hours} hours a month{bigger} for {price}"
+msgstr "<0>{0}</0> נותן {hours} שעות בחודש{bigger} ב-{price}"
 
 #: apps/mobile/components/integrations/connected-apps.tsx
 msgid "1 connector"
@@ -1274,7 +1321,7 @@ msgstr "הגדרת בוט למענה בכמה הודעות קצרות, כמו ב
 msgid "A command's output"
 msgstr "פלט של פקודה"
 
-#: apps/mobile/app/(settings)/general.tsx
+#: apps/mobile/app/(settings)/menu/privacy.tsx
 #: apps/web/src/pages/settings/AccountSettingsOverlay.tsx
 msgid "A link from a bot can lead somewhere other than it shows."
 msgstr "קישור מבוט עשוי להוביל למקום אחר ממה שמוצג."
@@ -1283,6 +1330,10 @@ msgstr "קישור מבוט עשוי להוביל למקום אחר ממה שמ�
 #: apps/web/src/components/settings/ApprovalRulesSettings.tsx
 msgid "A model approves routine actions and asks you about the rest."
 msgstr "מודל מאשר פעולות שגרתיות ושואל אותך לגבי השאר."
+
+#: apps/mobile/app/(settings)/labs.tsx
+msgid "A page in Settings on web and desktop showing what each model request hid from its provider"
+msgstr "דף בהגדרות באינטרנט ובמחשב שמראה מה כל בקשה למודל הסתירה מהספק שלו"
 
 #: apps/web/src/pages/routines/routine-editor/trigger-cards.tsx
 msgid "A product restock"
@@ -1304,19 +1355,31 @@ msgstr "ארגז חול מגביל את הגישה למחשב שלך לאבטח�
 msgid "A selected workspace file cannot be imported. Untick it and try again."
 msgstr "לא ניתן לייבא אחד מהקבצים שנבחרו מסביבת העבודה. יש לבטל את הבחירה בו ולנסות שוב."
 
+#: apps/web/src/pages/settings/LabsSettingsPanel.tsx
+msgid "A Settings page showing what each model request hid from its provider"
+msgstr "דף הגדרות שמראה מה כל בקשה למודל הסתירה מהספק שלו"
+
 #: apps/mobile/app/(settings)/labs.tsx
 #: apps/web/src/pages/settings/LabsSettingsPanel.tsx
 msgid "A shared task list and kanban board your bots can work on"
 msgstr "רשימת משימות משותפת ולוח קנבן שהבוטים שלך יכולים לעבוד עליהם"
 
 #: apps/mobile/app/paywall.tsx
-msgid "A subscription is required to use Rakazo."
+msgid "A subscription is required to use privacychad."
 msgstr "נדרש מנוי כדי להשתמש ב-privacychad."
 
 #: apps/mobile/app/(settings)/labs.tsx
 #: apps/web/src/pages/settings/LabsSettingsPanel.tsx
 msgid "A unified calendar of dated records, routines, and meetings"
 msgstr "לוח שנה אחד לרשומות עם תאריך, לרוטינות ולפגישות"
+
+#: apps/mobile/app/(settings)/menu/privacy.tsx
+msgid "A web page or email your bot reads can tell it to put an image in its reply whose address holds your chat, memory or mail. With this on, the image loads as soon as the reply shows, and that data goes to the image's site."
+msgstr "דף אינטרנט או אימייל שהבוט שלכם קורא יכולים להורות לו לשים בתשובה תמונה שהכתובת שלה מכילה את הצ'אט, הזיכרון או הדואר שלכם. כשזה מופעל, התמונה נטענת ברגע שהתשובה מופיעה, והמידע הזה נשלח לאתר של התמונה."
+
+#: apps/web/src/pages/settings/AccountSettingsOverlay.tsx
+msgid "A web page or email your bot reads can tell it to put an image in its reply whose address holds your chat, memory or mail. With this on, the image loads as soon as the reply shows, and that data goes to the image's site. privacychad strips what it can from the address, but it can't catch everything."
+msgstr "דף אינטרנט או אימייל שהבוט שלכם קורא יכולים להורות לו לשים בתשובה תמונה שהכתובת שלה מכילה את הצ'אט, הזיכרון או הדואר שלכם. כשזה מופעל, התמונה נטענת ברגע שהתשובה מופיעה, והמידע הזה נשלח לאתר של התמונה. privacychad מסיר מהכתובת את מה שהוא יכול, אבל לא יכול לתפוס הכול."
 
 #: packages/i18n/src/bot-template-copy.ts
 msgid "A weekly digest of what changed on topics you follow"
@@ -1329,6 +1392,10 @@ msgstr "כ-{kb} KB של זיכרון כבר לא מגיעים לבוט."
 #: apps/web/src/components/InfoTooltip.tsx
 msgid "About {label}"
 msgstr "על {label}"
+
+#: apps/web/src/components/billing/CreditChoice.tsx
+msgid "About computer hours"
+msgstr "על שעות מחשב"
 
 #: apps/web/src/pages/shell/bots/agent-import-plan.tsx
 msgid "About you"
@@ -1372,7 +1439,7 @@ msgstr "אביזר"
 #: apps/mobile/components/inbox/inbox-toolbar.tsx
 #: apps/web/src/components/account/AccountMenu.tsx
 #: apps/web/src/pages/settings/AccountSettingsOverlay.tsx
-#: apps/web/src/pages/settings/settings-search.ts
+#: apps/web/src/pages/settings/settings-nav.ts
 msgid "Account"
 msgstr "חשבון"
 
@@ -1491,6 +1558,7 @@ msgstr "יומן פעילות"
 msgid "Actor"
 msgstr "מבצע הפעולה"
 
+#: apps/mobile/app/(settings)/network-access.tsx
 #: apps/mobile/app/(settings)/organization/models.tsx
 #: apps/mobile/app/(settings)/plugin.tsx
 #: apps/mobile/app/page-share.tsx
@@ -1499,6 +1567,7 @@ msgstr "מבצע הפעולה"
 #: apps/mobile/lib/personal-calendar/device-calendar.ts
 #: apps/web/src/components/integrations/plugin-marketplace.tsx
 #: apps/web/src/components/integrations/skills-dialog.tsx
+#: apps/web/src/components/network/NetworkAccessPanel.tsx
 #: apps/web/src/components/pages/PagePeople.tsx
 #: apps/web/src/components/spaces/OrganizationMembersSettings.tsx
 #: apps/web/src/pages/integrations/McpServerForm.tsx
@@ -1577,6 +1646,10 @@ msgstr "יש להוסיף שדה בחירה כדי לקבץ רשומות בעמ�
 #: apps/web/src/pages/integrations/McpServersOverlay.tsx
 msgid "Add a server name."
 msgstr "יש להוסיף שם שרת."
+
+#: apps/mobile/app/(settings)/network-access.tsx
+msgid "Add a site"
+msgstr "הוספת אתר"
 
 #: apps/web/src/pages/integrations/McpServersOverlay.tsx
 msgid "Add a stdio command."
@@ -1856,6 +1929,11 @@ msgstr "כתובת"
 msgid "Address line 2"
 msgstr "שורת כתובת 2"
 
+#: apps/mobile/app/(settings)/network-access.tsx
+#: apps/web/src/components/network/NetworkAccessPanel.tsx
+msgid "Addresses on your own network can't be added."
+msgstr "אי אפשר להוסיף כתובות מהרשת שלכם."
+
 #: apps/mobile/components/bots/bot-template-adds.tsx
 #: apps/web/src/components/bot-templates/bot-templates-dialog.tsx
 msgid "Adds"
@@ -1867,6 +1945,8 @@ msgstr "מה יתווסף"
 msgid "Admin"
 msgstr "מנהל"
 
+#: apps/mobile/app/(settings)/_layout.tsx
+#: apps/mobile/app/(settings)/account.tsx
 #: apps/mobile/app/(settings)/mcp-server.tsx
 #: apps/mobile/app/bot-settings.tsx
 #: apps/mobile/components/integrations/mcp-server-account-screen.tsx
@@ -1881,6 +1961,7 @@ msgstr "מנהל"
 #: apps/web/src/pages/onboarding/model-step.tsx
 #: apps/web/src/pages/routines/routine-editor/mcp-event-fields.tsx
 #: apps/web/src/pages/routines/routine-editor/model-settings.tsx
+#: apps/web/src/pages/settings/settings-nav.ts
 #: apps/web/src/pages/shell/chat/message-cards.tsx
 msgid "Advanced"
 msgstr "מתקדם"
@@ -1907,7 +1988,7 @@ msgstr "הודעות סוכנים"
 
 #: apps/mobile/app/(settings)/_layout.tsx
 #: apps/mobile/app/(settings)/ai-data-sharing.tsx
-#: apps/mobile/app/(settings)/general.tsx
+#: apps/mobile/app/(settings)/menu/privacy.tsx
 msgid "AI data sharing"
 msgstr "שיתוף נתונים עם AI"
 
@@ -1918,12 +1999,15 @@ msgstr "שיתוף נתונים עם AI"
 msgid "AI included"
 msgstr "AI כלול"
 
+#: apps/mobile/app/(settings)/_layout.tsx
 #: apps/mobile/app/(settings)/ai-data-sharing.tsx
+#: apps/mobile/app/(settings)/menu/advanced.tsx
+#: apps/web/src/pages/settings/settings-nav.ts
 msgid "AI models"
 msgstr "מודלי AI"
 
-#: apps/mobile/app/(settings)/account.tsx
 #: apps/mobile/app/(settings)/billing.tsx
+#: apps/mobile/app/(settings)/menu/plan.tsx
 #: apps/web/src/components/billing/ModelCredits.tsx
 msgid "AI usage"
 msgstr "שימוש ב-AI"
@@ -1952,6 +2036,13 @@ msgstr "הכול"
 msgid "All bots"
 msgstr "כל הבוטים"
 
+#: apps/mobile/app/_layout.tsx
+#: apps/mobile/components/inbox/all-browsers-row.tsx
+#: apps/web/src/pages/shell/sidebar/sidebar-browsers-row.tsx
+#: apps/web/src/pages/space/AllBrowsers.tsx
+msgid "All browsers"
+msgstr "כל הדפדפנים"
+
 #: apps/mobile/app/calendar/index.tsx
 #: apps/mobile/lib/calendar/new-event-sheet.tsx
 #: apps/mobile/lib/personal-calendar/device-calendar.ts
@@ -1964,7 +2055,7 @@ msgstr "כל היום"
 msgid "All files"
 msgstr "כל הקבצים"
 
-#: apps/mobile/app/(settings)/account.tsx
+#: apps/mobile/app/(settings)/menu/plan.tsx
 #: apps/web/src/pages/settings/UsageSettingsPanel.tsx
 msgid "All models"
 msgstr "כל המודלים"
@@ -2120,11 +2211,11 @@ msgid "Allow phones to connect"
 msgstr "אפשר חיבור מטלפונים"
 
 #: apps/web/src/pages/shell/sidebar/PointAskOffer.tsx
-msgid "Allow Rakazo to identify the text and controls you point to in other apps."
+msgid "Allow privacychad to identify the text and controls you point to in other apps."
 msgstr "אפשרו ל-privacychad לזהות את הטקסט ואת הפקדים שאליהם אתם מצביעים באפליקציות אחרות."
 
 #: apps/web/src/lib/calls/dictation.ts
-msgid "Allow Rakazo to use Speech Recognition and the microphone in System Settings."
+msgid "Allow privacychad to use Speech Recognition and the microphone in System Settings."
 msgstr "יש לאפשר ל-privacychad להשתמש בזיהוי דיבור ובמיקרופון בהגדרות המערכת."
 
 #: apps/mobile/lib/calls/call-session.ts
@@ -2150,7 +2241,7 @@ msgstr "אפשר גישה לנתוני שימוש"
 msgid "Allow writing"
 msgstr "לאפשר כתיבה"
 
-#: apps/mobile/app/(settings)/account.tsx
+#: apps/mobile/app/(settings)/menu/plan.tsx
 #: apps/web/src/components/billing/PlanUsage.tsx
 msgid "Allowance unavailable right now."
 msgstr "מכסת השימוש אינה זמינה כרגע."
@@ -2183,6 +2274,12 @@ msgstr "שווקים מותרים"
 #: apps/web/src/components/messages/AskCard.tsx
 msgid "Allowed once"
 msgstr "אושר פעם אחת"
+
+#: apps/mobile/app/(settings)/network-access.tsx
+#: apps/web/src/components/network/NetworkAccessPanel.tsx
+#: apps/web/src/pages/settings/settings-nav.ts
+msgid "Allowed sites"
+msgstr "אתרים מותרים"
 
 #: packages/i18n/src/import-need.ts
 msgid "Already connected"
@@ -2424,6 +2521,7 @@ msgid "API key header name"
 msgstr "שם הכותרת של מפתח ה-API"
 
 #: apps/web/src/components/settings/ApiKeysSettings.tsx
+#: apps/web/src/pages/settings/settings-nav.ts
 #: apps/web/src/pages/shell/bots/agent-import-plan.tsx
 msgid "API keys"
 msgstr "מפתחות API"
@@ -2546,6 +2644,12 @@ msgstr "מאשר…"
 #: apps/web/src/components/integrations/plugin-marketplace.tsx
 msgid "Apps"
 msgstr "אפליקציות"
+
+#: apps/mobile/app/(settings)/_layout.tsx
+#: apps/mobile/app/(settings)/account.tsx
+#: apps/web/src/pages/settings/settings-nav.ts
+msgid "Apps and logins"
+msgstr "אפליקציות ופרטי התחברות"
 
 #: apps/mobile/app/mail/index.tsx
 #: apps/mobile/components/bots/bot-profile-menu.tsx
@@ -2848,10 +2952,10 @@ msgstr "מחוץ לבית"
 #: apps/web/src/pages/plugins/parts.tsx
 #: apps/web/src/pages/plugins/source-form.tsx
 #: apps/web/src/pages/routines/RoutineEditor.tsx
-#: apps/web/src/pages/settings/SettingsOverlay.tsx
 #: apps/web/src/pages/shell/bots/agent-import.tsx
 #: apps/web/src/pages/shell/bots/bot-panel.tsx
 #: apps/web/src/pages/shell/point-ask/point-live.tsx
+#: apps/web/src/pages/space/AllBrowsers.tsx
 #: apps/web/src/pages/space/Artifacts.tsx
 #: apps/web/src/pages/space/Board.tsx
 #: apps/web/src/pages/space/Calendar.tsx
@@ -2867,6 +2971,10 @@ msgstr "חזרה (Esc)"
 #: apps/web/src/pages/shell/keyboard-shortcuts-dialog.tsx
 msgid "Back or forward"
 msgstr "אחורה או קדימה"
+
+#: apps/web/src/pages/settings/SettingsOverlay.tsx
+msgid "Back to {backLabel}"
+msgstr "חזרה אל {backLabel}"
 
 #: apps/mobile/app/sign-in.tsx
 msgid "Back to {email}"
@@ -2970,7 +3078,7 @@ msgid "Bearer token (optional)"
 msgstr "Bearer token (אופציונלי)"
 
 #: apps/mobile/app/(settings)/_layout.tsx
-#: apps/mobile/app/(settings)/account.tsx
+#: apps/mobile/app/(settings)/menu/plan.tsx
 #: apps/web/src/pages/settings/settings-nav.ts
 msgid "Billing"
 msgstr "חיוב"
@@ -3136,10 +3244,11 @@ msgid "Bot style"
 msgstr "סגנון בוט"
 
 #: apps/mobile/app/(settings)/_layout.tsx
-#: apps/mobile/app/(settings)/account.tsx
+#: apps/mobile/app/(settings)/menu/advanced.tsx
 #: apps/mobile/app/(settings)/skills.tsx
 #: apps/web/src/components/bot-templates/bot-templates-dialog.tsx
 #: apps/web/src/components/integrations/skills-dialog.tsx
+#: apps/web/src/pages/settings/SettingsOverlay.tsx
 #: apps/web/src/pages/shell/sidebar/sidebar-footer.tsx
 #: apps/web/src/pages/shell/use-palette-actions.ts
 msgid "Bot templates"
@@ -3452,6 +3561,7 @@ msgstr "לא ניתן לקרוא תמונות"
 #: apps/mobile/app/(settings)/general.tsx
 #: apps/mobile/app/(settings)/mcp-server.tsx
 #: apps/mobile/app/(settings)/memory-note.tsx
+#: apps/mobile/app/(settings)/network-access.tsx
 #: apps/mobile/app/(settings)/organization/members.tsx
 #: apps/mobile/app/(settings)/organization/models.tsx
 #: apps/mobile/app/(settings)/plugin.tsx
@@ -4023,7 +4133,7 @@ msgstr "בחירת תיקייה"
 
 #: apps/web/src/components/billing/CreditChoice.tsx
 #: apps/web/src/components/billing/SubscriptionGate.tsx
-msgid "Choose how to use Rakazo"
+msgid "Choose how to use privacychad"
 msgstr "בחירת אופן השימוש ב-privacychad"
 
 #: apps/web/src/pages/settings/PointAskSettings.tsx
@@ -4035,7 +4145,7 @@ msgid "Choose Same network to pair a phone on trusted Wi-Fi over plain HTTP."
 msgstr "יש לבחור „אותה רשת” כדי לצמד טלפון ברשת Wi-Fi מהימנה דרך HTTP רגיל."
 
 #: apps/mobile/lib/api/client-update.ts
-msgid "Choose where you installed Rakazo."
+msgid "Choose where you installed privacychad."
 msgstr "יש לבחור מאיפה התקנת את privacychad."
 
 #: apps/web/src/pages/shell/bots/agent-import.tsx
@@ -4315,10 +4425,32 @@ msgctxt "email sign-in"
 msgid "Code"
 msgstr "קוד"
 
-#: apps/mobile/app/(settings)/model-connection.tsx
+#: apps/mobile/components/models/paste-code-field.tsx
 #: apps/web/src/components/models/SubscriptionSignInSteps.tsx
 msgid "Code from {host}"
 msgstr "הקוד מ-{host}"
+
+#: apps/mobile/app/(settings)/network-access.tsx
+#: apps/web/src/components/network/NetworkAccessPanel.tsx
+msgid "Code gets no network at all."
+msgstr "לקוד אין גישה לרשת בכלל."
+
+#: apps/mobile/app/(settings)/network-access.tsx
+msgid "Code on Limited can no longer reach it."
+msgstr "קוד במצב מוגבל כבר לא יכול להגיע אליו."
+
+#: apps/mobile/app/(settings)/network-access.tsx
+#: apps/web/src/components/network/NetworkAccessPanel.tsx
+msgid "Code reaches any site."
+msgstr "הקוד מגיע לכל אתר."
+
+#: apps/web/src/components/network/NetworkAccessPanel.tsx
+msgid "Code reaches only the sites on your list below."
+msgstr "הקוד מגיע רק לאתרים שברשימה שלכם למטה."
+
+#: apps/mobile/app/(settings)/network-access.tsx
+msgid "Code reaches only your allowed sites."
+msgstr "הקוד מגיע רק לאתרים שהתרתם."
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/avatar-messages.ts
@@ -4505,7 +4637,7 @@ msgid "Computer-use model"
 msgstr "מודל לשימוש במחשב"
 
 #: apps/mobile/app/(settings)/_layout.tsx
-#: apps/mobile/app/(settings)/account.tsx
+#: apps/mobile/app/(settings)/menu/advanced.tsx
 #: apps/web/src/pages/settings/settings-nav.ts
 msgid "Computers"
 msgstr "מחשבים"
@@ -4521,6 +4653,10 @@ msgstr "המחשבים זמינים. אפשר לטעון מחדש או לפתו�
 #: apps/web/src/components/computers/ComputersUnavailableHint.tsx
 msgid "Computers are off on this server."
 msgstr "המחשבים כבויים בשרת הזה."
+
+#: apps/web/src/components/billing/CreditChoice.tsx
+msgid "Computers up to {size}"
+msgstr "מחשבים עד {size}"
 
 #: apps/web/src/components/cloud-accounts/CloudAccountSettings.tsx
 msgid "Computers, default model and apps"
@@ -4597,7 +4733,7 @@ msgid "Connect {app}"
 msgstr "חיבור {app}"
 
 #: apps/web/src/pages/shell/meetings/meeting-calendar.tsx
-msgid "Connect {calendarLabel} with an app password made for Rakazo. Rakazo reads your upcoming meetings, and you choose which ones your bot joins."
+msgid "Connect {calendarLabel} with an app password made for privacychad. privacychad reads your upcoming meetings, and you choose which ones your bot joins."
 msgstr "יש לחבר את {calendarLabel} עם סיסמת אפליקציה שנוצרה עבור privacychad. privacychad קורא את הפגישות הקרובות שלך, ובחירת הפגישות שהבוט מצטרף אליהן נשארת בידיך."
 
 #: apps/mobile/app/(settings)/integrations.tsx
@@ -4656,6 +4792,7 @@ msgid "Connect API key"
 msgstr "חיבור מפתח API"
 
 #: apps/mobile/components/inbox/inbox-footer.tsx
+#: apps/web/src/pages/settings/SettingsOverlay.tsx
 #: apps/web/src/pages/shell/keyboard-shortcuts-dialog.tsx
 #: apps/web/src/pages/shell/sidebar/sidebar-footer.tsx
 #: apps/web/src/pages/shell/use-palette-actions.ts
@@ -4702,7 +4839,7 @@ msgstr "חברו את ה-AI שלכם"
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/run-error.ts
-msgid "Connect your own API key in Models or choose Rakazo credits in Billing."
+msgid "Connect your own API key in Models or choose privacychad credits in Billing."
 msgstr "חבר מפתח API משלך במודלים או בחר בקרדיטים של privacychad בחיוב."
 
 #: apps/mobile/app/(settings)/messaging.tsx
@@ -4765,9 +4902,11 @@ msgstr "מתחבר למסך…"
 #: apps/mobile/app/pair.tsx
 #: apps/mobile/components/cards/AppConnectCard.tsx
 #: apps/mobile/components/integrations/mcp-oauth-client-setup.tsx
+#: apps/mobile/components/models/paste-code-field.tsx
 #: apps/web/src/components/integrations/McpOAuthClientSetup.tsx
 #: apps/web/src/components/integrations/plugin-marketplace.tsx
 #: apps/web/src/components/models/ProviderSettingsForm.tsx
+#: apps/web/src/components/models/SubscriptionSignInSteps.tsx
 #: apps/web/src/pages/integrations/McpServersOverlay.tsx
 #: apps/web/src/pages/plugins/source-form.tsx
 #: apps/web/src/pages/settings/VoiceSettingsOverlay.tsx
@@ -5282,6 +5421,7 @@ msgstr "לא ניתן להתחבר למסך המחשב"
 msgid "Could not connect. Start again from your MCP client."
 msgstr "לא ניתן להתחבר. יש להתחיל מחדש מלקוח ה-MCP."
 
+#: apps/mobile/app/(settings)/menu/privacy.tsx
 #: apps/mobile/app/(settings)/profile.tsx
 #: apps/mobile/app/computer.tsx
 #: apps/mobile/app/sign-in.tsx
@@ -5472,6 +5612,10 @@ msgstr "לא ניתן למחוק את המרחב"
 #: apps/mobile/app/pages.tsx
 msgid "Could not delete the page."
 msgstr "לא ניתן למחוק את הדף."
+
+#: apps/web/src/pages/shell/bots/saved-scripts-section.tsx
+msgid "Could not delete the script"
+msgstr "לא ניתן היה למחוק את הסקריפט"
 
 #: apps/web/src/pages/space/Artifacts.tsx
 msgid "Could not delete these artifacts."
@@ -5811,6 +5955,10 @@ msgstr "לא ניתן לטעון את הגדרות המודל"
 msgid "Could not load models."
 msgstr "לא ניתן לפתוח את הצ׳אט הזה"
 
+#: apps/web/src/components/network/NetworkAccessPanel.tsx
+msgid "Could not load Network access."
+msgstr "לא ניתן היה לטעון את הגישה לרשת."
+
 #: apps/web/src/components/integrations/McpDefaultClientsSettings.tsx
 msgid "Could not load OAuth clients"
 msgstr "לא ניתן לטעון את לקוחות ה-OAuth"
@@ -5848,6 +5996,10 @@ msgstr "לא ניתן לטעון את ההרשאות."
 #: apps/mobile/app/(settings)/plugin.tsx
 msgid "Could not load plugin"
 msgstr "לא ניתן לטעון את התוסף"
+
+#: apps/web/src/components/privacy/PrivacyActivityLog.tsx
+msgid "Could not load privacy activity."
+msgstr "לא ניתן היה לטעון את פעילות הפרטיות."
 
 #: apps/mobile/app/collections/index.tsx
 msgid "Could not load records."
@@ -5889,6 +6041,11 @@ msgstr "לא ניתן לטעון את המרחבים"
 msgid "Could not load templates"
 msgstr "לא ניתן לטעון את התבניות"
 
+#: apps/mobile/app/browsers.tsx
+#: apps/web/src/pages/space/AllBrowsers.tsx
+msgid "Could not load the browsers."
+msgstr "לא ניתן היה לטעון את הדפדפנים."
+
 #: apps/mobile/app/computer.tsx
 msgid "Could not load the desktop. This device cannot reach the screen URL."
 msgstr "לא ניתן לטעון את שולחן העבודה. המכשיר הזה לא מצליח להגיע לכתובת המסך."
@@ -5906,6 +6063,10 @@ msgstr "לא ניתן לטעון את התוצר הזה."
 #: apps/web/src/components/bot-templates/share-bot-template-dialog.tsx
 msgid "Could not load this bot"
 msgstr "לא ניתן לטעון את הבוט הזה"
+
+#: apps/mobile/components/swipe/swipe-agents-feed.tsx
+msgid "Could not load this chat"
+msgstr "לא ניתן היה לטעון את הצ'אט הזה"
 
 #: apps/mobile/app/peer-chat.tsx
 #: apps/web/src/pages/settings/PeerMessagesOverlay.tsx
@@ -5944,6 +6105,10 @@ msgstr "לא ניתן לטעון את הקולות"
 #: apps/mobile/app/(settings)/wallet.tsx
 msgid "Could not load wallet"
 msgstr "לא ניתן לטעון את הארנק"
+
+#: apps/mobile/components/swipe/swipe-agents-feed.tsx
+msgid "Could not load what was hidden"
+msgstr "לא ניתן היה לטעון את מה שהוסתר"
 
 #: apps/mobile/app/(settings)/skills.tsx
 msgid "Could not load your skills"
@@ -6091,7 +6256,7 @@ msgstr "לא ניתן לממש את הקוד"
 msgid "Could not refresh allowance"
 msgstr "לא ניתן לרענן את מכסת השימוש"
 
-#: apps/mobile/app/(settings)/account.tsx
+#: apps/mobile/app/(settings)/menu/plan.tsx
 msgid "Could not refresh allowance."
 msgstr "לא ניתן לרענן את מכסת השימוש."
 
@@ -6248,6 +6413,8 @@ msgstr "לא ניתן להריץ את הרוטינה"
 #: apps/mobile/app/(settings)/labs.tsx
 #: apps/mobile/app/(settings)/mcp-server.tsx
 #: apps/mobile/app/(settings)/memory-note.tsx
+#: apps/mobile/app/(settings)/menu/privacy.tsx
+#: apps/mobile/app/(settings)/network-access.tsx
 #: apps/mobile/app/(settings)/team-conversation.tsx
 #: apps/mobile/app/(settings)/this-phone.tsx
 #: apps/mobile/components/thread/thread-pins.ts
@@ -6311,6 +6478,10 @@ msgstr "לא ניתן לשמור את המודל"
 #: apps/web/src/pages/model-settings/model-settings-panel.tsx
 msgid "Could not save model settings"
 msgstr "לא ניתן לשמור את הגדרות המודל"
+
+#: apps/web/src/components/network/NetworkAccessPanel.tsx
+msgid "Could not save Network access."
+msgstr "לא ניתן היה לשמור את הגישה לרשת."
 
 #: apps/mobile/app/(settings)/organization/models.tsx
 #: apps/mobile/components/models/model-role-settings.tsx
@@ -6428,6 +6599,7 @@ msgid "Could not search skills.sh."
 msgstr "לא ניתן לחפש ב-skills.sh."
 
 #: apps/mobile/components/media/image-markup.tsx
+#: apps/mobile/components/swipe/swipe-agents-feed.tsx
 #: apps/web/src/pages/shell/chat/image-markup.tsx
 msgid "Could not send"
 msgstr "לא ניתן לשלוח"
@@ -6576,6 +6748,10 @@ msgstr "לא ניתן להתחיל לימוד"
 msgid "Could not start the call"
 msgstr "לא ניתן להתחיל את השיחה"
 
+#: apps/web/src/pages/shell/bots/saved-scripts-section.tsx
+msgid "Could not start the script"
+msgstr "לא ניתן היה להפעיל את הסקריפט"
+
 #: apps/web/src/pages/auth/ServerUpdateSection.tsx
 msgid "Could not start the server update"
 msgstr "לא ניתן להתחיל את עדכון השרת"
@@ -6614,6 +6790,7 @@ msgstr "לא ניתן להחליף מחשב"
 msgid "Could not switch servers"
 msgstr "לא ניתן להחליף שרת"
 
+#: apps/mobile/app/browsers.tsx
 #: apps/mobile/app/index.tsx
 #: apps/mobile/app/new-bot.tsx
 #: apps/mobile/app/new-organization.tsx
@@ -7171,8 +7348,8 @@ msgstr "פרטי גישה: {names}"
 msgid "Credit links"
 msgstr "קישורי קרדיט"
 
-#: apps/mobile/app/(settings)/account.tsx
 #: apps/mobile/app/(settings)/billing.tsx
+#: apps/mobile/app/(settings)/menu/plan.tsx
 #: apps/web/src/components/billing/PlanUsage.tsx
 msgid "Credits"
 msgstr "קרדיטים"
@@ -7366,11 +7543,13 @@ msgstr "נדחה"
 #: apps/mobile/app/bot-settings.tsx
 #: apps/mobile/components/bots/bot-look-picker.tsx
 #: apps/mobile/components/integrations/tool-permissions.tsx
+#: apps/mobile/lib/appearance/theme-labels.ts
 #: apps/web/src/components/computers/ComputerProviderSettings.tsx
 #: apps/web/src/pages/model-settings/deployment-model-settings.tsx
 #: apps/web/src/pages/model-settings/models-in-use.tsx
 #: apps/web/src/pages/model-settings/role-model-picker.tsx
 #: apps/web/src/pages/plugins/tool-permissions.tsx
+#: apps/web/src/pages/settings/ColorThemePicker.tsx
 #: apps/web/src/pages/settings/VoiceSpeechModelRow.tsx
 #: packages/i18n/src/computer-usage.ts
 msgid "Default"
@@ -7477,7 +7656,9 @@ msgstr "מחיקה ({0})"
 
 #. placeholder {0}: artifact.name
 #. placeholder {0}: key.name
+#. placeholder {0}: script.name
 #: apps/web/src/components/settings/ApiKeysSettings.tsx
+#: apps/web/src/pages/shell/bots/saved-scripts-section.tsx
 #: apps/web/src/pages/space/artifact-list.tsx
 msgid "Delete {0}"
 msgstr "מחיקת {0}"
@@ -7955,6 +8136,11 @@ msgstr "נסגר. אפשר להתחבר מחדש בכל עת מהגדרות MCP.
 msgid "Display name"
 msgstr "שם תצוגה"
 
+#: apps/mobile/app/(settings)/labs.tsx
+#: apps/web/src/pages/settings/LabsSettingsPanel.tsx
+msgid "Disposable browser"
+msgstr "דפדפן חד-פעמי"
+
 #. js-lingui-explicit-id
 #: packages/i18n/src/avatar-messages.ts
 msgid "DJ"
@@ -7990,6 +8176,7 @@ msgstr "הושלם"
 #: apps/mobile/components/cards/ImportSetupCard.tsx
 #: apps/mobile/components/inbox/inbox-header.tsx
 #: apps/mobile/components/messages/select-text-sheet.tsx
+#: apps/mobile/components/swipe/swipe-agents-feed.tsx
 #: apps/mobile/components/thread/ask-block.tsx
 #: apps/mobile/components/thread/routine-event-row.tsx
 #: apps/mobile/components/vault/credential-provider-sheets.tsx
@@ -8224,7 +8411,7 @@ msgstr "עריכת הצעה"
 #: apps/web/src/components/vault/VaultItemEditor.tsx
 #: apps/web/src/pages/auth/AdminAccessPage.tsx
 #: apps/web/src/pages/auth/Auth.tsx
-#: apps/web/src/pages/settings/settings-search.ts
+#: apps/web/src/pages/settings/settings-nav.ts
 msgid "Email"
 msgstr "אימייל"
 
@@ -8287,6 +8474,11 @@ msgstr "כתובות אימייל מופרדות בפסיקים"
 #: apps/mobile/lib/platform/app-version.ts
 msgid "Embedded"
 msgstr "מובנה"
+
+#: apps/mobile/app/(settings)/labs.tsx
+#: apps/web/src/pages/settings/LabsSettingsPanel.tsx
+msgid "Empties the computer's browser after each task: no cookies, history or sign-ins carry over. Sites ask you to sign in again every task."
+msgstr "מרוקן את הדפדפן של המחשב אחרי כל משימה: עוגיות, היסטוריה והתחברויות לא נשמרים. אתרים יבקשו מכם להתחבר מחדש בכל משימה."
 
 #: apps/web/src/pages/settings/messaging/DeploymentMessagingSection.tsx
 msgid "Enable"
@@ -8357,13 +8549,13 @@ msgstr "מסתיים ב-{date}"
 msgid "Ends {day}"
 msgstr "מסתיים ב-{day}"
 
-#: apps/mobile/app/(settings)/account.tsx
+#: apps/mobile/app/(settings)/menu/plan.tsx
 #: apps/web/src/components/billing/PlanUsage.tsx
 msgid "Ends in {reset}"
 msgstr "מסתיים בעוד {reset}"
 
 #: apps/web/src/pages/shell/composer/github-star-prompt.tsx
-msgid "Enjoying Rakazo?"
+msgid "Enjoying privacychad?"
 msgstr "נהנים מ-privacychad?"
 
 #: packages/i18n/src/user-error.ts
@@ -8724,6 +8916,7 @@ msgstr "פגישות חיצוניות"
 msgid "Extra high"
 msgstr "גבוה מאוד"
 
+#: apps/web/src/components/billing/CreditChoice.tsx
 #: packages/i18n/src/computer-usage.ts
 msgid "Extra large"
 msgstr "גדול במיוחד"
@@ -8944,6 +9137,21 @@ msgstr "עוקב אחר הבוט"
 msgid "Follows main model"
 msgstr "עוקב אחר המודל הראשי"
 
+#. placeholder {0}: script.runs
+#: apps/web/src/pages/shell/bots/saved-scripts-section.tsx
+msgid "For a repeated request · run {0} times"
+msgstr "לבקשה חוזרת · הופעל {0} פעמים"
+
+#. placeholder {0}: script.runs
+#: apps/web/src/pages/shell/bots/saved-scripts-section.tsx
+msgid "For a scheduled task · run {0} times"
+msgstr "למשימה מתוזמנת · הופעל {0} פעמים"
+
+#: apps/mobile/app/(settings)/labs.tsx
+#: apps/web/src/pages/settings/LabsSettingsPanel.tsx
+msgid "For tasks a bot repeats in the browser, it may suggest connecting an app that does the same work with fewer steps. It always asks before connecting anything."
+msgstr "במשימות שבוט חוזר עליהן בדפדפן, הוא עשוי להציע לחבר אפליקציה שעושה את אותה עבודה בפחות שלבים. הוא תמיד שואל לפני שהוא מחבר משהו."
+
 #: apps/web/src/components/computers/ComputerRestartButton.tsx
 msgid "Force restart"
 msgstr "הפעלה מחדש בכפייה"
@@ -8955,6 +9163,11 @@ msgstr "הפעלה מחדש בכפייה של המחשב"
 #: apps/web/src/components/computers/ComputerRestartButton.tsx
 msgid "Force restart computer?"
 msgstr "להפעיל מחדש את המחשב בכפייה?"
+
+#: apps/mobile/lib/appearance/theme-labels.ts
+#: apps/web/src/pages/settings/ColorThemePicker.tsx
+msgid "Forest"
+msgstr "יער"
 
 #: apps/web/src/pages/settings/PointAskSettings.tsx
 msgid "Forget"
@@ -9024,6 +9237,11 @@ msgstr "מ-{0}"
 msgid "From GitHub"
 msgstr "מ-GitHub"
 
+#: apps/mobile/app/(settings)/network-access.tsx
+#: apps/web/src/components/network/NetworkAccessPanel.tsx
+msgid "Full"
+msgstr "מלאה"
+
 #: apps/mobile/app/paywall.tsx
 msgid "Full access, nothing to pay"
 msgstr "גישה מלאה, בלי לשלם"
@@ -9058,8 +9276,6 @@ msgstr "Gateway token"
 msgid "Gateway URL"
 msgstr "Gateway URL"
 
-#: apps/mobile/app/(settings)/_layout.tsx
-#: apps/mobile/app/(settings)/account.tsx
 #: apps/web/src/pages/settings/settings-nav.ts
 #: apps/web/src/pages/settings/SettingsOverlay.tsx
 msgid "General"
@@ -9377,6 +9593,10 @@ msgstr "היי, ככה אני אשמע."
 msgid "Hidden"
 msgstr "מוסתר"
 
+#: apps/mobile/components/swipe/swipe-agents-feed.tsx
+msgid "Hidden from the AI"
+msgstr "הוסתר מה-AI"
+
 #: apps/mobile/components/vault/credential-provider-sheets.tsx
 #: apps/web/src/components/credential-providers/ProviderLogins.tsx
 msgid "Hidden from the bot"
@@ -9449,6 +9669,11 @@ msgstr "הסתרת מפתח ה-webhook"
 msgid "High"
 msgstr "גבוהה"
 
+#: apps/mobile/lib/appearance/theme-labels.ts
+#: apps/web/src/pages/settings/ColorThemePicker.tsx
+msgid "High contrast"
+msgstr "ניגודיות גבוהה"
+
 #: apps/web/src/pages/shell/composer/hold-to-talk.tsx
 msgid "Hold to add to your draft"
 msgstr "לחיצה ארוכה להוספה לטיוטה"
@@ -9486,6 +9711,10 @@ msgstr "שעות"
 msgid "Hours by computer"
 msgstr "שעות לפי מחשב"
 
+#: apps/web/src/components/billing/CreditChoice.tsx
+msgid "Hours count only while a bot is using its computer. Chat, memory and routines don't use them."
+msgstr "השעות נספרות רק בזמן שבוט משתמש במחשב שלו. צ'אט, זיכרון ורוטינות לא משתמשים בהן."
+
 #: apps/mobile/app/(settings)/signup-survey.tsx
 #: apps/web/src/components/account/SignupSurvey.tsx
 msgid "How big is your team?"
@@ -9520,7 +9749,7 @@ msgstr "איך לשדרג"
 
 #: apps/mobile/app/(settings)/signup-survey.tsx
 #: apps/web/src/components/account/SignupSurvey.tsx
-msgid "How will you use Rakazo?"
+msgid "How will you use privacychad?"
 msgstr "איך privacychad ישמש אותך?"
 
 #: apps/mobile/components/models/compatible-endpoint-form.tsx
@@ -9613,7 +9842,12 @@ msgstr "מודל תמונות"
 msgid "Image upload area"
 msgstr "אזור העלאת תמונה"
 
-#: apps/mobile/app/(settings)/account.tsx
+#: apps/mobile/app/(settings)/menu/privacy.tsx
+#: apps/web/src/pages/settings/AccountSettingsOverlay.tsx
+msgid "Images and links"
+msgstr "תמונות וקישורים"
+
+#: apps/mobile/app/(settings)/menu/plan.tsx
 #: apps/web/src/components/billing/PlanUsage.tsx
 msgid "Images and video"
 msgstr "תמונות ווידאו"
@@ -9634,7 +9868,7 @@ msgid "Import account data"
 msgstr "ייבוא נתוני החשבון"
 
 #: apps/mobile/app/(settings)/_layout.tsx
-#: apps/mobile/app/(settings)/general.tsx
+#: apps/mobile/app/(settings)/profile.tsx
 #: apps/web/src/components/settings/AccountDataSettings.tsx
 #: apps/web/src/pages/shell/bots/agent-import-dialog.tsx
 #: apps/web/src/pages/shell/bots/agent-import.tsx
@@ -9721,7 +9955,7 @@ msgid "In use"
 msgstr "בשימוש"
 
 #: apps/mobile/app/(settings)/model-connection.tsx
-msgid "In your browser, sign in and paste this code when asked. Then return to Rakazo."
+msgid "In your browser, sign in and paste this code when asked. Then return to privacychad."
 msgstr "בדפדפן, יש להתחבר ולהדביק את הקוד הזה כשתתבקש. לאחר מכן לחזור אל privacychad."
 
 #: apps/mobile/app/meetings.tsx
@@ -9852,7 +10086,7 @@ msgid "Integration domain"
 msgstr "דומיין האינטגרציה"
 
 #: apps/mobile/app/(settings)/_layout.tsx
-#: apps/mobile/app/(settings)/account.tsx
+#: apps/mobile/app/(settings)/menu/apps.tsx
 #: apps/mobile/app/(settings)/organization/index.tsx
 #: apps/mobile/components/inbox/inbox-toolbar.tsx
 #: apps/web/src/pages/plugins/PluginsOverlay.tsx
@@ -9865,6 +10099,10 @@ msgstr "אינטגרציות"
 #: apps/web/src/pages/shell/bots/meeting-speech-settings.tsx
 msgid "Internal meetings"
 msgstr "פגישות פנימיות"
+
+#: apps/web/src/pages/settings/settings-nav.ts
+msgid "Internet"
+msgstr "אינטרנט"
 
 #: apps/mobile/components/routines/routine-schedule-editor.tsx
 #: apps/web/src/lib/routines/cron.ts
@@ -9938,6 +10176,11 @@ msgstr "הוזמן"
 msgid "invoice, past due"
 msgstr "חשבונית, באיחור"
 
+#: apps/mobile/app/(settings)/network-access.tsx
+#: apps/web/src/components/network/NetworkAccessPanel.tsx
+msgid "IP addresses can't be added. Type the site's name instead."
+msgstr "אי אפשר להוסיף כתובות IP. הקלידו במקום זאת את שם האתר."
+
 #: apps/web/src/pages/settings/MemorySettingsOverlay.tsx
 msgid "Isolated"
 msgstr "מבודד"
@@ -9958,6 +10201,10 @@ msgstr "לא ניתן לפתוח אותו. כדאי לנסות שוב מהסרג
 #: apps/web/src/pages/PageAppPage.tsx
 msgid "It may have been deleted, or it belongs to someone else."
 msgstr "ייתכן שהוא נמחק או שהוא שייך למישהו אחר."
+
+#: apps/mobile/components/swipe/swipe-agents-feed.tsx
+msgid "It's waiting for you"
+msgstr "הוא מחכה לכם"
 
 #: apps/mobile/components/vault/credential-provider-sheets.tsx
 #: apps/web/src/components/credential-providers/ProviderLogins.tsx
@@ -10086,6 +10333,10 @@ msgstr "להשאיר את המחשב ער"
 msgid "Keep inline"
 msgstr "השארה בטקסט"
 
+#: apps/mobile/app/(settings)/menu/privacy.tsx
+msgid "Keep it off"
+msgstr "להשאיר כבוי"
+
 #: apps/mobile/lib/bots/bot-lifecycle.ts
 #: apps/web/src/pages/shell/create-delete-dialogs.tsx
 msgid "Keep memories"
@@ -10163,6 +10414,7 @@ msgstr "שפה"
 msgid "Laptop"
 msgstr "מחשב נייד"
 
+#: apps/web/src/components/billing/CreditChoice.tsx
 #: packages/i18n/src/computer-usage.ts
 msgid "Large"
 msgstr "גדול"
@@ -10291,7 +10543,7 @@ msgid "Let bots use this computer"
 msgstr "לאפשר לבוטים להשתמש במחשב הזה"
 
 #: apps/web/src/pages/shell/sidebar/PointAskOffer.tsx
-msgid "Let Rakazo include a picture when you select an area. You can still pick text without this permission."
+msgid "Let privacychad include a picture when you select an area. You can still pick text without this permission."
 msgstr "אפשרו ל-privacychad לצרף תמונה כשבוחרים אזור. אפשר לבחור טקסט גם בלי ההרשאה הזו."
 
 #: apps/mobile/app/(settings)/general.tsx
@@ -10312,6 +10564,11 @@ msgstr "להגביל את הגישה לבעלים?"
 #: apps/web/src/pages/settings/SpacePolicySettings.tsx
 msgid "Limit tools"
 msgstr "הגבלת כלים"
+
+#: apps/mobile/app/(settings)/network-access.tsx
+#: apps/web/src/components/network/NetworkAccessPanel.tsx
+msgid "Limited"
+msgstr "מוגבלת"
 
 #: packages/i18n/src/phone-call.ts
 msgid "Line busy"
@@ -10354,6 +10611,7 @@ msgstr "רשומות מקושרות"
 msgid "Linked to {linkedApp}"
 msgstr "מקושר ל-{linkedApp}"
 
+#: apps/mobile/components/swipe/swipe-agents-feed.tsx
 #: apps/web/src/pages/space/Collections.tsx
 msgid "List"
 msgstr "רשימה"
@@ -10421,6 +10679,7 @@ msgid "Load earlier messages"
 msgstr "טעינת הודעות קודמות"
 
 #: apps/web/src/components/audit/AuditLog.tsx
+#: apps/web/src/components/privacy/PrivacyActivityLog.tsx
 #: apps/web/src/pages/space/artifact-list.tsx
 msgid "Load more"
 msgstr "טעינת עוד"
@@ -10430,11 +10689,16 @@ msgstr "טעינת עוד"
 msgid "Load older runs"
 msgstr "טעינת הרצות ישנות יותר"
 
-#: apps/mobile/app/(settings)/general.tsx
+#: apps/mobile/app/(settings)/menu/privacy.tsx
 #: apps/web/src/pages/settings/AccountSettingsOverlay.tsx
 #: apps/web/src/pages/settings/settings-search.ts
 msgid "Load web images automatically"
 msgstr "טעינה אוטומטית של תמונות מהרשת"
+
+#: apps/mobile/app/(settings)/menu/privacy.tsx
+#: apps/web/src/pages/settings/AccountSettingsOverlay.tsx
+msgid "Load web images without asking?"
+msgstr "לטעון תמונות מהרשת בלי לשאול?"
 
 #: apps/mobile/components/ui/loading-indicator.tsx
 #: apps/web/src/components/I18nBootstrap.tsx
@@ -10480,7 +10744,7 @@ msgstr "טוען הגדרות זיכרון…"
 msgid "Loading model catalog…"
 msgstr "טוען קטלוג מודלים…"
 
-#: apps/mobile/app/(settings)/account.tsx
+#: apps/mobile/app/(settings)/menu/plan.tsx
 #: apps/web/src/pages/settings/UsageSettingsPanel.tsx
 msgid "Loading model name…"
 msgstr "טוען את שם המודל…"
@@ -10622,6 +10886,12 @@ msgstr "לחיצה ארוכה להצמדה או להעברה למקטע"
 #: apps/mobile/components/inbox/inbox-rows.tsx
 msgid "Long press to pin, move, or silence notifications"
 msgstr "לחיצה ארוכה להצמדה, להעברה או להשתקת התראות"
+
+#: apps/mobile/app/(settings)/_layout.tsx
+#: apps/mobile/app/(settings)/account.tsx
+#: apps/web/src/pages/settings/settings-nav.ts
+msgid "Look and chat"
+msgstr "מראה וצ׳אט"
 
 #: apps/mobile/app/(settings)/agent-import.tsx
 #: packages/i18n/src/import-need.ts
@@ -10848,6 +11118,7 @@ msgid "MCP client"
 msgstr "לקוח MCP"
 
 #: apps/web/src/components/settings/McpClientsSettings.tsx
+#: apps/web/src/pages/settings/settings-nav.ts
 msgid "MCP clients"
 msgstr "לקוחות MCP"
 
@@ -11035,6 +11306,11 @@ msgstr "הודעה"
 msgid "Message"
 msgstr "הודעה"
 
+#. placeholder {0}: bot.name
+#: apps/mobile/components/swipe/swipe-agents-feed.tsx
+msgid "Message {0}"
+msgstr "הודעה ל-{0}"
+
 #: apps/web/src/pages/shell/composer/composer.tsx
 msgid "Message {activeName}"
 msgstr "הודעה אל {activeName}"
@@ -11109,7 +11385,7 @@ msgid "Messages, files, bot instructions, memories and connected-app content are
 msgstr "הודעות, קבצים, הוראות לבוטים, זיכרונות ותוכן מאפליקציות מחוברות נשלחים כשמודל עזר או מודל גיבוי משתמש בו. לא עכשיו: הבוטים במרחב הזה לא ישתמשו בו."
 
 #: apps/mobile/app/(settings)/_layout.tsx
-#: apps/mobile/app/(settings)/account.tsx
+#: apps/mobile/app/(settings)/menu/apps.tsx
 #: apps/web/src/pages/settings/settings-nav.ts
 msgid "Messaging"
 msgstr "הודעות"
@@ -11122,6 +11398,11 @@ msgstr "המיקרופון כבוי"
 #: apps/web/src/lib/calls/dictation.ts
 msgid "Microphone failed"
 msgstr "המיקרופון נכשל"
+
+#: apps/mobile/lib/appearance/theme-labels.ts
+#: apps/web/src/pages/settings/ColorThemePicker.tsx
+msgid "Midnight"
+msgstr "חצות"
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/avatar-messages.ts
@@ -11183,6 +11464,11 @@ msgstr "מצב"
 msgid "Model"
 msgstr "מודל"
 
+#: apps/mobile/app/(settings)/models.tsx
+#: apps/web/src/pages/model-settings/ModelSettingsOverlay.tsx
+msgid "Model for tool steps"
+msgstr "מודל לשלבי כלים"
+
 #: apps/mobile/components/models/compatible-endpoint-form.tsx
 #: apps/web/src/pages/model-settings/compatible-model-fields.tsx
 #: apps/web/src/pages/onboarding/model-step.tsx
@@ -11195,7 +11481,7 @@ msgstr "מזהה מודל"
 msgid "Model ID"
 msgstr "מזהה מודל"
 
-#: apps/mobile/app/(settings)/account.tsx
+#: apps/mobile/app/(settings)/menu/plan.tsx
 #: apps/web/src/pages/settings/UsageSettingsPanel.tsx
 msgid "Model name unavailable"
 msgstr "שם המודל לא זמין"
@@ -11225,7 +11511,6 @@ msgid "Model: {model}, {detail}"
 msgstr "מודל: {model}, {detail}"
 
 #: apps/mobile/app/(settings)/_layout.tsx
-#: apps/mobile/app/(settings)/account.tsx
 #: apps/mobile/app/(settings)/organization/index.tsx
 #: apps/mobile/app/(settings)/organization/models.tsx
 #: apps/mobile/app/(settings)/space.tsx
@@ -11256,8 +11541,8 @@ msgstr "חודש"
 msgid "Month"
 msgstr "חודש"
 
-#: apps/mobile/app/(settings)/account.tsx
 #: apps/mobile/app/(settings)/billing.tsx
+#: apps/mobile/app/(settings)/menu/plan.tsx
 #: apps/mobile/app/(settings)/spending-limit.tsx
 #: apps/mobile/app/paywall.tsx
 #: apps/web/src/components/billing/PlanControls.tsx
@@ -11412,7 +11697,7 @@ msgstr "מושתק"
 #: apps/web/src/pages/settings/OrganizationModelsSettings.tsx
 #: apps/web/src/pages/settings/OrganizationSettingsPanel.tsx
 #: apps/web/src/pages/settings/OrganizationVaultSettings.tsx
-#: apps/web/src/pages/settings/settings-search.ts
+#: apps/web/src/pages/settings/settings-nav.ts
 #: apps/web/src/pages/settings/SpaceSettingsPanel.tsx
 #: apps/web/src/pages/shell/bots/agent-import-plan.tsx
 #: apps/web/src/pages/shell/bots/bot-panel.tsx
@@ -11518,6 +11803,7 @@ msgid "Needs takeover"
 msgstr "נדרשת השתלטות"
 
 #: apps/mobile/components/cards/ComputerCard.tsx
+#: apps/mobile/components/swipe/swipe-agents-feed.tsx
 #: apps/web/src/components/computers/ComputerCard.tsx
 #: apps/web/src/lib/chat/roster-status.ts
 msgid "Needs you"
@@ -11526,6 +11812,14 @@ msgstr "נדרשת פעולה"
 #: packages/i18n/src/import-need.ts
 msgid "Needs: {names}"
 msgstr "דורש: {names}"
+
+#: apps/mobile/app/(settings)/_layout.tsx
+#: apps/mobile/app/(settings)/menu/advanced.tsx
+#: apps/mobile/app/(settings)/network-access.tsx
+#: apps/web/src/components/network/NetworkAccessPanel.tsx
+#: apps/web/src/pages/settings/settings-nav.ts
+msgid "Network access"
+msgstr "גישה לרשת"
 
 #: apps/mobile/components/settings/approval-settings-rows.tsx
 #: apps/web/src/components/settings/ApprovalRulesSettings.tsx
@@ -11775,6 +12069,10 @@ msgstr "לא"
 msgid "No accessory"
 msgstr "ללא אביזר"
 
+#: apps/mobile/components/swipe/swipe-agents-feed.tsx
+msgid "No agents yet. Start a chat to see it here."
+msgstr "עדיין אין סוכנים. התחילו צ'אט כדי לראות אותו כאן."
+
 #: apps/mobile/app/(settings)/ai-data-sharing.tsx
 msgid "No AI services configured."
 msgstr "לא הוגדרו שירותי AI."
@@ -11836,6 +12134,11 @@ msgstr "אין בוטים"
 #: apps/web/src/pages/space/GroupPanel.tsx
 msgid "No bots match"
 msgstr "אין בוטים תואמים"
+
+#: apps/mobile/app/browsers.tsx
+#: apps/web/src/pages/space/AllBrowsers.tsx
+msgid "No browsers yet"
+msgstr "עדיין אין דפדפנים"
 
 #: apps/web/src/pages/routines/routine-editor/add-trigger-menu.tsx
 msgid "No chat app connected"
@@ -11969,6 +12272,10 @@ msgstr "ללא מודל"
 msgid "No model catalog is available."
 msgstr "אין קטלוג מודלים זמין."
 
+#: apps/web/src/components/privacy/PrivacyActivityLog.tsx
+msgid "No model requests since you turned this on."
+msgstr "לא היו בקשות למודל מאז שהפעלתם את זה."
+
 #: apps/web/src/pages/shell/bots/use-agent-import-source.ts
 msgid "No OpenClaw, Hermes or agent document found."
 msgstr "לא נמצאו קבצי OpenClaw, Hermes או מסמך סוכן."
@@ -12098,6 +12405,18 @@ msgstr "לא זוהה דיבור. האודיו נשמר."
 msgid "No submissions"
 msgstr "אין הגשות"
 
+#: packages/i18n/src/browser-tabs.ts
+msgid "No tabs"
+msgstr "אין לשוניות"
+
+#: packages/i18n/src/browser-tabs.ts
+msgid "no tabs open"
+msgstr "אין לשוניות פתוחות"
+
+#: packages/i18n/src/browser-tabs.ts
+msgid "No tabs, working now"
+msgstr "אין לשוניות, עובד עכשיו"
+
 #: apps/web/src/pages/space/Board.tsx
 msgid "No tasks yet"
 msgstr "אין משימות עדיין"
@@ -12105,6 +12424,10 @@ msgstr "אין משימות עדיין"
 #: apps/mobile/app/board.tsx
 msgid "No tasks yet."
 msgstr "אין משימות עדיין."
+
+#: apps/mobile/components/swipe/swipe-agents-feed.tsx
+msgid "No tool steps since your last message."
+msgstr "לא היו שלבי כלים מאז ההודעה האחרונה שלכם."
 
 #: apps/web/src/pages/routines/RoutineList.tsx
 msgid "No trigger"
@@ -12130,6 +12453,7 @@ msgid "None"
 msgstr "ללא"
 
 #: apps/mobile/app/(settings)/billing.tsx
+#: apps/mobile/app/(settings)/network-access.tsx
 #: apps/mobile/app/(settings)/spending-limit.tsx
 #: apps/mobile/components/cards/ToolQuestionCard.tsx
 #: apps/mobile/components/models/media-model-settings.tsx
@@ -12138,6 +12462,7 @@ msgstr "ללא"
 #: apps/mobile/lib/collections/crm-sheets.tsx
 #: apps/web/src/components/billing/SpendingLimitSettings.tsx
 #: apps/web/src/components/messages/ToolQuestionCard.tsx
+#: apps/web/src/components/network/NetworkAccessPanel.tsx
 #: apps/web/src/components/vault/VaultItemEditor.tsx
 #: apps/web/src/pages/model-settings/media-model-settings.tsx
 #: packages/i18n/src/routine-approval.ts
@@ -12206,7 +12531,7 @@ msgid "Not in {organizationName}. They'll only see this Space."
 msgstr "לא חלק מ-{organizationName}. יוכלו לראות רק את המרחב הזה."
 
 #: apps/web/src/pages/shell/bots/import-status.ts
-msgid "Not in Rakazo's catalog"
+msgid "Not in privacychad's catalog"
 msgstr "לא בקטלוג של privacychad"
 
 #: apps/mobile/app/(settings)/integrations.tsx
@@ -12234,14 +12559,22 @@ msgstr "לא עכשיו"
 msgid "Not on an HTTPS site"
 msgstr "לא באתר HTTPS"
 
+#: apps/web/src/pages/settings/AccountSettingsOverlay.tsx
+msgid "Not recommended. An image in a reply can carry what you told your bot to whoever wrote its address, with no tap from you. Keep this off and tap an image to see it."
+msgstr "לא מומלץ. תמונה בתשובה יכולה להעביר את מה שסיפרתם לבוט למי שכתב את הכתובת שלה, בלי שתקישו על כלום. השאירו את זה כבוי והקישו על תמונה כדי לראות אותה."
+
+#: apps/mobile/app/(settings)/menu/privacy.tsx
+msgid "Not recommended. An image in a reply can carry what you told your bot to whoever wrote its address."
+msgstr "לא מומלץ. תמונה בתשובה יכולה להעביר את מה שסיפרתם לבוט למי שכתב את הכתובת שלה."
+
 #: apps/web/src/pages/integrations/McpServerForm.tsx
 #: apps/web/src/pages/plugins/source-form.tsx
-msgid "Not reviewed by Rakazo. Only add it if you trust this address."
+msgid "Not reviewed by privacychad. Only add it if you trust this address."
 msgstr "לא נבדק על ידי privacychad. יש להוסיף רק אם הכתובת הזו מהימנה."
 
 #: apps/mobile/app/(settings)/skills.tsx
 #: apps/web/src/components/integrations/skills-dialog.tsx
-msgid "Not reviewed by Rakazo. Review the source before adding."
+msgid "Not reviewed by privacychad. Review the source before adding."
 msgstr "לא נבדק על ידי privacychad. כדאי לבדוק את המקור לפני ההוספה."
 
 #. js-lingui-explicit-id
@@ -12269,13 +12602,18 @@ msgstr "לא נשלחה. הקשה לאפשרויות"
 msgid "Not sent. Tap to retry"
 msgstr "לא נשלחה. הקשה לניסיון חוזר"
 
-#: apps/web/src/pages/shell/bots/import-status.ts
+#. js-lingui-explicit-id
 #: packages/i18n/src/import-need.ts
-msgid "Not supported in Rakazo"
+msgid "kR-emp"
 msgstr "לא נתמך ב-privacychad"
 
+#: apps/web/src/pages/shell/bots/import-status.ts
+msgid "Not supported in privacychad"
+msgstr "לא נתמך ב-privacychad"
+
+#. js-lingui-explicit-id
 #: packages/i18n/src/import-need.ts
-msgid "Not used by Rakazo"
+msgid "90AAFu"
 msgstr "לא בשימוש ב-privacychad"
 
 #. js-lingui-explicit-id
@@ -12304,9 +12642,17 @@ msgstr "הערות"
 msgid "Notes (optional)"
 msgstr "הערות (אופציונלי)"
 
+#: apps/web/src/components/privacy/PrivacyActivityLog.tsx
+msgid "Nothing hidden"
+msgstr "לא הוסתר דבר"
+
 #: apps/web/src/pages/ConversationAsksPage.tsx
 msgid "Nothing is waiting on you here."
 msgstr "אין כאן שום דבר שממתין לך."
+
+#: apps/mobile/components/swipe/swipe-agents-feed.tsx
+msgid "Nothing private was sent in the last 7 days."
+msgstr "שום דבר פרטי לא נשלח ב-7 הימים האחרונים."
 
 #: apps/mobile/app/(settings)/memory.tsx
 #: apps/web/src/pages/settings/SharedNotesSettings.tsx
@@ -12322,6 +12668,10 @@ msgstr "עדיין לא נשמר כלום."
 #: apps/web/src/pages/space/Calendar.tsx
 msgid "Nothing scheduled"
 msgstr "אין פריטים מתוכננים"
+
+#: apps/mobile/components/swipe/swipe-agents-feed.tsx
+msgid "Nothing yet."
+msgstr "עדיין אין כלום."
 
 #: apps/mobile/app/(settings)/general.tsx
 msgid "Notification settings"
@@ -12444,17 +12794,25 @@ msgstr "ב-1 לחודש בשעה {time}"
 msgid "On the button"
 msgstr "על הכפתור"
 
+#: apps/web/src/pages/settings/LabsSettingsPanel.tsx
+msgid "On the phone app, swipe up and down through your agents, one full screen each"
+msgstr "באפליקציה בטלפון, החליקו למעלה ולמטה בין הסוכנים שלכם, כל אחד במסך מלא"
+
 #: apps/mobile/app/pair.tsx
-msgid "On your computer, open Settings → Computers & phones. Turn on Phone access and choose Pair phone. Scan the QR code with your camera or paste the link below."
-msgstr "במחשב, יש לפתוח את הגדרות ← מחשבים וטלפונים, להפעיל את „גישה מטלפונים” ולבחור „צימוד הטלפון”. אז יש לסרוק את קוד ה-QR עם המצלמה או להדביק את הקישור למטה."
+msgid "On your computer, open Settings → Advanced → Computers & phones. Turn on Phone access and choose Pair phone. Scan the QR code with your camera or paste the link below."
+msgstr "במחשב, פתחו הגדרות → מתקדם → מחשבים וטלפונים. הפעילו גישה מטלפונים ובחרו צימוד הטלפון. סרקו את קוד ה-QR במצלמה או הדביקו את הקישור למטה."
 
 #: apps/mobile/lib/pages/page-widget.tsx
-msgid "On your Home Screen, touch and hold, then choose Edit → Add Widget → Rakazo → Page. Edit the widget to select this page."
+msgid "On your Home Screen, touch and hold, then choose Edit → Add Widget → privacychad → Page. Edit the widget to select this page."
 msgstr "במסך הבית, לחצו לחיצה ארוכה ואז בחרו עריכה ← הוספת ווידג׳ט ← privacychad ← דף. ערכו את הווידג׳ט כדי לבחור את הדף הזה."
 
 #: apps/web/src/lib/calls/live-voice-client.ts
 msgid "On-device transcription is unavailable. Check your Mac’s speech language or turn off local transcription in Live control."
 msgstr "התמלול במכשיר אינו זמין. יש לבדוק את שפת הדיבור ב-Mac שלך או לכבות את התמלול המקומי בשליטה החיה."
+
+#: apps/web/src/components/billing/CreditChoice.tsx
+msgid "One month to try privacychad, once per account. It doesn't renew."
+msgstr "חודש לנסות את privacychad, פעם אחת לכל חשבון. לא מתחדש."
 
 #: packages/i18n/src/cron.ts
 msgid "One-time"
@@ -12563,6 +12921,12 @@ msgstr "פתיחה"
 msgid "Open {0} in a new window"
 msgstr "פתיחת {0} בחלון חדש"
 
+#. placeholder {0}: bot.name
+#: apps/mobile/components/computers/agent-browser-section.tsx
+#: apps/web/src/pages/space/AllBrowsers.tsx
+msgid "Open {0}'s browser"
+msgstr "פתיחת הדפדפן של {0}"
+
 #: apps/mobile/app/(settings)/messaging.tsx
 #: apps/web/src/pages/settings/MessagingSettingsPanel.tsx
 msgid "Open {app}"
@@ -12609,6 +12973,10 @@ msgstr "פתיחת הבוט"
 #: apps/web/src/pages/shell/composer/composer-parts.tsx
 msgid "Open call"
 msgstr "פתיחת השיחה"
+
+#: apps/mobile/components/swipe/swipe-agents-feed.tsx
+msgid "Open chat"
+msgstr "פתיחת הצ'אט"
 
 #. placeholder {0}: call.botName
 #: apps/web/src/components/call/CallCard.tsx
@@ -12661,14 +13029,14 @@ msgid "Open in new window"
 msgstr "פתיחה בחלון חדש"
 
 #: apps/web/src/pages/shell/point-ask/point-ask-layout.tsx
-msgid "Open in Rakazo"
+msgid "Open in privacychad"
 msgstr "פתיחה ב-privacychad"
 
 #: apps/web/src/components/pages/SharePopover.tsx
 msgid "Open link"
 msgstr "פתיחת הקישור"
 
-#: apps/mobile/app/(settings)/general.tsx
+#: apps/mobile/app/(settings)/menu/privacy.tsx
 #: apps/web/src/pages/settings/AccountSettingsOverlay.tsx
 msgid "Open links without asking"
 msgstr "פתיחת קישורים ללא בקשת אישור"
@@ -12688,7 +13056,7 @@ msgstr "פתיחת תמונה {0} מתוך {1}"
 #: apps/web/src/pages/auth/JoinOrganization.tsx
 #: apps/web/src/pages/auth/Redeem.tsx
 #: apps/web/src/pages/SharedPage.tsx
-msgid "Open Rakazo"
+msgid "Open privacychad"
 msgstr "פתיחת privacychad"
 
 #: apps/web/src/pages/settings/PointAskSettings.tsx
@@ -12716,6 +13084,10 @@ msgstr "משימות פתוחות"
 #: packages/i18n/src/products/cart-checkout.ts
 msgid "Open the chat composer before checking out."
 msgstr "יש לפתוח את תיבת הכתיבה של הצ'אט לפני המעבר לתשלום."
+
+#: apps/mobile/components/swipe/swipe-agents-feed.tsx
+msgid "Open the chat to answer or approve."
+msgstr "פתחו את הצ'אט כדי לענות או לאשר."
 
 #: apps/mobile/lib/thread/send/thread-send.ts
 #: apps/web/src/pages/shell/composer/use-composer-actions.ts
@@ -12802,8 +13174,8 @@ msgid "Or use a voice ID"
 msgstr "או השתמשו במזהה קול"
 
 #: apps/mobile/app/(settings)/_layout.tsx
-#: apps/mobile/app/(settings)/account.tsx
 #: apps/mobile/app/(settings)/integrations.tsx
+#: apps/mobile/app/(settings)/menu/advanced.tsx
 #: apps/mobile/app/(settings)/plugin.tsx
 #: apps/mobile/app/(settings)/skill.tsx
 #: apps/mobile/app/(settings)/skills.tsx
@@ -12950,6 +13322,14 @@ msgstr "צורה משלו"
 msgid "Owner"
 msgstr "בעלים"
 
+#: apps/mobile/app/(settings)/network-access.tsx
+msgid "Package sites and GitHub"
+msgstr "אתרי חבילות ו-GitHub"
+
+#: apps/web/src/components/network/NetworkAccessPanel.tsx
+msgid "Package sites and GitHub, so installs keep working"
+msgstr "אתרי חבילות ו-GitHub, כדי שההתקנות ימשיכו לעבוד"
+
 #: apps/mobile/app/_layout.tsx
 #: apps/mobile/lib/pages/page-card.tsx
 #: apps/web/src/components/pages/PageCard.tsx
@@ -13081,12 +13461,17 @@ msgid "Pairing did not return a session"
 msgstr "לא התקבל סשן מהצימוד"
 
 #: apps/mobile/app/pair.tsx
-msgid "Pairing is for Rakazo running on your computer. For a separate server, enter its address on the Server screen."
+msgid "Pairing is for privacychad running on your computer. For a separate server, enter its address on the Server screen."
 msgstr "צימוד מיועד ל-privacychad שפועל במחשב שלך. עבור שרת נפרד, יש להזין את הכתובת שלו במסך „שרת”."
 
 #: apps/mobile/app/pair.tsx
 msgid "Pairing link"
 msgstr "קישור צימוד"
+
+#: apps/mobile/lib/appearance/theme-labels.ts
+#: apps/web/src/pages/settings/ColorThemePicker.tsx
+msgid "Paper"
+msgstr "נייר"
 
 #: apps/mobile/app/(settings)/profile.tsx
 #: apps/web/src/components/account/PasskeySettings.tsx
@@ -13165,7 +13550,7 @@ msgstr "יש להדביק מפתח חלופי"
 msgid "Paste a voice ID"
 msgstr "הדביקו מזהה קול"
 
-#: apps/mobile/app/(settings)/model-connection.tsx
+#: apps/mobile/components/models/paste-code-field.tsx
 #: apps/web/src/components/models/SubscriptionSignInSteps.tsx
 msgid "Paste code"
 msgstr "הדבקת קוד"
@@ -13390,6 +13775,12 @@ msgstr "HTTP רגיל לא מצמיד את המחשב הזה. יש להשתמש 
 msgid "Plan"
 msgstr "תוכנית"
 
+#: apps/mobile/app/(settings)/_layout.tsx
+#: apps/mobile/app/(settings)/account.tsx
+#: apps/web/src/pages/settings/settings-nav.ts
+msgid "Plan and usage"
+msgstr "תוכנית ושימוש"
+
 #: apps/web/src/pages/space/Calendar.tsx
 msgid "Planned"
 msgstr "מתוכנן"
@@ -13457,7 +13848,7 @@ msgid "Point and Ask"
 msgstr "הצבעה ושאלה"
 
 #: apps/web/src/pages/shell/point-ask/point-ask-layout.tsx
-msgid "Point and Ask needs a private chat. For voice control, choose Live control from the Rakazo menu."
+msgid "Point and Ask needs a private chat. For voice control, choose Live control from the privacychad menu."
 msgstr "Point and Ask דורש צ׳אט פרטי. לשליטה בקול, יש לבחור שליטה חיה בתפריט privacychad."
 
 #: apps/web/src/pages/settings/settings-nav.ts
@@ -13596,8 +13987,25 @@ msgid "Priority support for $100 / month"
 msgstr "תמיכה בעדיפות תמורת $100 לחודש"
 
 #: apps/mobile/app/paywall.tsx
+#: apps/mobile/components/swipe/swipe-agents-feed.tsx
 msgid "Privacy"
 msgstr "פרטיות"
+
+#: apps/mobile/app/(settings)/labs.tsx
+#: apps/web/src/pages/settings/LabsSettingsPanel.tsx
+#: apps/web/src/pages/settings/settings-nav.ts
+msgid "Privacy activity"
+msgstr "פעילות פרטיות"
+
+#: apps/mobile/app/(settings)/_layout.tsx
+#: apps/mobile/app/(settings)/account.tsx
+#: apps/web/src/pages/settings/settings-nav.ts
+msgid "Privacy and approvals"
+msgstr "פרטיות ואישורים"
+
+#: apps/web/src/components/billing/CreditChoice.tsx
+msgid "Privacy guard masks personal details before the AI sees them"
+msgstr "מגן הפרטיות מסתיר פרטים אישיים לפני שה-AI רואה אותם"
 
 #: apps/mobile/app/(settings)/ai-data-sharing.tsx
 msgid "Privacy policies"
@@ -13606,6 +14014,20 @@ msgstr "מדיניות פרטיות"
 #: apps/web/src/components/call/AiDataConsentDialog.tsx
 msgid "Privacy policy"
 msgstr "מדיניות הפרטיות"
+
+#: apps/mobile/app/(settings)/ai-data-sharing.tsx
+#: apps/web/src/pages/shell/bots/agent-import.tsx
+msgid "privacychad"
+msgstr "privacychad"
+
+#: apps/mobile/app/(settings)/billing.tsx
+#: apps/web/src/pages/onboarding/use-onboarding-model.ts
+msgid "privacychad credits"
+msgstr "קרדיטים של privacychad"
+
+#: apps/mobile/lib/billing/self-hosted-support.ts
+msgid "privacychad is free to self-host. If you'd like to support it, you can do so below."
+msgstr "אפשר לארח את privacychad בעצמכם בחינם. אם תרצו לתמוך בו, אפשר לעשות זאת למטה."
 
 #: apps/mobile/components/computers/computer-mode-picker.tsx
 #: apps/web/src/pages/shell/bots/bot-settings-sections.tsx
@@ -13697,6 +14119,10 @@ msgstr "הודעת הספק"
 msgid "Providers"
 msgstr "ספקים"
 
+#: apps/web/src/pages/settings/settings-nav.ts
+msgid "Proxy"
+msgstr "פרוקסי"
+
 #: apps/mobile/app/(settings)/skills.tsx
 #: apps/mobile/components/integrations/add-custom-integration.tsx
 msgid "Public GitHub repository or subfolder with a plugin.json (Agent Plugins, Claude, or Cursor) or SKILL.md files."
@@ -13778,22 +14204,8 @@ msgstr "ציטוטים"
 msgid "Rain hat"
 msgstr "כובע גשם"
 
-#: apps/mobile/app/(settings)/ai-data-sharing.tsx
-#: apps/web/src/pages/shell/bots/agent-import.tsx
-msgid "Rakazo"
-msgstr "privacychad"
-
-#: apps/mobile/app/(settings)/billing.tsx
-#: apps/web/src/pages/onboarding/use-onboarding-model.ts
-msgid "Rakazo credits"
-msgstr "קרדיטים של privacychad"
-
-#: apps/mobile/lib/billing/self-hosted-support.ts
-msgid "Rakazo is free to self-host. If you'd like to support it, subscribers can email support@rakazo.com for help."
-msgstr "privacychad זמין לאירוח עצמי בחינם. אם ברצונך לתמוך בו, מנויים יכולים לפנות לעזרה בכתובת support@rakazo.com."
-
 #: apps/web/src/components/models/ProviderSettingsForm.tsx
-msgid "rakazo-shared and IDs starting with bot- are reserved for Rakazo."
+msgid "rakazo-shared and IDs starting with bot- are reserved for privacychad."
 msgstr "rakazo-shared ומזהים שמתחילים ב-bot- שמורים ל-privacychad."
 
 #. js-lingui-explicit-id
@@ -13802,7 +14214,7 @@ msgid "Ranger"
 msgstr "פקח"
 
 #: apps/mobile/app/(settings)/account.tsx
-msgid "Rate Rakazo"
+msgid "Rate privacychad"
 msgstr "דירוג privacychad"
 
 #. placeholder {0}: number.format(rating)
@@ -13890,7 +14302,7 @@ msgid "Recall from banks"
 msgstr "שליפה ממאגרים"
 
 #: apps/web/src/components/models/ProviderSettingsForm.tsx
-msgid "Recall from this peer; save to Rakazo’s own peers."
+msgid "Recall from this peer; save to privacychad’s own peers."
 msgstr "שליפה מהעמית הזה; שמירה בעמיתים של privacychad."
 
 #: apps/web/src/components/models/ProviderSettingsForm.tsx
@@ -13925,6 +14337,11 @@ msgstr "תשלומים אחרונים"
 #: apps/mobile/app/server.tsx
 msgid "Recent servers"
 msgstr "שרתים אחרונים"
+
+#: apps/mobile/app/(settings)/labs.tsx
+#: apps/web/src/pages/settings/LabsSettingsPanel.tsx
+msgid "Recommendations"
+msgstr "המלצות"
 
 #: apps/web/src/pages/plugins/plugin-browse.tsx
 msgid "Recommended"
@@ -14074,7 +14491,7 @@ msgstr "מימוש קוד"
 msgid "Redirect URI"
 msgstr "כתובת הפניה (Redirect URI)"
 
-#: apps/mobile/app/(settings)/account.tsx
+#: apps/mobile/app/(settings)/menu/plan.tsx
 #: apps/mobile/app/board.tsx
 #: apps/web/src/App.tsx
 #: apps/web/src/components/ErrorBoundary.tsx
@@ -14105,7 +14522,7 @@ msgstr "רענון מודלים"
 msgid "Refresh view"
 msgstr "רענון התצוגה"
 
-#: apps/mobile/app/(settings)/account.tsx
+#: apps/mobile/app/(settings)/menu/plan.tsx
 #: apps/web/src/components/teach/TeachComputerOverlay.tsx
 msgid "Refreshing…"
 msgstr "מרענן…"
@@ -14169,10 +14586,11 @@ msgstr "שרת MCP מרוחק"
 
 #: apps/mobile/app/(settings)/approvals.tsx
 #: apps/mobile/app/(settings)/computers.tsx
+#: apps/mobile/app/(settings)/menu/privacy.tsx
+#: apps/mobile/app/(settings)/network-access.tsx
 #: apps/mobile/app/(settings)/organization/members.tsx
 #: apps/mobile/app/(settings)/organization/models.tsx
 #: apps/mobile/app/(settings)/plugin.tsx
-#: apps/mobile/app/(settings)/profile.tsx
 #: apps/mobile/app/(settings)/skill.tsx
 #: apps/mobile/app/(settings)/spending-limit.tsx
 #: apps/mobile/app/(settings)/tool-source.tsx
@@ -14288,9 +14706,14 @@ msgstr "להסיר את {removingName}?"
 msgid "Remove {secretName}? Bots will no longer be able to use it."
 msgstr "להסיר את {secretName}? בוטים לא יוכלו עוד להשתמש בו."
 
+#: apps/web/src/components/network/NetworkAccessPanel.tsx
 #: apps/web/src/components/settings/TrustedLinkSitesSettings.tsx
 msgid "Remove {site}"
 msgstr "הסרת {site}"
+
+#: apps/mobile/app/(settings)/network-access.tsx
+msgid "Remove {site}?"
+msgstr "להסיר את {site}?"
 
 #: apps/mobile/components/thread/products-block.tsx
 #: apps/web/src/pages/shell/chat/products-block.tsx
@@ -14665,7 +15088,7 @@ msgstr "מתאפס ב-{date}"
 msgid "Resets {date}."
 msgstr "מתאפס ב-{date}."
 
-#: apps/mobile/app/(settings)/account.tsx
+#: apps/mobile/app/(settings)/menu/plan.tsx
 #: apps/web/src/components/billing/PlanUsage.tsx
 msgid "Resets in {reset}"
 msgstr "מתאפס בעוד {reset}"
@@ -14864,7 +15287,7 @@ msgstr "חזרה לתיבת הדואר הנכנס"
 
 #: apps/web/src/pages/integrations/ConnectionCallback.tsx
 #: apps/web/src/pages/integrations/McpOAuthCallback.tsx
-msgid "Return to Rakazo"
+msgid "Return to privacychad"
 msgstr "חזרה ל-privacychad"
 
 #. placeholder {0}: bot.name
@@ -14987,6 +15410,11 @@ msgstr "שורה {line}"
 #: apps/web/src/components/settings/ApprovalRulesSettings.tsx
 msgid "Rules"
 msgstr "כללים"
+
+#. placeholder {0}: script.name
+#: apps/web/src/pages/shell/bots/saved-scripts-section.tsx
+msgid "Run {0}"
+msgstr "הפעלת {0}"
 
 #: apps/web/src/pages/routines/RoutineEditor.tsx
 msgid "Run at"
@@ -15249,6 +15677,10 @@ msgstr "מועד השמירה"
 msgid "Saved encrypted in the database and applied immediately without restarting the server."
 msgstr "נשמר מוצפן במסד הנתונים ומוחל מיד בלי להפעיל מחדש את השרת."
 
+#: apps/web/src/pages/shell/bots/saved-scripts-section.tsx
+msgid "Saved for tasks this bot repeats, so it runs one command instead of redoing each step."
+msgstr "נשמר למשימות שהבוט הזה חוזר עליהן, כך שהוא מריץ פקודה אחת במקום לחזור על כל שלב."
+
 #: apps/web/src/pages/model-settings/models-in-use.tsx
 msgid "Saved model"
 msgstr "מודל שמור"
@@ -15261,6 +15693,10 @@ msgstr "נשמר במכשיר. ננסה שוב כשיהיה חיבור."
 #: apps/web/src/pages/shell/meetings/in-person-meeting.tsx
 msgid "Saved on this device"
 msgstr "נשמר במכשיר הזה"
+
+#: apps/web/src/pages/shell/bots/saved-scripts-section.tsx
+msgid "Saved scripts"
+msgstr "סקריפטים שמורים"
 
 #: apps/mobile/app/artifact.tsx
 #: apps/mobile/components/media/image-artifact-viewer.tsx
@@ -15617,8 +16053,8 @@ msgstr "מדריך לאירוח עצמי"
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/model-provider.ts
-msgid "Self-hosting setup: install the CLI on the computer running Rakazo, run this command to sign in, then select Verify."
-msgstr "הגדרה לאירוח עצמי: יש להתקין את ה-CLI במחשב שמריץ את privacychad, להריץ את הפקודה הזו כדי להתחבר, ואז לבחור „אימות”."
+msgid "Self-hosting setup: install the CLI on the computer running privacychad, run this command to sign in, then select Verify."
+msgstr "הגדרה לאירוח עצמי: התקינו את ה-CLI במחשב שמריץ את privacychad, הריצו את הפקודה הזו כדי להתחבר, ואז בחרו אימות."
 
 #: apps/mobile/app/(settings)/feedback/index.tsx
 #: apps/mobile/app/mail/index.tsx
@@ -15627,6 +16063,7 @@ msgstr "הגדרה לאירוח עצמי: יש להתקין את ה-CLI במחש
 #: apps/mobile/components/cards/PhoneCallCard.tsx
 #: apps/mobile/components/composer/thread-composer.tsx
 #: apps/mobile/components/media/image-markup.tsx
+#: apps/mobile/components/swipe/swipe-agents-feed.tsx
 #: apps/web/src/components/account/FeedbackDialog.tsx
 #: apps/web/src/components/messages/AskCard.tsx
 #: apps/web/src/components/messages/OutgoingDraftCard.tsx
@@ -15761,13 +16198,17 @@ msgstr "שולח…"
 msgid "Sent"
 msgstr "נשלח"
 
+#: apps/mobile/components/swipe/swipe-agents-feed.tsx
+msgid "Sent: {sent}"
+msgstr "נשלח: {sent}"
+
 #: packages/i18n/src/routine-approval.ts
 msgid "Separately from this chat"
 msgstr "בנפרד מהצ׳אט הזה"
 
 #: apps/mobile/app/_layout.tsx
-#: apps/mobile/app/(settings)/account.tsx
 #: apps/mobile/app/(settings)/mcp-server.tsx
+#: apps/mobile/app/(settings)/menu/advanced.tsx
 #: apps/mobile/app/server.tsx
 msgid "Server"
 msgstr "שרת"
@@ -15829,7 +16270,7 @@ msgstr "השרת עודכן. יש לטעון מחדש כדי להשתמש בגר
 msgid "Server URL"
 msgstr "URL של השרת"
 
-#: apps/mobile/app/(settings)/account.tsx
+#: apps/mobile/app/(settings)/menu/plan.tsx
 #: apps/web/src/components/billing/PlanUsage.tsx
 msgid "Session"
 msgstr "סשן"
@@ -15880,7 +16321,7 @@ msgid "Set up admin"
 msgstr "הגדרת מנהל"
 
 #: apps/web/src/pages/auth/Auth.tsx
-msgid "Set up Rakazo"
+msgid "Set up privacychad"
 msgstr "הגדרת privacychad"
 
 #: apps/mobile/app/(settings)/messaging.tsx
@@ -16166,6 +16607,7 @@ msgstr "הצגת המפתח"
 msgid "Show keyboard"
 msgstr "הצגת המקלדת"
 
+#: apps/mobile/components/swipe/swipe-agents-feed.tsx
 #: apps/web/src/pages/space/Artifacts.tsx
 msgid "Show list"
 msgstr "הצגת רשימה"
@@ -16232,7 +16674,7 @@ msgstr "הצגת התמליל: {title}, {duration}"
 msgid "Show webhook key"
 msgstr "הצגת מפתח ה-webhook"
 
-#: apps/mobile/app/(settings)/account.tsx
+#: apps/mobile/app/(settings)/menu/plan.tsx
 #: apps/web/src/components/billing/PlanUsage.tsx
 msgid "Showing last reading"
 msgstr "מוצגת המדידה האחרונה"
@@ -16311,7 +16753,7 @@ msgstr "התחברות מחדש אל {0}"
 
 #: apps/mobile/app/sign-in.tsx
 #: apps/web/src/pages/auth/Auth.tsx
-msgid "Sign in to Rakazo"
+msgid "Sign in to privacychad"
 msgstr "התחברות ל-privacychad"
 
 #: apps/web/src/components/computers/ComputerDeviceSettings.tsx
@@ -16355,7 +16797,7 @@ msgid "Sign up for a free <0>Linq account<1/></0> to connect your own number."
 msgstr "אפשר להירשם ל<0>חשבון Linq<1/></0> חינמי כדי לחבר מספר משלך."
 
 #: apps/mobile/app/sign-in.tsx
-msgid "Sign up for Rakazo"
+msgid "Sign up for privacychad"
 msgstr "הרשמה ל-privacychad"
 
 #: apps/web/src/pages/settings/OrganizationVaultSettings.tsx
@@ -16427,6 +16869,10 @@ msgstr "השתקת התראות"
 msgid "Site"
 msgstr "אתר"
 
+#: apps/web/src/components/network/NetworkAccessPanel.tsx
+msgid "Site to allow"
+msgstr "אתר להתיר"
+
 #: apps/mobile/app/computer.tsx
 #: apps/web/src/pages/shell/computers/computer-overlay.tsx
 msgid "Sites you sign in to stay signed in for everyone in this space"
@@ -16459,11 +16905,12 @@ msgid "Skill {position}"
 msgstr "מיומנות {position}"
 
 #: apps/mobile/app/(settings)/_layout.tsx
-#: apps/mobile/app/(settings)/account.tsx
 #: apps/mobile/app/(settings)/agent-import.tsx
+#: apps/mobile/app/(settings)/menu/advanced.tsx
 #: apps/mobile/app/(settings)/plugin.tsx
 #: apps/web/src/components/integrations/plugin-marketplace.tsx
 #: apps/web/src/components/integrations/skills-dialog.tsx
+#: apps/web/src/pages/settings/SettingsOverlay.tsx
 #: apps/web/src/pages/shell/bots/agent-import-plan.tsx
 #: apps/web/src/pages/shell/create-delete-dialogs.tsx
 #: apps/web/src/pages/shell/sidebar/sidebar-footer.tsx
@@ -16660,7 +17107,7 @@ msgid "Space members"
 msgstr "חברי המרחב"
 
 #: apps/mobile/app/(settings)/_layout.tsx
-#: apps/mobile/app/(settings)/account.tsx
+#: apps/mobile/app/(settings)/menu/advanced.tsx
 #: apps/mobile/components/integrations/add-custom-integration.tsx
 #: apps/mobile/components/settings/space-availability.tsx
 #: apps/web/src/components/integrations/space-availability.tsx
@@ -16732,6 +17179,7 @@ msgstr "SSO"
 msgid "SSO is temporarily unavailable. Try again."
 msgstr "SSO אינו זמין כרגע. אפשר לנסות שוב."
 
+#: apps/web/src/components/billing/CreditChoice.tsx
 #: packages/i18n/src/computer-usage.ts
 msgid "Standard"
 msgstr "רגיל"
@@ -16748,6 +17196,11 @@ msgstr "כוכב ב-GitHub"
 #: apps/web/src/pages/shell/computers/computer-overlay.tsx
 msgid "Start"
 msgstr "הפעלה"
+
+#. placeholder {0}: offer.name
+#: apps/web/src/components/billing/CreditChoice.tsx
+msgid "Start {0}"
+msgstr "התחלת {0}"
 
 #: apps/web/src/components/billing/CreditChoice.tsx
 #: apps/web/src/pages/auth/Paywall.tsx
@@ -16786,7 +17239,7 @@ msgid "Start the connection from your MCP client."
 msgstr "יש להתחיל את החיבור מלקוח ה-MCP."
 
 #: apps/mobile/app/paywall.tsx
-msgid "Start using Rakazo"
+msgid "Start using privacychad"
 msgstr "התחלת שימוש ב-privacychad"
 
 #: apps/web/src/pages/shell/composer/composer-parts.tsx
@@ -16913,6 +17366,7 @@ msgstr "הפסקת הלימוד"
 msgid "Stop the computer first."
 msgstr "יש לעצור קודם את המחשב."
 
+#: apps/mobile/components/swipe/swipe-agents-feed.tsx
 #: apps/mobile/components/thread/special-message-card.tsx
 #: apps/web/src/components/messages/SubagentCard.tsx
 msgid "Stopped"
@@ -16955,7 +17409,7 @@ msgstr "נושא"
 msgid "Subject"
 msgstr "נושא"
 
-#: apps/mobile/app/(settings)/model-connection.tsx
+#: apps/mobile/components/models/paste-code-field.tsx
 #: apps/web/src/components/models/SubscriptionSignInSteps.tsx
 msgid "Submit"
 msgstr "שליחה"
@@ -16980,6 +17434,11 @@ msgstr "הרשמה ב-{annualPrice} / שנה"
 #: apps/web/src/components/billing/ModelCredits.tsx
 msgid "Subscribe for {price} / month"
 msgstr "הרשמה במחיר {price} לחודש"
+
+#. placeholder {0}: offer.name
+#: apps/web/src/components/billing/CreditChoice.tsx
+msgid "Subscribe to {0}"
+msgstr "הרשמה ל-{0}"
 
 #: apps/web/src/components/billing/CreditChoice.tsx
 msgid "Subscribe to AI included"
@@ -17038,13 +17497,21 @@ msgstr "תמיכה תמורת $25 לחודש"
 
 #: apps/mobile/app/(settings)/account.tsx
 #: apps/mobile/lib/billing/self-hosted-support.ts
-msgid "Support Rakazo"
+msgid "Support privacychad"
 msgstr "תמיכה ב-privacychad"
 
 #: apps/mobile/app/(settings)/model-settings.tsx
 #: apps/web/src/pages/model-settings/model-settings-panel.tsx
 msgid "Supports images"
 msgstr "תומך בתמונות"
+
+#: apps/mobile/app/index.tsx
+msgid "Swipe through agents"
+msgstr "החלקה בין סוכנים"
+
+#: apps/mobile/app/(settings)/labs.tsx
+msgid "Swipe up and down through your agents, one full screen each, with what they did and what they hid"
+msgstr "החליקו למעלה ולמטה בין הסוכנים שלכם, כל אחד במסך מלא, עם מה שהם עשו ומה שהם הסתירו"
 
 #. Switches the account's timezone to this device's
 #: apps/mobile/app/(settings)/billing.tsx
@@ -17153,6 +17620,11 @@ msgstr "השתלטות"
 msgid "Talk hands-free"
 msgstr "דיבור ללא ידיים"
 
+#: apps/mobile/app/browsers.tsx
+#: apps/web/src/pages/space/AllBrowsers.tsx
+msgid "Tap a tab to open it"
+msgstr "הקישו על לשונית כדי לפתוח אותה"
+
 #: apps/mobile/app/(settings)/messaging.tsx
 msgid "Tap Start within 10 minutes, or send {code} to {address}."
 msgstr "יש להקיש על הפעלה תוך 10 דקות, או לשלוח את {code} אל {address}."
@@ -17225,11 +17697,11 @@ msgid "Test connection"
 msgstr "בדיקת חיבור"
 
 #: apps/web/src/components/billing/CreditChoice.tsx
-msgid "Thanks for being an early user. Running Rakazo in the cloud has real costs, so it's now paid. It's still free if you <0>self-host</0>."
+msgid "Thanks for being an early user. Running privacychad in the cloud has real costs, so it's now paid. It's still free if you <0>self-host</0>."
 msgstr "תודה שהצטרפת מוקדם. להפעלת privacychad בענן יש עלויות אמיתיות, ולכן השירות הפך לבתשלום. הוא עדיין חינמי ב<0>אירוח עצמי</0>."
 
 #: apps/mobile/app/paywall.tsx
-msgid "Thanks for being an early user. Running Rakazo in the cloud has real costs, so it's now paid. It's still free if you self-host."
+msgid "Thanks for being an early user. Running privacychad in the cloud has real costs, so it's now paid. It's still free if you self-host."
 msgstr "תודה שהצטרפת מוקדם. להפעלת privacychad בענן יש עלויות אמיתיות, ולכן השירות הפך לבתשלום. הוא עדיין חינמי באירוח עצמי."
 
 #: apps/mobile/app/(settings)/feedback/index.tsx
@@ -17242,8 +17714,13 @@ msgstr "תודה על המשוב"
 msgid "That address isn't available"
 msgstr "הכתובת הזו לא זמינה"
 
+#: apps/mobile/app/(settings)/network-access.tsx
+#: apps/web/src/components/network/NetworkAccessPanel.tsx
+msgid "That covers too much. Use a site like *.example.com."
+msgstr "זה רחב מדי. השתמשו באתר כמו *.example.com."
+
 #: apps/mobile/app/pair.tsx
-msgid "That doesn’t look like a Rakazo pairing link."
+msgid "That doesn’t look like a privacychad pairing link."
 msgstr "זה לא נראה כמו קישור צימוד של privacychad."
 
 #: apps/mobile/lib/api/endpoint.ts
@@ -17255,7 +17732,7 @@ msgid "That group is busy. Try again in a moment."
 msgstr "הקבוצה הזו עסוקה. אפשר לנסות שוב בעוד רגע."
 
 #: apps/web/src/lib/bots/agent-import-errors.ts
-msgid "That isn't a bot export from Rakazo."
+msgid "That isn't a bot export from privacychad."
 msgstr "זה לא ייצוא בוט מ-privacychad."
 
 #: apps/mobile/lib/bots/grok-bot-import.ts
@@ -17266,12 +17743,22 @@ msgstr "זה לא קובץ ייצוא של Grok Bot. יש לבחור את קוב
 msgid "That isn't a Grok Bot export. Paste the Bot's whole reply."
 msgstr "זה לא ייצוא של בוט Grok. יש להדביק את כל התשובה של הבוט."
 
+#: apps/mobile/app/(settings)/network-access.tsx
+#: apps/web/src/components/network/NetworkAccessPanel.tsx
+msgid "That isn't a site name. Try something like www.example.com."
+msgstr "זה לא שם של אתר. נסו משהו כמו www.example.com."
+
+#: apps/mobile/app/(settings)/network-access.tsx
+#: apps/web/src/components/network/NetworkAccessPanel.tsx
+msgid "That name is too long."
+msgstr "השם ארוך מדי."
+
 #: apps/web/src/pages/shell/sidebar/PointAskOffer.tsx
 msgid "That shortcut is unavailable. Choose another one."
 msgstr "הקיצור הזה אינו זמין. יש לבחור קיצור אחר."
 
 #: apps/mobile/lib/api/endpoint.ts
-msgid "That URL did not look like a Rakazo server"
+msgid "That URL did not look like a privacychad server"
 msgstr "הכתובת הזו לא נראית כמו שרת privacychad"
 
 #: apps/mobile/lib/api/endpoint.ts
@@ -17466,7 +17953,7 @@ msgstr "אסימון ההתחברות פג או בוטל. יש לחבר מחדש
 
 #: apps/mobile/app/meeting-transcript.tsx
 #: apps/web/src/pages/shell/meetings/meeting-transcript.tsx
-msgid "The transcript will be removed from Rakazo."
+msgid "The transcript will be removed from privacychad."
 msgstr "התמליל יוסר מ-privacychad."
 
 #: apps/mobile/app/(settings)/billing.tsx
@@ -17482,9 +17969,18 @@ msgstr "המודל הייחודי שלהם נוקה. אפשר לבחור מוד�
 msgid "Them"
 msgstr "הצד השני"
 
+#: apps/mobile/app/(settings)/_layout.tsx
+#: apps/mobile/app/(settings)/general.tsx
+#: apps/mobile/app/(settings)/theme.tsx
+#: apps/web/src/pages/settings/ColorThemePicker.tsx
 #: apps/web/src/pages/settings/settings-search.ts
 msgid "Theme"
 msgstr "ערכת נושא"
+
+#. placeholder {0}: themeLabels[theme]
+#: apps/web/src/pages/shell/use-palette-actions.ts
+msgid "Theme: {0}"
+msgstr "ערכת נושא: {0}"
 
 #: apps/mobile/lib/bots/grok-bot-import.ts
 #: apps/web/src/pages/shell/bots/use-agent-import-source.ts
@@ -17666,6 +18162,11 @@ msgstr "השיחה הזו ארוכה מדי בשביל המודל. ניסיון 
 msgid "This conversation isn't available."
 msgstr "השיחה הזו אינה זמינה."
 
+#: apps/mobile/app/(settings)/network-access.tsx
+#: apps/web/src/components/network/NetworkAccessPanel.tsx
+msgid "This covers the code your bots run on privacychad's computers: commands, scripts and installs. On Limited and None, the computer's firewall lets that code reach only the sites below. The browser, and computers of your own that you connect, aren't covered."
+msgstr "זה חל על הקוד שהבוטים שלכם מריצים במחשבים של privacychad: פקודות, סקריפטים והתקנות. במצבים מוגבלת וללא, חומת האש של המחשב מאפשרת לקוד הזה להגיע רק לאתרים שלמטה. הדפדפן והמחשבים שלכם שאתם מחברים לא כלולים."
+
 #. placeholder {0}: pendingDelete.versionCount
 #: apps/web/src/pages/space/Artifacts.tsx
 msgid "This deletes all {0} versions of this artifact. This can't be undone."
@@ -17703,7 +18204,7 @@ msgstr "לכתובת האימייל הזו כבר יש חשבון. צריך לה
 
 #: apps/mobile/lib/bots/grok-bot-import.ts
 #: apps/web/src/lib/bots/agent-import-errors.ts
-msgid "This export is newer than Rakazo can read. Update Rakazo and try again."
+msgid "This export is newer than privacychad can read. Update privacychad and try again."
 msgstr "הייצוא הזה חדש מדי בשביל privacychad. יש לעדכן את privacychad ולנסות שוב."
 
 #: apps/mobile/lib/bots/grok-bot-import.ts
@@ -17852,7 +18353,7 @@ msgid "This permanently removes every message and stops current work. The chat r
 msgstr "פעולה זו מוחקת לצמיתות את כל ההודעות ועוצרת את העבודה הנוכחית. הצ׳אט יישאר זמין."
 
 #: apps/mobile/app/(settings)/_layout.tsx
-#: apps/mobile/app/(settings)/account.tsx
+#: apps/mobile/app/(settings)/menu/advanced.tsx
 #: apps/mobile/app/(settings)/this-phone.tsx
 msgid "This phone"
 msgstr "הטלפון הזה"
@@ -17929,7 +18430,7 @@ msgid "This server did not request browser authorization."
 msgstr "השרת הזה לא ביקש הרשאה דרך הדפדפן."
 
 #: apps/web/src/pages/routines/routine-editor/mcp-event-fields.tsx
-msgid "This server has no events Rakazo can watch"
+msgid "This server has no events privacychad can watch"
 msgstr "לשרת הזה אין אירועים ש-privacychad יכול לעקוב אחריהם"
 
 #: apps/web/src/pages/integrations/McpServersOverlay.tsx
@@ -17965,7 +18466,7 @@ msgstr "למרחב הזה יש כספת משלו. הבוטים שלו שומרי
 
 #: apps/mobile/app/(settings)/model-connection.tsx
 #: apps/web/src/pages/model-settings/connection-controls.tsx
-msgid "This subscription sign-in is not available in Rakazo yet. Use a deployment credential or choose another provider."
+msgid "This subscription sign-in is not available in privacychad yet. Use a deployment credential or choose another provider."
 msgstr "התחברות עם המנוי הזה עדיין לא זמינה ב-privacychad. אפשר להשתמש בפרטי גישה של ההתקנה או לבחור ספק אחר."
 
 #: apps/mobile/app/(settings)/bot-template.tsx
@@ -18008,6 +18509,11 @@ msgstr "יום חמישי"
 #: packages/i18n/src/app-icon.ts
 msgid "Tie"
 msgstr "עניבה"
+
+#: apps/mobile/app/(settings)/labs.tsx
+#: apps/web/src/pages/settings/LabsSettingsPanel.tsx
+msgid "TikTok style agents"
+msgstr "סוכנים בסגנון TikTok"
 
 #: apps/mobile/lib/calendar/new-event-sheet.tsx
 msgid "Time"
@@ -18076,6 +18582,7 @@ msgid "To:"
 msgstr "אל:"
 
 #: apps/mobile/app/paywall.tsx
+#: apps/mobile/components/swipe/swipe-agents-feed.tsx
 #: apps/mobile/components/thread/time-separator.tsx
 #: apps/web/src/components/views/calendar-view.tsx
 #: apps/web/src/pages/settings/UsageSettingsPanel.tsx
@@ -18263,12 +18770,13 @@ msgstr "בתקופת ניסיון יש פחות שעות כדי למנוע ני�
 msgid "Troubleshoot"
 msgstr "פתרון בעיות"
 
-#: apps/mobile/app/(settings)/profile.tsx
+#: apps/mobile/app/(settings)/menu/privacy.tsx
 #: apps/web/src/components/settings/TrustedLinkSitesSettings.tsx
 msgid "Trusted sites"
 msgstr "אתרים מהימנים"
 
 #: apps/mobile/app/(settings)/archived-bots.tsx
+#: apps/mobile/app/browsers.tsx
 #: apps/mobile/app/computer.tsx
 #: apps/mobile/app/meeting-calendar.tsx
 #: apps/mobile/app/meetings.tsx
@@ -18304,12 +18812,13 @@ msgstr "לנסות שוב"
 
 #: apps/mobile/app/(settings)/archived-bots.tsx
 #: apps/mobile/app/(settings)/bot-template.tsx
+#: apps/mobile/app/(settings)/menu/privacy.tsx
 #: apps/mobile/app/(settings)/organization/members.tsx
-#: apps/mobile/app/(settings)/profile.tsx
 #: apps/mobile/app/artifact.tsx
 #: apps/mobile/app/artifacts.tsx
 #: apps/mobile/app/board.tsx
 #: apps/mobile/app/bot-profile.tsx
+#: apps/mobile/app/browsers.tsx
 #: apps/mobile/app/calendar/index.tsx
 #: apps/mobile/app/collections/index.tsx
 #: apps/mobile/app/index.tsx
@@ -18358,7 +18867,7 @@ msgstr "לנסות"
 #: apps/mobile/app/(settings)/model-connection.tsx
 #: apps/mobile/app/paywall.tsx
 #: apps/web/src/components/models/StarterCreditRecoveryButton.tsx
-msgid "Try with Rakazo credits"
+msgid "Try with privacychad credits"
 msgstr "נסו עם הקרדיטים של privacychad"
 
 #: packages/i18n/src/cron.ts
@@ -18378,6 +18887,19 @@ msgstr "כיבוי"
 msgid "Turn on"
 msgstr "הפעלה"
 
+#: apps/mobile/app/(settings)/menu/privacy.tsx
+#: apps/web/src/pages/settings/AccountSettingsOverlay.tsx
+msgid "Turn on anyway"
+msgstr "להפעיל בכל זאת"
+
+#: apps/mobile/components/swipe/swipe-agents-feed.tsx
+msgid "Turn on Privacy activity in Labs to see what was hidden from the AI here."
+msgstr "הפעילו את פעילות הפרטיות ב-Labs כדי לראות כאן מה הוסתר מה-AI."
+
+#: apps/web/src/pages/shell/bots/saved-scripts-section.tsx
+msgid "Turned off after failing three times in a row"
+msgstr "כובה אחרי שלושה כישלונות ברצף"
+
 #: apps/mobile/app/(settings)/feedback/index.tsx
 #: apps/mobile/components/vault/vault-item-editor.tsx
 #: apps/mobile/components/vault/vault-item-sheet.tsx
@@ -18395,6 +18917,16 @@ msgstr "יש להקליד {name} לאישור"
 #: apps/web/src/pages/shell/point-ask/point-live.tsx
 msgid "Type a request"
 msgstr "הקלדת בקשה"
+
+#: apps/mobile/app/(settings)/network-access.tsx
+#: apps/web/src/components/network/NetworkAccessPanel.tsx
+msgid "Type a site, like www.example.com."
+msgstr "הקלידו אתר, למשל www.example.com."
+
+#: apps/mobile/app/(settings)/network-access.tsx
+#: apps/web/src/components/network/NetworkAccessPanel.tsx
+msgid "Type the site only, like www.example.com, without a page or port."
+msgstr "הקלידו רק את האתר, למשל www.example.com, בלי דף או פורט."
 
 #: apps/web/src/components/teach/TeachRecordingChrome.tsx
 msgid "Type without recording"
@@ -18440,12 +18972,16 @@ msgstr "הסרת התקנה"
 msgid "Unit"
 msgstr "יחידה"
 
+#: apps/web/src/components/billing/CreditChoice.tsx
+msgid "Unlimited chat, memory and routines"
+msgstr "צ'אט, זיכרון ורוטינות ללא הגבלה"
+
 #: apps/mobile/app/(settings)/messaging.tsx
 #: apps/web/src/pages/settings/MessagingSettingsPanel.tsx
 msgid "Unlink"
 msgstr "ביטול קישור"
 
-#: apps/mobile/app/(settings)/account.tsx
+#: apps/mobile/app/(settings)/menu/plan.tsx
 #: apps/web/src/pages/settings/UsageSettingsPanel.tsx
 msgid "Unlisted model"
 msgstr "מודל שאינו ברשימה"
@@ -18541,6 +19077,10 @@ msgstr "ללא שם"
 msgid "Untitled meeting"
 msgstr "פגישה ללא שם"
 
+#: packages/i18n/src/browser-tabs.ts
+msgid "Untitled tab"
+msgstr "לשונית ללא שם"
+
 #: apps/web/src/pages/space/mail/MailViewers.tsx
 msgid "Unverified"
 msgstr "לא מאומת"
@@ -18597,13 +19137,13 @@ msgstr "עדכון מאת {name}: {text}"
 msgid "Update instructions?"
 msgstr "לעדכן את ההוראות?"
 
+#: apps/web/src/lib/integrations/meeting-calendar-connect.ts
+msgid "Update privacychad to connect your calendar from the desktop app."
+msgstr "יש לעדכן את privacychad כדי לחבר את היומן מאפליקציית שולחן העבודה."
+
 #: apps/web/src/components/computers/ComputerUpdateProgress.tsx
 msgid "Update progress"
 msgstr "התקדמות העדכון"
-
-#: apps/web/src/lib/integrations/meeting-calendar-connect.ts
-msgid "Update Rakazo to connect your calendar from the desktop app."
-msgstr "יש לעדכן את privacychad כדי לחבר את היומן מאפליקציית שולחן העבודה."
 
 #: apps/mobile/lib/api/client-update.ts
 #: apps/web/src/lib/platform/client-update.ts
@@ -18686,7 +19226,7 @@ msgstr "דחוף"
 msgid "URL"
 msgstr "URL"
 
-#: apps/mobile/app/(settings)/account.tsx
+#: apps/mobile/app/(settings)/menu/plan.tsx
 #: apps/web/src/pages/settings/settings-nav.ts
 #: apps/web/src/pages/shell/sidebar/sidebar-footer.tsx
 msgid "Usage"
@@ -18766,7 +19306,7 @@ msgid "Use an account with the same email address"
 msgstr "יש להשתמש בחשבון עם אותה כתובת אימייל"
 
 #: apps/mobile/app/meeting-calendar.tsx
-msgid "Use an app password made for Rakazo. Rakazo reads your upcoming meetings, and you choose which ones your bot joins."
+msgid "Use an app password made for privacychad. privacychad reads your upcoming meetings, and you choose which ones your bot joins."
 msgstr "יש להשתמש בסיסמת אפליקציה שנוצרה עבור privacychad. privacychad קורא את הפגישות הקרובות שלך, ובחירת הפגישות שהבוט מצטרף אליהן נשארת בידיך."
 
 #: apps/mobile/lib/api/endpoint.ts
@@ -18821,14 +19361,14 @@ msgstr "שימוש במחשב שלי"
 msgid "Use my subscription or API key"
 msgstr "שימוש במנוי או במפתח API שלי"
 
+#: apps/mobile/app/(settings)/billing.tsx
+#: apps/web/src/components/billing/ModelCredits.tsx
+msgid "Use privacychad credits"
+msgstr "שימוש בקרדיטים של privacychad"
+
 #: apps/web/src/components/teach/TeachRecordingChrome.tsx
 msgid "Use Protected input for passwords."
 msgstr "לסיסמאות יש להשתמש בקלט מוגן."
-
-#: apps/mobile/app/(settings)/billing.tsx
-#: apps/web/src/components/billing/ModelCredits.tsx
-msgid "Use Rakazo credits"
-msgstr "שימוש בקרדיטים של privacychad"
 
 #: apps/mobile/components/settings/space-bots-model.tsx
 msgid "Use space default"
@@ -18851,13 +19391,17 @@ msgstr "שימוש בקול"
 msgid "Use your bots from scripts and other agents"
 msgstr "שימוש בבוטים שלך מסקריפטים ומסוכנים אחרים"
 
+#: apps/web/src/components/billing/CreditChoice.tsx
+msgid "Use your ChatGPT or Claude plan, or your own API keys."
+msgstr "השתמשו בתוכנית ChatGPT או Claude שלכם, או במפתחות API משלכם."
+
 #: apps/mobile/app/(settings)/signup-survey.tsx
 #: apps/web/src/components/account/SignupSurvey.tsx
 msgid "Use your ChatGPT or Claude subscription, add an API key, or buy AI credits."
 msgstr "אפשר להשתמש במנוי ChatGPT או Claude, להוסיף מפתח API או לקנות קרדיטים ל-AI."
 
 #: apps/web/src/pages/onboarding/model-step.tsx
-msgid "Use your own AI account or API key. You can also try Rakazo with free starter credits, then connect your AI or buy more credits."
+msgid "Use your own AI account or API key. You can also try privacychad with free starter credits, then connect your AI or buy more credits."
 msgstr "השתמשו בחשבון ה-AI או במפתח ה-API שלכם. אפשר גם לנסות את privacychad עם קרדיטים התחלתיים חינמיים, ואז לחבר את ה-AI שלכם או לקנות עוד קרדיטים."
 
 #: apps/mobile/app/(settings)/signup-survey.tsx
@@ -18970,7 +19514,7 @@ msgid "Variant must be at most {RESTOCK_VARIANT_MAX} characters"
 msgstr "הווריאנט יכול להכיל עד {RESTOCK_VARIANT_MAX} תווים"
 
 #: apps/mobile/app/(settings)/_layout.tsx
-#: apps/mobile/app/(settings)/account.tsx
+#: apps/mobile/app/(settings)/menu/apps.tsx
 #: apps/mobile/app/(settings)/space.tsx
 #: apps/web/src/pages/settings/settings-nav.ts
 #: apps/web/src/pages/settings/SpaceSettingOverrides.tsx
@@ -19079,8 +19623,8 @@ msgid "Visible to the bot"
 msgstr "גלוי לבוט"
 
 #: apps/mobile/app/(settings)/_layout.tsx
-#: apps/mobile/app/(settings)/account.tsx
 #: apps/mobile/app/(settings)/ai-data-sharing.tsx
+#: apps/mobile/app/(settings)/general.tsx
 #: apps/mobile/app/(settings)/space.tsx
 #: apps/mobile/app/(settings)/voice.tsx
 #: apps/mobile/app/bot-settings.tsx
@@ -19175,7 +19719,7 @@ msgid "Wake"
 msgstr "הער"
 
 #: apps/mobile/app/(settings)/_layout.tsx
-#: apps/mobile/app/(settings)/account.tsx
+#: apps/mobile/app/(settings)/menu/plan.tsx
 #: apps/web/src/pages/settings/settings-nav.ts
 msgid "Wallet"
 msgstr "ארנק"
@@ -19226,7 +19770,7 @@ msgstr "שני עד שישי"
 msgid "Weekends"
 msgstr "סופי שבוע"
 
-#: apps/mobile/app/(settings)/account.tsx
+#: apps/mobile/app/(settings)/menu/plan.tsx
 #: apps/mobile/app/(settings)/spending-limit.tsx
 #: apps/web/src/components/billing/PlanUsage.tsx
 #: apps/web/src/components/billing/SpendingLimitSettings.tsx
@@ -19241,7 +19785,7 @@ msgstr "ברוכים השבים"
 #: apps/mobile/app/(settings)/signup-survey.tsx
 #: apps/mobile/app/sign-in.tsx
 #: apps/web/src/components/account/SignupSurvey.tsx
-msgid "Welcome to Rakazo"
+msgid "Welcome to privacychad"
 msgstr "ברוכים הבאים ל-privacychad"
 
 #: apps/web/src/pages/shell/create-delete-dialogs.tsx
@@ -19254,12 +19798,16 @@ msgstr "במה המרחב הזה יכול להשתמש?"
 
 #: apps/mobile/app/(settings)/signup-survey.tsx
 #: apps/web/src/components/account/SignupSurvey.tsx
-msgid "What do you most want Rakazo to help with?"
+msgid "What do you most want privacychad to help with?"
 msgstr "במה הכי חשוב לך ש-privacychad יעזור?"
 
 #: apps/web/src/pages/shell/chat/message-cards.tsx
 msgid "What do you want me on first?"
 msgstr "במה להתחיל קודם?"
+
+#: apps/web/src/pages/settings/settings-nav.ts
+msgid "What each model request hid from its provider, for the last 7 days."
+msgstr "מה כל בקשה למודל הסתירה מהספק שלו ב-7 הימים האחרונים."
 
 #: apps/mobile/app/(settings)/feedback/index.tsx
 #: apps/web/src/components/account/FeedbackDialog.tsx
@@ -19269,6 +19817,10 @@ msgstr "מה קרה, או מה היית רוצה לראות?"
 #: apps/web/src/pages/bot-templates/SharedBotsPanel.tsx
 msgid "What it adds"
 msgstr "מה הוא מוסיף"
+
+#: apps/mobile/components/swipe/swipe-agents-feed.tsx
+msgid "What it did"
+msgstr "מה הוא עשה"
 
 #: apps/web/src/components/teach/SkillDraftCard.tsx
 msgid "What it needs"
@@ -19334,6 +19886,11 @@ msgstr "עוזרי AI ב-WhatsApp מוגבלים ל-EEA,‏ BR ו-TR."
 msgid "When a webhook fires"
 msgstr "כש-webhook מופעל"
 
+#: apps/mobile/app/browsers.tsx
+#: apps/web/src/pages/space/AllBrowsers.tsx
+msgid "When an agent opens a website, its tabs show here."
+msgstr "כשסוכן פותח אתר, הלשוניות שלו מופיעות כאן."
+
 #: apps/mobile/components/routines/routine-email-trigger.tsx
 #: apps/mobile/lib/routines/routine.ts
 #: apps/web/src/pages/routines/routine-editor/trigger-cards.tsx
@@ -19393,6 +19950,10 @@ msgstr "מאיפה הבוטים שלך משלמים."
 msgid "Which LLMs your bots use."
 msgstr "באילו מודלי LLM הבוטים שלך משתמשים."
 
+#: apps/web/src/pages/settings/settings-nav.ts
+msgid "Which sites the code your bots run can reach."
+msgstr "לאילו אתרים יכול להגיע הקוד שהבוטים שלכם מריצים."
+
 #: apps/web/src/components/pages/SharePopover.tsx
 msgid "Who can open this page"
 msgstr "מי יכול לפתוח את הדף הזה"
@@ -19450,6 +20011,7 @@ msgstr "עבודה"
 
 #: apps/mobile/components/bots/bot-avatar.tsx
 #: apps/mobile/components/inbox/inbox-activity.tsx
+#: apps/mobile/components/swipe/swipe-agents-feed.tsx
 #: apps/web/src/pages/space/ActivityList.tsx
 msgid "Working"
 msgstr "בעבודה"
@@ -19471,6 +20033,7 @@ msgstr "עובד במחשב שלך"
 #: apps/mobile/app/sign-in.tsx
 #: apps/mobile/components/inbox/inbox-rows.tsx
 #: apps/mobile/components/integrations/integration-detail.tsx
+#: apps/mobile/components/swipe/swipe-agents-feed.tsx
 #: apps/web/src/components/messages/ToolActivityDisclosure.tsx
 #: apps/web/src/lib/chat/roster-status.ts
 #: apps/web/src/pages/auth/Auth.tsx
@@ -19487,7 +20050,6 @@ msgid "Works with"
 msgstr "עובד עם"
 
 #: apps/mobile/app/paywall.tsx
-#: apps/web/src/components/billing/CreditChoice.tsx
 msgid "Works with your ChatGPT or Claude plan."
 msgstr "עובד עם המינוי שלך ל-ChatGPT או ל-Claude."
 
@@ -19517,6 +20079,10 @@ msgstr "כתיבה ידנית"
 #: apps/mobile/app/routine.tsx
 msgid "Write what this routine should do."
 msgstr "יש לכתוב מה הרוטינה הזו צריכה לעשות."
+
+#: apps/mobile/app/(settings)/network-access.tsx
+msgid "www.example.com, or *.example.com for every subdomain."
+msgstr "www.example.com, או *.example.com לכל תת-דומיין."
 
 #: packages/i18n/src/billing.ts
 msgid "year"
@@ -19563,6 +20129,10 @@ msgstr "אתמול"
 msgid "You"
 msgstr "אני"
 
+#: apps/mobile/components/swipe/swipe-agents-feed.tsx
+msgid "You asked"
+msgstr "שאלתם"
+
 #: apps/web/src/pages/integrations/McpOAuthCallback.tsx
 msgid "You can close this tab if it does not redirect automatically."
 msgstr "אפשר לסגור את הכרטיסייה אם אין הפניה אוטומטית."
@@ -19577,7 +20147,7 @@ msgid "You can stay signed in to up to {MAX_SIGNED_IN_ACCOUNTS} accounts. Adding
 msgstr "אפשר להישאר מחובר לעד {MAX_SIGNED_IN_ACCOUNTS} חשבונות. הוספת חשבון נוסף תנתק את החשבון שלא נעשה בו שימוש הכי הרבה זמן."
 
 #: apps/mobile/app/paywall.tsx
-msgid "You can try Rakazo with your credits. When they run out, connect your own AI or buy more credits."
+msgid "You can try privacychad with your credits. When they run out, connect your own AI or buy more credits."
 msgstr "אפשר לנסות את privacychad עם הקרדיטים שלכם. כשהם נגמרים, חברו את ה-AI שלכם או קנו עוד קרדיטים."
 
 #: apps/web/src/components/call/VoiceChatCard.tsx
@@ -19592,6 +20162,10 @@ msgstr "סיימת את השיחה"
 #: apps/web/src/components/spaces/InviteDialog.tsx
 msgid "You get a free month when they start their trial with a new card."
 msgstr "אתם מקבלים חודש חינם כשהם מתחילים את תקופת הניסיון עם כרטיס חדש."
+
+#: apps/web/src/components/network/NetworkAccessPanel.tsx
+msgid "You haven't added any sites yet."
+msgstr "עדיין לא הוספתם אתרים."
 
 #: packages/i18n/src/integration-summary.ts
 msgid "You need an active Space in this organization to view integrations."
@@ -19755,7 +20329,7 @@ msgid "Your plan does not include this size."
 msgstr "התוכנית שלך לא כוללת את הגודל הזה."
 
 #: apps/web/src/pages/onboarding/model-step.tsx
-msgid "Your plan requires your own AI. Rakazo credits are billed immediately and your current plan won’t renew."
+msgid "Your plan requires your own AI. privacychad credits are billed immediately and your current plan won’t renew."
 msgstr "המסלול שלך דורש AI משלך. קרדיטים של privacychad מחויבים מיד והמסלול הנוכחי שלך לא יתחדש."
 
 #: apps/mobile/components/bots/bot-context-cards.tsx
@@ -19781,6 +20355,10 @@ msgstr "ההקלטות שלך נשלחות לתמלול, וטקסט שמושמע
 #: apps/mobile/components/inbox/inbox-error-state.tsx
 msgid "Your session expired"
 msgstr "פג תוקף הסשן"
+
+#: apps/mobile/app/(settings)/network-access.tsx
+msgid "Your sites"
+msgstr "האתרים שלכם"
 
 #: apps/mobile/app/(settings)/skills.tsx
 #: apps/web/src/components/integrations/skills-dialog.tsx
@@ -19833,548 +20411,3 @@ msgstr "ללא שמירת נתונים"
 #: apps/web/src/components/vault/VaultItemEditor.tsx
 msgid "ZIP or postal code"
 msgstr "מיקוד"
-
-#. placeholder {0}: block.name
-#: apps/web/src/pages/shell/chat/message-cards.tsx
-msgid "{0} connection"
-msgstr "חיבור {0}"
-
-#: apps/web/src/components/messages/markdown-copy.tsx
-msgid "{count, plural, one {# row} other {# rows}}"
-msgstr "{count, plural, one {# שורה} other {# שורות}}"
-
-#: apps/web/src/components/messages/markdown-copy.tsx
-msgid "{from}–{to} of {total} rows"
-msgstr "{from}–{to} מתוך {total} שורות"
-
-#: apps/mobile/components/inbox/organization-menu.tsx
-msgid "{name}, unread chats in another organization"
-msgstr "{name}, צ'אטים שלא נקראו בארגון אחר"
-
-#: apps/mobile/app/(settings)/account.tsx
-msgid "{name}: account settings, switch or add accounts"
-msgstr "{name}: הגדרות חשבון, החלפה או הוספה של חשבונות"
-
-#: apps/mobile/app/(settings)/account.tsx
-msgid "{used}% used"
-msgstr "נוצלו {used}%"
-
-#: apps/mobile/app/(settings)/labs.tsx
-#: apps/web/src/pages/settings/LabsSettingsPanel.tsx
-msgid "A kanban board of tickets your bots can work on"
-msgstr "לוח קנבן של כרטיסים שהבוטים שלך יכולים לעבוד עליהם"
-
-#: apps/mobile/app/paywall.tsx
-msgid "A subscription is required to use privacychad."
-msgstr "נדרש מנוי כדי להשתמש ב-privacychad."
-
-#: apps/mobile/components/inbox/server-menu.tsx
-msgid "Account: {title}"
-msgstr "חשבון: {title}"
-
-#: apps/mobile/components/inbox/server-menu.tsx
-msgid "Account: {title}, unread chats in another organization"
-msgstr "חשבון: {title}, צ'אטים שלא נקראו בארגון אחר"
-
-#: apps/web/src/components/billing/CreditChoice.tsx
-msgid "All {credit} goes to model usage."
-msgstr "כל {credit} הולכים לשימוש במודלים."
-
-#: apps/mobile/app/paywall.tsx
-msgid "All {price} goes to model usage."
-msgstr "כל ה-{price} הולכים לשימוש במודלים."
-
-#: apps/mobile/app/board.tsx
-#: apps/web/src/pages/space/Board.tsx
-msgid "All on board"
-msgstr "כל מה שבלוח"
-
-#: apps/web/src/lib/calls/dictation.ts
-msgid "Allow privacychad to use Speech Recognition and the microphone in System Settings."
-msgstr "יש לאפשר ל-privacychad להשתמש בזיהוי דיבור ובמיקרופון בהגדרות המערכת."
-
-#: packages/i18n/src/approval-action.ts
-msgid "Always allow {site}"
-msgstr "לאפשר תמיד את {site}"
-
-#: apps/web/src/pages/onboarding/use-onboarding-model.ts
-msgid "Anthropic API"
-msgstr "Anthropic API"
-
-#: apps/mobile/components/cards/McpApprovalCard.tsx
-#: apps/web/src/pages/shell/chat/message-cards.tsx
-msgid "Approve this server to let your agent use its tools."
-msgstr "יש לאשר את השרת הזה כדי שהסוכן יוכל להשתמש בכלים שלו."
-
-#: apps/mobile/lib/board/board-list.ios.tsx
-#: apps/mobile/lib/board/board-list.tsx
-#: apps/web/src/pages/space/board-views.tsx
-msgid "Archive ticket"
-msgstr "העברת הכרטיס לארכיון"
-
-#: apps/web/src/pages/shell/chat/message-cards.tsx
-msgid "Authorize"
-msgstr "מתן הרשאה"
-
-#: apps/web/src/pages/shell/chat/message-cards.tsx
-msgid "Authorize this server so agents can use its tools. A popup opens."
-msgstr "יש לתת הרשאה לשרת הזה כדי שסוכנים יוכלו להשתמש בכלים שלו. ייפתח חלון קופץ."
-
-#: apps/web/src/pages/space/Board.tsx
-msgid "Board view"
-msgstr "תצוגת הלוח"
-
-#: apps/web/src/components/billing/CreditChoice.tsx
-#: apps/web/src/components/billing/SubscriptionGate.tsx
-msgid "Choose how to use privacychad"
-msgstr "בחירת אופן השימוש ב-privacychad"
-
-#: apps/mobile/lib/api/client-update.ts
-msgid "Choose where you installed privacychad."
-msgstr "יש לבחור מאיפה התקנת את privacychad."
-
-#. placeholder {0}: headerName(group)
-#: apps/web/src/pages/shell/sidebar/sidebar-roster.tsx
-msgid "Collapse {0}"
-msgstr "כיווץ {0}"
-
-#: apps/web/src/pages/model-settings/ModelSettingsOverlay.tsx
-msgid "Computer-use model…"
-msgstr "מודל לשימוש במחשב…"
-
-#: apps/web/src/pages/shell/chat/message-cards.tsx
-msgid "Connect MCP server “{name}”"
-msgstr "חיבור שרת MCP “{name}”"
-
-#: apps/mobile/components/cards/McpApprovalCard.tsx
-msgid "Connect MCP server {name}"
-msgstr "חיבור שרת MCP {name}"
-
-#. js-lingui-explicit-id
-#: packages/i18n/src/run-error.ts
-msgid "Connect your own API key in Models or choose privacychad credits in Billing."
-msgstr "חבר מפתח API משלך במודלים או בחר בקרדיטים של privacychad בחיוב."
-
-#: apps/mobile/components/cards/McpApprovalCard.tsx
-msgid "Connected."
-msgstr "מחובר."
-
-#: apps/mobile/app/board.tsx
-msgid "Could not archive the ticket"
-msgstr "לא ניתן להעביר את הכרטיס לארכיון"
-
-#: apps/mobile/app/board.tsx
-msgid "Could not move the ticket"
-msgstr "לא ניתן להעביר את הכרטיס"
-
-#: apps/mobile/lib/board/board.ts
-msgid "Could not refresh the board. {detail}"
-msgstr "לא ניתן לרענן את הלוח. {detail}"
-
-#: apps/mobile/app/board.tsx
-msgid "Could not restore the ticket"
-msgstr "לא ניתן לשחזר את הכרטיס"
-
-#: apps/mobile/components/thread/thread-error-notice.tsx
-msgid "Couldn't refresh. Showing the last loaded messages."
-msgstr "הרענון נכשל. מוצגות ההודעות האחרונות שנטענו."
-
-#: apps/web/src/components/billing/PlanControls.tsx
-msgid "Credit amount"
-msgstr "סכום הקרדיט"
-
-#: apps/mobile/components/bots/bot-profile-menu.tsx
-#: apps/mobile/lib/inbox/inbox-swipe.ts
-msgid "Delete…"
-msgstr "מחיקה…"
-
-#: apps/web/src/pages/shell/composer/github-star-prompt.tsx
-msgid "Enjoying privacychad?"
-msgstr "נהנים מ-privacychad?"
-
-#: apps/web/src/pages/space/KnowledgeSection.tsx
-msgid "Every bot in a space reads its notes and keeps them up to date."
-msgstr "כל בוט במרחב קורא את ההערות שלו ומעדכן אותן."
-
-#. placeholder {0}: headerName(group)
-#: apps/web/src/pages/shell/sidebar/sidebar-roster.tsx
-msgid "Expand {0}"
-msgstr "הרחבת {0}"
-
-#: apps/mobile/app/board.tsx
-#: apps/web/src/pages/space/Board.tsx
-msgid "Filter tickets"
-msgstr "סינון כרטיסים"
-
-#: apps/mobile/components/cards/McpApprovalCard.tsx
-msgid "Finish MCP authorization in the web app."
-msgstr "יש להשלים את הרשאת ה-MCP באפליקציית הווב."
-
-#: apps/web/src/pages/shell/sidebar/shell-sidebar.tsx
-msgid "Free plan ends {day}"
-msgstr "התוכנית החינמית מסתיימת ב-{day}"
-
-#: apps/mobile/app/meetings.tsx
-#: apps/web/src/pages/shell/meetings/meetings-dialog.tsx
-msgid "Get permission to record and share the transcript with this Space."
-msgstr "יש לקבל רשות להקליט ולשתף את התמליל עם המרחב הזה."
-
-#: packages/i18n/src/bot-removal.ts
-msgid "Groups left with fewer than two bots are deleted too, including their messages, files, and pages."
-msgstr "גם קבוצות שנותרו עם פחות משני בוטים נמחקות, כולל ההודעות, הקבצים והדפים שלהן."
-
-#: apps/mobile/app/(settings)/signup-survey.tsx
-#: apps/web/src/components/account/SignupSurvey.tsx
-msgid "How will you use privacychad?"
-msgstr "איך privacychad ישמש אותך?"
-
-#: apps/mobile/app/(settings)/model-connection.tsx
-msgid "In your browser, sign in and paste this code when asked. Then return to privacychad."
-msgstr "בדפדפן, יש להתחבר ולהדביק את הקוד הזה כשתתבקש. לאחר מכן לחזור אל privacychad."
-
-#: apps/web/src/components/pages/PageAppButton.tsx
-msgid "Install app"
-msgstr "התקנת האפליקציה"
-
-#: apps/web/src/pages/space/Board.tsx
-msgid "Live board updates are unavailable."
-msgstr "עדכונים חיים של הלוח אינם זמינים."
-
-#: apps/mobile/app/(settings)/integrations.tsx
-#: apps/web/src/pages/plugins/plugin-browse.tsx
-msgid "Managed apps haven’t been enabled on this server."
-msgstr "אפליקציות מנוהלות לא הופעלו בשרת הזה."
-
-#: apps/mobile/lib/routines/routine.ts
-#: apps/web/src/pages/routines/routine-editor/trigger-cards.tsx
-#: apps/web/src/pages/routines/RoutineList.tsx
-msgid "Message event"
-msgstr "אירוע הודעה"
-
-#: apps/web/src/components/billing/CreditChoice.tsx
-msgid "Models at provider cost"
-msgstr "מודלים במחיר הספק"
-
-#: apps/mobile/app/(settings)/billing.tsx
-#: apps/web/src/components/billing/ModelCredits.tsx
-#: apps/web/src/components/billing/PlanControls.tsx
-msgid "Monthly credits"
-msgstr "קרדיטים חודשיים"
-
-#: apps/web/src/pages/space/Board.tsx
-msgid "New ticket"
-msgstr "כרטיס חדש"
-
-#: apps/web/src/components/messages/markdown-copy.tsx
-msgid "Next page"
-msgstr "העמוד הבא"
-
-#: apps/mobile/components/media/image-artifact-viewer.tsx
-msgid "Next picture"
-msgstr "התמונה הבאה"
-
-#: apps/mobile/app/board.tsx
-#: apps/web/src/pages/space/Board.tsx
-msgid "No matching tickets"
-msgstr "אין כרטיסים תואמים"
-
-#: apps/web/src/pages/space/Board.tsx
-msgid "No tickets yet"
-msgstr "עדיין אין כרטיסים"
-
-#: apps/mobile/app/board.tsx
-msgid "No tickets yet."
-msgstr "עדיין אין כרטיסים."
-
-#: apps/web/src/pages/shell/bots/import-status.ts
-msgid "Not in privacychad's catalog"
-msgstr "לא בקטלוג של privacychad"
-
-#: apps/web/src/pages/plugins/source-form.tsx
-msgid "Not reviewed by privacychad. Only add it if you trust this address."
-msgstr "לא נבדק על ידי privacychad. יש להוסיף רק אם הכתובת הזו מהימנה."
-
-#: apps/web/src/pages/shell/bots/agent-import-plan.tsx
-#: apps/web/src/pages/shell/bots/import-status.ts
-msgid "Not supported in privacychad"
-msgstr "לא נתמך ב-privacychad"
-
-#: apps/web/src/pages/shell/bots/agent-import-plan.tsx
-msgid "Not used by privacychad"
-msgstr "לא בשימוש ב-privacychad"
-
-#: apps/web/src/pages/plugins/source-form.tsx
-msgid "OAuth client (optional)"
-msgstr "לקוח OAuth (אופציונלי)"
-
-#. placeholder {0}: headerName(group)
-#: apps/web/src/pages/shell/sidebar/sidebar-roster.tsx
-msgid "Open {0}"
-msgstr "פתיחת {0}"
-
-#: apps/web/src/components/pages/PageAppButton.tsx
-msgid "Open app"
-msgstr "פתיחת האפליקציה"
-
-#: apps/web/src/components/pages/PublicPageShell.tsx
-#: apps/web/src/pages/auth/Invite.tsx
-#: apps/web/src/pages/auth/JoinOrganization.tsx
-#: apps/web/src/pages/auth/Redeem.tsx
-#: apps/web/src/pages/SharedPage.tsx
-msgid "Open privacychad"
-msgstr "פתיחת privacychad"
-
-#: apps/mobile/app/board.tsx
-#: apps/web/src/pages/space/Board.tsx
-msgid "Open tickets"
-msgstr "כרטיסים פתוחים"
-
-#: apps/web/src/pages/onboarding/use-onboarding-model.ts
-msgid "OpenAI API"
-msgstr "OpenAI API"
-
-#: apps/web/src/components/messages/markdown-copy.tsx
-msgid "Page {page} of {count}"
-msgstr "עמוד {page} מתוך {count}"
-
-#: apps/web/src/components/messages/markdown-copy.tsx
-msgid "Previous page"
-msgstr "העמוד הקודם"
-
-#: apps/mobile/components/media/image-artifact-viewer.tsx
-msgid "Previous picture"
-msgstr "התמונה הקודמת"
-
-#: apps/mobile/components/thread/message-row.tsx
-#: apps/mobile/components/thread/quote-sheet.tsx
-msgid "Quote"
-msgstr "ציטוט"
-
-#: apps/mobile/app/(settings)/ai-data-sharing.tsx
-#: apps/mobile/app/(settings)/general.tsx
-#: apps/mobile/app/bot-settings.tsx
-#: apps/web/src/pages/settings/AccountSettingsOverlay.tsx
-#: apps/web/src/pages/shell/bots/agent-import.tsx
-#: apps/web/src/pages/shell/bots/avatar-studio-popover.tsx
-msgid "privacychad"
-msgstr "privacychad"
-
-#: apps/mobile/app/(settings)/billing.tsx
-#: apps/mobile/components/models/model-role-settings.tsx
-#: apps/web/src/pages/model-settings/ModelRoleSettings.tsx
-#: apps/web/src/pages/onboarding/use-onboarding-model.ts
-msgid "privacychad credits"
-msgstr "קרדיטים של privacychad"
-
-#: apps/mobile/lib/billing/self-hosted-support.ts
-msgid "privacychad is free to self-host. If you'd like to support it, subscribers can email support@rakazo.com for help."
-msgstr "privacychad זמין לאירוח עצמי בחינם. אם ברצונך לתמוך בו, מנויים יכולים לפנות לעזרה בכתובת support@rakazo.com."
-
-#: apps/web/src/components/models/ProviderSettingsForm.tsx
-msgid "rakazo-shared and IDs starting with bot- are reserved for privacychad."
-msgstr "rakazo-shared ומזהים שמתחילים ב-bot- שמורים ל-privacychad."
-
-#: apps/mobile/app/(settings)/account.tsx
-msgid "Rate privacychad"
-msgstr "דירוג privacychad"
-
-#: apps/web/src/components/models/ProviderSettingsForm.tsx
-msgid "Recall from this peer; save to privacychad’s own peers."
-msgstr "שליפה מהעמית הזה; שמירה בעמיתים של privacychad."
-
-#: apps/mobile/lib/board/board-list.ios.tsx
-#: apps/mobile/lib/board/board-list.tsx
-#: apps/web/src/pages/space/board-views.tsx
-msgid "Restore ticket"
-msgstr "שחזור הכרטיס"
-
-#: apps/web/src/pages/integrations/ConnectionCallback.tsx
-#: apps/web/src/pages/integrations/McpOAuthCallback.tsx
-msgid "Return to privacychad"
-msgstr "חזרה ל-privacychad"
-
-#: apps/web/src/components/messages/markdown-copy.tsx
-msgid "Row"
-msgstr "שורה"
-
-#: apps/mobile/components/thread/thread-screen.tsx
-msgid "Running {name}…"
-msgstr "מריץ את {name}…"
-
-#: apps/web/src/pages/shell/chat/transcript.tsx
-msgid "Running {workingRoutine}…"
-msgstr "מריץ את {workingRoutine}…"
-
-#: apps/mobile/components/inbox/server-menu.tsx
-msgid "Server: {title}"
-msgstr "שרת: {title}"
-
-#: apps/mobile/components/inbox/server-menu.tsx
-msgid "Server: {title}, unread chats in another organization"
-msgstr "שרת: {title}, צ'אטים שלא נקראו בארגון אחר"
-
-#: apps/web/src/pages/auth/Auth.tsx
-msgid "Set up privacychad"
-msgstr "הגדרת privacychad"
-
-#: apps/web/src/pages/space/KnowledgeSection.tsx
-msgid "Shared notes"
-msgstr "הערות משותפות"
-
-#: apps/web/src/pages/settings/AccountSettingsOverlay.tsx
-msgid "Show tool activity"
-msgstr "הצגת פעילות כלים"
-
-#: apps/mobile/app/sign-in.tsx
-#: apps/web/src/pages/auth/Auth.tsx
-msgid "Sign in to privacychad"
-msgstr "התחברות ל-privacychad"
-
-#: apps/mobile/app/sign-in.tsx
-msgid "Sign up for privacychad"
-msgstr "הרשמה ל-privacychad"
-
-#: apps/mobile/lib/routines/routine.ts
-#: apps/web/src/pages/routines/routine-editor/add-trigger-menu.tsx
-#: apps/web/src/pages/routines/routine-editor/trigger-cards.tsx
-#: apps/web/src/pages/routines/RoutineList.tsx
-msgid "Slack message"
-msgstr "הודעת Slack"
-
-#: apps/web/src/pages/routines/routine-editor/add-trigger-menu.tsx
-msgid "Slack not enabled"
-msgstr "Slack לא מופעל"
-
-#: apps/mobile/app/(settings)/organization/members.tsx
-#: apps/web/src/components/spaces/OrganizationMembersSettings.tsx
-msgid "Spaces only they use pass to you."
-msgstr "מרחבים שרק הם משתמשים בהם יעברו אליך."
-
-#: apps/mobile/app/paywall.tsx
-msgid "Start using privacychad"
-msgstr "התחלת שימוש ב-privacychad"
-
-#: apps/web/src/components/billing/CreditChoice.tsx
-msgid "Subscribe to credits"
-msgstr "הרשמה למנוי לקרדיטים"
-
-#: apps/mobile/app/(settings)/account.tsx
-#: apps/mobile/lib/billing/self-hosted-support.ts
-msgid "Support privacychad"
-msgstr "תמיכה ב-privacychad"
-
-#: apps/mobile/components/inbox/server-menu.tsx
-msgid "Switch accounts or servers"
-msgstr "החלפת חשבון או שרת"
-
-#: apps/mobile/lib/routines/routine.ts
-#: apps/web/src/pages/routines/routine-editor/trigger-cards.tsx
-#: apps/web/src/pages/routines/RoutineList.tsx
-msgid "Teams message"
-msgstr "הודעת Teams"
-
-#: apps/mobile/app/(settings)/integrations.tsx
-#: apps/mobile/app/(settings)/skills.tsx
-#: apps/web/src/components/integrations/skills-dialog.tsx
-#: apps/web/src/pages/plugins/PluginsOverlay.tsx
-msgid "Templates"
-msgstr "תבניות"
-
-#: apps/web/src/components/billing/CreditChoice.tsx
-msgid "Thanks for being an early user. Running privacychad in the cloud has real costs, so it's now paid. It's still free if you <0>self-host</0>."
-msgstr "תודה שהצטרפת מוקדם. להפעלת privacychad בענן יש עלויות אמיתיות, ולכן השירות הפך לבתשלום. הוא עדיין חינמי ב<0>אירוח עצמי</0>."
-
-#: apps/mobile/app/paywall.tsx
-msgid "Thanks for being an early user. Running privacychad in the cloud has real costs, so it's now paid. It's still free if you self-host."
-msgstr "תודה שהצטרפת מוקדם. להפעלת privacychad בענן יש עלויות אמיתיות, ולכן השירות הפך לבתשלום. הוא עדיין חינמי באירוח עצמי."
-
-#: apps/web/src/lib/bots/agent-import-errors.ts
-msgid "That isn't a bot export from privacychad."
-msgstr "זה לא ייצוא בוט מ-privacychad."
-
-#: apps/mobile/lib/api/endpoint.ts
-msgid "That URL did not look like a privacychad server"
-msgstr "הכתובת הזו לא נראית כמו שרת privacychad"
-
-#: apps/mobile/app/meeting-transcript.tsx
-#: apps/web/src/pages/shell/meetings/meeting-transcript.tsx
-msgid "The transcript will be removed from privacychad."
-msgstr "התמליל יוסר מ-privacychad."
-
-#: apps/web/src/lib/bots/agent-import-errors.ts
-msgid "This export is newer than privacychad can read. Update privacychad and try again."
-msgstr "הייצוא הזה חדש מדי בשביל privacychad. יש לעדכן את privacychad ולנסות שוב."
-
-#: apps/web/src/pages/routines/routine-editor/mcp-event-fields.tsx
-msgid "This server has no events privacychad can watch"
-msgstr "לשרת הזה אין אירועים ש-privacychad יכול לעקוב אחריהם"
-
-#: apps/mobile/app/(settings)/model-connection.tsx
-#: apps/web/src/pages/model-settings/connection-controls.tsx
-msgid "This subscription sign-in is not available in privacychad yet. Use a deployment credential or choose another provider."
-msgstr "התחברות עם המנוי הזה עדיין לא זמינה ב-privacychad. אפשר להשתמש בפרטי גישה של ההתקנה או לבחור ספק אחר."
-
-#: apps/web/src/pages/space/board-views.tsx
-msgid "Ticket"
-msgstr "כרטיס"
-
-#: apps/mobile/lib/board/board-list.tsx
-msgid "Ticket actions"
-msgstr "פעולות על הכרטיס"
-
-#: apps/web/src/lib/integrations/meeting-calendar-connect.ts
-msgid "Update privacychad to connect your calendar from the desktop app."
-msgstr "יש לעדכן את privacychad כדי לחבר את היומן מאפליקציית שולחן העבודה."
-
-#: apps/mobile/app/(settings)/billing.tsx
-#: apps/web/src/components/billing/ModelCredits.tsx
-msgid "Use privacychad credits"
-msgstr "שימוש בקרדיטים של privacychad"
-
-#: apps/web/src/lib/calls/voice-consent.ts
-msgid "Voice data sharing was not allowed."
-msgstr "שיתוף נתוני הקול לא אושר."
-
-#: apps/mobile/app/(settings)/_layout.tsx
-#: apps/mobile/app/sign-in.tsx
-#: apps/web/src/components/account/SignupSurvey.tsx
-msgid "Welcome to privacychad"
-msgstr "ברוכים הבאים ל-privacychad"
-
-#: apps/mobile/app/(settings)/signup-survey.tsx
-#: apps/web/src/components/account/SignupSurvey.tsx
-msgid "What do you most want privacychad to help with?"
-msgstr "במה הכי חשוב לך ש-privacychad יעזור?"
-
-#: apps/mobile/app/(settings)/_layout.tsx
-#: apps/mobile/app/(settings)/account.tsx
-#: apps/web/src/pages/settings/settings-nav.ts
-msgid "Look and chat"
-msgstr "מראה וצ׳אט"
-
-#: apps/mobile/app/(settings)/_layout.tsx
-#: apps/mobile/app/(settings)/account.tsx
-#: apps/web/src/pages/settings/settings-nav.ts
-msgid "Privacy and approvals"
-msgstr "פרטיות ואישורים"
-
-#: apps/mobile/app/(settings)/_layout.tsx
-#: apps/mobile/app/(settings)/account.tsx
-#: apps/web/src/pages/settings/settings-nav.ts
-msgid "Apps and logins"
-msgstr "אפליקציות ופרטי התחברות"
-
-#: apps/mobile/app/(settings)/_layout.tsx
-#: apps/mobile/app/(settings)/account.tsx
-#: apps/web/src/pages/settings/settings-nav.ts
-msgid "Plan and usage"
-msgstr "תוכנית ושימוש"
-
-#: apps/mobile/app/(settings)/menu/privacy.tsx
-#: apps/web/src/pages/settings/AccountSettingsOverlay.tsx
-msgid "Images and links"
-msgstr "תמונות וקישורים"
-
-#: apps/web/src/pages/settings/SettingsOverlay.tsx
-msgid "Back to {backLabel}"
-msgstr "חזרה אל {backLabel}"

@@ -93,11 +93,20 @@ msgstr "Der ursprüngliche Chat konnte nicht überprüft werden. Deine Aufnahme 
 msgid " (unread)"
 msgstr " (ungelesen)"
 
+#: apps/web/src/components/billing/CreditChoice.tsx
+msgid ", computers up to {size}"
+msgstr ", Computer bis {size}"
+
 #: apps/mobile/app/mail/index.tsx
 #: apps/web/src/pages/space/mail/MailThreadList.tsx
 #: apps/web/src/pages/space/mail/MailViewers.tsx
 msgid "(No subject)"
 msgstr "(Kein Betreff)"
+
+#. placeholder {0}: browsers.length
+#: packages/i18n/src/browser-tabs.ts
+msgid "{0, plural, one {# agent} other {# agents}}"
+msgstr "{0, plural, one {# Agent} other {# Agenten}}"
 
 #. placeholder {0}: item.claims
 #: apps/web/src/pages/auth/AdminAccessPage.tsx
@@ -264,6 +273,11 @@ msgstr "{0} funktioniert nicht"
 msgid "{0} is running"
 msgstr "{0} läuft"
 
+#. placeholder {0}: bot.name
+#: apps/web/src/pages/space/AllBrowsers.tsx
+msgid "{0} is working, so its browser stays on its own tab."
+msgstr "{0} arbeitet gerade, daher bleibt sein Browser auf seinem eigenen Tab."
+
 #. placeholder {0}: (bytes / 1024).toFixed(1)
 #. placeholder {0}: parts.amount
 #: apps/mobile/app/(settings)/agent-import.tsx
@@ -365,6 +379,10 @@ msgstr "{agent} wurde zu {group} eingeladen"
 msgid "{agent} was invited to a group"
 msgstr "{agent} wurde zu einer Gruppe eingeladen"
 
+#: packages/i18n/src/browser-tabs.ts
+msgid "{agents}, {tabs}"
+msgstr "{agents}, {tabs}"
+
 #: packages/i18n/src/billing.ts
 msgid "{amount} / {period}"
 msgstr "{amount} / {period}"
@@ -385,7 +403,7 @@ msgstr "{amount} pro Woche"
 msgid "{amount} in total"
 msgstr "{amount} insgesamt"
 
-#: apps/mobile/app/(settings)/account.tsx
+#: apps/mobile/app/(settings)/menu/plan.tsx
 msgid "{amount} left"
 msgstr "Noch {amount}"
 
@@ -443,7 +461,7 @@ msgstr "{busyBotName} verwendet ihn gerade"
 msgid "{bytes} B"
 msgstr "{bytes} B"
 
-#: apps/mobile/app/(settings)/account.tsx
+#: apps/mobile/app/(settings)/menu/plan.tsx
 msgid "{calls} calls, {tokens} tokens"
 msgstr "{calls} Aufrufe, {tokens} Token"
 
@@ -491,6 +509,14 @@ msgstr "{count, plural, one {# ausgewählt} other {# ausgewählt}}"
 #: apps/web/src/components/integrations/skills-dialog.tsx
 msgid "{count, plural, one {# skill} other {# skills}}"
 msgstr "{count, plural, one {# Skill} other {# Skills}}"
+
+#: packages/i18n/src/browser-tabs.ts
+msgid "{count, plural, one {# tab} other {# tabs}}"
+msgstr "{count, plural, one {# Tab} other {# Tabs}}"
+
+#: packages/i18n/src/browser-tabs.ts
+msgid "{count, plural, one {Asleep: last tab} other {Asleep: last # tabs}}"
+msgstr "{count, plural, one {Schläft, letzter Tab} other {Schläft, letzte # Tabs}}"
 
 #: apps/mobile/components/settings/space-bots-model.tsx
 msgid "{count, plural, one {Switch # bot to the space default?} other {Switch # bots to the space default?}}"
@@ -601,6 +627,10 @@ msgstr "{header}, Spalte {index}"
 msgid "{hidden, plural, one {+# earlier step} other {+# earlier steps}}"
 msgstr "{hidden, plural, one {+# früherer Schritt} other {+# frühere Schritte}}"
 
+#: apps/web/src/components/privacy/PrivacyActivityLog.tsx
+msgid "{hidden} hidden"
+msgstr "{hidden} verborgen"
+
 #: apps/web/src/pages/model-settings/compatible-model-fields.tsx
 msgid "{hiddenSelectedCount, plural, one {# selected model is hidden by your search.} other {# selected models are hidden by your search.}}"
 msgstr "{hiddenSelectedCount, plural, one {# ausgewähltes Modell wird durch deine Suche ausgeblendet.} other {# ausgewählte Modelle werden durch deine Suche ausgeblendet.}}"
@@ -616,6 +646,10 @@ msgstr "{hours} Bot-Computerstunden/Monat in Standardgröße · Bis zu {size}"
 #: packages/i18n/src/computer-usage.ts
 msgid "{hours} hours"
 msgstr "{hours} Stunden"
+
+#: apps/web/src/components/billing/CreditChoice.tsx
+msgid "{hours} hours of bot computer time a month"
+msgstr "{hours} Stunden Bot-Computerzeit pro Monat"
 
 #: apps/web/src/pages/auth/Invite.tsx
 #: apps/web/src/pages/auth/JoinOrganization.tsx
@@ -651,7 +685,7 @@ msgstr "{label}, unten"
 msgid "{label}, empty"
 msgstr "{label}, leer"
 
-#: apps/mobile/app/(settings)/account.tsx
+#: apps/mobile/app/(settings)/menu/plan.tsx
 msgid "{left} of {limit} left"
 msgstr "Noch {left} von {limit}"
 
@@ -799,6 +833,10 @@ msgstr "{names} und {more} weitere funktionieren möglicherweise erst wieder, we
 msgid "{names} may stop until you reconnect."
 msgstr "{names} funktioniert möglicherweise erst wieder, wenn du erneut verbindest."
 
+#: packages/i18n/src/browser-tabs.ts
+msgid "{open, plural, one {# tab open} other {# tabs open}}"
+msgstr "{open, plural, one {# Tab offen} other {# Tabs offen}}"
+
 #: apps/mobile/app/(settings)/messaging.tsx
 #: apps/web/src/pages/settings/MessagingSettingsPanel.tsx
 msgid "{owner}'s {peer}"
@@ -821,7 +859,7 @@ msgstr "{peer} von {owner} möchte sich mit deinem Bot verbinden"
 msgid "{percent}%"
 msgstr "{percent} %"
 
-#: apps/mobile/app/(settings)/account.tsx
+#: apps/mobile/app/(settings)/menu/plan.tsx
 msgid "{percent}% used"
 msgstr "{percent} % genutzt"
 
@@ -962,7 +1000,7 @@ msgstr "{provider} hat zu lange zum Antworten gebraucht. Versuche es erneut."
 msgid "{remaining} left"
 msgstr "Noch {remaining}"
 
-#: apps/mobile/app/(settings)/account.tsx
+#: apps/mobile/app/(settings)/menu/plan.tsx
 #: apps/web/src/components/billing/PlanUsage.tsx
 msgid "{remaining}% left"
 msgstr "Noch {remaining} %"
@@ -972,7 +1010,7 @@ msgstr "Noch {remaining} %"
 msgid "{reviews, plural, one {# review} other {# reviews}}"
 msgstr "{reviews, plural, one {# Bewertung} other {# Bewertungen}}"
 
-#: apps/mobile/app/(settings)/account.tsx
+#: apps/mobile/app/(settings)/menu/plan.tsx
 msgid "{runs} runs, {tokens} tokens"
 msgstr "{runs} Ausführungen, {tokens} Token"
 
@@ -1059,6 +1097,10 @@ msgstr "{summary} Zurücksetzung am {date}."
 #: packages/i18n/src/run-error.ts
 msgid "{summary} Your backup models also failed."
 msgstr "{summary} Auch deine Ersatzmodelle sind fehlgeschlagen."
+
+#: packages/i18n/src/browser-tabs.ts
+msgid "{tabs}, working now"
+msgstr "{tabs}, arbeitet gerade"
 
 #: packages/i18n/src/routine-event.ts
 msgid "{text}; {part}"
@@ -1209,7 +1251,7 @@ msgstr "**Donnerstag**\n"
 msgid "/ month"
 msgstr "/ Monat"
 
-#: apps/mobile/app/(settings)/account.tsx
+#: apps/mobile/app/(settings)/menu/plan.tsx
 #: apps/web/src/pages/settings/UsageSettingsPanel.tsx
 msgid "+ means some calls did not report this figure."
 msgstr "+ bedeutet, dass einige Anrufe diese Zahl nicht gemeldet haben."
@@ -1220,6 +1262,11 @@ msgstr "+ bedeutet, dass einige Anrufe diese Zahl nicht gemeldet haben."
 #: apps/web/src/components/account/OnboardingChecklist.tsx
 msgid "+{0} credits"
 msgstr "+{0} Guthaben"
+
+#. placeholder {0}: next.name
+#: apps/web/src/components/billing/CreditChoice.tsx
+msgid "<0>{0}</0> gives {hours} hours a month{bigger} for {price}"
+msgstr "<0>{0}</0> bietet {hours} Stunden pro Monat{bigger} für {price}"
 
 #: apps/mobile/components/integrations/connected-apps.tsx
 msgid "1 connector"
@@ -1274,7 +1321,7 @@ msgstr "Eine Bot-Einstellung, um in wenigen kurzen Nachrichten zu antworten, wie
 msgid "A command's output"
 msgstr "Ausgabe eines Befehls"
 
-#: apps/mobile/app/(settings)/general.tsx
+#: apps/mobile/app/(settings)/menu/privacy.tsx
 #: apps/web/src/pages/settings/AccountSettingsOverlay.tsx
 msgid "A link from a bot can lead somewhere other than it shows."
 msgstr "Ein Link von einem Bot kann woandershin führen, als angezeigt wird."
@@ -1283,6 +1330,10 @@ msgstr "Ein Link von einem Bot kann woandershin führen, als angezeigt wird."
 #: apps/web/src/components/settings/ApprovalRulesSettings.tsx
 msgid "A model approves routine actions and asks you about the rest."
 msgstr "Ein Modell genehmigt Routineaktionen und fragt dich bei allem anderen."
+
+#: apps/mobile/app/(settings)/labs.tsx
+msgid "A page in Settings on web and desktop showing what each model request hid from its provider"
+msgstr "Eine Seite in den Einstellungen im Web und auf dem Desktop, die zeigt, was jede Modellanfrage vor ihrem Anbieter verborgen hat"
 
 #: apps/web/src/pages/routines/routine-editor/trigger-cards.tsx
 msgid "A product restock"
@@ -1304,19 +1355,31 @@ msgstr "Eine Sandbox beschränkt für mehr Sicherheit den Zugriff auf deinen Com
 msgid "A selected workspace file cannot be imported. Untick it and try again."
 msgstr "Eine ausgewählte Datei aus dem Workspace lässt sich nicht importieren. Hebe die Auswahl für diese Datei auf und versuche es erneut."
 
+#: apps/web/src/pages/settings/LabsSettingsPanel.tsx
+msgid "A Settings page showing what each model request hid from its provider"
+msgstr "Eine Einstellungsseite, die zeigt, was jede Modellanfrage vor ihrem Anbieter verborgen hat"
+
 #: apps/mobile/app/(settings)/labs.tsx
 #: apps/web/src/pages/settings/LabsSettingsPanel.tsx
 msgid "A shared task list and kanban board your bots can work on"
 msgstr "Eine gemeinsame Aufgabenliste und ein Kanban-Board, an denen deine Bots arbeiten können"
 
 #: apps/mobile/app/paywall.tsx
-msgid "A subscription is required to use Rakazo."
+msgid "A subscription is required to use privacychad."
 msgstr "Für die Nutzung von privacychad ist ein Abonnement erforderlich."
 
 #: apps/mobile/app/(settings)/labs.tsx
 #: apps/web/src/pages/settings/LabsSettingsPanel.tsx
 msgid "A unified calendar of dated records, routines, and meetings"
 msgstr "Ein gemeinsamer Kalender für Datensätze mit Datum, Routinen und Besprechungen"
+
+#: apps/mobile/app/(settings)/menu/privacy.tsx
+msgid "A web page or email your bot reads can tell it to put an image in its reply whose address holds your chat, memory or mail. With this on, the image loads as soon as the reply shows, and that data goes to the image's site."
+msgstr "Eine Webseite oder E-Mail, die dein Bot liest, kann ihn anweisen, ein Bild in seine Antwort zu setzen, dessen Adresse deinen Chat, deine Erinnerungen oder deine Mails enthält. Ist dies an, lädt das Bild, sobald die Antwort erscheint, und diese Daten gehen an die Website des Bildes."
+
+#: apps/web/src/pages/settings/AccountSettingsOverlay.tsx
+msgid "A web page or email your bot reads can tell it to put an image in its reply whose address holds your chat, memory or mail. With this on, the image loads as soon as the reply shows, and that data goes to the image's site. privacychad strips what it can from the address, but it can't catch everything."
+msgstr "Eine Webseite oder E-Mail, die dein Bot liest, kann ihn anweisen, ein Bild in seine Antwort zu setzen, dessen Adresse deinen Chat, deine Erinnerungen oder deine Mails enthält. Ist dies an, lädt das Bild, sobald die Antwort erscheint, und diese Daten gehen an die Website des Bildes. privacychad entfernt aus der Adresse, was es kann, aber es erkennt nicht alles."
 
 #: packages/i18n/src/bot-template-copy.ts
 msgid "A weekly digest of what changed on topics you follow"
@@ -1329,6 +1392,10 @@ msgstr "Etwa {kb} KB an Erinnerungen erreichen den Bot nicht mehr."
 #: apps/web/src/components/InfoTooltip.tsx
 msgid "About {label}"
 msgstr "Über {label}"
+
+#: apps/web/src/components/billing/CreditChoice.tsx
+msgid "About computer hours"
+msgstr "Über Computerstunden"
 
 #: apps/web/src/pages/shell/bots/agent-import-plan.tsx
 msgid "About you"
@@ -1372,7 +1439,7 @@ msgstr "Accessoire"
 #: apps/mobile/components/inbox/inbox-toolbar.tsx
 #: apps/web/src/components/account/AccountMenu.tsx
 #: apps/web/src/pages/settings/AccountSettingsOverlay.tsx
-#: apps/web/src/pages/settings/settings-search.ts
+#: apps/web/src/pages/settings/settings-nav.ts
 msgid "Account"
 msgstr "Konto"
 
@@ -1491,6 +1558,7 @@ msgstr "Aktivitätsprotokoll"
 msgid "Actor"
 msgstr "Akteur"
 
+#: apps/mobile/app/(settings)/network-access.tsx
 #: apps/mobile/app/(settings)/organization/models.tsx
 #: apps/mobile/app/(settings)/plugin.tsx
 #: apps/mobile/app/page-share.tsx
@@ -1499,6 +1567,7 @@ msgstr "Akteur"
 #: apps/mobile/lib/personal-calendar/device-calendar.ts
 #: apps/web/src/components/integrations/plugin-marketplace.tsx
 #: apps/web/src/components/integrations/skills-dialog.tsx
+#: apps/web/src/components/network/NetworkAccessPanel.tsx
 #: apps/web/src/components/pages/PagePeople.tsx
 #: apps/web/src/components/spaces/OrganizationMembersSettings.tsx
 #: apps/web/src/pages/integrations/McpServerForm.tsx
@@ -1577,6 +1646,10 @@ msgstr "Füge ein Auswahlfeld hinzu, um Datensätze in Spalten zu gruppieren."
 #: apps/web/src/pages/integrations/McpServersOverlay.tsx
 msgid "Add a server name."
 msgstr "Gib einen Servernamen ein."
+
+#: apps/mobile/app/(settings)/network-access.tsx
+msgid "Add a site"
+msgstr "Website hinzufügen"
 
 #: apps/web/src/pages/integrations/McpServersOverlay.tsx
 msgid "Add a stdio command."
@@ -1856,6 +1929,11 @@ msgstr "Adresse"
 msgid "Address line 2"
 msgstr "Adresszeile 2"
 
+#: apps/mobile/app/(settings)/network-access.tsx
+#: apps/web/src/components/network/NetworkAccessPanel.tsx
+msgid "Addresses on your own network can't be added."
+msgstr "Adressen in deinem eigenen Netzwerk können nicht hinzugefügt werden."
+
 #: apps/mobile/components/bots/bot-template-adds.tsx
 #: apps/web/src/components/bot-templates/bot-templates-dialog.tsx
 msgid "Adds"
@@ -1867,6 +1945,8 @@ msgstr "Enthält"
 msgid "Admin"
 msgstr "Admin"
 
+#: apps/mobile/app/(settings)/_layout.tsx
+#: apps/mobile/app/(settings)/account.tsx
 #: apps/mobile/app/(settings)/mcp-server.tsx
 #: apps/mobile/app/bot-settings.tsx
 #: apps/mobile/components/integrations/mcp-server-account-screen.tsx
@@ -1881,6 +1961,7 @@ msgstr "Admin"
 #: apps/web/src/pages/onboarding/model-step.tsx
 #: apps/web/src/pages/routines/routine-editor/mcp-event-fields.tsx
 #: apps/web/src/pages/routines/routine-editor/model-settings.tsx
+#: apps/web/src/pages/settings/settings-nav.ts
 #: apps/web/src/pages/shell/chat/message-cards.tsx
 msgid "Advanced"
 msgstr "Erweitert"
@@ -1907,7 +1988,7 @@ msgstr "Agent-Nachrichten"
 
 #: apps/mobile/app/(settings)/_layout.tsx
 #: apps/mobile/app/(settings)/ai-data-sharing.tsx
-#: apps/mobile/app/(settings)/general.tsx
+#: apps/mobile/app/(settings)/menu/privacy.tsx
 msgid "AI data sharing"
 msgstr "KI-Datenfreigabe"
 
@@ -1918,12 +1999,15 @@ msgstr "KI-Datenfreigabe"
 msgid "AI included"
 msgstr "KI inklusive"
 
+#: apps/mobile/app/(settings)/_layout.tsx
 #: apps/mobile/app/(settings)/ai-data-sharing.tsx
+#: apps/mobile/app/(settings)/menu/advanced.tsx
+#: apps/web/src/pages/settings/settings-nav.ts
 msgid "AI models"
 msgstr "KI-Modelle"
 
-#: apps/mobile/app/(settings)/account.tsx
 #: apps/mobile/app/(settings)/billing.tsx
+#: apps/mobile/app/(settings)/menu/plan.tsx
 #: apps/web/src/components/billing/ModelCredits.tsx
 msgid "AI usage"
 msgstr "KI-Nutzung"
@@ -1952,6 +2036,13 @@ msgstr "Alle"
 msgid "All bots"
 msgstr "Alle Bots"
 
+#: apps/mobile/app/_layout.tsx
+#: apps/mobile/components/inbox/all-browsers-row.tsx
+#: apps/web/src/pages/shell/sidebar/sidebar-browsers-row.tsx
+#: apps/web/src/pages/space/AllBrowsers.tsx
+msgid "All browsers"
+msgstr "Alle Browser"
+
 #: apps/mobile/app/calendar/index.tsx
 #: apps/mobile/lib/calendar/new-event-sheet.tsx
 #: apps/mobile/lib/personal-calendar/device-calendar.ts
@@ -1964,7 +2055,7 @@ msgstr "Ganztägig"
 msgid "All files"
 msgstr "Alle Dateien"
 
-#: apps/mobile/app/(settings)/account.tsx
+#: apps/mobile/app/(settings)/menu/plan.tsx
 #: apps/web/src/pages/settings/UsageSettingsPanel.tsx
 msgid "All models"
 msgstr "Alle Modelle"
@@ -2120,11 +2211,11 @@ msgid "Allow phones to connect"
 msgstr "Verbindungen von Telefonen erlauben"
 
 #: apps/web/src/pages/shell/sidebar/PointAskOffer.tsx
-msgid "Allow Rakazo to identify the text and controls you point to in other apps."
+msgid "Allow privacychad to identify the text and controls you point to in other apps."
 msgstr "Erlaube privacychad, Text und Bedienelemente zu erkennen, auf die du in anderen Apps zeigst."
 
 #: apps/web/src/lib/calls/dictation.ts
-msgid "Allow Rakazo to use Speech Recognition and the microphone in System Settings."
+msgid "Allow privacychad to use Speech Recognition and the microphone in System Settings."
 msgstr "Erlaube privacychad in den Systemeinstellungen, die Spracherkennung und das Mikrofon zu verwenden."
 
 #: apps/mobile/lib/calls/call-session.ts
@@ -2150,7 +2241,7 @@ msgstr "Nutzungszugriff erlauben"
 msgid "Allow writing"
 msgstr "Schreiben erlauben"
 
-#: apps/mobile/app/(settings)/account.tsx
+#: apps/mobile/app/(settings)/menu/plan.tsx
 #: apps/web/src/components/billing/PlanUsage.tsx
 msgid "Allowance unavailable right now."
 msgstr "Kontingent derzeit nicht verfügbar."
@@ -2183,6 +2274,12 @@ msgstr "Erlaubte Märkte"
 #: apps/web/src/components/messages/AskCard.tsx
 msgid "Allowed once"
 msgstr "Einmal erlaubt"
+
+#: apps/mobile/app/(settings)/network-access.tsx
+#: apps/web/src/components/network/NetworkAccessPanel.tsx
+#: apps/web/src/pages/settings/settings-nav.ts
+msgid "Allowed sites"
+msgstr "Erlaubte Websites"
 
 #: packages/i18n/src/import-need.ts
 msgid "Already connected"
@@ -2424,6 +2521,7 @@ msgid "API key header name"
 msgstr "Name des API-Schlüssel-Headers"
 
 #: apps/web/src/components/settings/ApiKeysSettings.tsx
+#: apps/web/src/pages/settings/settings-nav.ts
 #: apps/web/src/pages/shell/bots/agent-import-plan.tsx
 msgid "API keys"
 msgstr "API-Schlüssel"
@@ -2546,6 +2644,12 @@ msgstr "Wird genehmigt…"
 #: apps/web/src/components/integrations/plugin-marketplace.tsx
 msgid "Apps"
 msgstr "Apps"
+
+#: apps/mobile/app/(settings)/_layout.tsx
+#: apps/mobile/app/(settings)/account.tsx
+#: apps/web/src/pages/settings/settings-nav.ts
+msgid "Apps and logins"
+msgstr "Apps und Logins"
 
 #: apps/mobile/app/mail/index.tsx
 #: apps/mobile/components/bots/bot-profile-menu.tsx
@@ -2848,10 +2952,10 @@ msgstr "Unterwegs"
 #: apps/web/src/pages/plugins/parts.tsx
 #: apps/web/src/pages/plugins/source-form.tsx
 #: apps/web/src/pages/routines/RoutineEditor.tsx
-#: apps/web/src/pages/settings/SettingsOverlay.tsx
 #: apps/web/src/pages/shell/bots/agent-import.tsx
 #: apps/web/src/pages/shell/bots/bot-panel.tsx
 #: apps/web/src/pages/shell/point-ask/point-live.tsx
+#: apps/web/src/pages/space/AllBrowsers.tsx
 #: apps/web/src/pages/space/Artifacts.tsx
 #: apps/web/src/pages/space/Board.tsx
 #: apps/web/src/pages/space/Calendar.tsx
@@ -2867,6 +2971,10 @@ msgstr "Zurück (Esc)"
 #: apps/web/src/pages/shell/keyboard-shortcuts-dialog.tsx
 msgid "Back or forward"
 msgstr "Zurück oder vorwärts"
+
+#: apps/web/src/pages/settings/SettingsOverlay.tsx
+msgid "Back to {backLabel}"
+msgstr "Zurück zu {backLabel}"
 
 #: apps/mobile/app/sign-in.tsx
 msgid "Back to {email}"
@@ -2970,7 +3078,7 @@ msgid "Bearer token (optional)"
 msgstr "Bearer-Token (optional)"
 
 #: apps/mobile/app/(settings)/_layout.tsx
-#: apps/mobile/app/(settings)/account.tsx
+#: apps/mobile/app/(settings)/menu/plan.tsx
 #: apps/web/src/pages/settings/settings-nav.ts
 msgid "Billing"
 msgstr "Abrechnung"
@@ -3136,10 +3244,11 @@ msgid "Bot style"
 msgstr "Bot-Stil"
 
 #: apps/mobile/app/(settings)/_layout.tsx
-#: apps/mobile/app/(settings)/account.tsx
+#: apps/mobile/app/(settings)/menu/advanced.tsx
 #: apps/mobile/app/(settings)/skills.tsx
 #: apps/web/src/components/bot-templates/bot-templates-dialog.tsx
 #: apps/web/src/components/integrations/skills-dialog.tsx
+#: apps/web/src/pages/settings/SettingsOverlay.tsx
 #: apps/web/src/pages/shell/sidebar/sidebar-footer.tsx
 #: apps/web/src/pages/shell/use-palette-actions.ts
 msgid "Bot templates"
@@ -3452,6 +3561,7 @@ msgstr "Kann keine Bilder lesen"
 #: apps/mobile/app/(settings)/general.tsx
 #: apps/mobile/app/(settings)/mcp-server.tsx
 #: apps/mobile/app/(settings)/memory-note.tsx
+#: apps/mobile/app/(settings)/network-access.tsx
 #: apps/mobile/app/(settings)/organization/members.tsx
 #: apps/mobile/app/(settings)/organization/models.tsx
 #: apps/mobile/app/(settings)/plugin.tsx
@@ -4023,7 +4133,7 @@ msgstr "Ordner wählen"
 
 #: apps/web/src/components/billing/CreditChoice.tsx
 #: apps/web/src/components/billing/SubscriptionGate.tsx
-msgid "Choose how to use Rakazo"
+msgid "Choose how to use privacychad"
 msgstr "Wähle, wie du privacychad nutzen möchtest"
 
 #: apps/web/src/pages/settings/PointAskSettings.tsx
@@ -4035,7 +4145,7 @@ msgid "Choose Same network to pair a phone on trusted Wi-Fi over plain HTTP."
 msgstr "Wähle „Gleiches Netzwerk“, um ein Telefon in einem vertrauenswürdigen WLAN über einfaches HTTP zu koppeln."
 
 #: apps/mobile/lib/api/client-update.ts
-msgid "Choose where you installed Rakazo."
+msgid "Choose where you installed privacychad."
 msgstr "Wähle aus, wo du privacychad installiert hast."
 
 #: apps/web/src/pages/shell/bots/agent-import.tsx
@@ -4315,10 +4425,32 @@ msgctxt "email sign-in"
 msgid "Code"
 msgstr "Code"
 
-#: apps/mobile/app/(settings)/model-connection.tsx
+#: apps/mobile/components/models/paste-code-field.tsx
 #: apps/web/src/components/models/SubscriptionSignInSteps.tsx
 msgid "Code from {host}"
 msgstr "Code von {host}"
+
+#: apps/mobile/app/(settings)/network-access.tsx
+#: apps/web/src/components/network/NetworkAccessPanel.tsx
+msgid "Code gets no network at all."
+msgstr "Code bekommt überhaupt kein Netzwerk."
+
+#: apps/mobile/app/(settings)/network-access.tsx
+msgid "Code on Limited can no longer reach it."
+msgstr "Code unter „Eingeschränkt“ kann sie nicht mehr erreichen."
+
+#: apps/mobile/app/(settings)/network-access.tsx
+#: apps/web/src/components/network/NetworkAccessPanel.tsx
+msgid "Code reaches any site."
+msgstr "Code erreicht jede Website."
+
+#: apps/web/src/components/network/NetworkAccessPanel.tsx
+msgid "Code reaches only the sites on your list below."
+msgstr "Code erreicht nur die Websites in deiner Liste unten."
+
+#: apps/mobile/app/(settings)/network-access.tsx
+msgid "Code reaches only your allowed sites."
+msgstr "Code erreicht nur deine erlaubten Websites."
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/avatar-messages.ts
@@ -4505,7 +4637,7 @@ msgid "Computer-use model"
 msgstr "Modell für Computernutzung"
 
 #: apps/mobile/app/(settings)/_layout.tsx
-#: apps/mobile/app/(settings)/account.tsx
+#: apps/mobile/app/(settings)/menu/advanced.tsx
 #: apps/web/src/pages/settings/settings-nav.ts
 msgid "Computers"
 msgstr "Computer"
@@ -4521,6 +4653,10 @@ msgstr "Computer sind verfügbar. Lade neu oder öffne einen Bot, um fortzufahre
 #: apps/web/src/components/computers/ComputersUnavailableHint.tsx
 msgid "Computers are off on this server."
 msgstr "Computer sind auf diesem Server aus."
+
+#: apps/web/src/components/billing/CreditChoice.tsx
+msgid "Computers up to {size}"
+msgstr "Computer bis {size}"
 
 #: apps/web/src/components/cloud-accounts/CloudAccountSettings.tsx
 msgid "Computers, default model and apps"
@@ -4597,7 +4733,7 @@ msgid "Connect {app}"
 msgstr "{app} verbinden"
 
 #: apps/web/src/pages/shell/meetings/meeting-calendar.tsx
-msgid "Connect {calendarLabel} with an app password made for Rakazo. Rakazo reads your upcoming meetings, and you choose which ones your bot joins."
+msgid "Connect {calendarLabel} with an app password made for privacychad. privacychad reads your upcoming meetings, and you choose which ones your bot joins."
 msgstr "Verbinde {calendarLabel} mit einem App-Passwort, das du für privacychad erstellt hast. privacychad liest deine anstehenden Meetings, und du wählst, an welchen dein Bot teilnimmt."
 
 #: apps/mobile/app/(settings)/integrations.tsx
@@ -4656,6 +4792,7 @@ msgid "Connect API key"
 msgstr "API-Schlüssel verbinden"
 
 #: apps/mobile/components/inbox/inbox-footer.tsx
+#: apps/web/src/pages/settings/SettingsOverlay.tsx
 #: apps/web/src/pages/shell/keyboard-shortcuts-dialog.tsx
 #: apps/web/src/pages/shell/sidebar/sidebar-footer.tsx
 #: apps/web/src/pages/shell/use-palette-actions.ts
@@ -4702,7 +4839,7 @@ msgstr "Deine KI verbinden"
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/run-error.ts
-msgid "Connect your own API key in Models or choose Rakazo credits in Billing."
+msgid "Connect your own API key in Models or choose privacychad credits in Billing."
 msgstr "Verbinde deinen eigenen API-Schlüssel unter Modelle oder wähle privacychad-Guthaben unter Abrechnung."
 
 #: apps/mobile/app/(settings)/messaging.tsx
@@ -4765,9 +4902,11 @@ msgstr "Verbindung zum Bildschirm wird hergestellt…"
 #: apps/mobile/app/pair.tsx
 #: apps/mobile/components/cards/AppConnectCard.tsx
 #: apps/mobile/components/integrations/mcp-oauth-client-setup.tsx
+#: apps/mobile/components/models/paste-code-field.tsx
 #: apps/web/src/components/integrations/McpOAuthClientSetup.tsx
 #: apps/web/src/components/integrations/plugin-marketplace.tsx
 #: apps/web/src/components/models/ProviderSettingsForm.tsx
+#: apps/web/src/components/models/SubscriptionSignInSteps.tsx
 #: apps/web/src/pages/integrations/McpServersOverlay.tsx
 #: apps/web/src/pages/plugins/source-form.tsx
 #: apps/web/src/pages/settings/VoiceSettingsOverlay.tsx
@@ -5282,6 +5421,7 @@ msgstr "Verbindung zum Computerbildschirm fehlgeschlagen"
 msgid "Could not connect. Start again from your MCP client."
 msgstr "Verbindung fehlgeschlagen. Starte erneut über deinen MCP-Client."
 
+#: apps/mobile/app/(settings)/menu/privacy.tsx
 #: apps/mobile/app/(settings)/profile.tsx
 #: apps/mobile/app/computer.tsx
 #: apps/mobile/app/sign-in.tsx
@@ -5472,6 +5612,10 @@ msgstr "Space konnte nicht gelöscht werden"
 #: apps/mobile/app/pages.tsx
 msgid "Could not delete the page."
 msgstr "Die Seite konnte nicht gelöscht werden."
+
+#: apps/web/src/pages/shell/bots/saved-scripts-section.tsx
+msgid "Could not delete the script"
+msgstr "Das Skript konnte nicht gelöscht werden"
 
 #: apps/web/src/pages/space/Artifacts.tsx
 msgid "Could not delete these artifacts."
@@ -5811,6 +5955,10 @@ msgstr "Modelleinstellungen konnten nicht geladen werden"
 msgid "Could not load models."
 msgstr "Modelle konnten nicht geladen werden."
 
+#: apps/web/src/components/network/NetworkAccessPanel.tsx
+msgid "Could not load Network access."
+msgstr "Netzwerkzugriff konnte nicht geladen werden."
+
 #: apps/web/src/components/integrations/McpDefaultClientsSettings.tsx
 msgid "Could not load OAuth clients"
 msgstr "OAuth-Clients konnten nicht geladen werden"
@@ -5848,6 +5996,10 @@ msgstr "Berechtigungen konnten nicht geladen werden."
 #: apps/mobile/app/(settings)/plugin.tsx
 msgid "Could not load plugin"
 msgstr "Plugin konnte nicht geladen werden"
+
+#: apps/web/src/components/privacy/PrivacyActivityLog.tsx
+msgid "Could not load privacy activity."
+msgstr "Datenschutzaktivität konnte nicht geladen werden."
 
 #: apps/mobile/app/collections/index.tsx
 msgid "Could not load records."
@@ -5889,6 +6041,11 @@ msgstr "Spaces konnten nicht geladen werden"
 msgid "Could not load templates"
 msgstr "Vorlagen konnten nicht geladen werden"
 
+#: apps/mobile/app/browsers.tsx
+#: apps/web/src/pages/space/AllBrowsers.tsx
+msgid "Could not load the browsers."
+msgstr "Die Browser konnten nicht geladen werden."
+
 #: apps/mobile/app/computer.tsx
 msgid "Could not load the desktop. This device cannot reach the screen URL."
 msgstr "Der Desktop konnte nicht geladen werden. Dieses Gerät erreicht die Bildschirm-URL nicht."
@@ -5906,6 +6063,10 @@ msgstr "Dieses Artefakt konnte nicht geladen werden."
 #: apps/web/src/components/bot-templates/share-bot-template-dialog.tsx
 msgid "Could not load this bot"
 msgstr "Dieser Bot konnte nicht geladen werden"
+
+#: apps/mobile/components/swipe/swipe-agents-feed.tsx
+msgid "Could not load this chat"
+msgstr "Dieser Chat konnte nicht geladen werden"
 
 #: apps/mobile/app/peer-chat.tsx
 #: apps/web/src/pages/settings/PeerMessagesOverlay.tsx
@@ -5944,6 +6105,10 @@ msgstr "Stimmen konnten nicht geladen werden"
 #: apps/mobile/app/(settings)/wallet.tsx
 msgid "Could not load wallet"
 msgstr "Wallet konnte nicht geladen werden"
+
+#: apps/mobile/components/swipe/swipe-agents-feed.tsx
+msgid "Could not load what was hidden"
+msgstr "Was verborgen wurde, konnte nicht geladen werden"
 
 #: apps/mobile/app/(settings)/skills.tsx
 msgid "Could not load your skills"
@@ -6091,7 +6256,7 @@ msgstr "Der Code konnte nicht eingelöst werden"
 msgid "Could not refresh allowance"
 msgstr "Kontingent konnte nicht aktualisiert werden"
 
-#: apps/mobile/app/(settings)/account.tsx
+#: apps/mobile/app/(settings)/menu/plan.tsx
 msgid "Could not refresh allowance."
 msgstr "Kontingent konnte nicht aktualisiert werden."
 
@@ -6248,6 +6413,8 @@ msgstr "Routine konnte nicht ausgeführt werden"
 #: apps/mobile/app/(settings)/labs.tsx
 #: apps/mobile/app/(settings)/mcp-server.tsx
 #: apps/mobile/app/(settings)/memory-note.tsx
+#: apps/mobile/app/(settings)/menu/privacy.tsx
+#: apps/mobile/app/(settings)/network-access.tsx
 #: apps/mobile/app/(settings)/team-conversation.tsx
 #: apps/mobile/app/(settings)/this-phone.tsx
 #: apps/mobile/components/thread/thread-pins.ts
@@ -6311,6 +6478,10 @@ msgstr "Modell konnte nicht gespeichert werden"
 #: apps/web/src/pages/model-settings/model-settings-panel.tsx
 msgid "Could not save model settings"
 msgstr "Modelleinstellungen konnten nicht gespeichert werden"
+
+#: apps/web/src/components/network/NetworkAccessPanel.tsx
+msgid "Could not save Network access."
+msgstr "Netzwerkzugriff konnte nicht gespeichert werden."
 
 #: apps/mobile/app/(settings)/organization/models.tsx
 #: apps/mobile/components/models/model-role-settings.tsx
@@ -6428,6 +6599,7 @@ msgid "Could not search skills.sh."
 msgstr "skills.sh konnte nicht durchsucht werden."
 
 #: apps/mobile/components/media/image-markup.tsx
+#: apps/mobile/components/swipe/swipe-agents-feed.tsx
 #: apps/web/src/pages/shell/chat/image-markup.tsx
 msgid "Could not send"
 msgstr "Senden fehlgeschlagen"
@@ -6576,6 +6748,10 @@ msgstr "Anlernen konnte nicht gestartet werden"
 msgid "Could not start the call"
 msgstr "Anruf konnte nicht gestartet werden"
 
+#: apps/web/src/pages/shell/bots/saved-scripts-section.tsx
+msgid "Could not start the script"
+msgstr "Das Skript konnte nicht gestartet werden"
+
 #: apps/web/src/pages/auth/ServerUpdateSection.tsx
 msgid "Could not start the server update"
 msgstr "Server-Update konnte nicht gestartet werden"
@@ -6614,6 +6790,7 @@ msgstr "Computer konnte nicht gewechselt werden"
 msgid "Could not switch servers"
 msgstr "Server konnte nicht gewechselt werden"
 
+#: apps/mobile/app/browsers.tsx
 #: apps/mobile/app/index.tsx
 #: apps/mobile/app/new-bot.tsx
 #: apps/mobile/app/new-organization.tsx
@@ -7171,8 +7348,8 @@ msgstr "Zugangsdaten: {names}"
 msgid "Credit links"
 msgstr "Guthaben-Links"
 
-#: apps/mobile/app/(settings)/account.tsx
 #: apps/mobile/app/(settings)/billing.tsx
+#: apps/mobile/app/(settings)/menu/plan.tsx
 #: apps/web/src/components/billing/PlanUsage.tsx
 msgid "Credits"
 msgstr "Guthaben"
@@ -7366,11 +7543,13 @@ msgstr "Abgelehnt"
 #: apps/mobile/app/bot-settings.tsx
 #: apps/mobile/components/bots/bot-look-picker.tsx
 #: apps/mobile/components/integrations/tool-permissions.tsx
+#: apps/mobile/lib/appearance/theme-labels.ts
 #: apps/web/src/components/computers/ComputerProviderSettings.tsx
 #: apps/web/src/pages/model-settings/deployment-model-settings.tsx
 #: apps/web/src/pages/model-settings/models-in-use.tsx
 #: apps/web/src/pages/model-settings/role-model-picker.tsx
 #: apps/web/src/pages/plugins/tool-permissions.tsx
+#: apps/web/src/pages/settings/ColorThemePicker.tsx
 #: apps/web/src/pages/settings/VoiceSpeechModelRow.tsx
 #: packages/i18n/src/computer-usage.ts
 msgid "Default"
@@ -7477,7 +7656,9 @@ msgstr "Löschen ({0})"
 
 #. placeholder {0}: artifact.name
 #. placeholder {0}: key.name
+#. placeholder {0}: script.name
 #: apps/web/src/components/settings/ApiKeysSettings.tsx
+#: apps/web/src/pages/shell/bots/saved-scripts-section.tsx
 #: apps/web/src/pages/space/artifact-list.tsx
 msgid "Delete {0}"
 msgstr "{0} löschen"
@@ -7955,6 +8136,11 @@ msgstr "Verworfen. Du kannst die Verbindung jederzeit in den MCP-Einstellungen w
 msgid "Display name"
 msgstr "Anzeigename"
 
+#: apps/mobile/app/(settings)/labs.tsx
+#: apps/web/src/pages/settings/LabsSettingsPanel.tsx
+msgid "Disposable browser"
+msgstr "Wegwerf-Browser"
+
 #. js-lingui-explicit-id
 #: packages/i18n/src/avatar-messages.ts
 msgid "DJ"
@@ -7990,6 +8176,7 @@ msgstr "Fertig"
 #: apps/mobile/components/cards/ImportSetupCard.tsx
 #: apps/mobile/components/inbox/inbox-header.tsx
 #: apps/mobile/components/messages/select-text-sheet.tsx
+#: apps/mobile/components/swipe/swipe-agents-feed.tsx
 #: apps/mobile/components/thread/ask-block.tsx
 #: apps/mobile/components/thread/routine-event-row.tsx
 #: apps/mobile/components/vault/credential-provider-sheets.tsx
@@ -8224,7 +8411,7 @@ msgstr "Vorschlag bearbeiten"
 #: apps/web/src/components/vault/VaultItemEditor.tsx
 #: apps/web/src/pages/auth/AdminAccessPage.tsx
 #: apps/web/src/pages/auth/Auth.tsx
-#: apps/web/src/pages/settings/settings-search.ts
+#: apps/web/src/pages/settings/settings-nav.ts
 msgid "Email"
 msgstr "E-Mail"
 
@@ -8287,6 +8474,11 @@ msgstr "E-Mail-Adressen, durch Kommas getrennt"
 #: apps/mobile/lib/platform/app-version.ts
 msgid "Embedded"
 msgstr "Eingebettet"
+
+#: apps/mobile/app/(settings)/labs.tsx
+#: apps/web/src/pages/settings/LabsSettingsPanel.tsx
+msgid "Empties the computer's browser after each task: no cookies, history or sign-ins carry over. Sites ask you to sign in again every task."
+msgstr "Leert den Browser des Computers nach jeder Aufgabe: Keine Cookies, kein Verlauf und keine Anmeldungen bleiben erhalten. Websites bitten dich bei jeder Aufgabe erneut um Anmeldung."
 
 #: apps/web/src/pages/settings/messaging/DeploymentMessagingSection.tsx
 msgid "Enable"
@@ -8357,13 +8549,13 @@ msgstr "Endet am {date}"
 msgid "Ends {day}"
 msgstr "Endet am {day}"
 
-#: apps/mobile/app/(settings)/account.tsx
+#: apps/mobile/app/(settings)/menu/plan.tsx
 #: apps/web/src/components/billing/PlanUsage.tsx
 msgid "Ends in {reset}"
 msgstr "Endet in {reset}"
 
 #: apps/web/src/pages/shell/composer/github-star-prompt.tsx
-msgid "Enjoying Rakazo?"
+msgid "Enjoying privacychad?"
 msgstr "Gefällt dir privacychad?"
 
 #: packages/i18n/src/user-error.ts
@@ -8724,6 +8916,7 @@ msgstr "Externe Besprechungen"
 msgid "Extra high"
 msgstr "Sehr hoch"
 
+#: apps/web/src/components/billing/CreditChoice.tsx
 #: packages/i18n/src/computer-usage.ts
 msgid "Extra large"
 msgstr "Sehr groß"
@@ -8944,6 +9137,21 @@ msgstr "Folgt dem Bot"
 msgid "Follows main model"
 msgstr "Folgt dem Hauptmodell"
 
+#. placeholder {0}: script.runs
+#: apps/web/src/pages/shell/bots/saved-scripts-section.tsx
+msgid "For a repeated request · run {0} times"
+msgstr "Für eine wiederholte Anfrage · {0}-mal ausgeführt"
+
+#. placeholder {0}: script.runs
+#: apps/web/src/pages/shell/bots/saved-scripts-section.tsx
+msgid "For a scheduled task · run {0} times"
+msgstr "Für eine geplante Aufgabe · {0}-mal ausgeführt"
+
+#: apps/mobile/app/(settings)/labs.tsx
+#: apps/web/src/pages/settings/LabsSettingsPanel.tsx
+msgid "For tasks a bot repeats in the browser, it may suggest connecting an app that does the same work with fewer steps. It always asks before connecting anything."
+msgstr "Bei Aufgaben, die ein Bot im Browser wiederholt, schlägt er vielleicht vor, eine App zu verbinden, die dieselbe Arbeit mit weniger Schritten erledigt. Er fragt immer, bevor er etwas verbindet."
+
 #: apps/web/src/components/computers/ComputerRestartButton.tsx
 msgid "Force restart"
 msgstr "Neustart erzwingen"
@@ -8955,6 +9163,11 @@ msgstr "Neustart des Computers erzwingen"
 #: apps/web/src/components/computers/ComputerRestartButton.tsx
 msgid "Force restart computer?"
 msgstr "Neustart des Computers erzwingen?"
+
+#: apps/mobile/lib/appearance/theme-labels.ts
+#: apps/web/src/pages/settings/ColorThemePicker.tsx
+msgid "Forest"
+msgstr "Wald"
 
 #: apps/web/src/pages/settings/PointAskSettings.tsx
 msgid "Forget"
@@ -9024,6 +9237,11 @@ msgstr "Von {0}"
 msgid "From GitHub"
 msgstr "Von GitHub"
 
+#: apps/mobile/app/(settings)/network-access.tsx
+#: apps/web/src/components/network/NetworkAccessPanel.tsx
+msgid "Full"
+msgstr "Voll"
+
 #: apps/mobile/app/paywall.tsx
 msgid "Full access, nothing to pay"
 msgstr "Voller Zugriff, nichts zu zahlen"
@@ -9058,8 +9276,6 @@ msgstr "Gateway-Token"
 msgid "Gateway URL"
 msgstr "Gateway-URL"
 
-#: apps/mobile/app/(settings)/_layout.tsx
-#: apps/mobile/app/(settings)/account.tsx
 #: apps/web/src/pages/settings/settings-nav.ts
 #: apps/web/src/pages/settings/SettingsOverlay.tsx
 msgid "General"
@@ -9377,6 +9593,10 @@ msgstr "Hallo, so klinge ich."
 msgid "Hidden"
 msgstr "Verborgen"
 
+#: apps/mobile/components/swipe/swipe-agents-feed.tsx
+msgid "Hidden from the AI"
+msgstr "Vor der KI verborgen"
+
 #: apps/mobile/components/vault/credential-provider-sheets.tsx
 #: apps/web/src/components/credential-providers/ProviderLogins.tsx
 msgid "Hidden from the bot"
@@ -9449,6 +9669,11 @@ msgstr "Webhook-Schlüssel ausblenden"
 msgid "High"
 msgstr "Hoch"
 
+#: apps/mobile/lib/appearance/theme-labels.ts
+#: apps/web/src/pages/settings/ColorThemePicker.tsx
+msgid "High contrast"
+msgstr "Hoher Kontrast"
+
 #: apps/web/src/pages/shell/composer/hold-to-talk.tsx
 msgid "Hold to add to your draft"
 msgstr "Gedrückt halten, um zum Entwurf hinzuzufügen"
@@ -9486,6 +9711,10 @@ msgstr "Stunden"
 msgid "Hours by computer"
 msgstr "Stunden pro Computer"
 
+#: apps/web/src/components/billing/CreditChoice.tsx
+msgid "Hours count only while a bot is using its computer. Chat, memory and routines don't use them."
+msgstr "Stunden zählen nur, während ein Bot seinen Computer nutzt. Chat, Erinnerungen und Routinen verbrauchen keine."
+
 #: apps/mobile/app/(settings)/signup-survey.tsx
 #: apps/web/src/components/account/SignupSurvey.tsx
 msgid "How big is your team?"
@@ -9520,7 +9749,7 @@ msgstr "Upgrade-Anleitung"
 
 #: apps/mobile/app/(settings)/signup-survey.tsx
 #: apps/web/src/components/account/SignupSurvey.tsx
-msgid "How will you use Rakazo?"
+msgid "How will you use privacychad?"
 msgstr "Wie wirst du privacychad nutzen?"
 
 #: apps/mobile/components/models/compatible-endpoint-form.tsx
@@ -9613,7 +9842,12 @@ msgstr "Bildmodell"
 msgid "Image upload area"
 msgstr "Bild-Upload-Bereich"
 
-#: apps/mobile/app/(settings)/account.tsx
+#: apps/mobile/app/(settings)/menu/privacy.tsx
+#: apps/web/src/pages/settings/AccountSettingsOverlay.tsx
+msgid "Images and links"
+msgstr "Bilder und Links"
+
+#: apps/mobile/app/(settings)/menu/plan.tsx
 #: apps/web/src/components/billing/PlanUsage.tsx
 msgid "Images and video"
 msgstr "Bilder und Videos"
@@ -9634,7 +9868,7 @@ msgid "Import account data"
 msgstr "Kontodaten importieren"
 
 #: apps/mobile/app/(settings)/_layout.tsx
-#: apps/mobile/app/(settings)/general.tsx
+#: apps/mobile/app/(settings)/profile.tsx
 #: apps/web/src/components/settings/AccountDataSettings.tsx
 #: apps/web/src/pages/shell/bots/agent-import-dialog.tsx
 #: apps/web/src/pages/shell/bots/agent-import.tsx
@@ -9721,7 +9955,7 @@ msgid "In use"
 msgstr "Aktiv"
 
 #: apps/mobile/app/(settings)/model-connection.tsx
-msgid "In your browser, sign in and paste this code when asked. Then return to Rakazo."
+msgid "In your browser, sign in and paste this code when asked. Then return to privacychad."
 msgstr "Melde dich im Browser an und füge diesen Code ein, wenn du danach gefragt wirst. Kehre dann zu privacychad zurück."
 
 #: apps/mobile/app/meetings.tsx
@@ -9852,7 +10086,7 @@ msgid "Integration domain"
 msgstr "Integrationsdomain"
 
 #: apps/mobile/app/(settings)/_layout.tsx
-#: apps/mobile/app/(settings)/account.tsx
+#: apps/mobile/app/(settings)/menu/apps.tsx
 #: apps/mobile/app/(settings)/organization/index.tsx
 #: apps/mobile/components/inbox/inbox-toolbar.tsx
 #: apps/web/src/pages/plugins/PluginsOverlay.tsx
@@ -9865,6 +10099,10 @@ msgstr "Integrationen"
 #: apps/web/src/pages/shell/bots/meeting-speech-settings.tsx
 msgid "Internal meetings"
 msgstr "Interne Besprechungen"
+
+#: apps/web/src/pages/settings/settings-nav.ts
+msgid "Internet"
+msgstr "Internet"
 
 #: apps/mobile/components/routines/routine-schedule-editor.tsx
 #: apps/web/src/lib/routines/cron.ts
@@ -9938,6 +10176,11 @@ msgstr "Eingeladen"
 msgid "invoice, past due"
 msgstr "Rechnung, überfällig"
 
+#: apps/mobile/app/(settings)/network-access.tsx
+#: apps/web/src/components/network/NetworkAccessPanel.tsx
+msgid "IP addresses can't be added. Type the site's name instead."
+msgstr "IP-Adressen können nicht hinzugefügt werden. Gib stattdessen den Namen der Website ein."
+
 #: apps/web/src/pages/settings/MemorySettingsOverlay.tsx
 msgid "Isolated"
 msgstr "Isoliert"
@@ -9958,6 +10201,10 @@ msgstr "Er konnte nicht geöffnet werden. Versuche es erneut über die Seitenlei
 #: apps/web/src/pages/PageAppPage.tsx
 msgid "It may have been deleted, or it belongs to someone else."
 msgstr "Sie wurde vielleicht gelöscht oder gehört jemand anderem."
+
+#: apps/mobile/components/swipe/swipe-agents-feed.tsx
+msgid "It's waiting for you"
+msgstr "Er wartet auf dich"
 
 #: apps/mobile/components/vault/credential-provider-sheets.tsx
 #: apps/web/src/components/credential-providers/ProviderLogins.tsx
@@ -10086,6 +10333,10 @@ msgstr "Computer wach halten"
 msgid "Keep inline"
 msgstr "Im Text lassen"
 
+#: apps/mobile/app/(settings)/menu/privacy.tsx
+msgid "Keep it off"
+msgstr "Aus lassen"
+
 #: apps/mobile/lib/bots/bot-lifecycle.ts
 #: apps/web/src/pages/shell/create-delete-dialogs.tsx
 msgid "Keep memories"
@@ -10163,6 +10414,7 @@ msgstr "Sprache"
 msgid "Laptop"
 msgstr "Laptop"
 
+#: apps/web/src/components/billing/CreditChoice.tsx
 #: packages/i18n/src/computer-usage.ts
 msgid "Large"
 msgstr "Groß"
@@ -10291,7 +10543,7 @@ msgid "Let bots use this computer"
 msgstr "Bots diesen Computer nutzen lassen"
 
 #: apps/web/src/pages/shell/sidebar/PointAskOffer.tsx
-msgid "Let Rakazo include a picture when you select an area. You can still pick text without this permission."
+msgid "Let privacychad include a picture when you select an area. You can still pick text without this permission."
 msgstr "Erlaube privacychad, ein Bild einzubeziehen, wenn du einen Bereich auswählst. Text kannst du auch ohne diese Berechtigung auswählen."
 
 #: apps/mobile/app/(settings)/general.tsx
@@ -10312,6 +10564,11 @@ msgstr "Zugriff auf Inhaber beschränken?"
 #: apps/web/src/pages/settings/SpacePolicySettings.tsx
 msgid "Limit tools"
 msgstr "Tools einschränken"
+
+#: apps/mobile/app/(settings)/network-access.tsx
+#: apps/web/src/components/network/NetworkAccessPanel.tsx
+msgid "Limited"
+msgstr "Eingeschränkt"
 
 #: packages/i18n/src/phone-call.ts
 msgid "Line busy"
@@ -10354,6 +10611,7 @@ msgstr "Verknüpfte Datensätze"
 msgid "Linked to {linkedApp}"
 msgstr "Verknüpft mit {linkedApp}"
 
+#: apps/mobile/components/swipe/swipe-agents-feed.tsx
 #: apps/web/src/pages/space/Collections.tsx
 msgid "List"
 msgstr "Liste"
@@ -10421,6 +10679,7 @@ msgid "Load earlier messages"
 msgstr "Frühere Nachrichten laden"
 
 #: apps/web/src/components/audit/AuditLog.tsx
+#: apps/web/src/components/privacy/PrivacyActivityLog.tsx
 #: apps/web/src/pages/space/artifact-list.tsx
 msgid "Load more"
 msgstr "Mehr laden"
@@ -10430,11 +10689,16 @@ msgstr "Mehr laden"
 msgid "Load older runs"
 msgstr "Ältere Ausführungen laden"
 
-#: apps/mobile/app/(settings)/general.tsx
+#: apps/mobile/app/(settings)/menu/privacy.tsx
 #: apps/web/src/pages/settings/AccountSettingsOverlay.tsx
 #: apps/web/src/pages/settings/settings-search.ts
 msgid "Load web images automatically"
 msgstr "Webbilder automatisch laden"
+
+#: apps/mobile/app/(settings)/menu/privacy.tsx
+#: apps/web/src/pages/settings/AccountSettingsOverlay.tsx
+msgid "Load web images without asking?"
+msgstr "Webbilder ohne Nachfrage laden?"
 
 #: apps/mobile/components/ui/loading-indicator.tsx
 #: apps/web/src/components/I18nBootstrap.tsx
@@ -10480,7 +10744,7 @@ msgstr "Erinnerungseinstellungen werden geladen…"
 msgid "Loading model catalog…"
 msgstr "Modellkatalog wird geladen…"
 
-#: apps/mobile/app/(settings)/account.tsx
+#: apps/mobile/app/(settings)/menu/plan.tsx
 #: apps/web/src/pages/settings/UsageSettingsPanel.tsx
 msgid "Loading model name…"
 msgstr "Modellname wird geladen…"
@@ -10622,6 +10886,12 @@ msgstr "Lange drücken, um anzuheften oder in einen Abschnitt zu verschieben"
 #: apps/mobile/components/inbox/inbox-rows.tsx
 msgid "Long press to pin, move, or silence notifications"
 msgstr "Lange drücken, um anzuheften, zu verschieben oder Benachrichtigungen stummzuschalten"
+
+#: apps/mobile/app/(settings)/_layout.tsx
+#: apps/mobile/app/(settings)/account.tsx
+#: apps/web/src/pages/settings/settings-nav.ts
+msgid "Look and chat"
+msgstr "Darstellung und Chat"
 
 #: apps/mobile/app/(settings)/agent-import.tsx
 #: packages/i18n/src/import-need.ts
@@ -10848,6 +11118,7 @@ msgid "MCP client"
 msgstr "MCP-Client"
 
 #: apps/web/src/components/settings/McpClientsSettings.tsx
+#: apps/web/src/pages/settings/settings-nav.ts
 msgid "MCP clients"
 msgstr "MCP-Clients"
 
@@ -11035,6 +11306,11 @@ msgstr "Nachricht"
 msgid "Message"
 msgstr "Nachricht"
 
+#. placeholder {0}: bot.name
+#: apps/mobile/components/swipe/swipe-agents-feed.tsx
+msgid "Message {0}"
+msgstr "Nachricht an {0}"
+
 #: apps/web/src/pages/shell/composer/composer.tsx
 msgid "Message {activeName}"
 msgstr "Nachricht an {activeName}"
@@ -11109,7 +11385,7 @@ msgid "Messages, files, bot instructions, memories and connected-app content are
 msgstr "Nachrichten, Dateien, Bot-Anweisungen, Erinnerungen und Inhalte verbundener Apps werden gesendet, wenn ein Hilfs- oder Ersatzmodell ihn nutzt. Jetzt nicht: Bots in diesem Space nutzen ihn nicht."
 
 #: apps/mobile/app/(settings)/_layout.tsx
-#: apps/mobile/app/(settings)/account.tsx
+#: apps/mobile/app/(settings)/menu/apps.tsx
 #: apps/web/src/pages/settings/settings-nav.ts
 msgid "Messaging"
 msgstr "Messaging"
@@ -11122,6 +11398,11 @@ msgstr "Mikro aus"
 #: apps/web/src/lib/calls/dictation.ts
 msgid "Microphone failed"
 msgstr "Mikrofonfehler"
+
+#: apps/mobile/lib/appearance/theme-labels.ts
+#: apps/web/src/pages/settings/ColorThemePicker.tsx
+msgid "Midnight"
+msgstr "Mitternacht"
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/avatar-messages.ts
@@ -11183,6 +11464,11 @@ msgstr "Modus"
 msgid "Model"
 msgstr "Modell"
 
+#: apps/mobile/app/(settings)/models.tsx
+#: apps/web/src/pages/model-settings/ModelSettingsOverlay.tsx
+msgid "Model for tool steps"
+msgstr "Modell für Werkzeugschritte"
+
 #: apps/mobile/components/models/compatible-endpoint-form.tsx
 #: apps/web/src/pages/model-settings/compatible-model-fields.tsx
 #: apps/web/src/pages/onboarding/model-step.tsx
@@ -11195,7 +11481,7 @@ msgstr "Modell-ID"
 msgid "Model ID"
 msgstr "Modell-ID"
 
-#: apps/mobile/app/(settings)/account.tsx
+#: apps/mobile/app/(settings)/menu/plan.tsx
 #: apps/web/src/pages/settings/UsageSettingsPanel.tsx
 msgid "Model name unavailable"
 msgstr "Modellname nicht verfügbar"
@@ -11225,7 +11511,6 @@ msgid "Model: {model}, {detail}"
 msgstr "Modell: {model}, {detail}"
 
 #: apps/mobile/app/(settings)/_layout.tsx
-#: apps/mobile/app/(settings)/account.tsx
 #: apps/mobile/app/(settings)/organization/index.tsx
 #: apps/mobile/app/(settings)/organization/models.tsx
 #: apps/mobile/app/(settings)/space.tsx
@@ -11256,8 +11541,8 @@ msgstr "Monat"
 msgid "Month"
 msgstr "Monat"
 
-#: apps/mobile/app/(settings)/account.tsx
 #: apps/mobile/app/(settings)/billing.tsx
+#: apps/mobile/app/(settings)/menu/plan.tsx
 #: apps/mobile/app/(settings)/spending-limit.tsx
 #: apps/mobile/app/paywall.tsx
 #: apps/web/src/components/billing/PlanControls.tsx
@@ -11412,7 +11697,7 @@ msgstr "Stummgeschaltet"
 #: apps/web/src/pages/settings/OrganizationModelsSettings.tsx
 #: apps/web/src/pages/settings/OrganizationSettingsPanel.tsx
 #: apps/web/src/pages/settings/OrganizationVaultSettings.tsx
-#: apps/web/src/pages/settings/settings-search.ts
+#: apps/web/src/pages/settings/settings-nav.ts
 #: apps/web/src/pages/settings/SpaceSettingsPanel.tsx
 #: apps/web/src/pages/shell/bots/agent-import-plan.tsx
 #: apps/web/src/pages/shell/bots/bot-panel.tsx
@@ -11518,6 +11803,7 @@ msgid "Needs takeover"
 msgstr "Übernahme nötig"
 
 #: apps/mobile/components/cards/ComputerCard.tsx
+#: apps/mobile/components/swipe/swipe-agents-feed.tsx
 #: apps/web/src/components/computers/ComputerCard.tsx
 #: apps/web/src/lib/chat/roster-status.ts
 msgid "Needs you"
@@ -11526,6 +11812,14 @@ msgstr "Braucht dich"
 #: packages/i18n/src/import-need.ts
 msgid "Needs: {names}"
 msgstr "Benötigt: {names}"
+
+#: apps/mobile/app/(settings)/_layout.tsx
+#: apps/mobile/app/(settings)/menu/advanced.tsx
+#: apps/mobile/app/(settings)/network-access.tsx
+#: apps/web/src/components/network/NetworkAccessPanel.tsx
+#: apps/web/src/pages/settings/settings-nav.ts
+msgid "Network access"
+msgstr "Netzwerkzugriff"
 
 #: apps/mobile/components/settings/approval-settings-rows.tsx
 #: apps/web/src/components/settings/ApprovalRulesSettings.tsx
@@ -11775,6 +12069,10 @@ msgstr "Nein"
 msgid "No accessory"
 msgstr "Kein Accessoire"
 
+#: apps/mobile/components/swipe/swipe-agents-feed.tsx
+msgid "No agents yet. Start a chat to see it here."
+msgstr "Noch keine Agenten. Starte einen Chat, um ihn hier zu sehen."
+
 #: apps/mobile/app/(settings)/ai-data-sharing.tsx
 msgid "No AI services configured."
 msgstr "Keine KI-Dienste eingerichtet."
@@ -11836,6 +12134,11 @@ msgstr "Keine Bots"
 #: apps/web/src/pages/space/GroupPanel.tsx
 msgid "No bots match"
 msgstr "Keine passenden Bots"
+
+#: apps/mobile/app/browsers.tsx
+#: apps/web/src/pages/space/AllBrowsers.tsx
+msgid "No browsers yet"
+msgstr "Noch keine Browser"
 
 #: apps/web/src/pages/routines/routine-editor/add-trigger-menu.tsx
 msgid "No chat app connected"
@@ -11969,6 +12272,10 @@ msgstr "Kein Modell"
 msgid "No model catalog is available."
 msgstr "Kein Modellkatalog verfügbar."
 
+#: apps/web/src/components/privacy/PrivacyActivityLog.tsx
+msgid "No model requests since you turned this on."
+msgstr "Keine Modellanfragen, seit du dies eingeschaltet hast."
+
 #: apps/web/src/pages/shell/bots/use-agent-import-source.ts
 msgid "No OpenClaw, Hermes or agent document found."
 msgstr "Keine OpenClaw-, Hermes- oder Agent-Dateien gefunden."
@@ -12098,6 +12405,18 @@ msgstr "Keine Sprache erkannt. Audio gespeichert."
 msgid "No submissions"
 msgstr "Keine Einreichungen"
 
+#: packages/i18n/src/browser-tabs.ts
+msgid "No tabs"
+msgstr "Keine Tabs"
+
+#: packages/i18n/src/browser-tabs.ts
+msgid "no tabs open"
+msgstr "keine Tabs offen"
+
+#: packages/i18n/src/browser-tabs.ts
+msgid "No tabs, working now"
+msgstr "Keine Tabs, arbeitet gerade"
+
 #: apps/web/src/pages/space/Board.tsx
 msgid "No tasks yet"
 msgstr "Noch keine Aufgaben"
@@ -12105,6 +12424,10 @@ msgstr "Noch keine Aufgaben"
 #: apps/mobile/app/board.tsx
 msgid "No tasks yet."
 msgstr "Noch keine Aufgaben."
+
+#: apps/mobile/components/swipe/swipe-agents-feed.tsx
+msgid "No tool steps since your last message."
+msgstr "Keine Werkzeugschritte seit deiner letzten Nachricht."
 
 #: apps/web/src/pages/routines/RoutineList.tsx
 msgid "No trigger"
@@ -12130,6 +12453,7 @@ msgid "None"
 msgstr "Keins"
 
 #: apps/mobile/app/(settings)/billing.tsx
+#: apps/mobile/app/(settings)/network-access.tsx
 #: apps/mobile/app/(settings)/spending-limit.tsx
 #: apps/mobile/components/cards/ToolQuestionCard.tsx
 #: apps/mobile/components/models/media-model-settings.tsx
@@ -12138,6 +12462,7 @@ msgstr "Keins"
 #: apps/mobile/lib/collections/crm-sheets.tsx
 #: apps/web/src/components/billing/SpendingLimitSettings.tsx
 #: apps/web/src/components/messages/ToolQuestionCard.tsx
+#: apps/web/src/components/network/NetworkAccessPanel.tsx
 #: apps/web/src/components/vault/VaultItemEditor.tsx
 #: apps/web/src/pages/model-settings/media-model-settings.tsx
 #: packages/i18n/src/routine-approval.ts
@@ -12206,7 +12531,7 @@ msgid "Not in {organizationName}. They'll only see this Space."
 msgstr "Nicht in {organizationName}. Sieht nur diesen Space."
 
 #: apps/web/src/pages/shell/bots/import-status.ts
-msgid "Not in Rakazo's catalog"
+msgid "Not in privacychad's catalog"
 msgstr "Nicht im Katalog von privacychad"
 
 #: apps/mobile/app/(settings)/integrations.tsx
@@ -12234,14 +12559,22 @@ msgstr "Jetzt nicht"
 msgid "Not on an HTTPS site"
 msgstr "Keine HTTPS-Website"
 
+#: apps/web/src/pages/settings/AccountSettingsOverlay.tsx
+msgid "Not recommended. An image in a reply can carry what you told your bot to whoever wrote its address, with no tap from you. Keep this off and tap an image to see it."
+msgstr "Nicht empfohlen. Ein Bild in einer Antwort kann das, was du deinem Bot gesagt hast, ohne Tippen von dir an den Urheber seiner Adresse senden. Lass dies aus und tippe auf ein Bild, um es zu sehen."
+
+#: apps/mobile/app/(settings)/menu/privacy.tsx
+msgid "Not recommended. An image in a reply can carry what you told your bot to whoever wrote its address."
+msgstr "Nicht empfohlen. Ein Bild in einer Antwort kann das, was du deinem Bot gesagt hast, an den Urheber seiner Adresse senden."
+
 #: apps/web/src/pages/integrations/McpServerForm.tsx
 #: apps/web/src/pages/plugins/source-form.tsx
-msgid "Not reviewed by Rakazo. Only add it if you trust this address."
+msgid "Not reviewed by privacychad. Only add it if you trust this address."
 msgstr "Nicht von privacychad geprüft. Füge sie nur hinzu, wenn du dieser Adresse vertraust."
 
 #: apps/mobile/app/(settings)/skills.tsx
 #: apps/web/src/components/integrations/skills-dialog.tsx
-msgid "Not reviewed by Rakazo. Review the source before adding."
+msgid "Not reviewed by privacychad. Review the source before adding."
 msgstr "Nicht von privacychad geprüft. Prüfe die Quelle, bevor du ihn hinzufügst."
 
 #. js-lingui-explicit-id
@@ -12269,13 +12602,18 @@ msgstr "Nicht gesendet. Tippen für Optionen"
 msgid "Not sent. Tap to retry"
 msgstr "Nicht gesendet. Zum Wiederholen tippen"
 
-#: apps/web/src/pages/shell/bots/import-status.ts
+#. js-lingui-explicit-id
 #: packages/i18n/src/import-need.ts
-msgid "Not supported in Rakazo"
+msgid "kR-emp"
 msgstr "In privacychad nicht unterstützt"
 
+#: apps/web/src/pages/shell/bots/import-status.ts
+msgid "Not supported in privacychad"
+msgstr "In privacychad nicht unterstützt"
+
+#. js-lingui-explicit-id
 #: packages/i18n/src/import-need.ts
-msgid "Not used by Rakazo"
+msgid "90AAFu"
 msgstr "Wird von privacychad nicht verwendet"
 
 #. js-lingui-explicit-id
@@ -12304,9 +12642,17 @@ msgstr "Notizen"
 msgid "Notes (optional)"
 msgstr "Notizen (optional)"
 
+#: apps/web/src/components/privacy/PrivacyActivityLog.tsx
+msgid "Nothing hidden"
+msgstr "Nichts verborgen"
+
 #: apps/web/src/pages/ConversationAsksPage.tsx
 msgid "Nothing is waiting on you here."
 msgstr "Hier wartet nichts auf dich."
+
+#: apps/mobile/components/swipe/swipe-agents-feed.tsx
+msgid "Nothing private was sent in the last 7 days."
+msgstr "In den letzten 7 Tagen wurde nichts Privates gesendet."
 
 #: apps/mobile/app/(settings)/memory.tsx
 #: apps/web/src/pages/settings/SharedNotesSettings.tsx
@@ -12322,6 +12668,10 @@ msgstr "Noch nichts gespeichert."
 #: apps/web/src/pages/space/Calendar.tsx
 msgid "Nothing scheduled"
 msgstr "Nichts geplant"
+
+#: apps/mobile/components/swipe/swipe-agents-feed.tsx
+msgid "Nothing yet."
+msgstr "Noch nichts."
 
 #: apps/mobile/app/(settings)/general.tsx
 msgid "Notification settings"
@@ -12444,17 +12794,25 @@ msgstr "am 1. um {time}"
 msgid "On the button"
 msgstr "Auf der Schaltfläche"
 
+#: apps/web/src/pages/settings/LabsSettingsPanel.tsx
+msgid "On the phone app, swipe up and down through your agents, one full screen each"
+msgstr "Wische in der Handy-App nach oben und unten durch deine Agenten, jeder auf einem ganzen Bildschirm"
+
 #: apps/mobile/app/pair.tsx
-msgid "On your computer, open Settings → Computers & phones. Turn on Phone access and choose Pair phone. Scan the QR code with your camera or paste the link below."
-msgstr "Öffne auf deinem Computer Einstellungen → Computer & Telefone. Aktiviere Telefonzugriff und wähle Telefon koppeln. Scanne den QR-Code mit deiner Kamera oder füge den Link unten ein."
+msgid "On your computer, open Settings → Advanced → Computers & phones. Turn on Phone access and choose Pair phone. Scan the QR code with your camera or paste the link below."
+msgstr "Öffne auf deinem Computer Einstellungen → Erweitert → Computer & Handys. Schalte Handy-Zugriff ein und wähle Handy koppeln. Scanne den QR-Code mit deiner Kamera oder füge den Link unten ein."
 
 #: apps/mobile/lib/pages/page-widget.tsx
-msgid "On your Home Screen, touch and hold, then choose Edit → Add Widget → Rakazo → Page. Edit the widget to select this page."
+msgid "On your Home Screen, touch and hold, then choose Edit → Add Widget → privacychad → Page. Edit the widget to select this page."
 msgstr "Tippe auf deinem Home-Bildschirm lange auf eine freie Stelle und wähle dann Bearbeiten → Widget hinzufügen → privacychad → Seite. Bearbeite das Widget, um diese Seite auszuwählen."
 
 #: apps/web/src/lib/calls/live-voice-client.ts
 msgid "On-device transcription is unavailable. Check your Mac’s speech language or turn off local transcription in Live control."
 msgstr "Die Transkription auf dem Gerät ist nicht verfügbar. Prüfe die Sprache für die Spracherkennung deines Macs oder schalte die lokale Transkription in der Live-Steuerung aus."
+
+#: apps/web/src/components/billing/CreditChoice.tsx
+msgid "One month to try privacychad, once per account. It doesn't renew."
+msgstr "Ein Monat zum Ausprobieren von privacychad, einmal pro Konto. Er verlängert sich nicht."
 
 #: packages/i18n/src/cron.ts
 msgid "One-time"
@@ -12563,6 +12921,12 @@ msgstr "Öffnen"
 msgid "Open {0} in a new window"
 msgstr "{0} in neuem Fenster öffnen"
 
+#. placeholder {0}: bot.name
+#: apps/mobile/components/computers/agent-browser-section.tsx
+#: apps/web/src/pages/space/AllBrowsers.tsx
+msgid "Open {0}'s browser"
+msgstr "Browser von {0} öffnen"
+
 #: apps/mobile/app/(settings)/messaging.tsx
 #: apps/web/src/pages/settings/MessagingSettingsPanel.tsx
 msgid "Open {app}"
@@ -12609,6 +12973,10 @@ msgstr "Bot öffnen"
 #: apps/web/src/pages/shell/composer/composer-parts.tsx
 msgid "Open call"
 msgstr "Anruf öffnen"
+
+#: apps/mobile/components/swipe/swipe-agents-feed.tsx
+msgid "Open chat"
+msgstr "Chat öffnen"
 
 #. placeholder {0}: call.botName
 #: apps/web/src/components/call/CallCard.tsx
@@ -12661,14 +13029,14 @@ msgid "Open in new window"
 msgstr "In neuem Fenster öffnen"
 
 #: apps/web/src/pages/shell/point-ask/point-ask-layout.tsx
-msgid "Open in Rakazo"
+msgid "Open in privacychad"
 msgstr "In privacychad öffnen"
 
 #: apps/web/src/components/pages/SharePopover.tsx
 msgid "Open link"
 msgstr "Link öffnen"
 
-#: apps/mobile/app/(settings)/general.tsx
+#: apps/mobile/app/(settings)/menu/privacy.tsx
 #: apps/web/src/pages/settings/AccountSettingsOverlay.tsx
 msgid "Open links without asking"
 msgstr "Links ohne Nachfrage öffnen"
@@ -12688,7 +13056,7 @@ msgstr "Foto {0} von {1} öffnen"
 #: apps/web/src/pages/auth/JoinOrganization.tsx
 #: apps/web/src/pages/auth/Redeem.tsx
 #: apps/web/src/pages/SharedPage.tsx
-msgid "Open Rakazo"
+msgid "Open privacychad"
 msgstr "privacychad öffnen"
 
 #: apps/web/src/pages/settings/PointAskSettings.tsx
@@ -12716,6 +13084,10 @@ msgstr "Offene Aufgaben"
 #: packages/i18n/src/products/cart-checkout.ts
 msgid "Open the chat composer before checking out."
 msgstr "Öffne das Chat-Eingabefeld, bevor du zur Kasse gehst."
+
+#: apps/mobile/components/swipe/swipe-agents-feed.tsx
+msgid "Open the chat to answer or approve."
+msgstr "Öffne den Chat, um zu antworten oder zu genehmigen."
 
 #: apps/mobile/lib/thread/send/thread-send.ts
 #: apps/web/src/pages/shell/composer/use-composer-actions.ts
@@ -12802,8 +13174,8 @@ msgid "Or use a voice ID"
 msgstr "Oder verwende eine Stimm-ID"
 
 #: apps/mobile/app/(settings)/_layout.tsx
-#: apps/mobile/app/(settings)/account.tsx
 #: apps/mobile/app/(settings)/integrations.tsx
+#: apps/mobile/app/(settings)/menu/advanced.tsx
 #: apps/mobile/app/(settings)/plugin.tsx
 #: apps/mobile/app/(settings)/skill.tsx
 #: apps/mobile/app/(settings)/skills.tsx
@@ -12950,6 +13322,14 @@ msgstr "Eigene Form"
 msgid "Owner"
 msgstr "Inhaber"
 
+#: apps/mobile/app/(settings)/network-access.tsx
+msgid "Package sites and GitHub"
+msgstr "Paket-Websites und GitHub"
+
+#: apps/web/src/components/network/NetworkAccessPanel.tsx
+msgid "Package sites and GitHub, so installs keep working"
+msgstr "Paket-Websites und GitHub, damit Installationen weiter funktionieren"
+
 #: apps/mobile/app/_layout.tsx
 #: apps/mobile/lib/pages/page-card.tsx
 #: apps/web/src/components/pages/PageCard.tsx
@@ -13081,12 +13461,17 @@ msgid "Pairing did not return a session"
 msgstr "Beim Koppeln wurde keine Sitzung zurückgegeben"
 
 #: apps/mobile/app/pair.tsx
-msgid "Pairing is for Rakazo running on your computer. For a separate server, enter its address on the Server screen."
+msgid "Pairing is for privacychad running on your computer. For a separate server, enter its address on the Server screen."
 msgstr "Das Koppeln ist für privacychad auf deinem Computer gedacht. Gib für einen separaten Server dessen Adresse im Bildschirm „Server“ ein."
 
 #: apps/mobile/app/pair.tsx
 msgid "Pairing link"
 msgstr "Kopplungslink"
+
+#: apps/mobile/lib/appearance/theme-labels.ts
+#: apps/web/src/pages/settings/ColorThemePicker.tsx
+msgid "Paper"
+msgstr "Papier"
 
 #: apps/mobile/app/(settings)/profile.tsx
 #: apps/web/src/components/account/PasskeySettings.tsx
@@ -13165,7 +13550,7 @@ msgstr "Ersatzschlüssel einfügen"
 msgid "Paste a voice ID"
 msgstr "Stimm-ID einfügen"
 
-#: apps/mobile/app/(settings)/model-connection.tsx
+#: apps/mobile/components/models/paste-code-field.tsx
 #: apps/web/src/components/models/SubscriptionSignInSteps.tsx
 msgid "Paste code"
 msgstr "Code einfügen"
@@ -13390,6 +13775,12 @@ msgstr "Mit einfachem HTTP wird dieser Computer nicht gekoppelt. Verwende HTTPS 
 msgid "Plan"
 msgstr "Plan"
 
+#: apps/mobile/app/(settings)/_layout.tsx
+#: apps/mobile/app/(settings)/account.tsx
+#: apps/web/src/pages/settings/settings-nav.ts
+msgid "Plan and usage"
+msgstr "Plan und Nutzung"
+
 #: apps/web/src/pages/space/Calendar.tsx
 msgid "Planned"
 msgstr "Geplant"
@@ -13457,7 +13848,7 @@ msgid "Point and Ask"
 msgstr "Zeigen und fragen"
 
 #: apps/web/src/pages/shell/point-ask/point-ask-layout.tsx
-msgid "Point and Ask needs a private chat. For voice control, choose Live control from the Rakazo menu."
+msgid "Point and Ask needs a private chat. For voice control, choose Live control from the privacychad menu."
 msgstr "„Point and Ask“ benötigt einen privaten Chat. Für die Sprachsteuerung wähle im privacychad-Menü „Live-Steuerung“."
 
 #: apps/web/src/pages/settings/settings-nav.ts
@@ -13596,8 +13987,25 @@ msgid "Priority support for $100 / month"
 msgstr "Priorisierter Support für 100 $ / Monat"
 
 #: apps/mobile/app/paywall.tsx
+#: apps/mobile/components/swipe/swipe-agents-feed.tsx
 msgid "Privacy"
 msgstr "Datenschutz"
+
+#: apps/mobile/app/(settings)/labs.tsx
+#: apps/web/src/pages/settings/LabsSettingsPanel.tsx
+#: apps/web/src/pages/settings/settings-nav.ts
+msgid "Privacy activity"
+msgstr "Datenschutzaktivität"
+
+#: apps/mobile/app/(settings)/_layout.tsx
+#: apps/mobile/app/(settings)/account.tsx
+#: apps/web/src/pages/settings/settings-nav.ts
+msgid "Privacy and approvals"
+msgstr "Datenschutz und Freigaben"
+
+#: apps/web/src/components/billing/CreditChoice.tsx
+msgid "Privacy guard masks personal details before the AI sees them"
+msgstr "Der Datenschutzschutz maskiert persönliche Angaben, bevor die KI sie sieht"
 
 #: apps/mobile/app/(settings)/ai-data-sharing.tsx
 msgid "Privacy policies"
@@ -13606,6 +14014,20 @@ msgstr "Datenschutzerklärungen"
 #: apps/web/src/components/call/AiDataConsentDialog.tsx
 msgid "Privacy policy"
 msgstr "Datenschutzerklärung"
+
+#: apps/mobile/app/(settings)/ai-data-sharing.tsx
+#: apps/web/src/pages/shell/bots/agent-import.tsx
+msgid "privacychad"
+msgstr "privacychad"
+
+#: apps/mobile/app/(settings)/billing.tsx
+#: apps/web/src/pages/onboarding/use-onboarding-model.ts
+msgid "privacychad credits"
+msgstr "privacychad-Guthaben"
+
+#: apps/mobile/lib/billing/self-hosted-support.ts
+msgid "privacychad is free to self-host. If you'd like to support it, you can do so below."
+msgstr "privacychad kannst du kostenlos selbst hosten. Wenn du es unterstützen möchtest, kannst du das unten tun."
 
 #: apps/mobile/components/computers/computer-mode-picker.tsx
 #: apps/web/src/pages/shell/bots/bot-settings-sections.tsx
@@ -13697,6 +14119,10 @@ msgstr "Anbieternachricht"
 msgid "Providers"
 msgstr "Anbieter"
 
+#: apps/web/src/pages/settings/settings-nav.ts
+msgid "Proxy"
+msgstr "Proxy"
+
 #: apps/mobile/app/(settings)/skills.tsx
 #: apps/mobile/components/integrations/add-custom-integration.tsx
 msgid "Public GitHub repository or subfolder with a plugin.json (Agent Plugins, Claude, or Cursor) or SKILL.md files."
@@ -13778,22 +14204,8 @@ msgstr "Zitate"
 msgid "Rain hat"
 msgstr "Regenhut"
 
-#: apps/mobile/app/(settings)/ai-data-sharing.tsx
-#: apps/web/src/pages/shell/bots/agent-import.tsx
-msgid "Rakazo"
-msgstr "privacychad"
-
-#: apps/mobile/app/(settings)/billing.tsx
-#: apps/web/src/pages/onboarding/use-onboarding-model.ts
-msgid "Rakazo credits"
-msgstr "privacychad-Guthaben"
-
-#: apps/mobile/lib/billing/self-hosted-support.ts
-msgid "Rakazo is free to self-host. If you'd like to support it, subscribers can email support@rakazo.com for help."
-msgstr "privacychad kann kostenlos selbst gehostet werden. Wenn du es unterstützen möchtest, erhalten Abonnenten Hilfe unter support@rakazo.com."
-
 #: apps/web/src/components/models/ProviderSettingsForm.tsx
-msgid "rakazo-shared and IDs starting with bot- are reserved for Rakazo."
+msgid "rakazo-shared and IDs starting with bot- are reserved for privacychad."
 msgstr "rakazo-shared und IDs, die mit bot- beginnen, sind für privacychad reserviert."
 
 #. js-lingui-explicit-id
@@ -13802,7 +14214,7 @@ msgid "Ranger"
 msgstr "Ranger"
 
 #: apps/mobile/app/(settings)/account.tsx
-msgid "Rate Rakazo"
+msgid "Rate privacychad"
 msgstr "privacychad bewerten"
 
 #. placeholder {0}: number.format(rating)
@@ -13890,7 +14302,7 @@ msgid "Recall from banks"
 msgstr "Aus Speichern abrufen"
 
 #: apps/web/src/components/models/ProviderSettingsForm.tsx
-msgid "Recall from this peer; save to Rakazo’s own peers."
+msgid "Recall from this peer; save to privacychad’s own peers."
 msgstr "Aus diesem Peer abrufen; in Rakazos eigenen Peers speichern."
 
 #: apps/web/src/components/models/ProviderSettingsForm.tsx
@@ -13925,6 +14337,11 @@ msgstr "Letzte Zahlungen"
 #: apps/mobile/app/server.tsx
 msgid "Recent servers"
 msgstr "Letzte Server"
+
+#: apps/mobile/app/(settings)/labs.tsx
+#: apps/web/src/pages/settings/LabsSettingsPanel.tsx
+msgid "Recommendations"
+msgstr "Empfehlungen"
 
 #: apps/web/src/pages/plugins/plugin-browse.tsx
 msgid "Recommended"
@@ -14074,7 +14491,7 @@ msgstr "Code einlösen"
 msgid "Redirect URI"
 msgstr "Weiterleitungs-URI"
 
-#: apps/mobile/app/(settings)/account.tsx
+#: apps/mobile/app/(settings)/menu/plan.tsx
 #: apps/mobile/app/board.tsx
 #: apps/web/src/App.tsx
 #: apps/web/src/components/ErrorBoundary.tsx
@@ -14105,7 +14522,7 @@ msgstr "Modelle aktualisieren"
 msgid "Refresh view"
 msgstr "Ansicht aktualisieren"
 
-#: apps/mobile/app/(settings)/account.tsx
+#: apps/mobile/app/(settings)/menu/plan.tsx
 #: apps/web/src/components/teach/TeachComputerOverlay.tsx
 msgid "Refreshing…"
 msgstr "Wird aktualisiert…"
@@ -14169,10 +14586,11 @@ msgstr "Remote-MCP-Server"
 
 #: apps/mobile/app/(settings)/approvals.tsx
 #: apps/mobile/app/(settings)/computers.tsx
+#: apps/mobile/app/(settings)/menu/privacy.tsx
+#: apps/mobile/app/(settings)/network-access.tsx
 #: apps/mobile/app/(settings)/organization/members.tsx
 #: apps/mobile/app/(settings)/organization/models.tsx
 #: apps/mobile/app/(settings)/plugin.tsx
-#: apps/mobile/app/(settings)/profile.tsx
 #: apps/mobile/app/(settings)/skill.tsx
 #: apps/mobile/app/(settings)/spending-limit.tsx
 #: apps/mobile/app/(settings)/tool-source.tsx
@@ -14288,9 +14706,14 @@ msgstr "{removingName} entfernen?"
 msgid "Remove {secretName}? Bots will no longer be able to use it."
 msgstr "{secretName} entfernen? Bots können es dann nicht mehr verwenden."
 
+#: apps/web/src/components/network/NetworkAccessPanel.tsx
 #: apps/web/src/components/settings/TrustedLinkSitesSettings.tsx
 msgid "Remove {site}"
 msgstr "{site} entfernen"
+
+#: apps/mobile/app/(settings)/network-access.tsx
+msgid "Remove {site}?"
+msgstr "{site} entfernen?"
 
 #: apps/mobile/components/thread/products-block.tsx
 #: apps/web/src/pages/shell/chat/products-block.tsx
@@ -14665,7 +15088,7 @@ msgstr "Wird am {date} zurückgesetzt"
 msgid "Resets {date}."
 msgstr "Wird am {date} zurückgesetzt."
 
-#: apps/mobile/app/(settings)/account.tsx
+#: apps/mobile/app/(settings)/menu/plan.tsx
 #: apps/web/src/components/billing/PlanUsage.tsx
 msgid "Resets in {reset}"
 msgstr "Wird in {reset} zurückgesetzt"
@@ -14864,7 +15287,7 @@ msgstr "Zurück zur Übersicht"
 
 #: apps/web/src/pages/integrations/ConnectionCallback.tsx
 #: apps/web/src/pages/integrations/McpOAuthCallback.tsx
-msgid "Return to Rakazo"
+msgid "Return to privacychad"
 msgstr "Zurück zu privacychad"
 
 #. placeholder {0}: bot.name
@@ -14987,6 +15410,11 @@ msgstr "Zeile {line}"
 #: apps/web/src/components/settings/ApprovalRulesSettings.tsx
 msgid "Rules"
 msgstr "Regeln"
+
+#. placeholder {0}: script.name
+#: apps/web/src/pages/shell/bots/saved-scripts-section.tsx
+msgid "Run {0}"
+msgstr "{0} ausführen"
 
 #: apps/web/src/pages/routines/RoutineEditor.tsx
 msgid "Run at"
@@ -15249,6 +15677,10 @@ msgstr "Gespeichert am"
 msgid "Saved encrypted in the database and applied immediately without restarting the server."
 msgstr "Verschlüsselt in der Datenbank gespeichert und sofort ohne Neustart des Servers angewendet."
 
+#: apps/web/src/pages/shell/bots/saved-scripts-section.tsx
+msgid "Saved for tasks this bot repeats, so it runs one command instead of redoing each step."
+msgstr "Gespeichert für Aufgaben, die dieser Bot wiederholt, damit er einen Befehl ausführt, statt jeden Schritt neu zu machen."
+
 #: apps/web/src/pages/model-settings/models-in-use.tsx
 msgid "Saved model"
 msgstr "Gespeichertes Modell"
@@ -15261,6 +15693,10 @@ msgstr "Auf dem Gerät gespeichert. Wird bei bestehender Verbindung erneut versu
 #: apps/web/src/pages/shell/meetings/in-person-meeting.tsx
 msgid "Saved on this device"
 msgstr "Auf diesem Gerät gespeichert"
+
+#: apps/web/src/pages/shell/bots/saved-scripts-section.tsx
+msgid "Saved scripts"
+msgstr "Gespeicherte Skripte"
 
 #: apps/mobile/app/artifact.tsx
 #: apps/mobile/components/media/image-artifact-viewer.tsx
@@ -15617,8 +16053,8 @@ msgstr "Anleitung zum Selbsthosten"
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/model-provider.ts
-msgid "Self-hosting setup: install the CLI on the computer running Rakazo, run this command to sign in, then select Verify."
-msgstr "Einrichtung beim Selbsthosten: Installiere die CLI auf dem Computer, auf dem privacychad läuft, führe diesen Befehl aus, um dich anzumelden, und wähle dann Überprüfen."
+msgid "Self-hosting setup: install the CLI on the computer running privacychad, run this command to sign in, then select Verify."
+msgstr "Einrichtung zum Selbsthosten: Installiere die CLI auf dem Computer, auf dem privacychad läuft, führe diesen Befehl zum Anmelden aus und wähle dann Prüfen."
 
 #: apps/mobile/app/(settings)/feedback/index.tsx
 #: apps/mobile/app/mail/index.tsx
@@ -15627,6 +16063,7 @@ msgstr "Einrichtung beim Selbsthosten: Installiere die CLI auf dem Computer, auf
 #: apps/mobile/components/cards/PhoneCallCard.tsx
 #: apps/mobile/components/composer/thread-composer.tsx
 #: apps/mobile/components/media/image-markup.tsx
+#: apps/mobile/components/swipe/swipe-agents-feed.tsx
 #: apps/web/src/components/account/FeedbackDialog.tsx
 #: apps/web/src/components/messages/AskCard.tsx
 #: apps/web/src/components/messages/OutgoingDraftCard.tsx
@@ -15761,13 +16198,17 @@ msgstr "Wird gesendet…"
 msgid "Sent"
 msgstr "Gesendet"
 
+#: apps/mobile/components/swipe/swipe-agents-feed.tsx
+msgid "Sent: {sent}"
+msgstr "Gesendet: {sent}"
+
 #: packages/i18n/src/routine-approval.ts
 msgid "Separately from this chat"
 msgstr "Getrennt von diesem Chat"
 
 #: apps/mobile/app/_layout.tsx
-#: apps/mobile/app/(settings)/account.tsx
 #: apps/mobile/app/(settings)/mcp-server.tsx
+#: apps/mobile/app/(settings)/menu/advanced.tsx
 #: apps/mobile/app/server.tsx
 msgid "Server"
 msgstr "Server"
@@ -15829,7 +16270,7 @@ msgstr "Server aktualisiert. Neu laden, um die neue Version zu nutzen."
 msgid "Server URL"
 msgstr "Server-URL"
 
-#: apps/mobile/app/(settings)/account.tsx
+#: apps/mobile/app/(settings)/menu/plan.tsx
 #: apps/web/src/components/billing/PlanUsage.tsx
 msgid "Session"
 msgstr "Sitzung"
@@ -15880,7 +16321,7 @@ msgid "Set up admin"
 msgstr "Admin einrichten"
 
 #: apps/web/src/pages/auth/Auth.tsx
-msgid "Set up Rakazo"
+msgid "Set up privacychad"
 msgstr "privacychad einrichten"
 
 #: apps/mobile/app/(settings)/messaging.tsx
@@ -16166,6 +16607,7 @@ msgstr "Schlüssel anzeigen"
 msgid "Show keyboard"
 msgstr "Tastatur anzeigen"
 
+#: apps/mobile/components/swipe/swipe-agents-feed.tsx
 #: apps/web/src/pages/space/Artifacts.tsx
 msgid "Show list"
 msgstr "Liste anzeigen"
@@ -16232,7 +16674,7 @@ msgstr "Transkript anzeigen: {title}, {duration}"
 msgid "Show webhook key"
 msgstr "Webhook-Schlüssel anzeigen"
 
-#: apps/mobile/app/(settings)/account.tsx
+#: apps/mobile/app/(settings)/menu/plan.tsx
 #: apps/web/src/components/billing/PlanUsage.tsx
 msgid "Showing last reading"
 msgstr "Zuletzt abgerufener Stand"
@@ -16311,7 +16753,7 @@ msgstr "Erneut bei {0} anmelden"
 
 #: apps/mobile/app/sign-in.tsx
 #: apps/web/src/pages/auth/Auth.tsx
-msgid "Sign in to Rakazo"
+msgid "Sign in to privacychad"
 msgstr "Bei privacychad anmelden"
 
 #: apps/web/src/components/computers/ComputerDeviceSettings.tsx
@@ -16355,7 +16797,7 @@ msgid "Sign up for a free <0>Linq account<1/></0> to connect your own number."
 msgstr "Registriere dich für ein kostenloses <0>Linq-Konto<1/></0>, um deine eigene Nummer zu verbinden."
 
 #: apps/mobile/app/sign-in.tsx
-msgid "Sign up for Rakazo"
+msgid "Sign up for privacychad"
 msgstr "Bei privacychad registrieren"
 
 #: apps/web/src/pages/settings/OrganizationVaultSettings.tsx
@@ -16427,6 +16869,10 @@ msgstr "Benachrichtigungen stummschalten"
 msgid "Site"
 msgstr "Website"
 
+#: apps/web/src/components/network/NetworkAccessPanel.tsx
+msgid "Site to allow"
+msgstr "Zu erlaubende Website"
+
 #: apps/mobile/app/computer.tsx
 #: apps/web/src/pages/shell/computers/computer-overlay.tsx
 msgid "Sites you sign in to stay signed in for everyone in this space"
@@ -16459,11 +16905,12 @@ msgid "Skill {position}"
 msgstr "Skill {position}"
 
 #: apps/mobile/app/(settings)/_layout.tsx
-#: apps/mobile/app/(settings)/account.tsx
 #: apps/mobile/app/(settings)/agent-import.tsx
+#: apps/mobile/app/(settings)/menu/advanced.tsx
 #: apps/mobile/app/(settings)/plugin.tsx
 #: apps/web/src/components/integrations/plugin-marketplace.tsx
 #: apps/web/src/components/integrations/skills-dialog.tsx
+#: apps/web/src/pages/settings/SettingsOverlay.tsx
 #: apps/web/src/pages/shell/bots/agent-import-plan.tsx
 #: apps/web/src/pages/shell/create-delete-dialogs.tsx
 #: apps/web/src/pages/shell/sidebar/sidebar-footer.tsx
@@ -16660,7 +17107,7 @@ msgid "Space members"
 msgstr "Space-Mitglieder"
 
 #: apps/mobile/app/(settings)/_layout.tsx
-#: apps/mobile/app/(settings)/account.tsx
+#: apps/mobile/app/(settings)/menu/advanced.tsx
 #: apps/mobile/components/integrations/add-custom-integration.tsx
 #: apps/mobile/components/settings/space-availability.tsx
 #: apps/web/src/components/integrations/space-availability.tsx
@@ -16732,6 +17179,7 @@ msgstr "SSO"
 msgid "SSO is temporarily unavailable. Try again."
 msgstr "SSO ist vorübergehend nicht verfügbar. Versuche es erneut."
 
+#: apps/web/src/components/billing/CreditChoice.tsx
 #: packages/i18n/src/computer-usage.ts
 msgid "Standard"
 msgstr "Standard"
@@ -16748,6 +17196,11 @@ msgstr "Auf GitHub einen Stern geben"
 #: apps/web/src/pages/shell/computers/computer-overlay.tsx
 msgid "Start"
 msgstr "Starten"
+
+#. placeholder {0}: offer.name
+#: apps/web/src/components/billing/CreditChoice.tsx
+msgid "Start {0}"
+msgstr "{0} starten"
 
 #: apps/web/src/components/billing/CreditChoice.tsx
 #: apps/web/src/pages/auth/Paywall.tsx
@@ -16786,7 +17239,7 @@ msgid "Start the connection from your MCP client."
 msgstr "Starte die Verbindung über deinen MCP-Client."
 
 #: apps/mobile/app/paywall.tsx
-msgid "Start using Rakazo"
+msgid "Start using privacychad"
 msgstr "Mit privacychad loslegen"
 
 #: apps/web/src/pages/shell/composer/composer-parts.tsx
@@ -16913,6 +17366,7 @@ msgstr "Anlernen beenden"
 msgid "Stop the computer first."
 msgstr "Stoppe zuerst den Computer."
 
+#: apps/mobile/components/swipe/swipe-agents-feed.tsx
 #: apps/mobile/components/thread/special-message-card.tsx
 #: apps/web/src/components/messages/SubagentCard.tsx
 msgid "Stopped"
@@ -16955,7 +17409,7 @@ msgstr "Betreff"
 msgid "Subject"
 msgstr "Betreff"
 
-#: apps/mobile/app/(settings)/model-connection.tsx
+#: apps/mobile/components/models/paste-code-field.tsx
 #: apps/web/src/components/models/SubscriptionSignInSteps.tsx
 msgid "Submit"
 msgstr "Absenden"
@@ -16980,6 +17434,11 @@ msgstr "Für {annualPrice} / Jahr abonnieren"
 #: apps/web/src/components/billing/ModelCredits.tsx
 msgid "Subscribe for {price} / month"
 msgstr "Für {price} / Monat abonnieren"
+
+#. placeholder {0}: offer.name
+#: apps/web/src/components/billing/CreditChoice.tsx
+msgid "Subscribe to {0}"
+msgstr "{0} abonnieren"
 
 #: apps/web/src/components/billing/CreditChoice.tsx
 msgid "Subscribe to AI included"
@@ -17038,13 +17497,21 @@ msgstr "Support für 25 $ / Monat"
 
 #: apps/mobile/app/(settings)/account.tsx
 #: apps/mobile/lib/billing/self-hosted-support.ts
-msgid "Support Rakazo"
+msgid "Support privacychad"
 msgstr "privacychad unterstützen"
 
 #: apps/mobile/app/(settings)/model-settings.tsx
 #: apps/web/src/pages/model-settings/model-settings-panel.tsx
 msgid "Supports images"
 msgstr "Unterstützt Bilder"
+
+#: apps/mobile/app/index.tsx
+msgid "Swipe through agents"
+msgstr "Durch Agenten wischen"
+
+#: apps/mobile/app/(settings)/labs.tsx
+msgid "Swipe up and down through your agents, one full screen each, with what they did and what they hid"
+msgstr "Wische nach oben und unten durch deine Agenten, jeder auf einem ganzen Bildschirm, mit dem, was sie getan und verborgen haben"
 
 #. Switches the account's timezone to this device's
 #: apps/mobile/app/(settings)/billing.tsx
@@ -17153,6 +17620,11 @@ msgstr "Kontrolle übernehmen"
 msgid "Talk hands-free"
 msgstr "Freihändig sprechen"
 
+#: apps/mobile/app/browsers.tsx
+#: apps/web/src/pages/space/AllBrowsers.tsx
+msgid "Tap a tab to open it"
+msgstr "Tippe auf einen Tab, um ihn zu öffnen"
+
 #: apps/mobile/app/(settings)/messaging.tsx
 msgid "Tap Start within 10 minutes, or send {code} to {address}."
 msgstr "Tippe innerhalb von 10 Minuten auf „Starten“ oder sende {code} an {address}."
@@ -17225,11 +17697,11 @@ msgid "Test connection"
 msgstr "Verbindung testen"
 
 #: apps/web/src/components/billing/CreditChoice.tsx
-msgid "Thanks for being an early user. Running Rakazo in the cloud has real costs, so it's now paid. It's still free if you <0>self-host</0>."
+msgid "Thanks for being an early user. Running privacychad in the cloud has real costs, so it's now paid. It's still free if you <0>self-host</0>."
 msgstr "Danke, dass du von Anfang an dabei bist. privacychad in der Cloud zu betreiben kostet echtes Geld, daher ist es jetzt kostenpflichtig. Wenn du es <0>selbst hostest</0>, bleibt es kostenlos."
 
 #: apps/mobile/app/paywall.tsx
-msgid "Thanks for being an early user. Running Rakazo in the cloud has real costs, so it's now paid. It's still free if you self-host."
+msgid "Thanks for being an early user. Running privacychad in the cloud has real costs, so it's now paid. It's still free if you self-host."
 msgstr "Danke, dass du von Anfang an dabei bist. privacychad in der Cloud zu betreiben kostet echtes Geld, daher ist es jetzt kostenpflichtig. Wenn du es selbst hostest, bleibt es kostenlos."
 
 #: apps/mobile/app/(settings)/feedback/index.tsx
@@ -17242,8 +17714,13 @@ msgstr "Danke für dein Feedback"
 msgid "That address isn't available"
 msgstr "Diese Adresse ist nicht verfügbar"
 
+#: apps/mobile/app/(settings)/network-access.tsx
+#: apps/web/src/components/network/NetworkAccessPanel.tsx
+msgid "That covers too much. Use a site like *.example.com."
+msgstr "Das umfasst zu viel. Nutze eine Website wie *.example.com."
+
 #: apps/mobile/app/pair.tsx
-msgid "That doesn’t look like a Rakazo pairing link."
+msgid "That doesn’t look like a privacychad pairing link."
 msgstr "Das sieht nicht nach einem privacychad-Kopplungslink aus."
 
 #: apps/mobile/lib/api/endpoint.ts
@@ -17255,7 +17732,7 @@ msgid "That group is busy. Try again in a moment."
 msgstr "Diese Gruppe ist gerade ausgelastet. Versuche es gleich noch einmal."
 
 #: apps/web/src/lib/bots/agent-import-errors.ts
-msgid "That isn't a bot export from Rakazo."
+msgid "That isn't a bot export from privacychad."
 msgstr "Das ist kein Bot-Export aus privacychad."
 
 #: apps/mobile/lib/bots/grok-bot-import.ts
@@ -17266,12 +17743,22 @@ msgstr "Das ist kein Grok Bot-Export. Wähle die ZIP-Datei aus oder füge die vo
 msgid "That isn't a Grok Bot export. Paste the Bot's whole reply."
 msgstr "Das ist kein Grok-Bot-Export. Füge die vollständige Antwort des Bots ein."
 
+#: apps/mobile/app/(settings)/network-access.tsx
+#: apps/web/src/components/network/NetworkAccessPanel.tsx
+msgid "That isn't a site name. Try something like www.example.com."
+msgstr "Das ist kein Website-Name. Versuche etwas wie www.example.com."
+
+#: apps/mobile/app/(settings)/network-access.tsx
+#: apps/web/src/components/network/NetworkAccessPanel.tsx
+msgid "That name is too long."
+msgstr "Dieser Name ist zu lang."
+
 #: apps/web/src/pages/shell/sidebar/PointAskOffer.tsx
 msgid "That shortcut is unavailable. Choose another one."
 msgstr "Dieses Kürzel ist nicht verfügbar. Wähle ein anderes."
 
 #: apps/mobile/lib/api/endpoint.ts
-msgid "That URL did not look like a Rakazo server"
+msgid "That URL did not look like a privacychad server"
 msgstr "Diese URL sieht nicht nach einem privacychad-Server aus"
 
 #: apps/mobile/lib/api/endpoint.ts
@@ -17466,7 +17953,7 @@ msgstr "Das Anmeldetoken ist abgelaufen oder wurde widerrufen. Verbinde diesen M
 
 #: apps/mobile/app/meeting-transcript.tsx
 #: apps/web/src/pages/shell/meetings/meeting-transcript.tsx
-msgid "The transcript will be removed from Rakazo."
+msgid "The transcript will be removed from privacychad."
 msgstr "Das Transkript wird aus privacychad entfernt."
 
 #: apps/mobile/app/(settings)/billing.tsx
@@ -17482,9 +17969,18 @@ msgstr "Ihr eigenes Modell wird entfernt. Du kannst in jedem Bot wieder eines w�
 msgid "Them"
 msgstr "Gegenüber"
 
+#: apps/mobile/app/(settings)/_layout.tsx
+#: apps/mobile/app/(settings)/general.tsx
+#: apps/mobile/app/(settings)/theme.tsx
+#: apps/web/src/pages/settings/ColorThemePicker.tsx
 #: apps/web/src/pages/settings/settings-search.ts
 msgid "Theme"
 msgstr "Design"
+
+#. placeholder {0}: themeLabels[theme]
+#: apps/web/src/pages/shell/use-palette-actions.ts
+msgid "Theme: {0}"
+msgstr "Design: {0}"
 
 #: apps/mobile/lib/bots/grok-bot-import.ts
 #: apps/web/src/pages/shell/bots/use-agent-import-source.ts
@@ -17666,6 +18162,11 @@ msgstr "Diese Unterhaltung ist zu lang für das Modell. Ein erneuter Versuch hil
 msgid "This conversation isn't available."
 msgstr "Diese Unterhaltung ist nicht verfügbar."
 
+#: apps/mobile/app/(settings)/network-access.tsx
+#: apps/web/src/components/network/NetworkAccessPanel.tsx
+msgid "This covers the code your bots run on privacychad's computers: commands, scripts and installs. On Limited and None, the computer's firewall lets that code reach only the sites below. The browser, and computers of your own that you connect, aren't covered."
+msgstr "Dies gilt für den Code, den deine Bots auf den Computern von privacychad ausführen: Befehle, Skripte und Installationen. Bei „Eingeschränkt“ und „Keine“ lässt die Firewall des Computers diesen Code nur die Websites unten erreichen. Der Browser und eigene Computer, die du verbindest, sind nicht abgedeckt."
+
 #. placeholder {0}: pendingDelete.versionCount
 #: apps/web/src/pages/space/Artifacts.tsx
 msgid "This deletes all {0} versions of this artifact. This can't be undone."
@@ -17703,7 +18204,7 @@ msgstr "Für diese E-Mail-Adresse gibt es bereits ein Konto. Melde dich so an wi
 
 #: apps/mobile/lib/bots/grok-bot-import.ts
 #: apps/web/src/lib/bots/agent-import-errors.ts
-msgid "This export is newer than Rakazo can read. Update Rakazo and try again."
+msgid "This export is newer than privacychad can read. Update privacychad and try again."
 msgstr "Dieser Export ist neuer, als privacychad lesen kann. Aktualisiere privacychad und versuche es erneut."
 
 #: apps/mobile/lib/bots/grok-bot-import.ts
@@ -17852,7 +18353,7 @@ msgid "This permanently removes every message and stops current work. The chat r
 msgstr "Dadurch werden alle Nachrichten dauerhaft entfernt und laufende Arbeit gestoppt. Der Chat bleibt verfügbar."
 
 #: apps/mobile/app/(settings)/_layout.tsx
-#: apps/mobile/app/(settings)/account.tsx
+#: apps/mobile/app/(settings)/menu/advanced.tsx
 #: apps/mobile/app/(settings)/this-phone.tsx
 msgid "This phone"
 msgstr "Dieses Telefon"
@@ -17929,7 +18430,7 @@ msgid "This server did not request browser authorization."
 msgstr "Dieser Server hat keine Browserautorisierung angefordert."
 
 #: apps/web/src/pages/routines/routine-editor/mcp-event-fields.tsx
-msgid "This server has no events Rakazo can watch"
+msgid "This server has no events privacychad can watch"
 msgstr "Dieser Server hat keine Ereignisse, die privacychad beobachten kann"
 
 #: apps/web/src/pages/integrations/McpServersOverlay.tsx
@@ -17965,7 +18466,7 @@ msgstr "Dieser Space hat einen eigenen Tresor. Seine Bots speichern und nutzen E
 
 #: apps/mobile/app/(settings)/model-connection.tsx
 #: apps/web/src/pages/model-settings/connection-controls.tsx
-msgid "This subscription sign-in is not available in Rakazo yet. Use a deployment credential or choose another provider."
+msgid "This subscription sign-in is not available in privacychad yet. Use a deployment credential or choose another provider."
 msgstr "Diese Abonnementanmeldung ist in privacychad noch nicht verfügbar. Verwende Zugangsdaten der Bereitstellung oder wähle einen anderen Anbieter."
 
 #: apps/mobile/app/(settings)/bot-template.tsx
@@ -18008,6 +18509,11 @@ msgstr "Donnerstag"
 #: packages/i18n/src/app-icon.ts
 msgid "Tie"
 msgstr "Krawatte"
+
+#: apps/mobile/app/(settings)/labs.tsx
+#: apps/web/src/pages/settings/LabsSettingsPanel.tsx
+msgid "TikTok style agents"
+msgstr "Agenten im TikTok-Stil"
 
 #: apps/mobile/lib/calendar/new-event-sheet.tsx
 msgid "Time"
@@ -18076,6 +18582,7 @@ msgid "To:"
 msgstr "An:"
 
 #: apps/mobile/app/paywall.tsx
+#: apps/mobile/components/swipe/swipe-agents-feed.tsx
 #: apps/mobile/components/thread/time-separator.tsx
 #: apps/web/src/components/views/calendar-view.tsx
 #: apps/web/src/pages/settings/UsageSettingsPanel.tsx
@@ -18263,12 +18770,13 @@ msgstr "Testzeiträume erhalten weniger Stunden, um Missbrauch zu verhindern."
 msgid "Troubleshoot"
 msgstr "Fehlerbehebung"
 
-#: apps/mobile/app/(settings)/profile.tsx
+#: apps/mobile/app/(settings)/menu/privacy.tsx
 #: apps/web/src/components/settings/TrustedLinkSitesSettings.tsx
 msgid "Trusted sites"
 msgstr "Vertrauenswürdige Websites"
 
 #: apps/mobile/app/(settings)/archived-bots.tsx
+#: apps/mobile/app/browsers.tsx
 #: apps/mobile/app/computer.tsx
 #: apps/mobile/app/meeting-calendar.tsx
 #: apps/mobile/app/meetings.tsx
@@ -18304,12 +18812,13 @@ msgstr "Erneut versuchen"
 
 #: apps/mobile/app/(settings)/archived-bots.tsx
 #: apps/mobile/app/(settings)/bot-template.tsx
+#: apps/mobile/app/(settings)/menu/privacy.tsx
 #: apps/mobile/app/(settings)/organization/members.tsx
-#: apps/mobile/app/(settings)/profile.tsx
 #: apps/mobile/app/artifact.tsx
 #: apps/mobile/app/artifacts.tsx
 #: apps/mobile/app/board.tsx
 #: apps/mobile/app/bot-profile.tsx
+#: apps/mobile/app/browsers.tsx
 #: apps/mobile/app/calendar/index.tsx
 #: apps/mobile/app/collections/index.tsx
 #: apps/mobile/app/index.tsx
@@ -18358,7 +18867,7 @@ msgstr "Ausprobieren"
 #: apps/mobile/app/(settings)/model-connection.tsx
 #: apps/mobile/app/paywall.tsx
 #: apps/web/src/components/models/StarterCreditRecoveryButton.tsx
-msgid "Try with Rakazo credits"
+msgid "Try with privacychad credits"
 msgstr "Mit privacychad-Guthaben testen"
 
 #: packages/i18n/src/cron.ts
@@ -18378,6 +18887,19 @@ msgstr "Ausschalten"
 msgid "Turn on"
 msgstr "Einschalten"
 
+#: apps/mobile/app/(settings)/menu/privacy.tsx
+#: apps/web/src/pages/settings/AccountSettingsOverlay.tsx
+msgid "Turn on anyway"
+msgstr "Trotzdem einschalten"
+
+#: apps/mobile/components/swipe/swipe-agents-feed.tsx
+msgid "Turn on Privacy activity in Labs to see what was hidden from the AI here."
+msgstr "Schalte Datenschutzaktivität in Labs ein, um hier zu sehen, was vor der KI verborgen wurde."
+
+#: apps/web/src/pages/shell/bots/saved-scripts-section.tsx
+msgid "Turned off after failing three times in a row"
+msgstr "Ausgeschaltet nach drei Fehlschlägen in Folge"
+
 #: apps/mobile/app/(settings)/feedback/index.tsx
 #: apps/mobile/components/vault/vault-item-editor.tsx
 #: apps/mobile/components/vault/vault-item-sheet.tsx
@@ -18395,6 +18917,16 @@ msgstr "Zum Bestätigen {name} eingeben"
 #: apps/web/src/pages/shell/point-ask/point-live.tsx
 msgid "Type a request"
 msgstr "Anfrage eingeben"
+
+#: apps/mobile/app/(settings)/network-access.tsx
+#: apps/web/src/components/network/NetworkAccessPanel.tsx
+msgid "Type a site, like www.example.com."
+msgstr "Gib eine Website ein, etwa www.example.com."
+
+#: apps/mobile/app/(settings)/network-access.tsx
+#: apps/web/src/components/network/NetworkAccessPanel.tsx
+msgid "Type the site only, like www.example.com, without a page or port."
+msgstr "Gib nur die Website ein, etwa www.example.com, ohne Seite oder Port."
 
 #: apps/web/src/components/teach/TeachRecordingChrome.tsx
 msgid "Type without recording"
@@ -18440,12 +18972,16 @@ msgstr "Deinstallieren"
 msgid "Unit"
 msgstr "Einheit"
 
+#: apps/web/src/components/billing/CreditChoice.tsx
+msgid "Unlimited chat, memory and routines"
+msgstr "Unbegrenzt Chat, Erinnerungen und Routinen"
+
 #: apps/mobile/app/(settings)/messaging.tsx
 #: apps/web/src/pages/settings/MessagingSettingsPanel.tsx
 msgid "Unlink"
 msgstr "Verknüpfung aufheben"
 
-#: apps/mobile/app/(settings)/account.tsx
+#: apps/mobile/app/(settings)/menu/plan.tsx
 #: apps/web/src/pages/settings/UsageSettingsPanel.tsx
 msgid "Unlisted model"
 msgstr "Nicht gelistetes Modell"
@@ -18541,6 +19077,10 @@ msgstr "Unbenannt"
 msgid "Untitled meeting"
 msgstr "Unbenanntes Meeting"
 
+#: packages/i18n/src/browser-tabs.ts
+msgid "Untitled tab"
+msgstr "Unbenannter Tab"
+
 #: apps/web/src/pages/space/mail/MailViewers.tsx
 msgid "Unverified"
 msgstr "Nicht verifiziert"
@@ -18597,13 +19137,13 @@ msgstr "Update von {name}: {text}"
 msgid "Update instructions?"
 msgstr "Anweisungen aktualisieren?"
 
+#: apps/web/src/lib/integrations/meeting-calendar-connect.ts
+msgid "Update privacychad to connect your calendar from the desktop app."
+msgstr "Aktualisiere privacychad, um deinen Kalender über die Desktop-App zu verbinden."
+
 #: apps/web/src/components/computers/ComputerUpdateProgress.tsx
 msgid "Update progress"
 msgstr "Update-Fortschritt"
-
-#: apps/web/src/lib/integrations/meeting-calendar-connect.ts
-msgid "Update Rakazo to connect your calendar from the desktop app."
-msgstr "Aktualisiere privacychad, um deinen Kalender über die Desktop-App zu verbinden."
 
 #: apps/mobile/lib/api/client-update.ts
 #: apps/web/src/lib/platform/client-update.ts
@@ -18686,7 +19226,7 @@ msgstr "Dringend"
 msgid "URL"
 msgstr "URL"
 
-#: apps/mobile/app/(settings)/account.tsx
+#: apps/mobile/app/(settings)/menu/plan.tsx
 #: apps/web/src/pages/settings/settings-nav.ts
 #: apps/web/src/pages/shell/sidebar/sidebar-footer.tsx
 msgid "Usage"
@@ -18766,7 +19306,7 @@ msgid "Use an account with the same email address"
 msgstr "Verwende ein Konto mit derselben E-Mail-Adresse"
 
 #: apps/mobile/app/meeting-calendar.tsx
-msgid "Use an app password made for Rakazo. Rakazo reads your upcoming meetings, and you choose which ones your bot joins."
+msgid "Use an app password made for privacychad. privacychad reads your upcoming meetings, and you choose which ones your bot joins."
 msgstr "Verwende ein App-Passwort, das du für privacychad erstellt hast. privacychad liest deine anstehenden Meetings, und du wählst, an welchen dein Bot teilnimmt."
 
 #: apps/mobile/lib/api/endpoint.ts
@@ -18821,14 +19361,14 @@ msgstr "Meinen Computer nutzen"
 msgid "Use my subscription or API key"
 msgstr "Mein Abonnement oder meinen API-Schlüssel verwenden"
 
+#: apps/mobile/app/(settings)/billing.tsx
+#: apps/web/src/components/billing/ModelCredits.tsx
+msgid "Use privacychad credits"
+msgstr "privacychad-Guthaben verwenden"
+
 #: apps/web/src/components/teach/TeachRecordingChrome.tsx
 msgid "Use Protected input for passwords."
 msgstr "Verwende „Geschützte Eingabe“ für Passwörter."
-
-#: apps/mobile/app/(settings)/billing.tsx
-#: apps/web/src/components/billing/ModelCredits.tsx
-msgid "Use Rakazo credits"
-msgstr "privacychad-Guthaben verwenden"
 
 #: apps/mobile/components/settings/space-bots-model.tsx
 msgid "Use space default"
@@ -18851,13 +19391,17 @@ msgstr "Stimme verwenden"
 msgid "Use your bots from scripts and other agents"
 msgstr "Nutze deine Bots aus Skripten und anderen Agents"
 
+#: apps/web/src/components/billing/CreditChoice.tsx
+msgid "Use your ChatGPT or Claude plan, or your own API keys."
+msgstr "Nutze dein ChatGPT- oder Claude-Abo oder deine eigenen API-Schlüssel."
+
 #: apps/mobile/app/(settings)/signup-survey.tsx
 #: apps/web/src/components/account/SignupSurvey.tsx
 msgid "Use your ChatGPT or Claude subscription, add an API key, or buy AI credits."
 msgstr "Nutze dein ChatGPT- oder Claude-Abo, füge einen API-Schlüssel hinzu oder kaufe KI-Guthaben."
 
 #: apps/web/src/pages/onboarding/model-step.tsx
-msgid "Use your own AI account or API key. You can also try Rakazo with free starter credits, then connect your AI or buy more credits."
+msgid "Use your own AI account or API key. You can also try privacychad with free starter credits, then connect your AI or buy more credits."
 msgstr "Nutze dein eigenes KI-Konto oder deinen eigenen API-Schlüssel. Du kannst privacychad auch mit kostenlosem Startguthaben testen und danach deine KI verbinden oder weiteres Guthaben kaufen."
 
 #: apps/mobile/app/(settings)/signup-survey.tsx
@@ -18970,7 +19514,7 @@ msgid "Variant must be at most {RESTOCK_VARIANT_MAX} characters"
 msgstr "Variante darf höchstens {RESTOCK_VARIANT_MAX} Zeichen lang sein"
 
 #: apps/mobile/app/(settings)/_layout.tsx
-#: apps/mobile/app/(settings)/account.tsx
+#: apps/mobile/app/(settings)/menu/apps.tsx
 #: apps/mobile/app/(settings)/space.tsx
 #: apps/web/src/pages/settings/settings-nav.ts
 #: apps/web/src/pages/settings/SpaceSettingOverrides.tsx
@@ -19079,8 +19623,8 @@ msgid "Visible to the bot"
 msgstr "Für den Bot sichtbar"
 
 #: apps/mobile/app/(settings)/_layout.tsx
-#: apps/mobile/app/(settings)/account.tsx
 #: apps/mobile/app/(settings)/ai-data-sharing.tsx
+#: apps/mobile/app/(settings)/general.tsx
 #: apps/mobile/app/(settings)/space.tsx
 #: apps/mobile/app/(settings)/voice.tsx
 #: apps/mobile/app/bot-settings.tsx
@@ -19175,7 +19719,7 @@ msgid "Wake"
 msgstr "Aufwecken"
 
 #: apps/mobile/app/(settings)/_layout.tsx
-#: apps/mobile/app/(settings)/account.tsx
+#: apps/mobile/app/(settings)/menu/plan.tsx
 #: apps/web/src/pages/settings/settings-nav.ts
 msgid "Wallet"
 msgstr "Wallet"
@@ -19226,7 +19770,7 @@ msgstr "Wochentage"
 msgid "Weekends"
 msgstr "Wochenenden"
 
-#: apps/mobile/app/(settings)/account.tsx
+#: apps/mobile/app/(settings)/menu/plan.tsx
 #: apps/mobile/app/(settings)/spending-limit.tsx
 #: apps/web/src/components/billing/PlanUsage.tsx
 #: apps/web/src/components/billing/SpendingLimitSettings.tsx
@@ -19241,7 +19785,7 @@ msgstr "Willkommen zurück"
 #: apps/mobile/app/(settings)/signup-survey.tsx
 #: apps/mobile/app/sign-in.tsx
 #: apps/web/src/components/account/SignupSurvey.tsx
-msgid "Welcome to Rakazo"
+msgid "Welcome to privacychad"
 msgstr "Willkommen bei privacychad"
 
 #: apps/web/src/pages/shell/create-delete-dialogs.tsx
@@ -19254,12 +19798,16 @@ msgstr "Was darf dieser Space nutzen?"
 
 #: apps/mobile/app/(settings)/signup-survey.tsx
 #: apps/web/src/components/account/SignupSurvey.tsx
-msgid "What do you most want Rakazo to help with?"
+msgid "What do you most want privacychad to help with?"
 msgstr "Wobei soll privacychad dir am meisten helfen?"
 
 #: apps/web/src/pages/shell/chat/message-cards.tsx
 msgid "What do you want me on first?"
 msgstr "Womit soll ich anfangen?"
+
+#: apps/web/src/pages/settings/settings-nav.ts
+msgid "What each model request hid from its provider, for the last 7 days."
+msgstr "Was jede Modellanfrage in den letzten 7 Tagen vor ihrem Anbieter verborgen hat."
 
 #: apps/mobile/app/(settings)/feedback/index.tsx
 #: apps/web/src/components/account/FeedbackDialog.tsx
@@ -19269,6 +19817,10 @@ msgstr "Was ist passiert oder was würdest du dir wünschen?"
 #: apps/web/src/pages/bot-templates/SharedBotsPanel.tsx
 msgid "What it adds"
 msgstr "Was er mitbringt"
+
+#: apps/mobile/components/swipe/swipe-agents-feed.tsx
+msgid "What it did"
+msgstr "Was er getan hat"
 
 #: apps/web/src/components/teach/SkillDraftCard.tsx
 msgid "What it needs"
@@ -19334,6 +19886,11 @@ msgstr "WhatsApp-KI-Assistenten sind auf den EWR, BR und TR beschränkt."
 msgid "When a webhook fires"
 msgstr "Wenn ein Webhook ausgelöst wird"
 
+#: apps/mobile/app/browsers.tsx
+#: apps/web/src/pages/space/AllBrowsers.tsx
+msgid "When an agent opens a website, its tabs show here."
+msgstr "Wenn ein Agent eine Website öffnet, erscheinen seine Tabs hier."
+
 #: apps/mobile/components/routines/routine-email-trigger.tsx
 #: apps/mobile/lib/routines/routine.ts
 #: apps/web/src/pages/routines/routine-editor/trigger-cards.tsx
@@ -19393,6 +19950,10 @@ msgstr "Womit deine Bots bezahlen."
 msgid "Which LLMs your bots use."
 msgstr "Welche LLMs deine Bots verwenden."
 
+#: apps/web/src/pages/settings/settings-nav.ts
+msgid "Which sites the code your bots run can reach."
+msgstr "Welche Websites der Code deiner Bots erreichen kann."
+
 #: apps/web/src/components/pages/SharePopover.tsx
 msgid "Who can open this page"
 msgstr "Wer diese Seite öffnen kann"
@@ -19450,6 +20011,7 @@ msgstr "Arbeit"
 
 #: apps/mobile/components/bots/bot-avatar.tsx
 #: apps/mobile/components/inbox/inbox-activity.tsx
+#: apps/mobile/components/swipe/swipe-agents-feed.tsx
 #: apps/web/src/pages/space/ActivityList.tsx
 msgid "Working"
 msgstr "Arbeitet"
@@ -19471,6 +20033,7 @@ msgstr "Arbeitet auf deinem Computer"
 #: apps/mobile/app/sign-in.tsx
 #: apps/mobile/components/inbox/inbox-rows.tsx
 #: apps/mobile/components/integrations/integration-detail.tsx
+#: apps/mobile/components/swipe/swipe-agents-feed.tsx
 #: apps/web/src/components/messages/ToolActivityDisclosure.tsx
 #: apps/web/src/lib/chat/roster-status.ts
 #: apps/web/src/pages/auth/Auth.tsx
@@ -19487,7 +20050,6 @@ msgid "Works with"
 msgstr "Funktioniert mit"
 
 #: apps/mobile/app/paywall.tsx
-#: apps/web/src/components/billing/CreditChoice.tsx
 msgid "Works with your ChatGPT or Claude plan."
 msgstr "Funktioniert mit deinem ChatGPT- oder Claude-Abo."
 
@@ -19517,6 +20079,10 @@ msgstr "Manuell schreiben"
 #: apps/mobile/app/routine.tsx
 msgid "Write what this routine should do."
 msgstr "Beschreibe, was diese Routine tun soll."
+
+#: apps/mobile/app/(settings)/network-access.tsx
+msgid "www.example.com, or *.example.com for every subdomain."
+msgstr "www.example.com oder *.example.com für jede Subdomain."
 
 #: packages/i18n/src/billing.ts
 msgid "year"
@@ -19563,6 +20129,10 @@ msgstr "Gestern"
 msgid "You"
 msgstr "Du"
 
+#: apps/mobile/components/swipe/swipe-agents-feed.tsx
+msgid "You asked"
+msgstr "Du hast gefragt"
+
 #: apps/web/src/pages/integrations/McpOAuthCallback.tsx
 msgid "You can close this tab if it does not redirect automatically."
 msgstr "Du kannst diesen Tab schließen, wenn du nicht automatisch weitergeleitet wirst."
@@ -19577,7 +20147,7 @@ msgid "You can stay signed in to up to {MAX_SIGNED_IN_ACCOUNTS} accounts. Adding
 msgstr "Du kannst bei bis zu {MAX_SIGNED_IN_ACCOUNTS} Konten angemeldet bleiben. Wenn du ein weiteres hinzufügst, wirst du von dem am längsten nicht genutzten abgemeldet."
 
 #: apps/mobile/app/paywall.tsx
-msgid "You can try Rakazo with your credits. When they run out, connect your own AI or buy more credits."
+msgid "You can try privacychad with your credits. When they run out, connect your own AI or buy more credits."
 msgstr "Du kannst privacychad mit deinem Guthaben testen. Wenn es aufgebraucht ist, verbinde deine eigene KI oder kaufe weiteres Guthaben."
 
 #: apps/web/src/components/call/VoiceChatCard.tsx
@@ -19592,6 +20162,10 @@ msgstr "Du hast den Anruf beendet"
 #: apps/web/src/components/spaces/InviteDialog.tsx
 msgid "You get a free month when they start their trial with a new card."
 msgstr "Du bekommst einen Gratismonat, wenn sie ihre Testphase mit einer neuen Karte starten."
+
+#: apps/web/src/components/network/NetworkAccessPanel.tsx
+msgid "You haven't added any sites yet."
+msgstr "Du hast noch keine Websites hinzugefügt."
 
 #: packages/i18n/src/integration-summary.ts
 msgid "You need an active Space in this organization to view integrations."
@@ -19755,7 +20329,7 @@ msgid "Your plan does not include this size."
 msgstr "Dein Tarif umfasst diese Größe nicht."
 
 #: apps/web/src/pages/onboarding/model-step.tsx
-msgid "Your plan requires your own AI. Rakazo credits are billed immediately and your current plan won’t renew."
+msgid "Your plan requires your own AI. privacychad credits are billed immediately and your current plan won’t renew."
 msgstr "Dein Tarif erfordert deine eigene KI. privacychad-Guthaben werden sofort abgerechnet und dein aktueller Tarif wird nicht verlängert."
 
 #: apps/mobile/components/bots/bot-context-cards.tsx
@@ -19781,6 +20355,10 @@ msgstr "Deine Aufnahmen werden zur Transkription gesendet, und Text, den du absp
 #: apps/mobile/components/inbox/inbox-error-state.tsx
 msgid "Your session expired"
 msgstr "Deine Sitzung ist abgelaufen"
+
+#: apps/mobile/app/(settings)/network-access.tsx
+msgid "Your sites"
+msgstr "Deine Websites"
 
 #: apps/mobile/app/(settings)/skills.tsx
 #: apps/web/src/components/integrations/skills-dialog.tsx
@@ -19833,548 +20411,3 @@ msgstr "Keine Datenspeicherung"
 #: apps/web/src/components/vault/VaultItemEditor.tsx
 msgid "ZIP or postal code"
 msgstr "Postleitzahl"
-
-#. placeholder {0}: block.name
-#: apps/web/src/pages/shell/chat/message-cards.tsx
-msgid "{0} connection"
-msgstr "{0}-Verbindung"
-
-#: apps/web/src/components/messages/markdown-copy.tsx
-msgid "{count, plural, one {# row} other {# rows}}"
-msgstr "{count, plural, one {# Zeile} other {# Zeilen}}"
-
-#: apps/web/src/components/messages/markdown-copy.tsx
-msgid "{from}–{to} of {total} rows"
-msgstr "{from}–{to} von {total} Zeilen"
-
-#: apps/mobile/components/inbox/organization-menu.tsx
-msgid "{name}, unread chats in another organization"
-msgstr "{name}, ungelesene Chats in einer anderen Organisation"
-
-#: apps/mobile/app/(settings)/account.tsx
-msgid "{name}: account settings, switch or add accounts"
-msgstr "{name}: Kontoeinstellungen, Konten wechseln oder hinzufügen"
-
-#: apps/mobile/app/(settings)/account.tsx
-msgid "{used}% used"
-msgstr "{used} % verbraucht"
-
-#: apps/mobile/app/(settings)/labs.tsx
-#: apps/web/src/pages/settings/LabsSettingsPanel.tsx
-msgid "A kanban board of tickets your bots can work on"
-msgstr "Ein Kanban-Board mit Tickets, die deine Bots bearbeiten können"
-
-#: apps/mobile/app/paywall.tsx
-msgid "A subscription is required to use privacychad."
-msgstr "Für die Nutzung von privacychad ist ein Abonnement erforderlich."
-
-#: apps/mobile/components/inbox/server-menu.tsx
-msgid "Account: {title}"
-msgstr "Konto: {title}"
-
-#: apps/mobile/components/inbox/server-menu.tsx
-msgid "Account: {title}, unread chats in another organization"
-msgstr "Konto: {title}, ungelesene Chats in einer anderen Organisation"
-
-#: apps/web/src/components/billing/CreditChoice.tsx
-msgid "All {credit} goes to model usage."
-msgstr "Die vollen {credit} fließen in die Modellnutzung."
-
-#: apps/mobile/app/paywall.tsx
-msgid "All {price} goes to model usage."
-msgstr "Die vollen {price} fließen in die Modellnutzung."
-
-#: apps/mobile/app/board.tsx
-#: apps/web/src/pages/space/Board.tsx
-msgid "All on board"
-msgstr "Alle auf dem Board"
-
-#: apps/web/src/lib/calls/dictation.ts
-msgid "Allow privacychad to use Speech Recognition and the microphone in System Settings."
-msgstr "Erlaube privacychad in den Systemeinstellungen, die Spracherkennung und das Mikrofon zu verwenden."
-
-#: packages/i18n/src/approval-action.ts
-msgid "Always allow {site}"
-msgstr "{site} immer erlauben"
-
-#: apps/web/src/pages/onboarding/use-onboarding-model.ts
-msgid "Anthropic API"
-msgstr "Anthropic API"
-
-#: apps/mobile/components/cards/McpApprovalCard.tsx
-#: apps/web/src/pages/shell/chat/message-cards.tsx
-msgid "Approve this server to let your agent use its tools."
-msgstr "Genehmige diesen Server, damit dein Agent seine Tools verwenden kann."
-
-#: apps/mobile/lib/board/board-list.ios.tsx
-#: apps/mobile/lib/board/board-list.tsx
-#: apps/web/src/pages/space/board-views.tsx
-msgid "Archive ticket"
-msgstr "Ticket archivieren"
-
-#: apps/web/src/pages/shell/chat/message-cards.tsx
-msgid "Authorize"
-msgstr "Autorisieren"
-
-#: apps/web/src/pages/shell/chat/message-cards.tsx
-msgid "Authorize this server so agents can use its tools. A popup opens."
-msgstr "Autorisiere diesen Server, damit Agents seine Tools nutzen können. Ein Pop-up öffnet sich."
-
-#: apps/web/src/pages/space/Board.tsx
-msgid "Board view"
-msgstr "Board-Ansicht"
-
-#: apps/web/src/components/billing/CreditChoice.tsx
-#: apps/web/src/components/billing/SubscriptionGate.tsx
-msgid "Choose how to use privacychad"
-msgstr "Wähle, wie du privacychad nutzen möchtest"
-
-#: apps/mobile/lib/api/client-update.ts
-msgid "Choose where you installed privacychad."
-msgstr "Wähle aus, wo du privacychad installiert hast."
-
-#. placeholder {0}: headerName(group)
-#: apps/web/src/pages/shell/sidebar/sidebar-roster.tsx
-msgid "Collapse {0}"
-msgstr "{0} einklappen"
-
-#: apps/web/src/pages/model-settings/ModelSettingsOverlay.tsx
-msgid "Computer-use model…"
-msgstr "Computer-Use-Modell…"
-
-#: apps/web/src/pages/shell/chat/message-cards.tsx
-msgid "Connect MCP server “{name}”"
-msgstr "MCP-Server „{name}“ verbinden"
-
-#: apps/mobile/components/cards/McpApprovalCard.tsx
-msgid "Connect MCP server {name}"
-msgstr "MCP-Server „{name}“ verbinden"
-
-#. js-lingui-explicit-id
-#: packages/i18n/src/run-error.ts
-msgid "Connect your own API key in Models or choose privacychad credits in Billing."
-msgstr "Verbinde deinen eigenen API-Schlüssel unter Modelle oder wähle privacychad-Guthaben unter Abrechnung."
-
-#: apps/mobile/components/cards/McpApprovalCard.tsx
-msgid "Connected."
-msgstr "Verbunden."
-
-#: apps/mobile/app/board.tsx
-msgid "Could not archive the ticket"
-msgstr "Ticket konnte nicht archiviert werden"
-
-#: apps/mobile/app/board.tsx
-msgid "Could not move the ticket"
-msgstr "Ticket konnte nicht verschoben werden"
-
-#: apps/mobile/lib/board/board.ts
-msgid "Could not refresh the board. {detail}"
-msgstr "Das Board konnte nicht aktualisiert werden. {detail}"
-
-#: apps/mobile/app/board.tsx
-msgid "Could not restore the ticket"
-msgstr "Ticket konnte nicht wiederhergestellt werden"
-
-#: apps/mobile/components/thread/thread-error-notice.tsx
-msgid "Couldn't refresh. Showing the last loaded messages."
-msgstr "Aktualisierung fehlgeschlagen. Die zuletzt geladenen Nachrichten werden angezeigt."
-
-#: apps/web/src/components/billing/PlanControls.tsx
-msgid "Credit amount"
-msgstr "Guthabenbetrag"
-
-#: apps/mobile/components/bots/bot-profile-menu.tsx
-#: apps/mobile/lib/inbox/inbox-swipe.ts
-msgid "Delete…"
-msgstr "Löschen…"
-
-#: apps/web/src/pages/shell/composer/github-star-prompt.tsx
-msgid "Enjoying privacychad?"
-msgstr "Gefällt dir privacychad?"
-
-#: apps/web/src/pages/space/KnowledgeSection.tsx
-msgid "Every bot in a space reads its notes and keeps them up to date."
-msgstr "Jeder Bot in einem Space liest dessen Notizen und hält sie aktuell."
-
-#. placeholder {0}: headerName(group)
-#: apps/web/src/pages/shell/sidebar/sidebar-roster.tsx
-msgid "Expand {0}"
-msgstr "{0} ausklappen"
-
-#: apps/mobile/app/board.tsx
-#: apps/web/src/pages/space/Board.tsx
-msgid "Filter tickets"
-msgstr "Tickets filtern"
-
-#: apps/mobile/components/cards/McpApprovalCard.tsx
-msgid "Finish MCP authorization in the web app."
-msgstr "Schließe die MCP-Autorisierung in der Web-App ab."
-
-#: apps/web/src/pages/shell/sidebar/shell-sidebar.tsx
-msgid "Free plan ends {day}"
-msgstr "Kostenloser Tarif endet am {day}"
-
-#: apps/mobile/app/meetings.tsx
-#: apps/web/src/pages/shell/meetings/meetings-dialog.tsx
-msgid "Get permission to record and share the transcript with this Space."
-msgstr "Hol die Erlaubnis ein, aufzuzeichnen und das Transkript mit diesem Space zu teilen."
-
-#: packages/i18n/src/bot-removal.ts
-msgid "Groups left with fewer than two bots are deleted too, including their messages, files, and pages."
-msgstr "Gruppen, in denen weniger als zwei Bots bleiben, werden ebenfalls gelöscht, einschließlich ihrer Nachrichten, Dateien und Seiten."
-
-#: apps/mobile/app/(settings)/signup-survey.tsx
-#: apps/web/src/components/account/SignupSurvey.tsx
-msgid "How will you use privacychad?"
-msgstr "Wie wirst du privacychad nutzen?"
-
-#: apps/mobile/app/(settings)/model-connection.tsx
-msgid "In your browser, sign in and paste this code when asked. Then return to privacychad."
-msgstr "Melde dich im Browser an und füge diesen Code ein, wenn du danach gefragt wirst. Kehre dann zu privacychad zurück."
-
-#: apps/web/src/components/pages/PageAppButton.tsx
-msgid "Install app"
-msgstr "App installieren"
-
-#: apps/web/src/pages/space/Board.tsx
-msgid "Live board updates are unavailable."
-msgstr "Live-Updates des Boards sind nicht verfügbar."
-
-#: apps/mobile/app/(settings)/integrations.tsx
-#: apps/web/src/pages/plugins/plugin-browse.tsx
-msgid "Managed apps haven’t been enabled on this server."
-msgstr "Verwaltete Apps sind auf diesem Server nicht aktiviert."
-
-#: apps/mobile/lib/routines/routine.ts
-#: apps/web/src/pages/routines/routine-editor/trigger-cards.tsx
-#: apps/web/src/pages/routines/RoutineList.tsx
-msgid "Message event"
-msgstr "Nachrichtenereignis"
-
-#: apps/web/src/components/billing/CreditChoice.tsx
-msgid "Models at provider cost"
-msgstr "Modelle zum Anbieterpreis"
-
-#: apps/mobile/app/(settings)/billing.tsx
-#: apps/web/src/components/billing/ModelCredits.tsx
-#: apps/web/src/components/billing/PlanControls.tsx
-msgid "Monthly credits"
-msgstr "Monatliches Guthaben"
-
-#: apps/web/src/pages/space/Board.tsx
-msgid "New ticket"
-msgstr "Neues Ticket"
-
-#: apps/web/src/components/messages/markdown-copy.tsx
-msgid "Next page"
-msgstr "Nächste Seite"
-
-#: apps/mobile/components/media/image-artifact-viewer.tsx
-msgid "Next picture"
-msgstr "Nächstes Bild"
-
-#: apps/mobile/app/board.tsx
-#: apps/web/src/pages/space/Board.tsx
-msgid "No matching tickets"
-msgstr "Keine passenden Tickets"
-
-#: apps/web/src/pages/space/Board.tsx
-msgid "No tickets yet"
-msgstr "Noch keine Tickets"
-
-#: apps/mobile/app/board.tsx
-msgid "No tickets yet."
-msgstr "Noch keine Tickets."
-
-#: apps/web/src/pages/shell/bots/import-status.ts
-msgid "Not in privacychad's catalog"
-msgstr "Nicht im Katalog von privacychad"
-
-#: apps/web/src/pages/plugins/source-form.tsx
-msgid "Not reviewed by privacychad. Only add it if you trust this address."
-msgstr "Nicht von privacychad geprüft. Füge sie nur hinzu, wenn du dieser Adresse vertraust."
-
-#: apps/web/src/pages/shell/bots/agent-import-plan.tsx
-#: apps/web/src/pages/shell/bots/import-status.ts
-msgid "Not supported in privacychad"
-msgstr "In privacychad nicht unterstützt"
-
-#: apps/web/src/pages/shell/bots/agent-import-plan.tsx
-msgid "Not used by privacychad"
-msgstr "Wird von privacychad nicht verwendet"
-
-#: apps/web/src/pages/plugins/source-form.tsx
-msgid "OAuth client (optional)"
-msgstr "OAuth-Client (optional)"
-
-#. placeholder {0}: headerName(group)
-#: apps/web/src/pages/shell/sidebar/sidebar-roster.tsx
-msgid "Open {0}"
-msgstr "{0} öffnen"
-
-#: apps/web/src/components/pages/PageAppButton.tsx
-msgid "Open app"
-msgstr "App öffnen"
-
-#: apps/web/src/components/pages/PublicPageShell.tsx
-#: apps/web/src/pages/auth/Invite.tsx
-#: apps/web/src/pages/auth/JoinOrganization.tsx
-#: apps/web/src/pages/auth/Redeem.tsx
-#: apps/web/src/pages/SharedPage.tsx
-msgid "Open privacychad"
-msgstr "privacychad öffnen"
-
-#: apps/mobile/app/board.tsx
-#: apps/web/src/pages/space/Board.tsx
-msgid "Open tickets"
-msgstr "Offene Tickets"
-
-#: apps/web/src/pages/onboarding/use-onboarding-model.ts
-msgid "OpenAI API"
-msgstr "OpenAI API"
-
-#: apps/web/src/components/messages/markdown-copy.tsx
-msgid "Page {page} of {count}"
-msgstr "Seite {page} von {count}"
-
-#: apps/web/src/components/messages/markdown-copy.tsx
-msgid "Previous page"
-msgstr "Vorherige Seite"
-
-#: apps/mobile/components/media/image-artifact-viewer.tsx
-msgid "Previous picture"
-msgstr "Vorheriges Bild"
-
-#: apps/mobile/components/thread/message-row.tsx
-#: apps/mobile/components/thread/quote-sheet.tsx
-msgid "Quote"
-msgstr "Zitieren"
-
-#: apps/mobile/app/(settings)/ai-data-sharing.tsx
-#: apps/mobile/app/(settings)/general.tsx
-#: apps/mobile/app/bot-settings.tsx
-#: apps/web/src/pages/settings/AccountSettingsOverlay.tsx
-#: apps/web/src/pages/shell/bots/agent-import.tsx
-#: apps/web/src/pages/shell/bots/avatar-studio-popover.tsx
-msgid "privacychad"
-msgstr "privacychad"
-
-#: apps/mobile/app/(settings)/billing.tsx
-#: apps/mobile/components/models/model-role-settings.tsx
-#: apps/web/src/pages/model-settings/ModelRoleSettings.tsx
-#: apps/web/src/pages/onboarding/use-onboarding-model.ts
-msgid "privacychad credits"
-msgstr "privacychad-Guthaben"
-
-#: apps/mobile/lib/billing/self-hosted-support.ts
-msgid "privacychad is free to self-host. If you'd like to support it, subscribers can email support@rakazo.com for help."
-msgstr "privacychad kann kostenlos selbst gehostet werden. Wenn du es unterstützen möchtest, erhalten Abonnenten Hilfe unter support@rakazo.com."
-
-#: apps/web/src/components/models/ProviderSettingsForm.tsx
-msgid "rakazo-shared and IDs starting with bot- are reserved for privacychad."
-msgstr "rakazo-shared und IDs, die mit bot- beginnen, sind für privacychad reserviert."
-
-#: apps/mobile/app/(settings)/account.tsx
-msgid "Rate privacychad"
-msgstr "privacychad bewerten"
-
-#: apps/web/src/components/models/ProviderSettingsForm.tsx
-msgid "Recall from this peer; save to privacychad’s own peers."
-msgstr "Aus diesem Peer abrufen; in Rakazos eigenen Peers speichern."
-
-#: apps/mobile/lib/board/board-list.ios.tsx
-#: apps/mobile/lib/board/board-list.tsx
-#: apps/web/src/pages/space/board-views.tsx
-msgid "Restore ticket"
-msgstr "Ticket wiederherstellen"
-
-#: apps/web/src/pages/integrations/ConnectionCallback.tsx
-#: apps/web/src/pages/integrations/McpOAuthCallback.tsx
-msgid "Return to privacychad"
-msgstr "Zurück zu privacychad"
-
-#: apps/web/src/components/messages/markdown-copy.tsx
-msgid "Row"
-msgstr "Zeile"
-
-#: apps/mobile/components/thread/thread-screen.tsx
-msgid "Running {name}…"
-msgstr "{name} läuft…"
-
-#: apps/web/src/pages/shell/chat/transcript.tsx
-msgid "Running {workingRoutine}…"
-msgstr "{workingRoutine} läuft…"
-
-#: apps/mobile/components/inbox/server-menu.tsx
-msgid "Server: {title}"
-msgstr "Server: {title}"
-
-#: apps/mobile/components/inbox/server-menu.tsx
-msgid "Server: {title}, unread chats in another organization"
-msgstr "Server: {title}, ungelesene Chats in einer anderen Organisation"
-
-#: apps/web/src/pages/auth/Auth.tsx
-msgid "Set up privacychad"
-msgstr "privacychad einrichten"
-
-#: apps/web/src/pages/space/KnowledgeSection.tsx
-msgid "Shared notes"
-msgstr "Geteilte Notizen"
-
-#: apps/web/src/pages/settings/AccountSettingsOverlay.tsx
-msgid "Show tool activity"
-msgstr "Tool-Aktivität anzeigen"
-
-#: apps/mobile/app/sign-in.tsx
-#: apps/web/src/pages/auth/Auth.tsx
-msgid "Sign in to privacychad"
-msgstr "Bei privacychad anmelden"
-
-#: apps/mobile/app/sign-in.tsx
-msgid "Sign up for privacychad"
-msgstr "Bei privacychad registrieren"
-
-#: apps/mobile/lib/routines/routine.ts
-#: apps/web/src/pages/routines/routine-editor/add-trigger-menu.tsx
-#: apps/web/src/pages/routines/routine-editor/trigger-cards.tsx
-#: apps/web/src/pages/routines/RoutineList.tsx
-msgid "Slack message"
-msgstr "Slack-Nachricht"
-
-#: apps/web/src/pages/routines/routine-editor/add-trigger-menu.tsx
-msgid "Slack not enabled"
-msgstr "Slack nicht aktiviert"
-
-#: apps/mobile/app/(settings)/organization/members.tsx
-#: apps/web/src/components/spaces/OrganizationMembersSettings.tsx
-msgid "Spaces only they use pass to you."
-msgstr "Spaces, die nur diese Person nutzt, gehen an dich über."
-
-#: apps/mobile/app/paywall.tsx
-msgid "Start using privacychad"
-msgstr "Mit privacychad loslegen"
-
-#: apps/web/src/components/billing/CreditChoice.tsx
-msgid "Subscribe to credits"
-msgstr "Guthaben abonnieren"
-
-#: apps/mobile/app/(settings)/account.tsx
-#: apps/mobile/lib/billing/self-hosted-support.ts
-msgid "Support privacychad"
-msgstr "privacychad unterstützen"
-
-#: apps/mobile/components/inbox/server-menu.tsx
-msgid "Switch accounts or servers"
-msgstr "Konto oder Server wechseln"
-
-#: apps/mobile/lib/routines/routine.ts
-#: apps/web/src/pages/routines/routine-editor/trigger-cards.tsx
-#: apps/web/src/pages/routines/RoutineList.tsx
-msgid "Teams message"
-msgstr "Teams-Nachricht"
-
-#: apps/mobile/app/(settings)/integrations.tsx
-#: apps/mobile/app/(settings)/skills.tsx
-#: apps/web/src/components/integrations/skills-dialog.tsx
-#: apps/web/src/pages/plugins/PluginsOverlay.tsx
-msgid "Templates"
-msgstr "Vorlagen"
-
-#: apps/web/src/components/billing/CreditChoice.tsx
-msgid "Thanks for being an early user. Running privacychad in the cloud has real costs, so it's now paid. It's still free if you <0>self-host</0>."
-msgstr "Danke, dass du von Anfang an dabei bist. privacychad in der Cloud zu betreiben kostet echtes Geld, daher ist es jetzt kostenpflichtig. Wenn du es <0>selbst hostest</0>, bleibt es kostenlos."
-
-#: apps/mobile/app/paywall.tsx
-msgid "Thanks for being an early user. Running privacychad in the cloud has real costs, so it's now paid. It's still free if you self-host."
-msgstr "Danke, dass du von Anfang an dabei bist. privacychad in der Cloud zu betreiben kostet echtes Geld, daher ist es jetzt kostenpflichtig. Wenn du es selbst hostest, bleibt es kostenlos."
-
-#: apps/web/src/lib/bots/agent-import-errors.ts
-msgid "That isn't a bot export from privacychad."
-msgstr "Das ist kein Bot-Export aus privacychad."
-
-#: apps/mobile/lib/api/endpoint.ts
-msgid "That URL did not look like a privacychad server"
-msgstr "Diese URL sieht nicht nach einem privacychad-Server aus"
-
-#: apps/mobile/app/meeting-transcript.tsx
-#: apps/web/src/pages/shell/meetings/meeting-transcript.tsx
-msgid "The transcript will be removed from privacychad."
-msgstr "Das Transkript wird aus privacychad entfernt."
-
-#: apps/web/src/lib/bots/agent-import-errors.ts
-msgid "This export is newer than privacychad can read. Update privacychad and try again."
-msgstr "Dieser Export ist neuer, als privacychad lesen kann. Aktualisiere privacychad und versuche es erneut."
-
-#: apps/web/src/pages/routines/routine-editor/mcp-event-fields.tsx
-msgid "This server has no events privacychad can watch"
-msgstr "Dieser Server hat keine Ereignisse, die privacychad beobachten kann"
-
-#: apps/mobile/app/(settings)/model-connection.tsx
-#: apps/web/src/pages/model-settings/connection-controls.tsx
-msgid "This subscription sign-in is not available in privacychad yet. Use a deployment credential or choose another provider."
-msgstr "Diese Abonnementanmeldung ist in privacychad noch nicht verfügbar. Verwende Zugangsdaten der Bereitstellung oder wähle einen anderen Anbieter."
-
-#: apps/web/src/pages/space/board-views.tsx
-msgid "Ticket"
-msgstr "Ticket"
-
-#: apps/mobile/lib/board/board-list.tsx
-msgid "Ticket actions"
-msgstr "Ticket-Aktionen"
-
-#: apps/web/src/lib/integrations/meeting-calendar-connect.ts
-msgid "Update privacychad to connect your calendar from the desktop app."
-msgstr "Aktualisiere privacychad, um deinen Kalender über die Desktop-App zu verbinden."
-
-#: apps/mobile/app/(settings)/billing.tsx
-#: apps/web/src/components/billing/ModelCredits.tsx
-msgid "Use privacychad credits"
-msgstr "privacychad-Guthaben verwenden"
-
-#: apps/web/src/lib/calls/voice-consent.ts
-msgid "Voice data sharing was not allowed."
-msgstr "Das Teilen von Sprachdaten wurde nicht erlaubt."
-
-#: apps/mobile/app/(settings)/_layout.tsx
-#: apps/mobile/app/sign-in.tsx
-#: apps/web/src/components/account/SignupSurvey.tsx
-msgid "Welcome to privacychad"
-msgstr "Willkommen bei privacychad"
-
-#: apps/mobile/app/(settings)/signup-survey.tsx
-#: apps/web/src/components/account/SignupSurvey.tsx
-msgid "What do you most want privacychad to help with?"
-msgstr "Wobei soll privacychad dir am meisten helfen?"
-
-#: apps/mobile/app/(settings)/_layout.tsx
-#: apps/mobile/app/(settings)/account.tsx
-#: apps/web/src/pages/settings/settings-nav.ts
-msgid "Look and chat"
-msgstr "Darstellung und Chat"
-
-#: apps/mobile/app/(settings)/_layout.tsx
-#: apps/mobile/app/(settings)/account.tsx
-#: apps/web/src/pages/settings/settings-nav.ts
-msgid "Privacy and approvals"
-msgstr "Datenschutz und Freigaben"
-
-#: apps/mobile/app/(settings)/_layout.tsx
-#: apps/mobile/app/(settings)/account.tsx
-#: apps/web/src/pages/settings/settings-nav.ts
-msgid "Apps and logins"
-msgstr "Apps und Logins"
-
-#: apps/mobile/app/(settings)/_layout.tsx
-#: apps/mobile/app/(settings)/account.tsx
-#: apps/web/src/pages/settings/settings-nav.ts
-msgid "Plan and usage"
-msgstr "Plan und Nutzung"
-
-#: apps/mobile/app/(settings)/menu/privacy.tsx
-#: apps/web/src/pages/settings/AccountSettingsOverlay.tsx
-msgid "Images and links"
-msgstr "Bilder und Links"
-
-#: apps/web/src/pages/settings/SettingsOverlay.tsx
-msgid "Back to {backLabel}"
-msgstr "Zurück zu {backLabel}"

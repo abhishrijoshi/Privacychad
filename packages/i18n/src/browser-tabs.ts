@@ -17,7 +17,7 @@ export function botBrowserStatus(browser: BotBrowser, working: boolean): string 
   const count = browser.tabs.length;
   if (count === 0) return working ? t`No tabs, working now` : t`No tabs`;
   if (!browser.open)
-    return plural(count, { one: "Asleep, last tab", other: "Asleep, last # tabs" });
+    return plural(count, { one: "Asleep: last tab", other: "Asleep: last # tabs" });
   const tabs = plural(count, { one: "# tab", other: "# tabs" });
   return working ? t`${tabs}, working now` : tabs;
 }
