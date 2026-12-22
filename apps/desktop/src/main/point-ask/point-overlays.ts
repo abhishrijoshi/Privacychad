@@ -141,7 +141,7 @@ export function createPointOverlays(deps: {
 
   function create(display: PointDisplay) {
     const { bounds } = display;
-    const title = `Rakazo Point ${++opened}.${display.id}`;
+    const title = `privacychad Point ${++opened}.${display.id}`;
     const win = floatingWindow(
       {
         ...bounds,

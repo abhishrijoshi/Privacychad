@@ -1311,7 +1311,7 @@ msgstr "Danh sách tác vụ và bảng kanban dùng chung để trợ lý của
 
 #: apps/mobile/app/paywall.tsx
 msgid "A subscription is required to use Rakazo."
-msgstr "Cần có gói đăng ký để dùng Rakazo."
+msgstr "Cần có gói đăng ký để dùng privacychad."
 
 #: apps/mobile/app/(settings)/labs.tsx
 #: apps/web/src/pages/settings/LabsSettingsPanel.tsx
@@ -2121,11 +2121,11 @@ msgstr "Cho phép điện thoại kết nối"
 
 #: apps/web/src/pages/shell/sidebar/PointAskOffer.tsx
 msgid "Allow Rakazo to identify the text and controls you point to in other apps."
-msgstr "Cho phép Rakazo nhận diện văn bản và các nút điều khiển bạn trỏ tới trong các ứng dụng khác."
+msgstr "Cho phép privacychad nhận diện văn bản và các nút điều khiển bạn trỏ tới trong các ứng dụng khác."
 
 #: apps/web/src/lib/calls/dictation.ts
 msgid "Allow Rakazo to use Speech Recognition and the microphone in System Settings."
-msgstr "Cho phép Rakazo dùng Nhận dạng giọng nói và micro trong Cài đặt hệ thống."
+msgstr "Cho phép privacychad dùng Nhận dạng giọng nói và micro trong Cài đặt hệ thống."
 
 #: apps/mobile/lib/calls/call-session.ts
 #: apps/mobile/lib/composer/composer-dictation.ts
@@ -4024,7 +4024,7 @@ msgstr "Chọn thư mục"
 #: apps/web/src/components/billing/CreditChoice.tsx
 #: apps/web/src/components/billing/SubscriptionGate.tsx
 msgid "Choose how to use Rakazo"
-msgstr "Chọn cách dùng Rakazo"
+msgstr "Chọn cách dùng privacychad"
 
 #: apps/web/src/pages/settings/PointAskSettings.tsx
 msgid "Choose provider"
@@ -4036,7 +4036,7 @@ msgstr "Chọn Cùng mạng để ghép nối điện thoại qua Wi-Fi tin cậ
 
 #: apps/mobile/lib/api/client-update.ts
 msgid "Choose where you installed Rakazo."
-msgstr "Chọn nơi bạn đã cài Rakazo."
+msgstr "Chọn nơi bạn đã cài privacychad."
 
 #: apps/web/src/pages/shell/bots/agent-import.tsx
 msgid "Choose your {home} folder, or a backup of it."
@@ -4598,7 +4598,7 @@ msgstr "Kết nối {app}"
 
 #: apps/web/src/pages/shell/meetings/meeting-calendar.tsx
 msgid "Connect {calendarLabel} with an app password made for Rakazo. Rakazo reads your upcoming meetings, and you choose which ones your bot joins."
-msgstr "Kết nối {calendarLabel} bằng mật khẩu ứng dụng tạo riêng cho Rakazo. Rakazo đọc các cuộc họp sắp tới của bạn, và bạn chọn những cuộc họp mà trợ lý của bạn tham gia."
+msgstr "Kết nối {calendarLabel} bằng mật khẩu ứng dụng tạo riêng cho privacychad. privacychad đọc các cuộc họp sắp tới của bạn, và bạn chọn những cuộc họp mà trợ lý của bạn tham gia."
 
 #: apps/mobile/app/(settings)/integrations.tsx
 #: apps/mobile/app/(settings)/wallet.tsx
@@ -4703,7 +4703,7 @@ msgstr "Kết nối AI của bạn"
 #. js-lingui-explicit-id
 #: packages/i18n/src/run-error.ts
 msgid "Connect your own API key in Models or choose Rakazo credits in Billing."
-msgstr "Kết nối khoá API của riêng bạn trong Mô hình, hoặc chọn tín dụng Rakazo trong Thanh toán."
+msgstr "Kết nối khoá API của riêng bạn trong Mô hình, hoặc chọn tín dụng privacychad trong Thanh toán."
 
 #: apps/mobile/app/(settings)/messaging.tsx
 msgid "Connect your own free Linq account in the web or desktop app."
@@ -8364,7 +8364,7 @@ msgstr "Kết thúc sau {reset}"
 
 #: apps/web/src/pages/shell/composer/github-star-prompt.tsx
 msgid "Enjoying Rakazo?"
-msgstr "Bạn thấy Rakazo thế nào?"
+msgstr "Bạn thấy privacychad thế nào?"
 
 #: packages/i18n/src/user-error.ts
 msgid "Enter a password"
@@ -9521,7 +9521,7 @@ msgstr "Cách nâng cấp"
 #: apps/mobile/app/(settings)/signup-survey.tsx
 #: apps/web/src/components/account/SignupSurvey.tsx
 msgid "How will you use Rakazo?"
-msgstr "Bạn sẽ dùng Rakazo để làm gì?"
+msgstr "Bạn sẽ dùng privacychad để làm gì?"
 
 #: apps/mobile/components/models/compatible-endpoint-form.tsx
 msgid "http://127.0.0.1:8000/v1"
@@ -9722,7 +9722,7 @@ msgstr "Đang dùng"
 
 #: apps/mobile/app/(settings)/model-connection.tsx
 msgid "In your browser, sign in and paste this code when asked. Then return to Rakazo."
-msgstr "Trong trình duyệt, hãy đăng nhập và dán mã này khi được hỏi. Sau đó quay lại Rakazo."
+msgstr "Trong trình duyệt, hãy đăng nhập và dán mã này khi được hỏi. Sau đó quay lại privacychad."
 
 #: apps/mobile/app/meetings.tsx
 msgid "In-person meeting"
@@ -10292,7 +10292,7 @@ msgstr "Cho trợ lý dùng máy tính này"
 
 #: apps/web/src/pages/shell/sidebar/PointAskOffer.tsx
 msgid "Let Rakazo include a picture when you select an area. You can still pick text without this permission."
-msgstr "Cho phép Rakazo đính kèm hình ảnh khi bạn chọn một vùng. Bạn vẫn có thể chọn văn bản mà không cần quyền này."
+msgstr "Cho phép privacychad đính kèm hình ảnh khi bạn chọn một vùng. Bạn vẫn có thể chọn văn bản mà không cần quyền này."
 
 #: apps/mobile/app/(settings)/general.tsx
 #: apps/web/src/pages/settings/AppearancePicker.tsx
@@ -12207,7 +12207,7 @@ msgstr "Không thuộc {organizationName}. Họ chỉ thấy không gian này."
 
 #: apps/web/src/pages/shell/bots/import-status.ts
 msgid "Not in Rakazo's catalog"
-msgstr "Không có trong danh mục của Rakazo"
+msgstr "Không có trong danh mục của privacychad"
 
 #: apps/mobile/app/(settings)/integrations.tsx
 #: apps/web/src/pages/plugins/plugin-browse.tsx
@@ -12237,12 +12237,12 @@ msgstr "Không phải trang HTTPS"
 #: apps/web/src/pages/integrations/McpServerForm.tsx
 #: apps/web/src/pages/plugins/source-form.tsx
 msgid "Not reviewed by Rakazo. Only add it if you trust this address."
-msgstr "Chưa được Rakazo kiểm duyệt. Chỉ thêm nếu bạn tin địa chỉ này."
+msgstr "Chưa được privacychad kiểm duyệt. Chỉ thêm nếu bạn tin địa chỉ này."
 
 #: apps/mobile/app/(settings)/skills.tsx
 #: apps/web/src/components/integrations/skills-dialog.tsx
 msgid "Not reviewed by Rakazo. Review the source before adding."
-msgstr "Chưa được Rakazo kiểm duyệt. Hãy xem mã nguồn trước khi thêm."
+msgstr "Chưa được privacychad kiểm duyệt. Hãy xem mã nguồn trước khi thêm."
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/vault.ts
@@ -12272,11 +12272,11 @@ msgstr "Chưa gửi. Chạm để thử lại"
 #: apps/web/src/pages/shell/bots/import-status.ts
 #: packages/i18n/src/import-need.ts
 msgid "Not supported in Rakazo"
-msgstr "Rakazo chưa hỗ trợ"
+msgstr "privacychad chưa hỗ trợ"
 
 #: packages/i18n/src/import-need.ts
 msgid "Not used by Rakazo"
-msgstr "Rakazo không dùng"
+msgstr "privacychad không dùng"
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/plugin-catalog.ts
@@ -12450,7 +12450,7 @@ msgstr "Trên máy tính, mở Cài đặt → Máy tính & điện thoại. B�
 
 #: apps/mobile/lib/pages/page-widget.tsx
 msgid "On your Home Screen, touch and hold, then choose Edit → Add Widget → Rakazo → Page. Edit the widget to select this page."
-msgstr "Trên Màn hình chính, chạm và giữ, rồi chọn Sửa → Thêm tiện ích → Rakazo → Trang. Sửa tiện ích để chọn trang này."
+msgstr "Trên Màn hình chính, chạm và giữ, rồi chọn Sửa → Thêm tiện ích → privacychad → Trang. Sửa tiện ích để chọn trang này."
 
 #: apps/web/src/lib/calls/live-voice-client.ts
 msgid "On-device transcription is unavailable. Check your Mac’s speech language or turn off local transcription in Live control."
@@ -12662,7 +12662,7 @@ msgstr "Mở trong cửa sổ mới"
 
 #: apps/web/src/pages/shell/point-ask/point-ask-layout.tsx
 msgid "Open in Rakazo"
-msgstr "Mở trong Rakazo"
+msgstr "Mở trong privacychad"
 
 #: apps/web/src/components/pages/SharePopover.tsx
 msgid "Open link"
@@ -12689,7 +12689,7 @@ msgstr "Mở ảnh {0}/{1}"
 #: apps/web/src/pages/auth/Redeem.tsx
 #: apps/web/src/pages/SharedPage.tsx
 msgid "Open Rakazo"
-msgstr "Mở Rakazo"
+msgstr "Mở privacychad"
 
 #: apps/web/src/pages/settings/PointAskSettings.tsx
 msgid "Open Screen Recording"
@@ -13082,7 +13082,7 @@ msgstr "Không nhận được phiên sau khi ghép nối"
 
 #: apps/mobile/app/pair.tsx
 msgid "Pairing is for Rakazo running on your computer. For a separate server, enter its address on the Server screen."
-msgstr "Ghép nối dành cho Rakazo chạy trên máy tính của bạn. Với máy chủ riêng biệt, hãy nhập địa chỉ của nó ở màn hình Máy chủ."
+msgstr "Ghép nối dành cho privacychad chạy trên máy tính của bạn. Với máy chủ riêng biệt, hãy nhập địa chỉ của nó ở màn hình Máy chủ."
 
 #: apps/mobile/app/pair.tsx
 msgid "Pairing link"
@@ -13458,7 +13458,7 @@ msgstr "Chỉ và Hỏi"
 
 #: apps/web/src/pages/shell/point-ask/point-ask-layout.tsx
 msgid "Point and Ask needs a private chat. For voice control, choose Live control from the Rakazo menu."
-msgstr "Chỉ và Hỏi cần một cuộc trò chuyện riêng tư. Để điều khiển bằng giọng nói, hãy chọn Điều khiển trực tiếp từ menu Rakazo."
+msgstr "Chỉ và Hỏi cần một cuộc trò chuyện riêng tư. Để điều khiển bằng giọng nói, hãy chọn Điều khiển trực tiếp từ menu privacychad."
 
 #: apps/web/src/pages/settings/settings-nav.ts
 msgid "Point Ask"
@@ -13781,20 +13781,20 @@ msgstr "Mũ đi mưa"
 #: apps/mobile/app/(settings)/ai-data-sharing.tsx
 #: apps/web/src/pages/shell/bots/agent-import.tsx
 msgid "Rakazo"
-msgstr "Rakazo"
+msgstr "privacychad"
 
 #: apps/mobile/app/(settings)/billing.tsx
 #: apps/web/src/pages/onboarding/use-onboarding-model.ts
 msgid "Rakazo credits"
-msgstr "Tín dụng Rakazo"
+msgstr "Tín dụng privacychad"
 
 #: apps/mobile/lib/billing/self-hosted-support.ts
 msgid "Rakazo is free to self-host. If you'd like to support it, subscribers can email support@rakazo.com for help."
-msgstr "Rakazo miễn phí khi tự lưu trữ. Nếu bạn muốn ủng hộ, người đăng ký có thể email support@rakazo.com để được hỗ trợ."
+msgstr "privacychad miễn phí khi tự lưu trữ. Nếu bạn muốn ủng hộ, người đăng ký có thể email support@rakazo.com để được hỗ trợ."
 
 #: apps/web/src/components/models/ProviderSettingsForm.tsx
 msgid "rakazo-shared and IDs starting with bot- are reserved for Rakazo."
-msgstr "rakazo-shared và các ID bắt đầu bằng bot- được dành riêng cho Rakazo."
+msgstr "rakazo-shared và các ID bắt đầu bằng bot- được dành riêng cho privacychad."
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/avatar-messages.ts
@@ -13803,7 +13803,7 @@ msgstr "Kiểm lâm"
 
 #: apps/mobile/app/(settings)/account.tsx
 msgid "Rate Rakazo"
-msgstr "Đánh giá Rakazo"
+msgstr "Đánh giá privacychad"
 
 #. placeholder {0}: number.format(rating)
 #: apps/mobile/components/thread/products-block.tsx
@@ -13891,7 +13891,7 @@ msgstr "Truy xuất từ kho"
 
 #: apps/web/src/components/models/ProviderSettingsForm.tsx
 msgid "Recall from this peer; save to Rakazo’s own peers."
-msgstr "Truy xuất từ peer này; lưu vào các peer của Rakazo."
+msgstr "Truy xuất từ peer này; lưu vào các peer của privacychad."
 
 #: apps/web/src/components/models/ProviderSettingsForm.tsx
 msgid "Recall only"
@@ -14865,7 +14865,7 @@ msgstr "Quay lại hộp thư"
 #: apps/web/src/pages/integrations/ConnectionCallback.tsx
 #: apps/web/src/pages/integrations/McpOAuthCallback.tsx
 msgid "Return to Rakazo"
-msgstr "Quay lại Rakazo"
+msgstr "Quay lại privacychad"
 
 #. placeholder {0}: bot.name
 #. placeholder {0}: row.name
@@ -15618,7 +15618,7 @@ msgstr "Hướng dẫn tự lưu trữ"
 #. js-lingui-explicit-id
 #: packages/i18n/src/model-provider.ts
 msgid "Self-hosting setup: install the CLI on the computer running Rakazo, run this command to sign in, then select Verify."
-msgstr "Thiết lập tự lưu trữ: cài CLI trên máy tính đang chạy Rakazo, chạy lệnh này để đăng nhập, rồi chọn Xác minh."
+msgstr "Thiết lập tự lưu trữ: cài CLI trên máy tính đang chạy privacychad, chạy lệnh này để đăng nhập, rồi chọn Xác minh."
 
 #: apps/mobile/app/(settings)/feedback/index.tsx
 #: apps/mobile/app/mail/index.tsx
@@ -15881,7 +15881,7 @@ msgstr "Thiết lập quản trị viên"
 
 #: apps/web/src/pages/auth/Auth.tsx
 msgid "Set up Rakazo"
-msgstr "Thiết lập Rakazo"
+msgstr "Thiết lập privacychad"
 
 #: apps/mobile/app/(settings)/messaging.tsx
 msgid "Set up server chat apps in the web or desktop app."
@@ -16312,7 +16312,7 @@ msgstr "Đăng nhập lại {0}"
 #: apps/mobile/app/sign-in.tsx
 #: apps/web/src/pages/auth/Auth.tsx
 msgid "Sign in to Rakazo"
-msgstr "Đăng nhập Rakazo"
+msgstr "Đăng nhập privacychad"
 
 #: apps/web/src/components/computers/ComputerDeviceSettings.tsx
 msgid "Sign in to the desktop app on a computer to let your bots use it."
@@ -16356,7 +16356,7 @@ msgstr "Đăng ký <0>tài khoản Linq<1/></0> miễn phí để kết nối s�
 
 #: apps/mobile/app/sign-in.tsx
 msgid "Sign up for Rakazo"
-msgstr "Đăng ký Rakazo"
+msgstr "Đăng ký privacychad"
 
 #: apps/web/src/pages/settings/OrganizationVaultSettings.tsx
 msgid "Sign-in button label"
@@ -16787,7 +16787,7 @@ msgstr "Bắt đầu kết nối từ client MCP của bạn."
 
 #: apps/mobile/app/paywall.tsx
 msgid "Start using Rakazo"
-msgstr "Bắt đầu dùng Rakazo"
+msgstr "Bắt đầu dùng privacychad"
 
 #: apps/web/src/pages/shell/composer/composer-parts.tsx
 msgid "Start voice chat"
@@ -17039,7 +17039,7 @@ msgstr "Hỗ trợ với $25 / tháng"
 #: apps/mobile/app/(settings)/account.tsx
 #: apps/mobile/lib/billing/self-hosted-support.ts
 msgid "Support Rakazo"
-msgstr "Ủng hộ Rakazo"
+msgstr "Ủng hộ privacychad"
 
 #: apps/mobile/app/(settings)/model-settings.tsx
 #: apps/web/src/pages/model-settings/model-settings-panel.tsx
@@ -17226,11 +17226,11 @@ msgstr "Kiểm tra kết nối"
 
 #: apps/web/src/components/billing/CreditChoice.tsx
 msgid "Thanks for being an early user. Running Rakazo in the cloud has real costs, so it's now paid. It's still free if you <0>self-host</0>."
-msgstr "Cảm ơn bạn đã dùng sớm. Chạy Rakazo trên đám mây có chi phí thật, nên giờ đã tính phí. Vẫn miễn phí nếu bạn <0>tự lưu trữ</0>."
+msgstr "Cảm ơn bạn đã dùng sớm. Chạy privacychad trên đám mây có chi phí thật, nên giờ đã tính phí. Vẫn miễn phí nếu bạn <0>tự lưu trữ</0>."
 
 #: apps/mobile/app/paywall.tsx
 msgid "Thanks for being an early user. Running Rakazo in the cloud has real costs, so it's now paid. It's still free if you self-host."
-msgstr "Cảm ơn bạn đã dùng sớm. Chạy Rakazo trên đám mây có chi phí thật, nên giờ đã tính phí. Vẫn miễn phí nếu bạn tự lưu trữ."
+msgstr "Cảm ơn bạn đã dùng sớm. Chạy privacychad trên đám mây có chi phí thật, nên giờ đã tính phí. Vẫn miễn phí nếu bạn tự lưu trữ."
 
 #: apps/mobile/app/(settings)/feedback/index.tsx
 #: apps/web/src/components/account/FeedbackDialog.tsx
@@ -17244,7 +17244,7 @@ msgstr "Địa chỉ đó không khả dụng"
 
 #: apps/mobile/app/pair.tsx
 msgid "That doesn’t look like a Rakazo pairing link."
-msgstr "Đây có vẻ không phải liên kết ghép nối Rakazo."
+msgstr "Đây có vẻ không phải liên kết ghép nối privacychad."
 
 #: apps/mobile/lib/api/endpoint.ts
 msgid "That doesn’t look like a URL"
@@ -17256,7 +17256,7 @@ msgstr "Nhóm đó đang bận. Hãy thử lại sau giây lát."
 
 #: apps/web/src/lib/bots/agent-import-errors.ts
 msgid "That isn't a bot export from Rakazo."
-msgstr "Đó không phải bản xuất trợ lý từ Rakazo."
+msgstr "Đó không phải bản xuất trợ lý từ privacychad."
 
 #: apps/mobile/lib/bots/grok-bot-import.ts
 msgid "That isn't a Grok Bot export. Choose the .zip or paste the Bot's whole reply."
@@ -17272,7 +17272,7 @@ msgstr "Phím tắt đó không khả dụng. Hãy chọn phím tắt khác."
 
 #: apps/mobile/lib/api/endpoint.ts
 msgid "That URL did not look like a Rakazo server"
-msgstr "URL đó có vẻ không phải máy chủ Rakazo"
+msgstr "URL đó có vẻ không phải máy chủ privacychad"
 
 #: apps/mobile/lib/api/endpoint.ts
 msgid "That URL is missing a host"
@@ -17467,7 +17467,7 @@ msgstr "Token đăng nhập đã hết hạn hoặc bị thu hồi. Hãy kết n
 #: apps/mobile/app/meeting-transcript.tsx
 #: apps/web/src/pages/shell/meetings/meeting-transcript.tsx
 msgid "The transcript will be removed from Rakazo."
-msgstr "Bản ghi lời sẽ bị gỡ khỏi Rakazo."
+msgstr "Bản ghi lời sẽ bị gỡ khỏi privacychad."
 
 #: apps/mobile/app/(settings)/billing.tsx
 #: apps/web/src/components/billing/ModelCredits.tsx
@@ -17704,7 +17704,7 @@ msgstr "Email này đã có tài khoản. Hãy đăng nhập theo cách bạn t�
 #: apps/mobile/lib/bots/grok-bot-import.ts
 #: apps/web/src/lib/bots/agent-import-errors.ts
 msgid "This export is newer than Rakazo can read. Update Rakazo and try again."
-msgstr "Bản xuất này mới hơn mức Rakazo đọc được. Hãy cập nhật Rakazo rồi thử lại."
+msgstr "Bản xuất này mới hơn mức privacychad đọc được. Hãy cập nhật privacychad rồi thử lại."
 
 #: apps/mobile/lib/bots/grok-bot-import.ts
 #: apps/web/src/lib/bots/agent-import-errors.ts
@@ -17930,7 +17930,7 @@ msgstr "Máy chủ này không yêu cầu cấp quyền qua trình duyệt."
 
 #: apps/web/src/pages/routines/routine-editor/mcp-event-fields.tsx
 msgid "This server has no events Rakazo can watch"
-msgstr "Máy chủ này không có sự kiện nào Rakazo theo dõi được"
+msgstr "Máy chủ này không có sự kiện nào privacychad theo dõi được"
 
 #: apps/web/src/pages/integrations/McpServersOverlay.tsx
 msgid "This server is already connected. Disconnect it first to authorize again."
@@ -17966,7 +17966,7 @@ msgstr "Không gian này có Quản lý khoá riêng. Trợ lý của nó lưu v
 #: apps/mobile/app/(settings)/model-connection.tsx
 #: apps/web/src/pages/model-settings/connection-controls.tsx
 msgid "This subscription sign-in is not available in Rakazo yet. Use a deployment credential or choose another provider."
-msgstr "Rakazo chưa hỗ trợ đăng nhập bằng gói đăng ký này. Hãy dùng thông tin đăng nhập của bản triển khai hoặc chọn nhà cung cấp khác."
+msgstr "privacychad chưa hỗ trợ đăng nhập bằng gói đăng ký này. Hãy dùng thông tin đăng nhập của bản triển khai hoặc chọn nhà cung cấp khác."
 
 #: apps/mobile/app/(settings)/bot-template.tsx
 msgid "This template is no longer available."
@@ -18359,7 +18359,7 @@ msgstr "Dùng thử"
 #: apps/mobile/app/paywall.tsx
 #: apps/web/src/components/models/StarterCreditRecoveryButton.tsx
 msgid "Try with Rakazo credits"
-msgstr "Dùng thử với tín dụng Rakazo"
+msgstr "Dùng thử với tín dụng privacychad"
 
 #: packages/i18n/src/cron.ts
 msgid "Tuesday"
@@ -18603,7 +18603,7 @@ msgstr "Tiến độ cập nhật"
 
 #: apps/web/src/lib/integrations/meeting-calendar-connect.ts
 msgid "Update Rakazo to connect your calendar from the desktop app."
-msgstr "Hãy cập nhật Rakazo để kết nối lịch từ ứng dụng máy tính."
+msgstr "Hãy cập nhật privacychad để kết nối lịch từ ứng dụng máy tính."
 
 #: apps/mobile/lib/api/client-update.ts
 #: apps/web/src/lib/platform/client-update.ts
@@ -18767,7 +18767,7 @@ msgstr "Dùng tài khoản có cùng địa chỉ email"
 
 #: apps/mobile/app/meeting-calendar.tsx
 msgid "Use an app password made for Rakazo. Rakazo reads your upcoming meetings, and you choose which ones your bot joins."
-msgstr "Dùng mật khẩu ứng dụng tạo riêng cho Rakazo. Rakazo đọc các cuộc họp sắp tới của bạn, và bạn chọn những cuộc họp mà trợ lý của bạn tham gia."
+msgstr "Dùng mật khẩu ứng dụng tạo riêng cho privacychad. privacychad đọc các cuộc họp sắp tới của bạn, và bạn chọn những cuộc họp mà trợ lý của bạn tham gia."
 
 #: apps/mobile/lib/api/endpoint.ts
 msgid "Use an http or https URL"
@@ -18828,7 +18828,7 @@ msgstr "Dùng Ô nhập được bảo vệ cho mật khẩu."
 #: apps/mobile/app/(settings)/billing.tsx
 #: apps/web/src/components/billing/ModelCredits.tsx
 msgid "Use Rakazo credits"
-msgstr "Dùng tín dụng Rakazo"
+msgstr "Dùng tín dụng privacychad"
 
 #: apps/mobile/components/settings/space-bots-model.tsx
 msgid "Use space default"
@@ -18858,7 +18858,7 @@ msgstr "Dùng gói đăng ký ChatGPT hoặc Claude của bạn, thêm khoá API
 
 #: apps/web/src/pages/onboarding/model-step.tsx
 msgid "Use your own AI account or API key. You can also try Rakazo with free starter credits, then connect your AI or buy more credits."
-msgstr "Dùng tài khoản AI hoặc khoá API của riêng bạn. Bạn cũng có thể dùng thử Rakazo với tín dụng khởi đầu miễn phí, sau đó kết nối AI của bạn hoặc mua thêm tín dụng."
+msgstr "Dùng tài khoản AI hoặc khoá API của riêng bạn. Bạn cũng có thể dùng thử privacychad với tín dụng khởi đầu miễn phí, sau đó kết nối AI của bạn hoặc mua thêm tín dụng."
 
 #: apps/mobile/app/(settings)/signup-survey.tsx
 #: apps/web/src/components/account/SignupSurvey.tsx
@@ -19242,7 +19242,7 @@ msgstr "Chào mừng trở lại"
 #: apps/mobile/app/sign-in.tsx
 #: apps/web/src/components/account/SignupSurvey.tsx
 msgid "Welcome to Rakazo"
-msgstr "Chào mừng đến với Rakazo"
+msgstr "Chào mừng đến với privacychad"
 
 #: apps/web/src/pages/shell/create-delete-dialogs.tsx
 msgid "What about its memories?"
@@ -19255,7 +19255,7 @@ msgstr "Không gian này được dùng gì?"
 #: apps/mobile/app/(settings)/signup-survey.tsx
 #: apps/web/src/components/account/SignupSurvey.tsx
 msgid "What do you most want Rakazo to help with?"
-msgstr "Bạn muốn Rakazo giúp việc gì nhất?"
+msgstr "Bạn muốn privacychad giúp việc gì nhất?"
 
 #: apps/web/src/pages/shell/chat/message-cards.tsx
 msgid "What do you want me on first?"
@@ -19578,7 +19578,7 @@ msgstr "Bạn có thể đăng nhập cùng lúc tối đa {MAX_SIGNED_IN_ACCOUN
 
 #: apps/mobile/app/paywall.tsx
 msgid "You can try Rakazo with your credits. When they run out, connect your own AI or buy more credits."
-msgstr "Bạn có thể dùng thử Rakazo với số tín dụng của mình. Khi hết, hãy kết nối AI của riêng bạn hoặc mua thêm tín dụng."
+msgstr "Bạn có thể dùng thử privacychad với số tín dụng của mình. Khi hết, hãy kết nối AI của riêng bạn hoặc mua thêm tín dụng."
 
 #: apps/web/src/components/call/VoiceChatCard.tsx
 msgid "You declined"
@@ -19756,7 +19756,7 @@ msgstr "Gói của bạn không bao gồm kích thước này."
 
 #: apps/web/src/pages/onboarding/model-step.tsx
 msgid "Your plan requires your own AI. Rakazo credits are billed immediately and your current plan won’t renew."
-msgstr "Gói của bạn yêu cầu AI của riêng bạn. Tín dụng Rakazo sẽ được tính phí ngay lập tức và gói hiện tại của bạn sẽ không được gia hạn."
+msgstr "Gói của bạn yêu cầu AI của riêng bạn. Tín dụng privacychad sẽ được tính phí ngay lập tức và gói hiện tại của bạn sẽ không được gia hạn."
 
 #: apps/mobile/components/bots/bot-context-cards.tsx
 #: apps/web/src/pages/space/KnowledgeSection.tsx

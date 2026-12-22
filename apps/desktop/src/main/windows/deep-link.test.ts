@@ -89,7 +89,7 @@ describe("extractDeepLinkFromArgv", () => {
   it("returns null when no valid deep link is present", () => {
     expect(
       extractDeepLinkFromArgv([
-        "Rakazo.exe",
+        "privacychad.exe",
         "--headless",
         "privacychad://billing",
         "https://x.test",
@@ -157,7 +157,7 @@ describe("extractSsoLinkFromArgv", () => {
   it("picks the last valid sign-in return and ignores flags and bot links", () => {
     expect(
       extractSsoLinkFromArgv([
-        "Rakazo.exe",
+        "privacychad.exe",
         "--flag=privacychad://sso?nonce=ignored&returnTo=https%3A%2F%2Frakazo.example",
         "privacychad://app/bot-1",
         "privacychad://sso?nonce=first&returnTo=https%3A%2F%2Frakazo.example",
@@ -169,7 +169,7 @@ describe("extractSsoLinkFromArgv", () => {
       error: null,
       code: null,
     });
-    expect(extractSsoLinkFromArgv(["Rakazo.exe", "privacychad://app/bot-1"])).toBeNull();
+    expect(extractSsoLinkFromArgv(["privacychad.exe", "privacychad://app/bot-1"])).toBeNull();
   });
 });
 
@@ -294,7 +294,7 @@ describe("parseMcpOAuthLink", () => {
       code: null,
     });
     expect(
-      extractMcpOAuthLinkFromArgv(["Rakazo", "privacychad://mcp-oauth?state=desktop-2&code=xyz"]),
+      extractMcpOAuthLinkFromArgv(["privacychad", "privacychad://mcp-oauth?state=desktop-2&code=xyz"]),
     ).toEqual({
       state: "desktop-2",
       code: "xyz",

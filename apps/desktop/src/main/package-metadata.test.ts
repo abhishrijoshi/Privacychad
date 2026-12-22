@@ -18,7 +18,7 @@ const packageJson = JSON.parse(
 
 describe("desktop package metadata", () => {
   it("shares the customer-facing name between Electron and electron-builder", () => {
-    expect(packageJson.productName).toBe("Rakazo");
+    expect(packageJson.productName).toBe("privacychad");
     expect(packageJson.build?.productName).toBeUndefined();
   });
 

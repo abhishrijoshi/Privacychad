@@ -4024,7 +4024,7 @@ msgstr "폴더 선택"
 #: apps/web/src/components/billing/CreditChoice.tsx
 #: apps/web/src/components/billing/SubscriptionGate.tsx
 msgid "Choose how to use Rakazo"
-msgstr "Rakazo 사용 방식 선택"
+msgstr "privacychad 사용 방식 선택"
 
 #: apps/web/src/pages/settings/PointAskSettings.tsx
 msgid "Choose provider"
@@ -4703,7 +4703,7 @@ msgstr "AI 연결하기"
 #. js-lingui-explicit-id
 #: packages/i18n/src/run-error.ts
 msgid "Connect your own API key in Models or choose Rakazo credits in Billing."
-msgstr "AI 모델에서 자체 API 키를 연결하거나 결제에서 Rakazo 크레딧을 선택하세요."
+msgstr "AI 모델에서 자체 API 키를 연결하거나 결제에서 privacychad 크레딧을 선택하세요."
 
 #: apps/mobile/app/(settings)/messaging.tsx
 msgid "Connect your own free Linq account in the web or desktop app."
@@ -12207,7 +12207,7 @@ msgstr "{organizationName} 소속이 아닙니다. 이 스페이스만 볼 수 �
 
 #: apps/web/src/pages/shell/bots/import-status.ts
 msgid "Not in Rakazo's catalog"
-msgstr "Rakazo 카탈로그에 없음"
+msgstr "privacychad 카탈로그에 없음"
 
 #: apps/mobile/app/(settings)/integrations.tsx
 #: apps/web/src/pages/plugins/plugin-browse.tsx
@@ -12450,7 +12450,7 @@ msgstr "컴퓨터에서 설정 → 컴퓨터 및 휴대전화를 여세요. '휴
 
 #: apps/mobile/lib/pages/page-widget.tsx
 msgid "On your Home Screen, touch and hold, then choose Edit → Add Widget → Rakazo → Page. Edit the widget to select this page."
-msgstr "홈 화면을 길게 터치한 다음 편집 → 위젯 추가 → Rakazo → 페이지를 선택하세요. 위젯을 편집하여 이 페이지를 선택하세요."
+msgstr "홈 화면을 길게 터치한 다음 편집 → 위젯 추가 → privacychad → 페이지를 선택하세요. 위젯을 편집하여 이 페이지를 선택하세요."
 
 #: apps/web/src/lib/calls/live-voice-client.ts
 msgid "On-device transcription is unavailable. Check your Mac’s speech language or turn off local transcription in Live control."
@@ -12689,7 +12689,7 @@ msgstr "사진 {0}/{1} 열기"
 #: apps/web/src/pages/auth/Redeem.tsx
 #: apps/web/src/pages/SharedPage.tsx
 msgid "Open Rakazo"
-msgstr "Rakazo 열기"
+msgstr "privacychad 열기"
 
 #: apps/web/src/pages/settings/PointAskSettings.tsx
 msgid "Open Screen Recording"
@@ -13458,7 +13458,7 @@ msgstr "가리키고 질문하기"
 
 #: apps/web/src/pages/shell/point-ask/point-ask-layout.tsx
 msgid "Point and Ask needs a private chat. For voice control, choose Live control from the Rakazo menu."
-msgstr "Point and Ask는 비공개 채팅이 필요합니다. 음성 제어를 사용하려면 Rakazo 메뉴에서 실시간 제어를 선택하세요."
+msgstr "Point and Ask는 비공개 채팅이 필요합니다. 음성 제어를 사용하려면 privacychad 메뉴에서 실시간 제어를 선택하세요."
 
 #: apps/web/src/pages/settings/settings-nav.ts
 msgid "Point Ask"
@@ -13781,12 +13781,12 @@ msgstr "레인 햇"
 #: apps/mobile/app/(settings)/ai-data-sharing.tsx
 #: apps/web/src/pages/shell/bots/agent-import.tsx
 msgid "Rakazo"
-msgstr "Rakazo"
+msgstr "privacychad"
 
 #: apps/mobile/app/(settings)/billing.tsx
 #: apps/web/src/pages/onboarding/use-onboarding-model.ts
 msgid "Rakazo credits"
-msgstr "Rakazo 크레딧"
+msgstr "privacychad 크레딧"
 
 #: apps/mobile/lib/billing/self-hosted-support.ts
 msgid "Rakazo is free to self-host. If you'd like to support it, subscribers can email support@rakazo.com for help."
@@ -13803,7 +13803,7 @@ msgstr "레인저"
 
 #: apps/mobile/app/(settings)/account.tsx
 msgid "Rate Rakazo"
-msgstr "Rakazo 평가하기"
+msgstr "privacychad 평가하기"
 
 #. placeholder {0}: number.format(rating)
 #: apps/mobile/components/thread/products-block.tsx
@@ -13891,7 +13891,7 @@ msgstr "불러올 뱅크"
 
 #: apps/web/src/components/models/ProviderSettingsForm.tsx
 msgid "Recall from this peer; save to Rakazo’s own peers."
-msgstr "이 피어에서 불러오고 Rakazo 자체 피어에 저장합니다."
+msgstr "이 피어에서 불러오고 privacychad 자체 피어에 저장합니다."
 
 #: apps/web/src/components/models/ProviderSettingsForm.tsx
 msgid "Recall only"
@@ -15881,7 +15881,7 @@ msgstr "관리자 설정"
 
 #: apps/web/src/pages/auth/Auth.tsx
 msgid "Set up Rakazo"
-msgstr "Rakazo 설정"
+msgstr "privacychad 설정"
 
 #: apps/mobile/app/(settings)/messaging.tsx
 msgid "Set up server chat apps in the web or desktop app."
@@ -16312,7 +16312,7 @@ msgstr "{0}에 다시 로그인"
 #: apps/mobile/app/sign-in.tsx
 #: apps/web/src/pages/auth/Auth.tsx
 msgid "Sign in to Rakazo"
-msgstr "Rakazo 로그인"
+msgstr "privacychad 로그인"
 
 #: apps/web/src/components/computers/ComputerDeviceSettings.tsx
 msgid "Sign in to the desktop app on a computer to let your bots use it."
@@ -16356,7 +16356,7 @@ msgstr "내 번호를 연결하려면 무료 <0>Linq 계정<1/></0>에 가입하
 
 #: apps/mobile/app/sign-in.tsx
 msgid "Sign up for Rakazo"
-msgstr "Rakazo 가입하기"
+msgstr "privacychad 가입하기"
 
 #: apps/web/src/pages/settings/OrganizationVaultSettings.tsx
 msgid "Sign-in button label"
@@ -16787,7 +16787,7 @@ msgstr "MCP 클라이언트에서 연결을 시작하세요."
 
 #: apps/mobile/app/paywall.tsx
 msgid "Start using Rakazo"
-msgstr "Rakazo 시작하기"
+msgstr "privacychad 시작하기"
 
 #: apps/web/src/pages/shell/composer/composer-parts.tsx
 msgid "Start voice chat"
@@ -17039,7 +17039,7 @@ msgstr "지원 월 $25"
 #: apps/mobile/app/(settings)/account.tsx
 #: apps/mobile/lib/billing/self-hosted-support.ts
 msgid "Support Rakazo"
-msgstr "Rakazo 후원하기"
+msgstr "privacychad 후원하기"
 
 #: apps/mobile/app/(settings)/model-settings.tsx
 #: apps/web/src/pages/model-settings/model-settings-panel.tsx
@@ -17244,7 +17244,7 @@ msgstr "사용할 수 없는 주소입니다"
 
 #: apps/mobile/app/pair.tsx
 msgid "That doesn’t look like a Rakazo pairing link."
-msgstr "Rakazo 페어링 링크가 아닌 것 같습니다."
+msgstr "privacychad 페어링 링크가 아닌 것 같습니다."
 
 #: apps/mobile/lib/api/endpoint.ts
 msgid "That doesn’t look like a URL"
@@ -17272,7 +17272,7 @@ msgstr "사용할 수 없는 단축키입니다. 다른 단축키를 선택하�
 
 #: apps/mobile/lib/api/endpoint.ts
 msgid "That URL did not look like a Rakazo server"
-msgstr "Rakazo 서버 URL이 아닌 것 같습니다"
+msgstr "privacychad 서버 URL이 아닌 것 같습니다"
 
 #: apps/mobile/lib/api/endpoint.ts
 msgid "That URL is missing a host"
@@ -18359,7 +18359,7 @@ msgstr "사용해 보기"
 #: apps/mobile/app/paywall.tsx
 #: apps/web/src/components/models/StarterCreditRecoveryButton.tsx
 msgid "Try with Rakazo credits"
-msgstr "Rakazo 크레딧으로 체험하기"
+msgstr "privacychad 크레딧으로 체험하기"
 
 #: packages/i18n/src/cron.ts
 msgid "Tuesday"
@@ -18828,7 +18828,7 @@ msgstr "비밀번호는 보호된 입력을 사용하세요."
 #: apps/mobile/app/(settings)/billing.tsx
 #: apps/web/src/components/billing/ModelCredits.tsx
 msgid "Use Rakazo credits"
-msgstr "Rakazo 크레딧 사용"
+msgstr "privacychad 크레딧 사용"
 
 #: apps/mobile/components/settings/space-bots-model.tsx
 msgid "Use space default"
@@ -19756,7 +19756,7 @@ msgstr "현재 요금제에는 이 크기가 포함되어 있지 않습니다."
 
 #: apps/web/src/pages/onboarding/model-step.tsx
 msgid "Your plan requires your own AI. Rakazo credits are billed immediately and your current plan won’t renew."
-msgstr "현재 플랜은 직접 AI를 연결해야 합니다. Rakazo 크레딧은 즉시 결제되며 현재 플랜은 갱신되지 않습니다."
+msgstr "현재 플랜은 직접 AI를 연결해야 합니다. privacychad 크레딧은 즉시 결제되며 현재 플랜은 갱신되지 않습니다."
 
 #: apps/mobile/components/bots/bot-context-cards.tsx
 #: apps/web/src/pages/space/KnowledgeSection.tsx

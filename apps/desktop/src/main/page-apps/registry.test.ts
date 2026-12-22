@@ -18,7 +18,7 @@ const app = (appId: string): InstalledPageApp => ({
   pageId: "page1",
   title: "Deals",
   server: "https://rakazo.example.com",
-  bundlePath: `/Applications/Rakazo Apps/${appId}.app`,
+  bundlePath: `/Applications/privacychad Apps/${appId}.app`,
 });
 
 describe("page app registry", () => {

@@ -253,7 +253,7 @@ describe("regions", () => {
     expect(crop).not.toHaveBeenCalled();
   });
 
-  it("does not name the app under a region that one of Rakazo's own windows overlaps", async () => {
+  it("does not name the app under a region that one of privacychad's own windows overlaps", async () => {
     const more = { own: [box(60, 90, 400, 300)] };
     expect(await region({}, text, undefined, more).result).toMatchObject({
       app: null,

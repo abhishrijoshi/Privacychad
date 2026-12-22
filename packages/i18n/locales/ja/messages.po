@@ -12450,7 +12450,7 @@ msgstr "コンピューターで「設定 → コンピューターとスマー�
 
 #: apps/mobile/lib/pages/page-widget.tsx
 msgid "On your Home Screen, touch and hold, then choose Edit → Add Widget → Rakazo → Page. Edit the widget to select this page."
-msgstr "ホーム画面を長押しし、「編集」→「ウィジェットを追加」→「Rakazo」→「ページ」を選択します。ウィジェットを編集して、このページを選択してください。"
+msgstr "ホーム画面を長押しし、「編集」→「ウィジェットを追加」→「privacychad」→「ページ」を選択します。ウィジェットを編集して、このページを選択してください。"
 
 #: apps/web/src/lib/calls/live-voice-client.ts
 msgid "On-device transcription is unavailable. Check your Mac’s speech language or turn off local transcription in Live control."
@@ -12689,7 +12689,7 @@ msgstr "写真 {0}/{1} を開く"
 #: apps/web/src/pages/auth/Redeem.tsx
 #: apps/web/src/pages/SharedPage.tsx
 msgid "Open Rakazo"
-msgstr "Rakazo を開く"
+msgstr "privacychad を開く"
 
 #: apps/web/src/pages/settings/PointAskSettings.tsx
 msgid "Open Screen Recording"
@@ -13082,7 +13082,7 @@ msgstr "ペアリングでセッションを取得できませんでした"
 
 #: apps/mobile/app/pair.tsx
 msgid "Pairing is for Rakazo running on your computer. For a separate server, enter its address on the Server screen."
-msgstr "ペアリングは、お使いのコンピューターで実行中の Rakazo 用です。別のサーバーの場合は、「サーバー」画面でアドレスを入力してください。"
+msgstr "ペアリングは、お使いのコンピューターで実行中の privacychad 用です。別のサーバーの場合は、「サーバー」画面でアドレスを入力してください。"
 
 #: apps/mobile/app/pair.tsx
 msgid "Pairing link"
@@ -13781,7 +13781,7 @@ msgstr "レインハット"
 #: apps/mobile/app/(settings)/ai-data-sharing.tsx
 #: apps/web/src/pages/shell/bots/agent-import.tsx
 msgid "Rakazo"
-msgstr "Rakazo"
+msgstr "privacychad"
 
 #: apps/mobile/app/(settings)/billing.tsx
 #: apps/web/src/pages/onboarding/use-onboarding-model.ts
@@ -17244,7 +17244,7 @@ msgstr "そのアドレスは使用できません"
 
 #: apps/mobile/app/pair.tsx
 msgid "That doesn’t look like a Rakazo pairing link."
-msgstr "Rakazo のペアリングリンクではないようです。"
+msgstr "privacychad のペアリングリンクではないようです。"
 
 #: apps/mobile/lib/api/endpoint.ts
 msgid "That doesn’t look like a URL"
@@ -17467,7 +17467,7 @@ msgstr "ログイントークンの有効期限が切れたか、取り消され
 #: apps/mobile/app/meeting-transcript.tsx
 #: apps/web/src/pages/shell/meetings/meeting-transcript.tsx
 msgid "The transcript will be removed from Rakazo."
-msgstr "文字起こしは Rakazo から削除されます。"
+msgstr "文字起こしは privacychad から削除されます。"
 
 #: apps/mobile/app/(settings)/billing.tsx
 #: apps/web/src/components/billing/ModelCredits.tsx
@@ -18603,7 +18603,7 @@ msgstr "更新の進行状況"
 
 #: apps/web/src/lib/integrations/meeting-calendar-connect.ts
 msgid "Update Rakazo to connect your calendar from the desktop app."
-msgstr "デスクトップアプリからカレンダーを接続するには、Rakazo をアップデートしてください。"
+msgstr "デスクトップアプリからカレンダーを接続するには、privacychad をアップデートしてください。"
 
 #: apps/mobile/lib/api/client-update.ts
 #: apps/web/src/lib/platform/client-update.ts

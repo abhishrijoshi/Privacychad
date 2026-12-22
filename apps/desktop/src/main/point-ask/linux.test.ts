@@ -241,14 +241,14 @@ const output = { x: 1533, y: 0, width: 1533, height: 862 };
 describe("placing point windows on Hyprland", () => {
   it("finds its own window by pid and title, not another app's window with the same title", () => {
     const clients = [
-      { address: "0xaaa", pid: 900, title: "Rakazo Point 1.2", at: [0, 0], size: [10, 10] },
-      { address: "0xccc", pid: 42, title: "Rakazo Point 1.2", at: [1533, 0], size: [766, 431] },
+      { address: "0xaaa", pid: 900, title: "privacychad Point 1.2", at: [0, 0], size: [10, 10] },
+      { address: "0xccc", pid: 42, title: "privacychad Point 1.2", at: [1533, 0], size: [766, 431] },
     ];
-    expect(findHyprlandWindow(clients, 42, "Rakazo Point 1.2")).toEqual({
+    expect(findHyprlandWindow(clients, 42, "privacychad Point 1.2")).toEqual({
       id: "0xccc",
       frame: { x: 1533, y: 0, width: 766, height: 431 },
     });
-    expect(findHyprlandWindow(clients, 42, "Rakazo Point 9.9")).toBeNull();
+    expect(findHyprlandWindow(clients, 42, "privacychad Point 9.9")).toBeNull();
   });
 
   it("puts the cursor back where it was read, after the focus that warps it", () => {
@@ -266,9 +266,9 @@ describe("placing point windows on Hyprland", () => {
 
   it("strips blur and dim from only its own window titles, by rule and per window", () => {
     const pattern = new RegExp(HYPRLAND_RULE.match(/title = "([^"]+)"/)![1]!);
-    for (const title of ["Rakazo Point 1.2", "Rakazo Point and Ask 3"])
+    for (const title of ["privacychad Point 1.2", "privacychad Point and Ask 3"])
       expect(pattern.test(title)).toBe(true);
-    for (const title of ["Rakazo", "Rakazo Point and Ask", "Rakazo Point 1 - Firefox"])
+    for (const title of ["privacychad", "privacychad Point and Ask", "privacychad Point 1 - Firefox"])
       expect(pattern.test(title)).toBe(false);
     expect(HYPRLAND_RULE).toMatch(/no_blur = true, no_dim = true/);
     expect(SWAY_RULE).toContain(pattern.source);
@@ -360,7 +360,7 @@ describe("confirming where the compositor put an overlay", () => {
     { name: "HEADLESS-2", x: 1536, y: 0, width: 2560, height: 1440, scale: 1.67, transform: 0 },
   ];
   async function placeOn({ id, bounds }: typeof first, moves = true) {
-    const title = `Rakazo Point ${id - 70}.${id}`;
+    const title = `privacychad Point ${id - 70}.${id}`;
     const client = {
       pid: 7,
       title,
@@ -418,7 +418,7 @@ describe("confirming where the compositor put an overlay", () => {
 
 describe("placing point windows on Sway", () => {
   it("finds a floating window deep in the tree and places it by container id", () => {
-    const name = "Rakazo Point and Ask 1";
+    const name = "privacychad Point and Ask 1";
     const tree = {
       id: 1,
       nodes: [
@@ -440,7 +440,7 @@ describe("placing point windows on Sway", () => {
     expect(placed).toMatch(
       /^\[con_id=4\] .*border none.*sticky enable.*position 10 px 20 px, focus$/,
     );
-    expect(findSwayWindow(tree, 42, "Rakazo Point and Ask 2")).toBeNull();
+    expect(findSwayWindow(tree, 42, "privacychad Point and Ask 2")).toBeNull();
   });
 });
 

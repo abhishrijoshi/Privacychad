@@ -249,7 +249,7 @@ enum MessagesApp {
     var error: NSDictionary?
     script.executeAppleEvent(event, error: &error)
     guard let error else { return }
-    // -1743: the person refused Rakazo control of Messages in Privacy & Security, Automation.
+    // -1743: the person refused privacychad control of Messages in Privacy & Security, Automation.
     if (error[NSAppleScript.errorNumber] as? Int) == -1743 { throw HelperError.denied }
     throw HelperError(code: "failed")
   }

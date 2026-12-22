@@ -1312,7 +1312,7 @@ msgstr "讓你的機器人協作處理的共用任務清單和看板"
 
 #: apps/mobile/app/paywall.tsx
 msgid "A subscription is required to use Rakazo."
-msgstr "使用 Rakazo 需要訂閱。"
+msgstr "使用 privacychad 需要訂閱。"
 
 #: apps/mobile/app/(settings)/labs.tsx
 #: apps/web/src/pages/settings/LabsSettingsPanel.tsx
@@ -2122,11 +2122,11 @@ msgstr "允許手機連線"
 
 #: apps/web/src/pages/shell/sidebar/PointAskOffer.tsx
 msgid "Allow Rakazo to identify the text and controls you point to in other apps."
-msgstr "允許 Rakazo 辨識你在其他 App 中指向的文字和控制項。"
+msgstr "允許 privacychad 辨識你在其他 App 中指向的文字和控制項。"
 
 #: apps/web/src/lib/calls/dictation.ts
 msgid "Allow Rakazo to use Speech Recognition and the microphone in System Settings."
-msgstr "請在系統設定中允許 Rakazo 使用語音辨識和麥克風。"
+msgstr "請在系統設定中允許 privacychad 使用語音辨識和麥克風。"
 
 #: apps/mobile/lib/calls/call-session.ts
 #: apps/mobile/lib/composer/composer-dictation.ts
@@ -4025,7 +4025,7 @@ msgstr "選擇資料夾"
 #: apps/web/src/components/billing/CreditChoice.tsx
 #: apps/web/src/components/billing/SubscriptionGate.tsx
 msgid "Choose how to use Rakazo"
-msgstr "選擇 Rakazo 的使用方式"
+msgstr "選擇 privacychad 的使用方式"
 
 #: apps/web/src/pages/settings/PointAskSettings.tsx
 msgid "Choose provider"
@@ -4037,7 +4037,7 @@ msgstr "選擇「同一個網路」，即可在信任的 Wi-Fi 上透過一般 H
 
 #: apps/mobile/lib/api/client-update.ts
 msgid "Choose where you installed Rakazo."
-msgstr "請選擇你安裝 Rakazo 的來源。"
+msgstr "請選擇你安裝 privacychad 的來源。"
 
 #: apps/web/src/pages/shell/bots/agent-import.tsx
 msgid "Choose your {home} folder, or a backup of it."
@@ -4599,7 +4599,7 @@ msgstr "連線 {app}"
 
 #: apps/web/src/pages/shell/meetings/meeting-calendar.tsx
 msgid "Connect {calendarLabel} with an app password made for Rakazo. Rakazo reads your upcoming meetings, and you choose which ones your bot joins."
-msgstr "使用為 Rakazo 建立的應用程式密碼連接 {calendarLabel}。Rakazo 會讀取你即將舉行的會議，由你選擇機器人加入哪些會議。"
+msgstr "使用為 privacychad 建立的應用程式密碼連接 {calendarLabel}。privacychad 會讀取你即將舉行的會議，由你選擇機器人加入哪些會議。"
 
 #: apps/mobile/app/(settings)/integrations.tsx
 #: apps/mobile/app/(settings)/wallet.tsx
@@ -4704,7 +4704,7 @@ msgstr "連接你的 AI"
 #. js-lingui-explicit-id
 #: packages/i18n/src/run-error.ts
 msgid "Connect your own API key in Models or choose Rakazo credits in Billing."
-msgstr "請在「模型」中連接你自己的 API 金鑰，或在「帳務」中選擇 Rakazo 點數。"
+msgstr "請在「模型」中連接你自己的 API 金鑰，或在「帳務」中選擇 privacychad 點數。"
 
 #: apps/mobile/app/(settings)/messaging.tsx
 msgid "Connect your own free Linq account in the web or desktop app."
@@ -8365,7 +8365,7 @@ msgstr "{reset}後結束"
 
 #: apps/web/src/pages/shell/composer/github-star-prompt.tsx
 msgid "Enjoying Rakazo?"
-msgstr "喜歡 Rakazo 嗎？"
+msgstr "喜歡 privacychad 嗎？"
 
 #: packages/i18n/src/user-error.ts
 msgid "Enter a password"
@@ -9522,7 +9522,7 @@ msgstr "如何升級"
 #: apps/mobile/app/(settings)/signup-survey.tsx
 #: apps/web/src/components/account/SignupSurvey.tsx
 msgid "How will you use Rakazo?"
-msgstr "你會如何使用 Rakazo？"
+msgstr "你會如何使用 privacychad？"
 
 #: apps/mobile/components/models/compatible-endpoint-form.tsx
 msgid "http://127.0.0.1:8000/v1"
@@ -9723,7 +9723,7 @@ msgstr "使用中"
 
 #: apps/mobile/app/(settings)/model-connection.tsx
 msgid "In your browser, sign in and paste this code when asked. Then return to Rakazo."
-msgstr "在瀏覽器中登入，並在出現提示時貼上此代碼。然後返回 Rakazo。"
+msgstr "在瀏覽器中登入，並在出現提示時貼上此代碼。然後返回 privacychad。"
 
 #: apps/mobile/app/meetings.tsx
 msgid "In-person meeting"
@@ -10293,7 +10293,7 @@ msgstr "允許機器人使用這部電腦"
 
 #: apps/web/src/pages/shell/sidebar/PointAskOffer.tsx
 msgid "Let Rakazo include a picture when you select an area. You can still pick text without this permission."
-msgstr "讓 Rakazo 在你選取區域時附上圖片。即使沒有此權限，你仍可選取文字。"
+msgstr "讓 privacychad 在你選取區域時附上圖片。即使沒有此權限，你仍可選取文字。"
 
 #: apps/mobile/app/(settings)/general.tsx
 #: apps/web/src/pages/settings/AppearancePicker.tsx
@@ -12208,7 +12208,7 @@ msgstr "不在 {organizationName} 中，只能看到此空間。"
 
 #: apps/web/src/pages/shell/bots/import-status.ts
 msgid "Not in Rakazo's catalog"
-msgstr "不在 Rakazo 目錄中"
+msgstr "不在 privacychad 目錄中"
 
 #: apps/mobile/app/(settings)/integrations.tsx
 #: apps/web/src/pages/plugins/plugin-browse.tsx
@@ -12238,12 +12238,12 @@ msgstr "不是 HTTPS 網站"
 #: apps/web/src/pages/integrations/McpServerForm.tsx
 #: apps/web/src/pages/plugins/source-form.tsx
 msgid "Not reviewed by Rakazo. Only add it if you trust this address."
-msgstr "未經 Rakazo 審核。僅在你信任此網址時新增。"
+msgstr "未經 privacychad 審核。僅在你信任此網址時新增。"
 
 #: apps/mobile/app/(settings)/skills.tsx
 #: apps/web/src/components/integrations/skills-dialog.tsx
 msgid "Not reviewed by Rakazo. Review the source before adding."
-msgstr "未經 Rakazo 審查。新增前請先檢查原始碼。"
+msgstr "未經 privacychad 審查。新增前請先檢查原始碼。"
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/vault.ts
@@ -12273,11 +12273,11 @@ msgstr "未傳送。點一下重試"
 #: apps/web/src/pages/shell/bots/import-status.ts
 #: packages/i18n/src/import-need.ts
 msgid "Not supported in Rakazo"
-msgstr "Rakazo 不支援"
+msgstr "privacychad 不支援"
 
 #: packages/i18n/src/import-need.ts
 msgid "Not used by Rakazo"
-msgstr "Rakazo 不使用"
+msgstr "privacychad 不使用"
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/plugin-catalog.ts
@@ -12451,7 +12451,7 @@ msgstr "在電腦上開啟「設定 → 電腦與手機」。開啟「手機存�
 
 #: apps/mobile/lib/pages/page-widget.tsx
 msgid "On your Home Screen, touch and hold, then choose Edit → Add Widget → Rakazo → Page. Edit the widget to select this page."
-msgstr "在主畫面上長按，然後依序選擇「編輯」→「加入小工具」→ Rakazo →「頁面」。編輯小工具以選取此頁面。"
+msgstr "在主畫面上長按，然後依序選擇「編輯」→「加入小工具」→ privacychad →「頁面」。編輯小工具以選取此頁面。"
 
 #: apps/web/src/lib/calls/live-voice-client.ts
 msgid "On-device transcription is unavailable. Check your Mac’s speech language or turn off local transcription in Live control."
@@ -12663,7 +12663,7 @@ msgstr "在新視窗中開啟"
 
 #: apps/web/src/pages/shell/point-ask/point-ask-layout.tsx
 msgid "Open in Rakazo"
-msgstr "在 Rakazo 中開啟"
+msgstr "在 privacychad 中開啟"
 
 #: apps/web/src/components/pages/SharePopover.tsx
 msgid "Open link"
@@ -12690,7 +12690,7 @@ msgstr "開啟第 {0} 張照片，共 {1} 張"
 #: apps/web/src/pages/auth/Redeem.tsx
 #: apps/web/src/pages/SharedPage.tsx
 msgid "Open Rakazo"
-msgstr "開啟 Rakazo"
+msgstr "開啟 privacychad"
 
 #: apps/web/src/pages/settings/PointAskSettings.tsx
 msgid "Open Screen Recording"
@@ -13083,7 +13083,7 @@ msgstr "配對未傳回工作階段"
 
 #: apps/mobile/app/pair.tsx
 msgid "Pairing is for Rakazo running on your computer. For a separate server, enter its address on the Server screen."
-msgstr "配對適用於在你電腦上執行的 Rakazo。若要連線到獨立伺服器，請在「伺服器」畫面輸入其位址。"
+msgstr "配對適用於在你電腦上執行的 privacychad。若要連線到獨立伺服器，請在「伺服器」畫面輸入其位址。"
 
 #: apps/mobile/app/pair.tsx
 msgid "Pairing link"
@@ -13459,7 +13459,7 @@ msgstr "指點提問"
 
 #: apps/web/src/pages/shell/point-ask/point-ask-layout.tsx
 msgid "Point and Ask needs a private chat. For voice control, choose Live control from the Rakazo menu."
-msgstr "指點提問需要私人聊天。若要使用語音控制，請從 Rakazo 選單選擇「即時控制」。"
+msgstr "指點提問需要私人聊天。若要使用語音控制，請從 privacychad 選單選擇「即時控制」。"
 
 #: apps/web/src/pages/settings/settings-nav.ts
 msgid "Point Ask"
@@ -13782,20 +13782,20 @@ msgstr "雨帽"
 #: apps/mobile/app/(settings)/ai-data-sharing.tsx
 #: apps/web/src/pages/shell/bots/agent-import.tsx
 msgid "Rakazo"
-msgstr "Rakazo"
+msgstr "privacychad"
 
 #: apps/mobile/app/(settings)/billing.tsx
 #: apps/web/src/pages/onboarding/use-onboarding-model.ts
 msgid "Rakazo credits"
-msgstr "Rakazo 額度"
+msgstr "privacychad 額度"
 
 #: apps/mobile/lib/billing/self-hosted-support.ts
 msgid "Rakazo is free to self-host. If you'd like to support it, subscribers can email support@rakazo.com for help."
-msgstr "Rakazo 可免費自行託管。如果你想支持 Rakazo，訂閱者可寄信至 support@rakazo.com 取得協助。"
+msgstr "privacychad 可免費自行託管。如果你想支持 privacychad，訂閱者可寄信至 support@rakazo.com 取得協助。"
 
 #: apps/web/src/components/models/ProviderSettingsForm.tsx
 msgid "rakazo-shared and IDs starting with bot- are reserved for Rakazo."
-msgstr "rakazo-shared 與以 bot- 開頭的 ID 保留給 Rakazo 使用。"
+msgstr "rakazo-shared 與以 bot- 開頭的 ID 保留給 privacychad 使用。"
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/avatar-messages.ts
@@ -13804,7 +13804,7 @@ msgstr "護林員"
 
 #: apps/mobile/app/(settings)/account.tsx
 msgid "Rate Rakazo"
-msgstr "為 Rakazo 評分"
+msgstr "為 privacychad 評分"
 
 #. placeholder {0}: number.format(rating)
 #: apps/mobile/components/thread/products-block.tsx
@@ -13892,7 +13892,7 @@ msgstr "從記憶庫回想"
 
 #: apps/web/src/components/models/ProviderSettingsForm.tsx
 msgid "Recall from this peer; save to Rakazo’s own peers."
-msgstr "從此 peer 讀取；儲存至 Rakazo 自己的 peer。"
+msgstr "從此 peer 讀取；儲存至 privacychad 自己的 peer。"
 
 #: apps/web/src/components/models/ProviderSettingsForm.tsx
 msgid "Recall only"
@@ -14866,7 +14866,7 @@ msgstr "返回收件匣"
 #: apps/web/src/pages/integrations/ConnectionCallback.tsx
 #: apps/web/src/pages/integrations/McpOAuthCallback.tsx
 msgid "Return to Rakazo"
-msgstr "返回 Rakazo"
+msgstr "返回 privacychad"
 
 #. placeholder {0}: bot.name
 #. placeholder {0}: row.name
@@ -15619,7 +15619,7 @@ msgstr "自架指南"
 #. js-lingui-explicit-id
 #: packages/i18n/src/model-provider.ts
 msgid "Self-hosting setup: install the CLI on the computer running Rakazo, run this command to sign in, then select Verify."
-msgstr "自行託管設定：在執行 Rakazo 的電腦上安裝 CLI，執行此指令登入，然後選擇「驗證」。"
+msgstr "自行託管設定：在執行 privacychad 的電腦上安裝 CLI，執行此指令登入，然後選擇「驗證」。"
 
 #: apps/mobile/app/(settings)/feedback/index.tsx
 #: apps/mobile/app/mail/index.tsx
@@ -15882,7 +15882,7 @@ msgstr "設定管理員"
 
 #: apps/web/src/pages/auth/Auth.tsx
 msgid "Set up Rakazo"
-msgstr "設定 Rakazo"
+msgstr "設定 privacychad"
 
 #: apps/mobile/app/(settings)/messaging.tsx
 msgid "Set up server chat apps in the web or desktop app."
@@ -16313,7 +16313,7 @@ msgstr "重新登入 {0}"
 #: apps/mobile/app/sign-in.tsx
 #: apps/web/src/pages/auth/Auth.tsx
 msgid "Sign in to Rakazo"
-msgstr "登入 Rakazo"
+msgstr "登入 privacychad"
 
 #: apps/web/src/components/computers/ComputerDeviceSettings.tsx
 msgid "Sign in to the desktop app on a computer to let your bots use it."
@@ -16357,7 +16357,7 @@ msgstr "註冊免費的 <0>Linq 帳號<1/></0>，即可連接你自己的號碼�
 
 #: apps/mobile/app/sign-in.tsx
 msgid "Sign up for Rakazo"
-msgstr "註冊 Rakazo"
+msgstr "註冊 privacychad"
 
 #: apps/web/src/pages/settings/OrganizationVaultSettings.tsx
 msgid "Sign-in button label"
@@ -16788,7 +16788,7 @@ msgstr "請從你的 MCP 用戶端發起連線。"
 
 #: apps/mobile/app/paywall.tsx
 msgid "Start using Rakazo"
-msgstr "開始使用 Rakazo"
+msgstr "開始使用 privacychad"
 
 #: apps/web/src/pages/shell/composer/composer-parts.tsx
 msgid "Start voice chat"
@@ -17040,7 +17040,7 @@ msgstr "支援，每月 $25"
 #: apps/mobile/app/(settings)/account.tsx
 #: apps/mobile/lib/billing/self-hosted-support.ts
 msgid "Support Rakazo"
-msgstr "支持 Rakazo"
+msgstr "支持 privacychad"
 
 #: apps/mobile/app/(settings)/model-settings.tsx
 #: apps/web/src/pages/model-settings/model-settings-panel.tsx
@@ -17227,11 +17227,11 @@ msgstr "測試連線"
 
 #: apps/web/src/components/billing/CreditChoice.tsx
 msgid "Thanks for being an early user. Running Rakazo in the cloud has real costs, so it's now paid. It's still free if you <0>self-host</0>."
-msgstr "感謝你成為早期使用者。在雲端執行 Rakazo 有實際成本，因此現在需要付費。如果你<0>自架</0>，仍然免費。"
+msgstr "感謝你成為早期使用者。在雲端執行 privacychad 有實際成本，因此現在需要付費。如果你<0>自架</0>，仍然免費。"
 
 #: apps/mobile/app/paywall.tsx
 msgid "Thanks for being an early user. Running Rakazo in the cloud has real costs, so it's now paid. It's still free if you self-host."
-msgstr "感謝你成為早期使用者。在雲端執行 Rakazo 有實際成本，因此現在需要付費。如果你自架，仍然免費。"
+msgstr "感謝你成為早期使用者。在雲端執行 privacychad 有實際成本，因此現在需要付費。如果你自架，仍然免費。"
 
 #: apps/mobile/app/(settings)/feedback/index.tsx
 #: apps/web/src/components/account/FeedbackDialog.tsx
@@ -17245,7 +17245,7 @@ msgstr "此地址無法使用"
 
 #: apps/mobile/app/pair.tsx
 msgid "That doesn’t look like a Rakazo pairing link."
-msgstr "這看起來不是 Rakazo 的配對連結。"
+msgstr "這看起來不是 privacychad 的配對連結。"
 
 #: apps/mobile/lib/api/endpoint.ts
 msgid "That doesn’t look like a URL"
@@ -17257,7 +17257,7 @@ msgstr "該群組目前忙碌中，請稍後再試。"
 
 #: apps/web/src/lib/bots/agent-import-errors.ts
 msgid "That isn't a bot export from Rakazo."
-msgstr "這不是 Rakazo 的機器人匯出檔。"
+msgstr "這不是 privacychad 的機器人匯出檔。"
 
 #: apps/mobile/lib/bots/grok-bot-import.ts
 msgid "That isn't a Grok Bot export. Choose the .zip or paste the Bot's whole reply."
@@ -17273,7 +17273,7 @@ msgstr "該快速鍵無法使用，請選擇其他快速鍵。"
 
 #: apps/mobile/lib/api/endpoint.ts
 msgid "That URL did not look like a Rakazo server"
-msgstr "該地址看起來不是 Rakazo 伺服器"
+msgstr "該地址看起來不是 privacychad 伺服器"
 
 #: apps/mobile/lib/api/endpoint.ts
 msgid "That URL is missing a host"
@@ -17468,7 +17468,7 @@ msgstr "登入權杖已過期或遭到撤銷。請重新連線該模型供應商
 #: apps/mobile/app/meeting-transcript.tsx
 #: apps/web/src/pages/shell/meetings/meeting-transcript.tsx
 msgid "The transcript will be removed from Rakazo."
-msgstr "文字紀錄將從 Rakazo 中移除。"
+msgstr "文字紀錄將從 privacychad 中移除。"
 
 #: apps/mobile/app/(settings)/billing.tsx
 #: apps/web/src/components/billing/ModelCredits.tsx
@@ -17705,7 +17705,7 @@ msgstr "此電子郵件已有帳號。請以先前的方式登入，然後在設
 #: apps/mobile/lib/bots/grok-bot-import.ts
 #: apps/web/src/lib/bots/agent-import-errors.ts
 msgid "This export is newer than Rakazo can read. Update Rakazo and try again."
-msgstr "此匯出內容的版本比 Rakazo 能讀取的更新。請更新 Rakazo 後再試一次。"
+msgstr "此匯出內容的版本比 privacychad 能讀取的更新。請更新 privacychad 後再試一次。"
 
 #: apps/mobile/lib/bots/grok-bot-import.ts
 #: apps/web/src/lib/bots/agent-import-errors.ts
@@ -17931,7 +17931,7 @@ msgstr "此伺服器未請求瀏覽器授權。"
 
 #: apps/web/src/pages/routines/routine-editor/mcp-event-fields.tsx
 msgid "This server has no events Rakazo can watch"
-msgstr "此伺服器沒有 Rakazo 可監看的事件"
+msgstr "此伺服器沒有 privacychad 可監看的事件"
 
 #: apps/web/src/pages/integrations/McpServersOverlay.tsx
 msgid "This server is already connected. Disconnect it first to authorize again."
@@ -17967,7 +17967,7 @@ msgstr "此空間有自己的保管庫。其中的機器人會在那裡儲存和
 #: apps/mobile/app/(settings)/model-connection.tsx
 #: apps/web/src/pages/model-settings/connection-controls.tsx
 msgid "This subscription sign-in is not available in Rakazo yet. Use a deployment credential or choose another provider."
-msgstr "此訂閱登入在 Rakazo 中尚不可用。請使用部署憑證或選擇其他供應商。"
+msgstr "此訂閱登入在 privacychad 中尚不可用。請使用部署憑證或選擇其他供應商。"
 
 #: apps/mobile/app/(settings)/bot-template.tsx
 msgid "This template is no longer available."
@@ -18360,7 +18360,7 @@ msgstr "試試看"
 #: apps/mobile/app/paywall.tsx
 #: apps/web/src/components/models/StarterCreditRecoveryButton.tsx
 msgid "Try with Rakazo credits"
-msgstr "使用 Rakazo 額度試用"
+msgstr "使用 privacychad 額度試用"
 
 #: packages/i18n/src/cron.ts
 msgid "Tuesday"
@@ -18604,7 +18604,7 @@ msgstr "更新進度"
 
 #: apps/web/src/lib/integrations/meeting-calendar-connect.ts
 msgid "Update Rakazo to connect your calendar from the desktop app."
-msgstr "請更新 Rakazo，以便從桌面應用程式連線日曆。"
+msgstr "請更新 privacychad，以便從桌面應用程式連線日曆。"
 
 #: apps/mobile/lib/api/client-update.ts
 #: apps/web/src/lib/platform/client-update.ts
@@ -18768,7 +18768,7 @@ msgstr "請使用相同電子郵件地址的帳號"
 
 #: apps/mobile/app/meeting-calendar.tsx
 msgid "Use an app password made for Rakazo. Rakazo reads your upcoming meetings, and you choose which ones your bot joins."
-msgstr "使用為 Rakazo 建立的應用程式密碼。Rakazo 會讀取你即將舉行的會議，由你選擇機器人加入哪些會議。"
+msgstr "使用為 privacychad 建立的應用程式密碼。privacychad 會讀取你即將舉行的會議，由你選擇機器人加入哪些會議。"
 
 #: apps/mobile/lib/api/endpoint.ts
 msgid "Use an http or https URL"
@@ -18829,7 +18829,7 @@ msgstr "輸入密碼時，請使用受保護的輸入。"
 #: apps/mobile/app/(settings)/billing.tsx
 #: apps/web/src/components/billing/ModelCredits.tsx
 msgid "Use Rakazo credits"
-msgstr "使用 Rakazo 額度"
+msgstr "使用 privacychad 額度"
 
 #: apps/mobile/components/settings/space-bots-model.tsx
 msgid "Use space default"
@@ -18859,7 +18859,7 @@ msgstr "使用你的 ChatGPT 或 Claude 訂閱、新增 API 金鑰，或購買 A
 
 #: apps/web/src/pages/onboarding/model-step.tsx
 msgid "Use your own AI account or API key. You can also try Rakazo with free starter credits, then connect your AI or buy more credits."
-msgstr "使用你自己的 AI 帳號或 API 金鑰。你也可以先用免費的入門額度試用 Rakazo，之後再連接你的 AI 或購買更多額度。"
+msgstr "使用你自己的 AI 帳號或 API 金鑰。你也可以先用免費的入門額度試用 privacychad，之後再連接你的 AI 或購買更多額度。"
 
 #: apps/mobile/app/(settings)/signup-survey.tsx
 #: apps/web/src/components/account/SignupSurvey.tsx
@@ -19243,7 +19243,7 @@ msgstr "歡迎回來"
 #: apps/mobile/app/sign-in.tsx
 #: apps/web/src/components/account/SignupSurvey.tsx
 msgid "Welcome to Rakazo"
-msgstr "歡迎使用 Rakazo"
+msgstr "歡迎使用 privacychad"
 
 #: apps/web/src/pages/shell/create-delete-dialogs.tsx
 msgid "What about its memories?"
@@ -19256,7 +19256,7 @@ msgstr "此空間可以使用什麼？"
 #: apps/mobile/app/(settings)/signup-survey.tsx
 #: apps/web/src/components/account/SignupSurvey.tsx
 msgid "What do you most want Rakazo to help with?"
-msgstr "你最希望 Rakazo 幫你做什麼？"
+msgstr "你最希望 privacychad 幫你做什麼？"
 
 #: apps/web/src/pages/shell/chat/message-cards.tsx
 msgid "What do you want me on first?"
@@ -19579,7 +19579,7 @@ msgstr "你最多可同時登入 {MAX_SIGNED_IN_ACCOUNTS} 個帳號。新增其�
 
 #: apps/mobile/app/paywall.tsx
 msgid "You can try Rakazo with your credits. When they run out, connect your own AI or buy more credits."
-msgstr "你可以使用額度試用 Rakazo。額度用完後，請連接你自己的 AI 或購買更多額度。"
+msgstr "你可以使用額度試用 privacychad。額度用完後，請連接你自己的 AI 或購買更多額度。"
 
 #: apps/web/src/components/call/VoiceChatCard.tsx
 msgid "You declined"
@@ -19757,7 +19757,7 @@ msgstr "你的方案不包含此規格。"
 
 #: apps/web/src/pages/onboarding/model-step.tsx
 msgid "Your plan requires your own AI. Rakazo credits are billed immediately and your current plan won’t renew."
-msgstr "你的方案需要自備 AI。Rakazo 點數將立即扣款，且你目前的方案不會續訂。"
+msgstr "你的方案需要自備 AI。privacychad 點數將立即扣款，且你目前的方案不會續訂。"
 
 #: apps/mobile/components/bots/bot-context-cards.tsx
 #: apps/web/src/pages/space/KnowledgeSection.tsx

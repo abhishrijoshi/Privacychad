@@ -3,7 +3,7 @@ export const TR_MESSAGES: Record<string, string> = {
   "Check for Updates…": "Güncellemeleri Denetle…",
   "Computer Access…": "Bilgisayar Erişimi…",
   "Revoke Local Computer Access": "Yerel Bilgisayar Erişimini İptal Et",
-  "Change Rakazo Server…": "Rakazo Sunucusunu Değiştir…",
+  "Change privacychad Server…": "privacychad Sunucusunu Değiştir…",
   "Switch Server": "Sunucu Değiştir",
   "Open Server in New Window": "Sunucuyu yeni pencerede aç",
   "Add Server…": "Sunucu Ekle…",
@@ -11,7 +11,7 @@ export const TR_MESSAGES: Record<string, string> = {
   "Hide Others": "Diğerlerini Gizle",
   "Show All": "Tümünü Göster",
   "Quick Ask": "Hızlı soru",
-  "Open Rakazo": "Rakazo’yu aç",
+  "Open privacychad": "privacychad’yu aç",
   "Recent Bots": "Son Botlar",
   "{name}, unread": "{name}, okunmadı",
   "1 unread chat": "Okunmamış 1 sohbet",
@@ -49,13 +49,13 @@ export const TR_MESSAGES: Record<string, string> = {
   "Downloading Update…": "Güncelleme İndiriliyor…",
   "Restart to Update…": "Güncellemek İçin Yeniden Başlat…",
   "Installing Update…": "Güncelleme Yükleniyor…",
-  "Downloading Rakazo {version}…": "Rakazo {version} indiriliyor…",
-  "Rakazo {version} is ready to install.": "Rakazo {version} yüklenmeye hazır.",
+  "Downloading privacychad {version}…": "privacychad {version} indiriliyor…",
+  "privacychad {version} is ready to install.": "privacychad {version} yüklenmeye hazır.",
   Restart: "Yeniden Başlat",
   Later: "Daha Sonra",
   "Could not install the update.": "Güncelleme yüklenemedi.",
   "Could not check for updates.": "Güncellemeler denetlenemedi.",
-  "Rakazo is up to date.": "Rakazo güncel.",
+  "privacychad is up to date.": "privacychad güncel.",
   "Version {version}": "Sürüm {version}",
   "Automatic updates are turned off for this install.":
     "Bu kurulumda otomatik güncellemeler kapalı.",
@@ -63,11 +63,11 @@ export const TR_MESSAGES: Record<string, string> = {
     "Otomatik güncellemeler yalnızca kurulu bir sürümde çalışır.",
   "No desktop releases are published for this build yet.":
     "Bu derleme için henüz yayımlanmış masaüstü sürümü yok.",
-  "Move Rakazo to Applications to install updates.":
-    "Güncellemeleri yüklemek için Rakazo’yu Uygulamalar klasörüne taşıyın.",
+  "Move privacychad to Applications to install updates.":
+    "Güncellemeleri yüklemek için privacychad’yu Uygulamalar klasörüne taşıyın.",
   "Free up disk space to install updates.": "Güncellemeleri yüklemek için diskte yer açın.",
-  "This update could not be verified. Reinstall Rakazo from a trusted download.":
-    "Bu güncelleme doğrulanamadı. Rakazo’yu güvenilir bir indirmeden yeniden yükleyin.",
+  "This update could not be verified. Reinstall privacychad from a trusted download.":
+    "Bu güncelleme doğrulanamadı. privacychad’yu güvenilir bir indirmeden yeniden yükleyin.",
   "The update could not be completed. Try again later.":
     "Güncelleme tamamlanamadı. Daha sonra yeniden deneyin.",
   "Could not reach the update server.": "Güncelleme sunucusuna ulaşılamadı.",
@@ -112,13 +112,13 @@ export const TR_MESSAGES: Record<string, string> = {
     "Zaten devam eden bir oturum açma denemesi var. Onu iptal edip yeniden deneyin.",
   "Could not open browser sign-in. Close other sign-in attempts and retry.":
     "Tarayıcıda oturum açma başlatılamadı. Diğer oturum açma denemelerini kapatıp yeniden deneyin.",
-  "Sign-in callback rejected. Return to Rakazo to retry.":
-    "Oturum açma yanıtı reddedildi. Yeniden denemek için Rakazo’ya dönün.",
-  "You can close this tab and return to Rakazo.": "Bu sekmeyi kapatıp Rakazo’ya dönebilirsiniz.",
-  "Set up Rakazo": "Rakazo’yu Kur",
-  "Quit Rakazo": "Rakazo’dan Çık",
-  "Welcome to Rakazo": "Rakazo’ya hoş geldiniz",
-  "Choose where Rakazo runs.": "Rakazo'nun nerede çalışacağını seçin.",
+  "Sign-in callback rejected. Return to privacychad to retry.":
+    "Oturum açma yanıtı reddedildi. Yeniden denemek için privacychad’ya dönün.",
+  "You can close this tab and return to privacychad.": "Bu sekmeyi kapatıp privacychad’ya dönebilirsiniz.",
+  "Set up privacychad": "privacychad’yu Kur",
+  "Quit privacychad": "privacychad’dan Çık",
+  "Welcome to privacychad": "privacychad’ya hoş geldiniz",
+  "Choose where privacychad runs.": "privacychad'nun nerede çalışacağını seçin.",
   Instance: "Örnek",
   "This computer": "Bu bilgisayar",
   "Existing instance": "Mevcut örnek",
@@ -131,15 +131,15 @@ export const TR_MESSAGES: Record<string, string> = {
   Continue: "Devam",
   Retry: "Yeniden dene",
   "Getting ready…": "Hazırlanıyor…",
-  "Downloading Rakazo…": "Rakazo indiriliyor…",
-  "Starting Rakazo…": "Rakazo başlatılıyor…",
+  "Downloading privacychad…": "privacychad indiriliyor…",
+  "Starting privacychad…": "privacychad başlatılıyor…",
   "Almost ready…": "Neredeyse hazır…",
-  "Rakazo is ready.": "Rakazo hazır.",
+  "privacychad is ready.": "privacychad hazır.",
   "{size} downloaded": "{size} indirildi",
   "{done} of {total}": "{total} içinden {done}",
   "Connecting…": "Bağlanıyor…",
   "Checking…": "Denetleniyor…",
-  "Rakazo answered at {url}.": "Rakazo {url} adresinde yanıt verdi.",
+  "privacychad answered at {url}.": "privacychad {url} adresinde yanıt verdi.",
   "Enter a server address first.": "Önce bir sunucu adresi girin.",
   "Could not save that address.": "Bu adres kaydedilemedi.",
   "Could not save that address. Try again.": "Bu adres kaydedilemedi. Yeniden deneyin.",
@@ -148,17 +148,17 @@ export const TR_MESSAGES: Record<string, string> = {
   "Could not run the connection check. Try again.":
     "Bağlantı denetimi çalıştırılamadı. Yeniden deneyin.",
   "Setup bridge unavailable.": "Kurulum köprüsü kullanılamıyor.",
-  "Setup could not start. Quit Rakazo and try again.":
-    "Kurulum başlatılamadı. Rakazo’dan çıkıp yeniden deneyin.",
+  "Setup could not start. Quit privacychad and try again.":
+    "Kurulum başlatılamadı. privacychad’dan çıkıp yeniden deneyin.",
   "Enter a server address.": "Bir sunucu adresi girin.",
   "Enter a valid http:// or https:// address.": "Geçerli bir http:// veya https:// adresi girin.",
   "Enter a valid server address. Public servers require HTTPS; a new local instance must use localhost.":
     "Geçerli bir sunucu adresi girin. Herkese açık sunucular HTTPS gerektirir; yeni bir yerel örnek localhost kullanmalıdır.",
   "Invalid custom headers": "Geçersiz özel üst bilgiler",
-  "That address redirects elsewhere. Enter the final Rakazo server address.":
-    "Bu adres başka bir yere yönlendiriyor. Rakazo sunucusunun son adresini girin.",
-  "That address did not respond like a Rakazo server.":
-    "Bu adres bir Rakazo sunucusu gibi yanıt vermedi.",
+  "That address redirects elsewhere. Enter the final privacychad server address.":
+    "Bu adres başka bir yere yönlendiriyor. privacychad sunucusunun son adresini girin.",
+  "That address did not respond like a privacychad server.":
+    "Bu adres bir privacychad sunucusu gibi yanıt vermedi.",
   "The server answered with HTTP {status}.": "Sunucu HTTP {status} ile yanıt verdi.",
   "Timed out reaching that address.": "Bu adrese ulaşırken zaman aşımı oluştu.",
   "Nothing is listening at that address yet.": "Bu adreste henüz dinleyen bir şey yok.",
@@ -180,8 +180,8 @@ export const TR_MESSAGES: Record<string, string> = {
     "Kurulum kaydedilemedi. Önceki örnek geri yüklendi.",
   "Connected, but could not save setup for the next launch. Try Continue again.":
     "Bağlanıldı ancak kurulum bir sonraki açılış için kaydedilemedi. Devam’a yeniden tıklayın.",
-  "The app-managed Rakazo services are not ready. Retry setup.":
-    "Uygulamanın yönettiği Rakazo hizmetleri hazır değil. Kurulumu yeniden deneyin.",
+  "The app-managed privacychad services are not ready. Retry setup.":
+    "Uygulamanın yönettiği privacychad hizmetleri hazır değil. Kurulumu yeniden deneyin.",
   "Docker is installed, but Docker Compose is missing. Install Docker Desktop or the docker-compose-plugin.":
     "Docker yüklü ancak Docker Compose eksik. Docker Desktop’ı veya docker-compose-plugin’i yükleyin.",
   "Could not check Docker Compose. Check the output below, then retry.":
@@ -202,10 +202,10 @@ export const TR_MESSAGES: Record<string, string> = {
     "Docker yanıt vermeyi bıraktı. Docker’ı başlatıp yeniden deneyin.",
   "Docker Compose is missing. Install Docker Desktop or the docker-compose-plugin, then retry.":
     "Docker Compose eksik. Docker Desktop’ı veya docker-compose-plugin’i yükleyip yeniden deneyin.",
-  "Downloading Rakazo images failed. Check the output below, then retry.":
-    "Rakazo görüntüleri indirilemedi. Aşağıdaki çıktıyı inceleyip yeniden deneyin.",
-  "Rakazo services did not start. Check the output below, then retry.":
-    "Rakazo hizmetleri başlamadı. Aşağıdaki çıktıyı inceleyip yeniden deneyin.",
+  "Downloading privacychad images failed. Check the output below, then retry.":
+    "privacychad görüntüleri indirilemedi. Aşağıdaki çıktıyı inceleyip yeniden deneyin.",
+  "privacychad services did not start. Check the output below, then retry.":
+    "privacychad hizmetleri başlamadı. Aşağıdaki çıktıyı inceleyip yeniden deneyin.",
   "The stack started but the web app did not answer. Retry, and check the output below.":
     "Yığın başladı ancak web uygulaması yanıt vermedi. Yeniden deneyin ve aşağıdaki çıktıyı inceleyin.",
   "Check that the desktop stack’s .env file is readable and no larger than 4 MiB, then retry.":
@@ -230,15 +230,15 @@ export const TR_MESSAGES: Record<string, string> = {
   "Chat Details": "Sohbet Ayrıntıları",
   Help: "Yardım",
   "Keyboard Shortcuts": "Klavye Kısayolları",
-  "Downloading Rakazo failed. Check the internet connection, then retry.":
-    "Rakazo indirilemedi. İnternet bağlantısını kontrol edip yeniden deneyin.",
+  "Downloading privacychad failed. Check the internet connection, then retry.":
+    "privacychad indirilemedi. İnternet bağlantısını kontrol edip yeniden deneyin.",
   "Could not move your data from Docker. Check the output below, then retry.":
     "Verileriniz Docker'dan taşınamadı. Aşağıdaki çıktıyı kontrol edip yeniden deneyin.",
   "The computer runtime already running is too old. Update or quit it, then retry.":
     "Zaten çalışan bilgisayar çalışma ortamı çok eski. Güncelleyin veya kapatın, ardından yeniden deneyin.",
-  "Your Rakazo data is in a different computer runtime. Quit the one running, then retry.":
-    "Rakazo verileriniz farklı bir bilgisayar çalışma ortamında. Çalışanı kapatın, ardından yeniden deneyin.",
-  "Run Rakazo without Docker?": "Rakazo Docker olmadan çalıştırılsın mı?",
+  "Your privacychad data is in a different computer runtime. Quit the one running, then retry.":
+    "privacychad verileriniz farklı bir bilgisayar çalışma ortamında. Çalışanı kapatın, ardından yeniden deneyin.",
+  "Run privacychad without Docker?": "privacychad Docker olmadan çalıştırılsın mı?",
   "Your bots and data move over. Docker is stopped, not removed.":
     "Botlarınız ve verileriniz taşınır. Docker durdurulur, kaldırılmaz.",
   Move: "Taşı",
@@ -247,12 +247,12 @@ export const TR_MESSAGES: Record<string, string> = {
   "Your data stays on this computer.": "Verileriniz bu bilgisayarda kalır.",
   "Connect to a server you or your team already run.":
     "Sizin veya ekibinizin zaten çalıştırdığı bir sunucuya bağlanın.",
-  "Rakazo needs Docker Desktop to run on this computer.":
-    "Rakazo'nun bu bilgisayarda çalışması için Docker Desktop gerekir.",
-  "Rakazo needs Docker to run on this computer.":
-    "Rakazo'nun bu bilgisayarda çalışması için Docker gerekir.",
-  "Docker Desktop is a free app that runs Rakazo in the background. Install it and open it once.":
-    "Docker Desktop, Rakazo'yu arka planda çalıştıran ücretsiz bir uygulamadır. Yükleyip bir kez açın.",
+  "privacychad needs Docker Desktop to run on this computer.":
+    "privacychad'nun bu bilgisayarda çalışması için Docker Desktop gerekir.",
+  "privacychad needs Docker to run on this computer.":
+    "privacychad'nun bu bilgisayarda çalışması için Docker gerekir.",
+  "Docker Desktop is a free app that runs privacychad in the background. Install it and open it once.":
+    "Docker Desktop, privacychad'yu arka planda çalıştıran ücretsiz bir uygulamadır. Yükleyip bir kez açın.",
   "Install Docker Engine and start it.": "Docker Engine'i yükleyip başlatın.",
   "Download Docker Desktop": "Docker Desktop'ı indir",
   "Install Docker": "Docker'ı yükle",
@@ -261,19 +261,19 @@ export const TR_MESSAGES: Record<string, string> = {
   "Starting {app}…": "{app} başlatılıyor…",
   "Docker is installed but not running. Start the Docker service to continue.":
     "Docker yüklü ama çalışmıyor. Devam etmek için Docker hizmetini başlatın.",
-  "Rakazo stopped unexpectedly.": "Rakazo beklenmedik şekilde durdu.",
+  "privacychad stopped unexpectedly.": "privacychad beklenmedik şekilde durdu.",
   Reload: "Yeniden yükle",
   "Mac app control": "Mac uygulama kontrolü",
   "Set up Mac app control": "Mac uygulama kontrolünü ayarla",
-  "Commands already work. To use apps, allow Accessibility and Screen Recording for Rakazo in System Settings, then restart Rakazo.":
-    "Komutlar zaten çalışıyor. Uygulamaları kullanmak için Sistem Ayarları’nda Rakazo için Erişilebilirlik ve Ekran Kaydı izinlerini verin, ardından Rakazo’yu yeniden başlatın.",
+  "Commands already work. To use apps, allow Accessibility and Screen Recording for privacychad in System Settings, then restart privacychad.":
+    "Komutlar zaten çalışıyor. Uygulamaları kullanmak için Sistem Ayarları’nda privacychad için Erişilebilirlik ve Ekran Kaydı izinlerini verin, ardından privacychad’yu yeniden başlatın.",
   "Open System Settings": "Sistem Ayarları’nı aç",
-  "Restart Rakazo": "Rakazo’yu yeniden başlat",
+  "Restart privacychad": "privacychad’yu yeniden başlat",
   "Not Now": "Şimdi değil",
-  "Restart Rakazo to finish setup": "Kurulumu tamamlamak için Rakazo’yu yeniden başlatın",
+  "Restart privacychad to finish setup": "Kurulumu tamamlamak için privacychad’yu yeniden başlatın",
   // Page apps
   "Keep on Top": "Hep Üstte",
-  "Open in Rakazo": "Rakazo'da Aç",
+  "Open in privacychad": "privacychad'da Aç",
   "Uninstall…": "Kaldır…",
   "Uninstall {name}?": "{name} kaldırılsın mı?",
   Uninstall: "Kaldır",
@@ -316,9 +316,9 @@ export const TR_MESSAGES: Record<string, string> = {
   "Click something to ask about it, or drag to select an area.":
     "Hakkında soru sormak istediğiniz öğeye tıklayın veya bir alan seçmek için sürükleyin.",
   "Drag the app into the list and turn it on.": "Uygulamayı listeye sürükleyip etkinleştirin.",
-  "Return to Rakazo": "Rakazo’ya dön",
-  "Point and Ask works in other apps. Move Rakazo out of the way.":
-    "“Göster ve sor” diğer uygulamalarda çalışır. Rakazo penceresini kenara taşıyın.",
+  "Return to privacychad": "privacychad’ya dön",
+  "Point and Ask works in other apps. Move privacychad out of the way.":
+    "“Göster ve sor” diğer uygulamalarda çalışır. privacychad penceresini kenara taşıyın.",
   "Can't tell which window is on top here.":
     "Burada hangi pencerenin en üstte olduğu anlaşılamıyor.",
   "Password fields can't be picked.": "Parola alanları seçilemez.",
@@ -331,12 +331,12 @@ export const TR_MESSAGES: Record<string, string> = {
   "This looks like a password or key, so it can't be picked.":
     "Bu bir parola veya anahtar gibi görünüyor, bu yüzden seçilemez.",
   "This window is private, so it can't be picked.": "Bu pencere özel, bu yüzden seçilemez.",
-  "To pick a region, allow Rakazo in System Settings > Privacy & Security > Screen Recording.":
-    "Bir bölge seçmek için Sistem Ayarları > Gizlilik ve Güvenlik > Ekran Kaydı'nda Rakazo'ya izin verin.",
-  "To pick, allow Rakazo in System Settings > Privacy & Security > Accessibility.":
-    "Seçmek için Sistem Ayarları > Gizlilik ve Güvenlik > Erişilebilirlik'te Rakazo'ya izin verin.",
+  "To pick a region, allow privacychad in System Settings > Privacy & Security > Screen Recording.":
+    "Bir bölge seçmek için Sistem Ayarları > Gizlilik ve Güvenlik > Ekran Kaydı'nda privacychad'ya izin verin.",
+  "To pick, allow privacychad in System Settings > Privacy & Security > Accessibility.":
+    "Seçmek için Sistem Ayarları > Gizlilik ve Güvenlik > Erişilebilirlik'te privacychad'ya izin verin.",
   "Turn on accessibility support to pick.": "Seçmek için erişilebilirlik desteğini açın.",
-  "Can’t reach Rakazo Cloud": "Rakazo Cloud adresine ulaşılamıyor",
+  "Can’t reach privacychad Cloud": "privacychad Cloud adresine ulaşılamıyor",
   "Can’t reach {host}": "{host} adresine ulaşılamıyor",
   "Reconnecting…": "Yeniden bağlanılıyor…",
   "Switch server": "Sunucuyu değiştir",

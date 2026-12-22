@@ -4,7 +4,7 @@ export const IT_MESSAGES: Record<string, string> = {
   "Check for Updates…": "Verifica aggiornamenti…",
   "Computer Access…": "Accesso al computer…",
   "Revoke Local Computer Access": "Revoca accesso al computer locale",
-  "Change Rakazo Server…": "Cambia server Rakazo…",
+  "Change privacychad Server…": "Cambia server privacychad…",
   "Switch Server": "Cambia server",
   "Open Server in New Window": "Apri server in una nuova finestra",
   "Add Server…": "Aggiungi server…",
@@ -12,7 +12,7 @@ export const IT_MESSAGES: Record<string, string> = {
   "Hide Others": "Nascondi altre",
   "Show All": "Mostra tutte",
   "Quick Ask": "Richiesta rapida",
-  "Open Rakazo": "Apri Rakazo",
+  "Open privacychad": "Apri privacychad",
   "Recent Bots": "Bot recenti",
   "{name}, unread": "{name}, non letta",
   "1 unread chat": "1 chat non letta",
@@ -52,13 +52,13 @@ export const IT_MESSAGES: Record<string, string> = {
   "Downloading Update…": "Download aggiornamento…",
   "Restart to Update…": "Riavvia per aggiornare…",
   "Installing Update…": "Installazione dell’aggiornamento…",
-  "Downloading Rakazo {version}…": "Download di Rakazo {version}…",
-  "Rakazo {version} is ready to install.": "Rakazo {version} è pronto per l'installazione.",
+  "Downloading privacychad {version}…": "Download di privacychad {version}…",
+  "privacychad {version} is ready to install.": "privacychad {version} è pronto per l'installazione.",
   Restart: "Riavvia",
   Later: "Più tardi",
   "Could not install the update.": "Impossibile installare l'aggiornamento.",
   "Could not check for updates.": "Impossibile verificare gli aggiornamenti.",
-  "Rakazo is up to date.": "Rakazo è aggiornato.",
+  "privacychad is up to date.": "privacychad è aggiornato.",
   "Version {version}": "Versione {version}",
   "Automatic updates are turned off for this install.":
     "Gli aggiornamenti automatici sono disattivati per questa installazione.",
@@ -66,12 +66,12 @@ export const IT_MESSAGES: Record<string, string> = {
     "Gli aggiornamenti automatici funzionano solo in una build installata.",
   "No desktop releases are published for this build yet.":
     "Non ci sono ancora versioni desktop pubblicate per questa build.",
-  "Move Rakazo to Applications to install updates.":
-    "Sposta Rakazo in Applicazioni per installare gli aggiornamenti.",
+  "Move privacychad to Applications to install updates.":
+    "Sposta privacychad in Applicazioni per installare gli aggiornamenti.",
   "Free up disk space to install updates.":
     "Libera spazio su disco per installare gli aggiornamenti.",
-  "This update could not be verified. Reinstall Rakazo from a trusted download.":
-    "Impossibile verificare questo aggiornamento. Reinstalla Rakazo da una fonte attendibile.",
+  "This update could not be verified. Reinstall privacychad from a trusted download.":
+    "Impossibile verificare questo aggiornamento. Reinstalla privacychad da una fonte attendibile.",
   "The update could not be completed. Try again later.":
     "Impossibile completare l'aggiornamento. Riprova più tardi.",
   "Could not reach the update server.": "Impossibile raggiungere il server degli aggiornamenti.",
@@ -121,16 +121,16 @@ export const IT_MESSAGES: Record<string, string> = {
     "Un tentativo di accesso è già in corso. Annullalo e riprova.",
   "Could not open browser sign-in. Close other sign-in attempts and retry.":
     "Impossibile aprire l'accesso nel browser. Chiudi gli altri tentativi di accesso e riprova.",
-  "Sign-in callback rejected. Return to Rakazo to retry.":
-    "Callback di accesso rifiutato. Torna su Rakazo per riprovare.",
-  "You can close this tab and return to Rakazo.":
-    "Puoi chiudere questa scheda e tornare su Rakazo.",
+  "Sign-in callback rejected. Return to privacychad to retry.":
+    "Callback di accesso rifiutato. Torna su privacychad per riprovare.",
+  "You can close this tab and return to privacychad.":
+    "Puoi chiudere questa scheda e tornare su privacychad.",
 
   // Setup window
-  "Set up Rakazo": "Configura Rakazo",
-  "Quit Rakazo": "Esci da Rakazo",
-  "Welcome to Rakazo": "Benvenuto in Rakazo",
-  "Choose where Rakazo runs.": "Scegli dove eseguire Rakazo.",
+  "Set up privacychad": "Configura privacychad",
+  "Quit privacychad": "Esci da privacychad",
+  "Welcome to privacychad": "Benvenuto in privacychad",
+  "Choose where privacychad runs.": "Scegli dove eseguire privacychad.",
   Instance: "Istanza",
   "This computer": "Questo computer",
   "Existing instance": "Istanza esistente",
@@ -143,15 +143,15 @@ export const IT_MESSAGES: Record<string, string> = {
   Continue: "Continua",
   Retry: "Riprova",
   "Getting ready…": "Preparazione…",
-  "Downloading Rakazo…": "Download di Rakazo…",
-  "Starting Rakazo…": "Avvio di Rakazo…",
+  "Downloading privacychad…": "Download di privacychad…",
+  "Starting privacychad…": "Avvio di privacychad…",
   "Almost ready…": "Quasi pronto…",
-  "Rakazo is ready.": "Rakazo è pronto.",
+  "privacychad is ready.": "privacychad è pronto.",
   "{size} downloaded": "{size} scaricati",
   "{done} of {total}": "{done} di {total}",
   "Connecting…": "Connessione…",
   "Checking…": "Verifica…",
-  "Rakazo answered at {url}.": "Rakazo ha risposto su {url}.",
+  "privacychad answered at {url}.": "privacychad ha risposto su {url}.",
   "Enter a server address first.": "Inserisci prima l'indirizzo di un server.",
   "Could not save that address.": "Impossibile salvare questo indirizzo.",
   "Could not save that address. Try again.": "Impossibile salvare questo indirizzo. Riprova.",
@@ -160,8 +160,8 @@ export const IT_MESSAGES: Record<string, string> = {
   "Could not run the connection check. Try again.":
     "Impossibile eseguire la verifica della connessione. Riprova.",
   "Setup bridge unavailable.": "Bridge di configurazione non disponibile.",
-  "Setup could not start. Quit Rakazo and try again.":
-    "Impossibile avviare la configurazione. Esci da Rakazo e riprova.",
+  "Setup could not start. Quit privacychad and try again.":
+    "Impossibile avviare la configurazione. Esci da privacychad e riprova.",
 
   // Connecting to a server
   "Enter a server address.": "Inserisci l'indirizzo di un server.",
@@ -169,10 +169,10 @@ export const IT_MESSAGES: Record<string, string> = {
   "Enter a valid server address. Public servers require HTTPS; a new local instance must use localhost.":
     "Inserisci un indirizzo server valido. I server pubblici richiedono HTTPS; una nuova istanza locale deve usare localhost.",
   "Invalid custom headers": "Intestazioni personalizzate non valide",
-  "That address redirects elsewhere. Enter the final Rakazo server address.":
-    "Questo indirizzo reindirizza altrove. Inserisci l'indirizzo finale del server Rakazo.",
-  "That address did not respond like a Rakazo server.":
-    "Questo indirizzo non ha risposto come un server Rakazo.",
+  "That address redirects elsewhere. Enter the final privacychad server address.":
+    "Questo indirizzo reindirizza altrove. Inserisci l'indirizzo finale del server privacychad.",
+  "That address did not respond like a privacychad server.":
+    "Questo indirizzo non ha risposto come un server privacychad.",
   "The server answered with HTTP {status}.": "Il server ha risposto con HTTP {status}.",
   "Timed out reaching that address.": "Tempo scaduto nel raggiungere questo indirizzo.",
   "Nothing is listening at that address yet.":
@@ -197,8 +197,8 @@ export const IT_MESSAGES: Record<string, string> = {
     "Impossibile salvare la configurazione. L'istanza precedente è stata ripristinata.",
   "Connected, but could not save setup for the next launch. Try Continue again.":
     "Connesso, ma impossibile salvare la configurazione per il prossimo avvio. Riprova con Continua.",
-  "The app-managed Rakazo services are not ready. Retry setup.":
-    "I servizi Rakazo gestiti dall'app non sono pronti. Riprova la configurazione.",
+  "The app-managed privacychad services are not ready. Retry setup.":
+    "I servizi privacychad gestiti dall'app non sono pronti. Riprova la configurazione.",
 
   // Docker
   "Docker is installed, but Docker Compose is missing. Install Docker Desktop or the docker-compose-plugin.":
@@ -221,10 +221,10 @@ export const IT_MESSAGES: Record<string, string> = {
     "Docker ha smesso di rispondere. Avvia Docker e riprova.",
   "Docker Compose is missing. Install Docker Desktop or the docker-compose-plugin, then retry.":
     "Manca Docker Compose. Installa Docker Desktop o docker-compose-plugin, quindi riprova.",
-  "Downloading Rakazo images failed. Check the output below, then retry.":
-    "Download delle immagini di Rakazo non riuscito. Controlla l'output qui sotto e riprova.",
-  "Rakazo services did not start. Check the output below, then retry.":
-    "I servizi di Rakazo non si sono avviati. Controlla l'output qui sotto e riprova.",
+  "Downloading privacychad images failed. Check the output below, then retry.":
+    "Download delle immagini di privacychad non riuscito. Controlla l'output qui sotto e riprova.",
+  "privacychad services did not start. Check the output below, then retry.":
+    "I servizi di privacychad non si sono avviati. Controlla l'output qui sotto e riprova.",
   "The stack started but the web app did not answer. Retry, and check the output below.":
     "Lo stack è stato avviato ma l'app web non ha risposto. Riprova e controlla l'output qui sotto.",
   "Check that the desktop stack’s .env file is readable and no larger than 4 MiB, then retry.":
@@ -250,15 +250,15 @@ export const IT_MESSAGES: Record<string, string> = {
   "Chat Details": "Dettagli chat",
   Help: "Aiuto",
   "Keyboard Shortcuts": "Scorciatoie da tastiera",
-  "Downloading Rakazo failed. Check the internet connection, then retry.":
-    "Download di Rakazo non riuscito. Controlla la connessione Internet e riprova.",
+  "Downloading privacychad failed. Check the internet connection, then retry.":
+    "Download di privacychad non riuscito. Controlla la connessione Internet e riprova.",
   "Could not move your data from Docker. Check the output below, then retry.":
     "Impossibile spostare i tuoi dati da Docker. Controlla l'output qui sotto e riprova.",
   "The computer runtime already running is too old. Update or quit it, then retry.":
     "Il runtime del computer già in esecuzione è troppo vecchio. Aggiornalo o chiudilo, quindi riprova.",
-  "Your Rakazo data is in a different computer runtime. Quit the one running, then retry.":
-    "I tuoi dati di Rakazo si trovano in un altro runtime del computer. Chiudi quello in esecuzione e riprova.",
-  "Run Rakazo without Docker?": "Eseguire Rakazo senza Docker?",
+  "Your privacychad data is in a different computer runtime. Quit the one running, then retry.":
+    "I tuoi dati di privacychad si trovano in un altro runtime del computer. Chiudi quello in esecuzione e riprova.",
+  "Run privacychad without Docker?": "Eseguire privacychad senza Docker?",
   "Your bots and data move over. Docker is stopped, not removed.":
     "I tuoi bot e i tuoi dati verranno trasferiti. Docker verrà arrestato, non rimosso.",
   Move: "Sposta",
@@ -267,12 +267,12 @@ export const IT_MESSAGES: Record<string, string> = {
   "Your data stays on this computer.": "I tuoi dati restano su questo computer.",
   "Connect to a server you or your team already run.":
     "Connettiti a un server già gestito da te o dal tuo team.",
-  "Rakazo needs Docker Desktop to run on this computer.":
-    "Rakazo richiede Docker Desktop per funzionare su questo computer.",
-  "Rakazo needs Docker to run on this computer.":
-    "Rakazo richiede Docker per funzionare su questo computer.",
-  "Docker Desktop is a free app that runs Rakazo in the background. Install it and open it once.":
-    "Docker Desktop è un'app gratuita che esegue Rakazo in background. Installala e aprila una volta.",
+  "privacychad needs Docker Desktop to run on this computer.":
+    "privacychad richiede Docker Desktop per funzionare su questo computer.",
+  "privacychad needs Docker to run on this computer.":
+    "privacychad richiede Docker per funzionare su questo computer.",
+  "Docker Desktop is a free app that runs privacychad in the background. Install it and open it once.":
+    "Docker Desktop è un'app gratuita che esegue privacychad in background. Installala e aprila una volta.",
   "Install Docker Engine and start it.": "Installa Docker Engine e avvialo.",
   "Download Docker Desktop": "Scarica Docker Desktop",
   "Install Docker": "Installa Docker",
@@ -281,19 +281,19 @@ export const IT_MESSAGES: Record<string, string> = {
   "Starting {app}…": "Avvio di {app}…",
   "Docker is installed but not running. Start the Docker service to continue.":
     "Docker è installato ma non è in esecuzione. Avvia il servizio Docker per continuare.",
-  "Rakazo stopped unexpectedly.": "Rakazo si è arrestato in modo imprevisto.",
+  "privacychad stopped unexpectedly.": "privacychad si è arrestato in modo imprevisto.",
   Reload: "Ricarica",
   "Mac app control": "Controllo app Mac",
   "Set up Mac app control": "Configura controllo app Mac",
-  "Commands already work. To use apps, allow Accessibility and Screen Recording for Rakazo in System Settings, then restart Rakazo.":
-    "I comandi funzionano già. Per usare le app, consenti Accessibilità e Registrazione schermo per Rakazo in Impostazioni di Sistema, poi riavvia Rakazo.",
+  "Commands already work. To use apps, allow Accessibility and Screen Recording for privacychad in System Settings, then restart privacychad.":
+    "I comandi funzionano già. Per usare le app, consenti Accessibilità e Registrazione schermo per privacychad in Impostazioni di Sistema, poi riavvia privacychad.",
   "Open System Settings": "Apri Impostazioni di Sistema",
-  "Restart Rakazo": "Riavvia Rakazo",
+  "Restart privacychad": "Riavvia privacychad",
   "Not Now": "Non ora",
-  "Restart Rakazo to finish setup": "Riavvia Rakazo per completare la configurazione",
+  "Restart privacychad to finish setup": "Riavvia privacychad per completare la configurazione",
   // Page apps
   "Keep on Top": "Mantieni in primo piano",
-  "Open in Rakazo": "Apri in Rakazo",
+  "Open in privacychad": "Apri in privacychad",
   "Uninstall…": "Disinstalla…",
   "Uninstall {name}?": "Disinstallare {name}?",
   Uninstall: "Disinstalla",
@@ -336,9 +336,9 @@ export const IT_MESSAGES: Record<string, string> = {
   "Click something to ask about it, or drag to select an area.":
     "Fai clic su un elemento per fare una domanda al riguardo o trascina per selezionare un’area.",
   "Drag the app into the list and turn it on.": "Trascina l’app nell’elenco e attivala.",
-  "Return to Rakazo": "Torna a Rakazo",
-  "Point and Ask works in other apps. Move Rakazo out of the way.":
-    "«Indica e chiedi» funziona nelle altre app. Sposta di lato la finestra di Rakazo.",
+  "Return to privacychad": "Torna a privacychad",
+  "Point and Ask works in other apps. Move privacychad out of the way.":
+    "«Indica e chiedi» funziona nelle altre app. Sposta di lato la finestra di privacychad.",
   "Can't tell which window is on top here.":
     "Impossibile capire quale finestra è in primo piano qui.",
   "Password fields can't be picked.": "I campi password non possono essere selezionati.",
@@ -352,12 +352,12 @@ export const IT_MESSAGES: Record<string, string> = {
     "Sembra una password o una chiave, quindi non può essere selezionata.",
   "This window is private, so it can't be picked.":
     "Questa finestra è privata, quindi non può essere selezionata.",
-  "To pick a region, allow Rakazo in System Settings > Privacy & Security > Screen Recording.":
-    "Per selezionare un'area, consenti Rakazo in Impostazioni di Sistema > Privacy e sicurezza > Registrazione schermo.",
-  "To pick, allow Rakazo in System Settings > Privacy & Security > Accessibility.":
-    "Per selezionare, consenti Rakazo in Impostazioni di Sistema > Privacy e sicurezza > Accessibilità.",
+  "To pick a region, allow privacychad in System Settings > Privacy & Security > Screen Recording.":
+    "Per selezionare un'area, consenti privacychad in Impostazioni di Sistema > Privacy e sicurezza > Registrazione schermo.",
+  "To pick, allow privacychad in System Settings > Privacy & Security > Accessibility.":
+    "Per selezionare, consenti privacychad in Impostazioni di Sistema > Privacy e sicurezza > Accessibilità.",
   "Turn on accessibility support to pick.": "Attiva il supporto all'accessibilità per selezionare.",
-  "Can’t reach Rakazo Cloud": "Impossibile raggiungere Rakazo Cloud",
+  "Can’t reach privacychad Cloud": "Impossibile raggiungere privacychad Cloud",
   "Can’t reach {host}": "Impossibile raggiungere {host}",
   "Reconnecting…": "Riconnessione in corso…",
   "Switch server": "Cambia server",

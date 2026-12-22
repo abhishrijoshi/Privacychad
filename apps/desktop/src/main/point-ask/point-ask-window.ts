@@ -57,7 +57,7 @@ export function openPointAskWindow(targetUrl: string, session: Session) {
     {
       ...COMPOSER_SIZE,
       hasShadow: FRAME_INSET === 0,
-      title: `Rakazo Point and Ask ${++opened}`,
+      title: `privacychad Point and Ask ${++opened}`,
       roundedCorners: true,
       webPreferences: { session, additionalArguments: [POINT_ASK_WINDOW_ARGUMENT] },
     },

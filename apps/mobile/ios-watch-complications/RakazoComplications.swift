@@ -103,7 +103,7 @@ struct ChatComplicationView: View {
   var body: some View {
     content
       .widgetURL(chat.flatMap(WatchShelf.voiceURL(for:)))
-      .accessibilityLabel(chat?.name ?? "Rakazo")
+      .accessibilityLabel(chat?.name ?? "privacychad")
   }
 
   @ViewBuilder private var content: some View {
@@ -122,7 +122,7 @@ struct ChatComplicationView: View {
       HStack(spacing: 8) {
         ChatComplicationAvatar(chat: chat, image: image).frame(width: 36, height: 36)
         VStack(alignment: .leading, spacing: 2) {
-          Text(chat?.name ?? "Rakazo").font(.headline).lineLimit(1).widgetAccentable()
+          Text(chat?.name ?? "privacychad").font(.headline).lineLimit(1).widgetAccentable()
           if chat != nil {
             Image(systemName: "mic.fill").font(.footnote).foregroundStyle(.secondary)
           }
@@ -131,7 +131,7 @@ struct ChatComplicationView: View {
       }
     case .accessoryCorner:
       ChatComplicationAvatar(chat: chat, image: image)
-        .widgetLabel { Text(chat?.name ?? "Rakazo") }
+        .widgetLabel { Text(chat?.name ?? "privacychad") }
     default:
       ChatComplicationAvatar(chat: chat, image: image)
     }

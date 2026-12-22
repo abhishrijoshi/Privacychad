@@ -1306,7 +1306,7 @@ msgstr "Спільний список завдань і канбан-дошка,
 
 #: apps/mobile/app/paywall.tsx
 msgid "A subscription is required to use Rakazo."
-msgstr "Для користування Rakazo потрібна підписка."
+msgstr "Для користування privacychad потрібна підписка."
 
 #: apps/mobile/app/(settings)/labs.tsx
 #: apps/web/src/pages/settings/LabsSettingsPanel.tsx
@@ -2116,11 +2116,11 @@ msgstr "Дозволити підключення телефонів"
 
 #: apps/web/src/pages/shell/sidebar/PointAskOffer.tsx
 msgid "Allow Rakazo to identify the text and controls you point to in other apps."
-msgstr "Дозвольте Rakazo розпізнавати текст і елементи керування, на які ви вказуєте в інших застосунках."
+msgstr "Дозвольте privacychad розпізнавати текст і елементи керування, на які ви вказуєте в інших застосунках."
 
 #: apps/web/src/lib/calls/dictation.ts
 msgid "Allow Rakazo to use Speech Recognition and the microphone in System Settings."
-msgstr "Дозвольте Rakazo використовувати розпізнавання мовлення й мікрофон у Системних налаштуваннях."
+msgstr "Дозвольте privacychad використовувати розпізнавання мовлення й мікрофон у Системних налаштуваннях."
 
 #: apps/mobile/lib/calls/call-session.ts
 #: apps/mobile/lib/composer/composer-dictation.ts
@@ -4019,7 +4019,7 @@ msgstr "Виберіть теку"
 #: apps/web/src/components/billing/CreditChoice.tsx
 #: apps/web/src/components/billing/SubscriptionGate.tsx
 msgid "Choose how to use Rakazo"
-msgstr "Виберіть, як користуватися Rakazo"
+msgstr "Виберіть, як користуватися privacychad"
 
 #: apps/web/src/pages/settings/PointAskSettings.tsx
 msgid "Choose provider"
@@ -4031,7 +4031,7 @@ msgstr "Виберіть «Та сама мережа», щоб спаруват
 
 #: apps/mobile/lib/api/client-update.ts
 msgid "Choose where you installed Rakazo."
-msgstr "Виберіть, куди ви встановили Rakazo."
+msgstr "Виберіть, куди ви встановили privacychad."
 
 #: apps/web/src/pages/shell/bots/agent-import.tsx
 msgid "Choose your {home} folder, or a backup of it."
@@ -4593,7 +4593,7 @@ msgstr "Під'єднати {app}"
 
 #: apps/web/src/pages/shell/meetings/meeting-calendar.tsx
 msgid "Connect {calendarLabel} with an app password made for Rakazo. Rakazo reads your upcoming meetings, and you choose which ones your bot joins."
-msgstr "Під'єднайте {calendarLabel} за допомогою пароля застосунку, створеного для Rakazo. Rakazo читає ваші майбутні зустрічі, а ви вибираєте, до яких із них приєднується ваш бот."
+msgstr "Під'єднайте {calendarLabel} за допомогою пароля застосунку, створеного для privacychad. privacychad читає ваші майбутні зустрічі, а ви вибираєте, до яких із них приєднується ваш бот."
 
 #: apps/mobile/app/(settings)/integrations.tsx
 #: apps/mobile/app/(settings)/wallet.tsx
@@ -4698,7 +4698,7 @@ msgstr "Під'єднайте свій AI"
 #. js-lingui-explicit-id
 #: packages/i18n/src/run-error.ts
 msgid "Connect your own API key in Models or choose Rakazo credits in Billing."
-msgstr "Під'єднайте власний ключ API у розділі «Моделі» або виберіть кредити Rakazo в розділі «Оплата»."
+msgstr "Під'єднайте власний ключ API у розділі «Моделі» або виберіть кредити privacychad в розділі «Оплата»."
 
 #: apps/mobile/app/(settings)/messaging.tsx
 msgid "Connect your own free Linq account in the web or desktop app."
@@ -8359,7 +8359,7 @@ msgstr "Завершиться через {reset}"
 
 #: apps/web/src/pages/shell/composer/github-star-prompt.tsx
 msgid "Enjoying Rakazo?"
-msgstr "Подобається Rakazo?"
+msgstr "Подобається privacychad?"
 
 #: packages/i18n/src/user-error.ts
 msgid "Enter a password"
@@ -9516,7 +9516,7 @@ msgstr "Як оновити"
 #: apps/mobile/app/(settings)/signup-survey.tsx
 #: apps/web/src/components/account/SignupSurvey.tsx
 msgid "How will you use Rakazo?"
-msgstr "Як ви будете користуватися Rakazo?"
+msgstr "Як ви будете користуватися privacychad?"
 
 #: apps/mobile/components/models/compatible-endpoint-form.tsx
 msgid "http://127.0.0.1:8000/v1"
@@ -9717,7 +9717,7 @@ msgstr "Використовується"
 
 #: apps/mobile/app/(settings)/model-connection.tsx
 msgid "In your browser, sign in and paste this code when asked. Then return to Rakazo."
-msgstr "Увійдіть у браузері й вставте цей код, коли попросять. Потім поверніться в Rakazo."
+msgstr "Увійдіть у браузері й вставте цей код, коли попросять. Потім поверніться в privacychad."
 
 #: apps/mobile/app/meetings.tsx
 msgid "In-person meeting"
@@ -10287,7 +10287,7 @@ msgstr "Дозволити ботам користуватися цим комп
 
 #: apps/web/src/pages/shell/sidebar/PointAskOffer.tsx
 msgid "Let Rakazo include a picture when you select an area. You can still pick text without this permission."
-msgstr "Дозвольте Rakazo додавати зображення, коли ви вибираєте область. Вибирати текст можна й без цього дозволу."
+msgstr "Дозвольте privacychad додавати зображення, коли ви вибираєте область. Вибирати текст можна й без цього дозволу."
 
 #: apps/mobile/app/(settings)/general.tsx
 #: apps/web/src/pages/settings/AppearancePicker.tsx
@@ -12202,7 +12202,7 @@ msgstr "Не в {organizationName}. Вони бачитимуть лише це�
 
 #: apps/web/src/pages/shell/bots/import-status.ts
 msgid "Not in Rakazo's catalog"
-msgstr "Немає в каталозі Rakazo"
+msgstr "Немає в каталозі privacychad"
 
 #: apps/mobile/app/(settings)/integrations.tsx
 #: apps/web/src/pages/plugins/plugin-browse.tsx
@@ -12232,12 +12232,12 @@ msgstr "Не на сайті HTTPS"
 #: apps/web/src/pages/integrations/McpServerForm.tsx
 #: apps/web/src/pages/plugins/source-form.tsx
 msgid "Not reviewed by Rakazo. Only add it if you trust this address."
-msgstr "Не перевірено Rakazo. Додавайте, лише якщо довіряєте цій адресі."
+msgstr "Не перевірено privacychad. Додавайте, лише якщо довіряєте цій адресі."
 
 #: apps/mobile/app/(settings)/skills.tsx
 #: apps/web/src/components/integrations/skills-dialog.tsx
 msgid "Not reviewed by Rakazo. Review the source before adding."
-msgstr "Не перевірено Rakazo. Перегляньте джерело, перш ніж додавати."
+msgstr "Не перевірено privacychad. Перегляньте джерело, перш ніж додавати."
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/vault.ts
@@ -12267,11 +12267,11 @@ msgstr "Не надіслано. Торкніться, щоб повторити
 #: apps/web/src/pages/shell/bots/import-status.ts
 #: packages/i18n/src/import-need.ts
 msgid "Not supported in Rakazo"
-msgstr "Не підтримується в Rakazo"
+msgstr "Не підтримується в privacychad"
 
 #: packages/i18n/src/import-need.ts
 msgid "Not used by Rakazo"
-msgstr "Не використовується Rakazo"
+msgstr "Не використовується privacychad"
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/plugin-catalog.ts
@@ -12445,7 +12445,7 @@ msgstr "На комп'ютері відкрийте Налаштування →
 
 #: apps/mobile/lib/pages/page-widget.tsx
 msgid "On your Home Screen, touch and hold, then choose Edit → Add Widget → Rakazo → Page. Edit the widget to select this page."
-msgstr "На головному екрані торкніться й утримуйте, потім виберіть Змінити → Додати віджет → Rakazo → Сторінка. Відредагуйте віджет, щоб вибрати цю сторінку."
+msgstr "На головному екрані торкніться й утримуйте, потім виберіть Змінити → Додати віджет → privacychad → Сторінка. Відредагуйте віджет, щоб вибрати цю сторінку."
 
 #: apps/web/src/lib/calls/live-voice-client.ts
 msgid "On-device transcription is unavailable. Check your Mac’s speech language or turn off local transcription in Live control."
@@ -12657,7 +12657,7 @@ msgstr "Відкрити в новому вікні"
 
 #: apps/web/src/pages/shell/point-ask/point-ask-layout.tsx
 msgid "Open in Rakazo"
-msgstr "Відкрити в Rakazo"
+msgstr "Відкрити в privacychad"
 
 #: apps/web/src/components/pages/SharePopover.tsx
 msgid "Open link"
@@ -12684,7 +12684,7 @@ msgstr "Відкрити фото {0} з {1}"
 #: apps/web/src/pages/auth/Redeem.tsx
 #: apps/web/src/pages/SharedPage.tsx
 msgid "Open Rakazo"
-msgstr "Відкрити Rakazo"
+msgstr "Відкрити privacychad"
 
 #: apps/web/src/pages/settings/PointAskSettings.tsx
 msgid "Open Screen Recording"
@@ -13077,7 +13077,7 @@ msgstr "Не вдалося отримати сеанс під час спарю
 
 #: apps/mobile/app/pair.tsx
 msgid "Pairing is for Rakazo running on your computer. For a separate server, enter its address on the Server screen."
-msgstr "Спарювання призначене для Rakazo, запущеного на вашому комп'ютері. Для окремого сервера введіть його адресу на екрані «Сервер»."
+msgstr "Спарювання призначене для privacychad, запущеного на вашому комп'ютері. Для окремого сервера введіть його адресу на екрані «Сервер»."
 
 #: apps/mobile/app/pair.tsx
 msgid "Pairing link"
@@ -13453,7 +13453,7 @@ msgstr "Вказати й запитати"
 
 #: apps/web/src/pages/shell/point-ask/point-ask-layout.tsx
 msgid "Point and Ask needs a private chat. For voice control, choose Live control from the Rakazo menu."
-msgstr "Point and Ask потребує приватного чату. Для голосового керування виберіть керування Live в меню Rakazo."
+msgstr "Point and Ask потребує приватного чату. Для голосового керування виберіть керування Live в меню privacychad."
 
 #: apps/web/src/pages/settings/settings-nav.ts
 msgid "Point Ask"
@@ -13776,20 +13776,20 @@ msgstr "Дощовий капелюх"
 #: apps/mobile/app/(settings)/ai-data-sharing.tsx
 #: apps/web/src/pages/shell/bots/agent-import.tsx
 msgid "Rakazo"
-msgstr "Rakazo"
+msgstr "privacychad"
 
 #: apps/mobile/app/(settings)/billing.tsx
 #: apps/web/src/pages/onboarding/use-onboarding-model.ts
 msgid "Rakazo credits"
-msgstr "Кредити Rakazo"
+msgstr "Кредити privacychad"
 
 #: apps/mobile/lib/billing/self-hosted-support.ts
 msgid "Rakazo is free to self-host. If you'd like to support it, subscribers can email support@rakazo.com for help."
-msgstr "Rakazo можна безплатно розмістити на власному сервері. Якщо хочете підтримати проєкт, напишіть на support@rakazo.com."
+msgstr "privacychad можна безплатно розмістити на власному сервері. Якщо хочете підтримати проєкт, напишіть на support@rakazo.com."
 
 #: apps/web/src/components/models/ProviderSettingsForm.tsx
 msgid "rakazo-shared and IDs starting with bot- are reserved for Rakazo."
-msgstr "rakazo-shared та ідентифікатори, що починаються з bot-, зарезервовано для Rakazo."
+msgstr "rakazo-shared та ідентифікатори, що починаються з bot-, зарезервовано для privacychad."
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/avatar-messages.ts
@@ -13798,7 +13798,7 @@ msgstr "Рейнджер"
 
 #: apps/mobile/app/(settings)/account.tsx
 msgid "Rate Rakazo"
-msgstr "Оцінити Rakazo"
+msgstr "Оцінити privacychad"
 
 #. placeholder {0}: number.format(rating)
 #: apps/mobile/components/thread/products-block.tsx
@@ -13886,7 +13886,7 @@ msgstr "Відтворювати з банків"
 
 #: apps/web/src/components/models/ProviderSettingsForm.tsx
 msgid "Recall from this peer; save to Rakazo’s own peers."
-msgstr "Відтворювати з цього джерела; зберігати у власних джерелах Rakazo."
+msgstr "Відтворювати з цього джерела; зберігати у власних джерелах privacychad."
 
 #: apps/web/src/components/models/ProviderSettingsForm.tsx
 msgid "Recall only"
@@ -14860,7 +14860,7 @@ msgstr "Повернутися до вхідних"
 #: apps/web/src/pages/integrations/ConnectionCallback.tsx
 #: apps/web/src/pages/integrations/McpOAuthCallback.tsx
 msgid "Return to Rakazo"
-msgstr "Повернутися в Rakazo"
+msgstr "Повернутися в privacychad"
 
 #. placeholder {0}: bot.name
 #. placeholder {0}: row.name
@@ -15613,7 +15613,7 @@ msgstr "Посібник із власного розміщення"
 #. js-lingui-explicit-id
 #: packages/i18n/src/model-provider.ts
 msgid "Self-hosting setup: install the CLI on the computer running Rakazo, run this command to sign in, then select Verify."
-msgstr "Налаштування для самостійного розгортання: установіть CLI на комп'ютер, де працює Rakazo, виконайте цю команду, щоб увійти, а потім виберіть «Перевірити»."
+msgstr "Налаштування для самостійного розгортання: установіть CLI на комп'ютер, де працює privacychad, виконайте цю команду, щоб увійти, а потім виберіть «Перевірити»."
 
 #: apps/mobile/app/(settings)/feedback/index.tsx
 #: apps/mobile/app/mail/index.tsx
@@ -15876,7 +15876,7 @@ msgstr "Налаштувати адміністратора"
 
 #: apps/web/src/pages/auth/Auth.tsx
 msgid "Set up Rakazo"
-msgstr "Налаштувати Rakazo"
+msgstr "Налаштувати privacychad"
 
 #: apps/mobile/app/(settings)/messaging.tsx
 msgid "Set up server chat apps in the web or desktop app."
@@ -16307,7 +16307,7 @@ msgstr "Увійти в {0} знову"
 #: apps/mobile/app/sign-in.tsx
 #: apps/web/src/pages/auth/Auth.tsx
 msgid "Sign in to Rakazo"
-msgstr "Увійти в Rakazo"
+msgstr "Увійти в privacychad"
 
 #: apps/web/src/components/computers/ComputerDeviceSettings.tsx
 msgid "Sign in to the desktop app on a computer to let your bots use it."
@@ -16351,7 +16351,7 @@ msgstr "Зареєструйте безкоштовний <0>обліковий 
 
 #: apps/mobile/app/sign-in.tsx
 msgid "Sign up for Rakazo"
-msgstr "Зареєструватися в Rakazo"
+msgstr "Зареєструватися в privacychad"
 
 #: apps/web/src/pages/settings/OrganizationVaultSettings.tsx
 msgid "Sign-in button label"
@@ -16782,7 +16782,7 @@ msgstr "Почніть з'єднання зі свого клієнта MCP."
 
 #: apps/mobile/app/paywall.tsx
 msgid "Start using Rakazo"
-msgstr "Почати користуватися Rakazo"
+msgstr "Почати користуватися privacychad"
 
 #: apps/web/src/pages/shell/composer/composer-parts.tsx
 msgid "Start voice chat"
@@ -17034,7 +17034,7 @@ msgstr "Підтримка за $25 на місяць"
 #: apps/mobile/app/(settings)/account.tsx
 #: apps/mobile/lib/billing/self-hosted-support.ts
 msgid "Support Rakazo"
-msgstr "Підтримати Rakazo"
+msgstr "Підтримати privacychad"
 
 #: apps/mobile/app/(settings)/model-settings.tsx
 #: apps/web/src/pages/model-settings/model-settings-panel.tsx
@@ -17221,11 +17221,11 @@ msgstr "Перевірити з'єднання"
 
 #: apps/web/src/components/billing/CreditChoice.tsx
 msgid "Thanks for being an early user. Running Rakazo in the cloud has real costs, so it's now paid. It's still free if you <0>self-host</0>."
-msgstr "Дякуємо, що ви з нами з самого початку. Хмарний Rakazo має реальну вартість, тому тепер він платний. Він і далі безплатний, якщо ви <0>розмістите його на власному сервері</0>."
+msgstr "Дякуємо, що ви з нами з самого початку. Хмарний privacychad має реальну вартість, тому тепер він платний. Він і далі безплатний, якщо ви <0>розмістите його на власному сервері</0>."
 
 #: apps/mobile/app/paywall.tsx
 msgid "Thanks for being an early user. Running Rakazo in the cloud has real costs, so it's now paid. It's still free if you self-host."
-msgstr "Дякуємо, що ви з нами з самого початку. Хмарний Rakazo має реальну вартість, тому тепер він платний. Він і далі безплатний, якщо ви розмістите його на власному сервері."
+msgstr "Дякуємо, що ви з нами з самого початку. Хмарний privacychad має реальну вартість, тому тепер він платний. Він і далі безплатний, якщо ви розмістите його на власному сервері."
 
 #: apps/mobile/app/(settings)/feedback/index.tsx
 #: apps/web/src/components/account/FeedbackDialog.tsx
@@ -17239,7 +17239,7 @@ msgstr "Ця адреса недоступна"
 
 #: apps/mobile/app/pair.tsx
 msgid "That doesn’t look like a Rakazo pairing link."
-msgstr "Це не схоже на посилання для спарювання Rakazo."
+msgstr "Це не схоже на посилання для спарювання privacychad."
 
 #: apps/mobile/lib/api/endpoint.ts
 msgid "That doesn’t look like a URL"
@@ -17251,7 +17251,7 @@ msgstr "Ця група зайнята. Спробуйте ще раз за ми
 
 #: apps/web/src/lib/bots/agent-import-errors.ts
 msgid "That isn't a bot export from Rakazo."
-msgstr "Це не експорт бота з Rakazo."
+msgstr "Це не експорт бота з privacychad."
 
 #: apps/mobile/lib/bots/grok-bot-import.ts
 msgid "That isn't a Grok Bot export. Choose the .zip or paste the Bot's whole reply."
@@ -17267,7 +17267,7 @@ msgstr "Це скорочення недоступне. Виберіть інш�
 
 #: apps/mobile/lib/api/endpoint.ts
 msgid "That URL did not look like a Rakazo server"
-msgstr "Цей URL не схожий на сервер Rakazo"
+msgstr "Цей URL не схожий на сервер privacychad"
 
 #: apps/mobile/lib/api/endpoint.ts
 msgid "That URL is missing a host"
@@ -17462,7 +17462,7 @@ msgstr "Токен входу прострочено або відкликано
 #: apps/mobile/app/meeting-transcript.tsx
 #: apps/web/src/pages/shell/meetings/meeting-transcript.tsx
 msgid "The transcript will be removed from Rakazo."
-msgstr "Транскрипт буде вилучено з Rakazo."
+msgstr "Транскрипт буде вилучено з privacychad."
 
 #: apps/mobile/app/(settings)/billing.tsx
 #: apps/web/src/components/billing/ModelCredits.tsx
@@ -17699,7 +17699,7 @@ msgstr "Ця адреса вже має обліковий запис. Увій�
 #: apps/mobile/lib/bots/grok-bot-import.ts
 #: apps/web/src/lib/bots/agent-import-errors.ts
 msgid "This export is newer than Rakazo can read. Update Rakazo and try again."
-msgstr "Цей експорт новіший, ніж Rakazo може прочитати. Оновіть Rakazo і спробуйте ще раз."
+msgstr "Цей експорт новіший, ніж privacychad може прочитати. Оновіть privacychad і спробуйте ще раз."
 
 #: apps/mobile/lib/bots/grok-bot-import.ts
 #: apps/web/src/lib/bots/agent-import-errors.ts
@@ -17925,7 +17925,7 @@ msgstr "Цей сервер не просив авторизації в брау
 
 #: apps/web/src/pages/routines/routine-editor/mcp-event-fields.tsx
 msgid "This server has no events Rakazo can watch"
-msgstr "Цей сервер не має подій, які Rakazo може відстежувати"
+msgstr "Цей сервер не має подій, які privacychad може відстежувати"
 
 #: apps/web/src/pages/integrations/McpServersOverlay.tsx
 msgid "This server is already connected. Disconnect it first to authorize again."
@@ -17961,7 +17961,7 @@ msgstr "Цей простір має власне сховище. Його бо�
 #: apps/mobile/app/(settings)/model-connection.tsx
 #: apps/web/src/pages/model-settings/connection-controls.tsx
 msgid "This subscription sign-in is not available in Rakazo yet. Use a deployment credential or choose another provider."
-msgstr "Цей вхід за підпискою поки недоступний у Rakazo. Використайте облікові дані розгортання або виберіть іншого постачальника."
+msgstr "Цей вхід за підпискою поки недоступний у privacychad. Використайте облікові дані розгортання або виберіть іншого постачальника."
 
 #: apps/mobile/app/(settings)/bot-template.tsx
 msgid "This template is no longer available."
@@ -18354,7 +18354,7 @@ msgstr "Спробувати"
 #: apps/mobile/app/paywall.tsx
 #: apps/web/src/components/models/StarterCreditRecoveryButton.tsx
 msgid "Try with Rakazo credits"
-msgstr "Спробувати з кредитами Rakazo"
+msgstr "Спробувати з кредитами privacychad"
 
 #: packages/i18n/src/cron.ts
 msgid "Tuesday"
@@ -18598,7 +18598,7 @@ msgstr "Перебіг оновлення"
 
 #: apps/web/src/lib/integrations/meeting-calendar-connect.ts
 msgid "Update Rakazo to connect your calendar from the desktop app."
-msgstr "Оновіть Rakazo, щоб під'єднати календар із застосунку для комп'ютера."
+msgstr "Оновіть privacychad, щоб під'єднати календар із застосунку для комп'ютера."
 
 #: apps/mobile/lib/api/client-update.ts
 #: apps/web/src/lib/platform/client-update.ts
@@ -18762,7 +18762,7 @@ msgstr "Використати обліковий запис із тією са�
 
 #: apps/mobile/app/meeting-calendar.tsx
 msgid "Use an app password made for Rakazo. Rakazo reads your upcoming meetings, and you choose which ones your bot joins."
-msgstr "Використовуйте пароль застосунку, створений для Rakazo. Rakazo читає ваші майбутні зустрічі, а ви вибираєте, до яких із них приєднується ваш бот."
+msgstr "Використовуйте пароль застосунку, створений для privacychad. privacychad читає ваші майбутні зустрічі, а ви вибираєте, до яких із них приєднується ваш бот."
 
 #: apps/mobile/lib/api/endpoint.ts
 msgid "Use an http or https URL"
@@ -18823,7 +18823,7 @@ msgstr "Для паролів використовуйте захищене вв
 #: apps/mobile/app/(settings)/billing.tsx
 #: apps/web/src/components/billing/ModelCredits.tsx
 msgid "Use Rakazo credits"
-msgstr "Використати кредити Rakazo"
+msgstr "Використати кредити privacychad"
 
 #: apps/mobile/components/settings/space-bots-model.tsx
 msgid "Use space default"
@@ -18853,7 +18853,7 @@ msgstr "Використовуйте підписку ChatGPT або Claude, д�
 
 #: apps/web/src/pages/onboarding/model-step.tsx
 msgid "Use your own AI account or API key. You can also try Rakazo with free starter credits, then connect your AI or buy more credits."
-msgstr "Використовуйте власний обліковий запис AI або ключ API. Також можна спробувати Rakazo з безкоштовними стартовими кредитами, а потім під'єднати свій AI або придбати більше кредитів."
+msgstr "Використовуйте власний обліковий запис AI або ключ API. Також можна спробувати privacychad з безкоштовними стартовими кредитами, а потім під'єднати свій AI або придбати більше кредитів."
 
 #: apps/mobile/app/(settings)/signup-survey.tsx
 #: apps/web/src/components/account/SignupSurvey.tsx
@@ -19237,7 +19237,7 @@ msgstr "З поверненням"
 #: apps/mobile/app/sign-in.tsx
 #: apps/web/src/components/account/SignupSurvey.tsx
 msgid "Welcome to Rakazo"
-msgstr "Вітаємо в Rakazo"
+msgstr "Вітаємо в privacychad"
 
 #: apps/web/src/pages/shell/create-delete-dialogs.tsx
 msgid "What about its memories?"
@@ -19250,7 +19250,7 @@ msgstr "Що може використовувати цей простір?"
 #: apps/mobile/app/(settings)/signup-survey.tsx
 #: apps/web/src/components/account/SignupSurvey.tsx
 msgid "What do you most want Rakazo to help with?"
-msgstr "З чим ви найбільше хочете, щоб Rakazo допомагав?"
+msgstr "З чим ви найбільше хочете, щоб privacychad допомагав?"
 
 #: apps/web/src/pages/shell/chat/message-cards.tsx
 msgid "What do you want me on first?"
@@ -19573,7 +19573,7 @@ msgstr "Ви можете залишатися в системі щонайбі�
 
 #: apps/mobile/app/paywall.tsx
 msgid "You can try Rakazo with your credits. When they run out, connect your own AI or buy more credits."
-msgstr "Ви можете спробувати Rakazo за свої кредити. Коли вони закінчаться, під'єднайте власний AI або придбайте більше кредитів."
+msgstr "Ви можете спробувати privacychad за свої кредити. Коли вони закінчаться, під'єднайте власний AI або придбайте більше кредитів."
 
 #: apps/web/src/components/call/VoiceChatCard.tsx
 msgid "You declined"
@@ -19751,7 +19751,7 @@ msgstr "Ваш тариф не включає цей розмір."
 
 #: apps/web/src/pages/onboarding/model-step.tsx
 msgid "Your plan requires your own AI. Rakazo credits are billed immediately and your current plan won’t renew."
-msgstr "Ваш тариф передбачає використання власного ШІ. Кредити Rakazo оплачуються одразу, а поточний тариф не буде подовжено."
+msgstr "Ваш тариф передбачає використання власного ШІ. Кредити privacychad оплачуються одразу, а поточний тариф не буде подовжено."
 
 #: apps/mobile/components/bots/bot-context-cards.tsx
 #: apps/web/src/pages/space/KnowledgeSection.tsx

@@ -6,22 +6,22 @@
     <key>CFBundleIdentifier</key>
     <string>dev.rakazo.desktop.mac-apps</string>
     <key>CFBundleName</key>
-    <string>Rakazo</string>
+    <string>privacychad</string>
     <key>NSCalendarsFullAccessUsageDescription</key>
-    <string>Allow Rakazo to read and add events in calendars you choose for your bots.</string>
+    <string>Allow privacychad to read and add events in calendars you choose for your bots.</string>
     <key>NSCalendarsUsageDescription</key>
-    <string>Allow Rakazo to read and add events in calendars you choose for your bots.</string>
+    <string>Allow privacychad to read and add events in calendars you choose for your bots.</string>
     <key>NSRemindersFullAccessUsageDescription</key>
-    <string>Allow Rakazo to read, add and complete reminders in lists you choose for your bots.</string>
+    <string>Allow privacychad to read, add and complete reminders in lists you choose for your bots.</string>
     <key>NSRemindersUsageDescription</key>
-    <string>Allow Rakazo to read, add and complete reminders in lists you choose for your bots.</string>
+    <string>Allow privacychad to read, add and complete reminders in lists you choose for your bots.</string>
     <key>NSAppleEventsUsageDescription</key>
-    <string>Allow Rakazo to send the messages you approve for your bots in Messages.</string>
+    <string>Allow privacychad to send the messages you approve for your bots in Messages.</string>
     <key>NSContactsUsageDescription</key>
-    <string>Allow Rakazo to look up people in your contacts for your bots.</string>
+    <string>Allow privacychad to look up people in your contacts for your bots.</string>
     <key>NSLocationUsageDescription</key>
-    <string>Allow Rakazo to share your location with your bots when you approve it.</string>
+    <string>Allow privacychad to share your location with your bots when you approve it.</string>
     <key>NSLocationWhenInUseUsageDescription</key>
-    <string>Allow Rakazo to share your location with your bots when you approve it.</string>
+    <string>Allow privacychad to share your location with your bots when you approve it.</string>
   </dict>
 </plist>

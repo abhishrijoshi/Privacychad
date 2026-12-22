@@ -16,7 +16,7 @@ const mocks = vi.hoisted(() => ({
   pendingServerOpen: vi.fn<() => Promise<void> | null>(() => null),
 }));
 vi.mock("electron", () => ({
-  app: { name: "Rakazo", getPath: () => "unused" },
+  app: { name: "privacychad", getPath: () => "unused" },
   BrowserWindow: { getAllWindows: () => [] },
   dialog: { showMessageBox: mocks.showMessageBox },
   Menu: {
@@ -257,7 +257,7 @@ describe("the Check for Updates menu item", () => {
     desktop.mainWindow = windowStub({ visible: false }) as unknown as BrowserWindow;
     await checkForUpdates();
     expect(mocks.showMessageBox).toHaveBeenCalledExactlyOnceWith(
-      expect.objectContaining({ message: "Rakazo is up to date." }),
+      expect.objectContaining({ message: "privacychad is up to date." }),
     );
   });
 
@@ -268,7 +268,7 @@ describe("the Check for Updates menu item", () => {
     await checkForUpdates();
     expect(mocks.showMessageBox).toHaveBeenCalledExactlyOnceWith(
       setup,
-      expect.objectContaining({ message: "Rakazo is up to date." }),
+      expect.objectContaining({ message: "privacychad is up to date." }),
     );
   });
 
@@ -279,7 +279,7 @@ describe("the Check for Updates menu item", () => {
     }) as unknown as BrowserWindow;
     await checkForUpdates();
     expect(mocks.showMessageBox).toHaveBeenCalledExactlyOnceWith(
-      expect.objectContaining({ message: "Rakazo is up to date." }),
+      expect.objectContaining({ message: "privacychad is up to date." }),
     );
   });
 
@@ -289,7 +289,7 @@ describe("the Check for Updates menu item", () => {
     await checkForUpdates();
     expect(mocks.showMessageBox).toHaveBeenCalledExactlyOnceWith(
       main,
-      expect.objectContaining({ message: "Rakazo is up to date." }),
+      expect.objectContaining({ message: "privacychad is up to date." }),
     );
   });
 });

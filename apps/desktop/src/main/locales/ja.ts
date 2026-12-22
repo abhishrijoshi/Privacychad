@@ -3,7 +3,7 @@ export const JA_MESSAGES: Record<string, string> = {
   "Check for Updates…": "アップデートを確認…",
   "Computer Access…": "コンピュータへのアクセス…",
   "Revoke Local Computer Access": "ローカルコンピュータへのアクセスを取り消す",
-  "Change Rakazo Server…": "Rakazoサーバを変更…",
+  "Change privacychad Server…": "privacychadサーバを変更…",
   "Switch Server": "サーバを切り替え",
   "Open Server in New Window": "サーバーを新しいウィンドウで開く",
   "Add Server…": "サーバを追加…",
@@ -11,7 +11,7 @@ export const JA_MESSAGES: Record<string, string> = {
   "Hide Others": "ほかを非表示",
   "Show All": "すべてを表示",
   "Quick Ask": "すぐに質問",
-  "Open Rakazo": "Rakazoを開く",
+  "Open privacychad": "privacychadを開く",
   "Recent Bots": "最近のボット",
   "{name}, unread": "{name}、未読",
   "1 unread chat": "未読のチャットが1件",
@@ -49,13 +49,13 @@ export const JA_MESSAGES: Record<string, string> = {
   "Downloading Update…": "アップデートをダウンロード中…",
   "Restart to Update…": "再起動してアップデート…",
   "Installing Update…": "アップデートをインストール中…",
-  "Downloading Rakazo {version}…": "Rakazo {version}をダウンロード中…",
-  "Rakazo {version} is ready to install.": "Rakazo {version}をインストールする準備ができました。",
+  "Downloading privacychad {version}…": "privacychad {version}をダウンロード中…",
+  "privacychad {version} is ready to install.": "privacychad {version}をインストールする準備ができました。",
   Restart: "再起動",
   Later: "あとで",
   "Could not install the update.": "アップデートをインストールできませんでした。",
   "Could not check for updates.": "アップデートを確認できませんでした。",
-  "Rakazo is up to date.": "Rakazoは最新です。",
+  "privacychad is up to date.": "privacychadは最新です。",
   "Version {version}": "バージョン{version}",
   "Automatic updates are turned off for this install.":
     "このインストールでは自動アップデートがオフになっています。",
@@ -63,12 +63,12 @@ export const JA_MESSAGES: Record<string, string> = {
     "自動アップデートはインストール済みのビルドでのみ動作します。",
   "No desktop releases are published for this build yet.":
     "このビルド向けのデスクトップ版はまだ公開されていません。",
-  "Move Rakazo to Applications to install updates.":
-    "アップデートをインストールするには、Rakazoを「アプリケーション」に移動してください。",
+  "Move privacychad to Applications to install updates.":
+    "アップデートをインストールするには、privacychadを「アプリケーション」に移動してください。",
   "Free up disk space to install updates.":
     "アップデートをインストールするには、ディスクの空き容量を増やしてください。",
-  "This update could not be verified. Reinstall Rakazo from a trusted download.":
-    "このアップデートを検証できませんでした。信頼できるダウンロード元からRakazoを再インストールしてください。",
+  "This update could not be verified. Reinstall privacychad from a trusted download.":
+    "このアップデートを検証できませんでした。信頼できるダウンロード元からprivacychadを再インストールしてください。",
   "The update could not be completed. Try again later.":
     "アップデートを完了できませんでした。しばらくしてからもう一度お試しください。",
   "Could not reach the update server.": "アップデートサーバに接続できませんでした。",
@@ -112,13 +112,13 @@ export const JA_MESSAGES: Record<string, string> = {
     "サインインはすでに進行中です。キャンセルしてからもう一度お試しください。",
   "Could not open browser sign-in. Close other sign-in attempts and retry.":
     "ブラウザでのサインインを開けませんでした。ほかのサインインを閉じてからもう一度お試しください。",
-  "Sign-in callback rejected. Return to Rakazo to retry.":
-    "サインインの応答が拒否されました。Rakazoに戻ってもう一度お試しください。",
-  "You can close this tab and return to Rakazo.": "このタブを閉じてRakazoに戻ってください。",
-  "Set up Rakazo": "Rakazoを設定",
-  "Quit Rakazo": "Rakazoを終了",
-  "Welcome to Rakazo": "Rakazoへようこそ",
-  "Choose where Rakazo runs.": "Rakazoを動かす場所を選んでください。",
+  "Sign-in callback rejected. Return to privacychad to retry.":
+    "サインインの応答が拒否されました。privacychadに戻ってもう一度お試しください。",
+  "You can close this tab and return to privacychad.": "このタブを閉じてprivacychadに戻ってください。",
+  "Set up privacychad": "privacychadを設定",
+  "Quit privacychad": "privacychadを終了",
+  "Welcome to privacychad": "privacychadへようこそ",
+  "Choose where privacychad runs.": "privacychadを動かす場所を選んでください。",
   Instance: "インスタンス",
   "This computer": "このコンピュータ",
   "Existing instance": "既存のインスタンス",
@@ -131,15 +131,15 @@ export const JA_MESSAGES: Record<string, string> = {
   Continue: "続ける",
   Retry: "再試行",
   "Getting ready…": "準備しています…",
-  "Downloading Rakazo…": "Rakazoをダウンロードしています…",
-  "Starting Rakazo…": "Rakazoを起動しています…",
+  "Downloading privacychad…": "privacychadをダウンロードしています…",
+  "Starting privacychad…": "privacychadを起動しています…",
   "Almost ready…": "まもなく完了…",
-  "Rakazo is ready.": "Rakazoの準備ができました。",
+  "privacychad is ready.": "privacychadの準備ができました。",
   "{size} downloaded": "{size}ダウンロード済み",
   "{done} of {total}": "{done} / {total}",
   "Connecting…": "接続しています…",
   "Checking…": "確認しています…",
-  "Rakazo answered at {url}.": "Rakazoが{url}で応答しました。",
+  "privacychad answered at {url}.": "privacychadが{url}で応答しました。",
   "Enter a server address first.": "先にサーバのアドレスを入力してください。",
   "Could not save that address.": "そのアドレスを保存できませんでした。",
   "Could not save that address. Try again.":
@@ -151,18 +151,18 @@ export const JA_MESSAGES: Record<string, string> = {
   "Could not run the connection check. Try again.":
     "接続を確認できませんでした。もう一度お試しください。",
   "Setup bridge unavailable.": "設定用のブリッジを利用できません。",
-  "Setup could not start. Quit Rakazo and try again.":
-    "設定を開始できませんでした。Rakazoを終了してからもう一度お試しください。",
+  "Setup could not start. Quit privacychad and try again.":
+    "設定を開始できませんでした。privacychadを終了してからもう一度お試しください。",
   "Enter a server address.": "サーバのアドレスを入力してください。",
   "Enter a valid http:// or https:// address.":
     "有効なhttp://またはhttps://のアドレスを入力してください。",
   "Enter a valid server address. Public servers require HTTPS; a new local instance must use localhost.":
     "有効なサーバのアドレスを入力してください。公開サーバにはHTTPSが必要です。新しいローカルインスタンスにはlocalhostを使ってください。",
   "Invalid custom headers": "カスタムヘッダーが無効です",
-  "That address redirects elsewhere. Enter the final Rakazo server address.":
-    "そのアドレスは別の場所にリダイレクトされます。最終的なRakazoサーバのアドレスを入力してください。",
-  "That address did not respond like a Rakazo server.":
-    "そのアドレスはRakazoサーバとして応答しませんでした。",
+  "That address redirects elsewhere. Enter the final privacychad server address.":
+    "そのアドレスは別の場所にリダイレクトされます。最終的なprivacychadサーバのアドレスを入力してください。",
+  "That address did not respond like a privacychad server.":
+    "そのアドレスはprivacychadサーバとして応答しませんでした。",
   "The server answered with HTTP {status}.": "サーバがHTTP {status}で応答しました。",
   "Timed out reaching that address.": "そのアドレスへの接続がタイムアウトしました。",
   "Nothing is listening at that address yet.": "そのアドレスではまだ何も待ち受けていません。",
@@ -185,8 +185,8 @@ export const JA_MESSAGES: Record<string, string> = {
     "設定を保存できませんでした。以前のインスタンスを復元しました。",
   "Connected, but could not save setup for the next launch. Try Continue again.":
     "接続しましたが、次回の起動用に設定を保存できませんでした。もう一度「続ける」をクリックしてください。",
-  "The app-managed Rakazo services are not ready. Retry setup.":
-    "アプリが管理するRakazoサービスの準備ができていません。設定をやり直してください。",
+  "The app-managed privacychad services are not ready. Retry setup.":
+    "アプリが管理するprivacychadサービスの準備ができていません。設定をやり直してください。",
   "Docker is installed, but Docker Compose is missing. Install Docker Desktop or the docker-compose-plugin.":
     "Dockerはインストールされていますが、Docker Composeがありません。Docker Desktopまたはdocker-compose-pluginをインストールしてください。",
   "Could not check Docker Compose. Check the output below, then retry.":
@@ -207,10 +207,10 @@ export const JA_MESSAGES: Record<string, string> = {
     "Dockerが応答しなくなりました。Dockerを起動してから再試行してください。",
   "Docker Compose is missing. Install Docker Desktop or the docker-compose-plugin, then retry.":
     "Docker Composeがありません。Docker Desktopまたはdocker-compose-pluginをインストールしてから再試行してください。",
-  "Downloading Rakazo images failed. Check the output below, then retry.":
-    "Rakazoのイメージをダウンロードできませんでした。下の出力を確認してから再試行してください。",
-  "Rakazo services did not start. Check the output below, then retry.":
-    "Rakazoのサービスが起動しませんでした。下の出力を確認してから再試行してください。",
+  "Downloading privacychad images failed. Check the output below, then retry.":
+    "privacychadのイメージをダウンロードできませんでした。下の出力を確認してから再試行してください。",
+  "privacychad services did not start. Check the output below, then retry.":
+    "privacychadのサービスが起動しませんでした。下の出力を確認してから再試行してください。",
   "The stack started but the web app did not answer. Retry, and check the output below.":
     "スタックは起動しましたが、Webアプリが応答しませんでした。再試行して、下の出力を確認してください。",
   "Check that the desktop stack’s .env file is readable and no larger than 4 MiB, then retry.":
@@ -236,15 +236,15 @@ export const JA_MESSAGES: Record<string, string> = {
   "Chat Details": "チャットの詳細",
   Help: "ヘルプ",
   "Keyboard Shortcuts": "キーボードショートカット",
-  "Downloading Rakazo failed. Check the internet connection, then retry.":
-    "Rakazoをダウンロードできませんでした。インターネット接続を確認してから、もう一度お試しください。",
+  "Downloading privacychad failed. Check the internet connection, then retry.":
+    "privacychadをダウンロードできませんでした。インターネット接続を確認してから、もう一度お試しください。",
   "Could not move your data from Docker. Check the output below, then retry.":
     "Dockerからデータを移行できませんでした。下の出力を確認してから、もう一度お試しください。",
   "The computer runtime already running is too old. Update or quit it, then retry.":
     "すでに実行中のコンピューターランタイムが古すぎます。更新するか終了してから、もう一度お試しください。",
-  "Your Rakazo data is in a different computer runtime. Quit the one running, then retry.":
-    "Rakazoのデータは別のコンピューターランタイムにあります。実行中のものを終了してから、もう一度お試しください。",
-  "Run Rakazo without Docker?": "DockerなしでRakazoを実行しますか？",
+  "Your privacychad data is in a different computer runtime. Quit the one running, then retry.":
+    "privacychadのデータは別のコンピューターランタイムにあります。実行中のものを終了してから、もう一度お試しください。",
+  "Run privacychad without Docker?": "Dockerなしでprivacychadを実行しますか？",
   "Your bots and data move over. Docker is stopped, not removed.":
     "ボットとデータは引き継がれます。Dockerは停止されますが、削除はされません。",
   Move: "移行",
@@ -253,12 +253,12 @@ export const JA_MESSAGES: Record<string, string> = {
   "Your data stays on this computer.": "データはこのコンピュータに保存されます。",
   "Connect to a server you or your team already run.":
     "あなたやチームがすでに運用しているサーバーに接続します。",
-  "Rakazo needs Docker Desktop to run on this computer.":
-    "このコンピュータでRakazoを動かすにはDocker Desktopが必要です。",
-  "Rakazo needs Docker to run on this computer.":
-    "このコンピュータでRakazoを動かすにはDockerが必要です。",
-  "Docker Desktop is a free app that runs Rakazo in the background. Install it and open it once.":
-    "Docker Desktopは、Rakazoをバックグラウンドで動かす無料のアプリです。インストールして一度開いてください。",
+  "privacychad needs Docker Desktop to run on this computer.":
+    "このコンピュータでprivacychadを動かすにはDocker Desktopが必要です。",
+  "privacychad needs Docker to run on this computer.":
+    "このコンピュータでprivacychadを動かすにはDockerが必要です。",
+  "Docker Desktop is a free app that runs privacychad in the background. Install it and open it once.":
+    "Docker Desktopは、privacychadをバックグラウンドで動かす無料のアプリです。インストールして一度開いてください。",
   "Install Docker Engine and start it.": "Docker Engineをインストールして起動してください。",
   "Download Docker Desktop": "Docker Desktopをダウンロード",
   "Install Docker": "Dockerをインストール",
@@ -267,19 +267,19 @@ export const JA_MESSAGES: Record<string, string> = {
   "Starting {app}…": "{app}を起動しています…",
   "Docker is installed but not running. Start the Docker service to continue.":
     "Dockerはインストールされていますが、実行されていません。続行するにはDockerサービスを起動してください。",
-  "Rakazo stopped unexpectedly.": "Rakazo が突然停止しました。",
+  "privacychad stopped unexpectedly.": "privacychad が突然停止しました。",
   Reload: "再読み込み",
   "Mac app control": "Macアプリの操作",
   "Set up Mac app control": "Macアプリの操作を設定",
-  "Commands already work. To use apps, allow Accessibility and Screen Recording for Rakazo in System Settings, then restart Rakazo.":
-    "コマンドはすでに使用できます。アプリを操作するには、システム設定でRakazoのアクセシビリティと画面収録を許可してから、Rakazoを再起動してください。",
+  "Commands already work. To use apps, allow Accessibility and Screen Recording for privacychad in System Settings, then restart privacychad.":
+    "コマンドはすでに使用できます。アプリを操作するには、システム設定でprivacychadのアクセシビリティと画面収録を許可してから、privacychadを再起動してください。",
   "Open System Settings": "システム設定を開く",
-  "Restart Rakazo": "Rakazoを再起動",
+  "Restart privacychad": "privacychadを再起動",
   "Not Now": "今はしない",
-  "Restart Rakazo to finish setup": "Rakazoを再起動して設定を完了",
+  "Restart privacychad to finish setup": "privacychadを再起動して設定を完了",
   // Page apps
   "Keep on Top": "常に手前に表示",
-  "Open in Rakazo": "Rakazoで開く",
+  "Open in privacychad": "privacychadで開く",
   "Uninstall…": "アンインストール…",
   "Uninstall {name}?": "{name}をアンインストールしますか？",
   Uninstall: "アンインストール",
@@ -322,9 +322,9 @@ export const JA_MESSAGES: Record<string, string> = {
   "Click something to ask about it, or drag to select an area.":
     "質問したい項目をクリックするか、ドラッグして範囲を選択してください。",
   "Drag the app into the list and turn it on.": "アプリをリストにドラッグしてオンにしてください。",
-  "Return to Rakazo": "Rakazo に戻る",
-  "Point and Ask works in other apps. Move Rakazo out of the way.":
-    "「指して質問」は他のアプリで使えます。Rakazo のウインドウを横に移動してください。",
+  "Return to privacychad": "privacychad に戻る",
+  "Point and Ask works in other apps. Move privacychad out of the way.":
+    "「指して質問」は他のアプリで使えます。privacychad のウインドウを横に移動してください。",
   "Can't tell which window is on top here.": "ここでどのウインドウが最前面か判断できません。",
   "Password fields can't be picked.": "パスワード欄は選択できません。",
   "Picking isn't available on this desktop. Press Enter to ask without picking.":
@@ -336,13 +336,13 @@ export const JA_MESSAGES: Record<string, string> = {
   "This looks like a password or key, so it can't be picked.":
     "パスワードまたはキーのようなので選択できません。",
   "This window is private, so it can't be picked.": "このウインドウは非公開のため選択できません。",
-  "To pick a region, allow Rakazo in System Settings > Privacy & Security > Screen Recording.":
-    "領域を選択するには、システム設定 > プライバシーとセキュリティ > 画面収録 で Rakazo を許可してください。",
-  "To pick, allow Rakazo in System Settings > Privacy & Security > Accessibility.":
-    "選択するには、システム設定 > プライバシーとセキュリティ > アクセシビリティ で Rakazo を許可してください。",
+  "To pick a region, allow privacychad in System Settings > Privacy & Security > Screen Recording.":
+    "領域を選択するには、システム設定 > プライバシーとセキュリティ > 画面収録 で privacychad を許可してください。",
+  "To pick, allow privacychad in System Settings > Privacy & Security > Accessibility.":
+    "選択するには、システム設定 > プライバシーとセキュリティ > アクセシビリティ で privacychad を許可してください。",
   "Turn on accessibility support to pick.":
     "選択するには、アクセシビリティのサポートをオンにしてください。",
-  "Can’t reach Rakazo Cloud": "Rakazo Cloudに接続できません",
+  "Can’t reach privacychad Cloud": "privacychad Cloudに接続できません",
   "Can’t reach {host}": "{host}に接続できません",
   "Reconnecting…": "再接続しています…",
   "Switch server": "サーバーを切り替え",

@@ -21,7 +21,7 @@
   function render(state) {
     if (!state) return;
     heading.textContent = state.isCloud
-      ? t("Can’t reach Rakazo Cloud")
+      ? t("Can’t reach privacychad Cloud")
       : t("Can’t reach {host}", { host: state.host });
     detail.textContent = state.detail;
     status.textContent = state.retrying ? t("Reconnecting…") : "";

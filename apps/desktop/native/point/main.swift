@@ -146,7 +146,7 @@ func topWindow(at point: CGPoint) -> (pid: pid_t, number:CGWindowID, bounds: CGR
     else { continue }
     let alpha = window[kCGWindowAlpha as String] as? Double ?? 1
     if alpha <= 0.01 { continue }
-    // Only the transparent picker floats at pop-up menu level. Ordinary Rakazo
+    // Only the transparent picker floats at pop-up menu level. Ordinary privacychad
     // windows still occlude whatever is behind them.
     if pid == ownPid && layer == Int(CGWindowLevelForKey(.popUpMenuWindow)) { continue }
     var over: [String: Any]?

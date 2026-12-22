@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
   <string name="rakazo_call_channel">Panggilan berlangsung</string>
-  <string name="rakazo_call_title">Panggilan Rakazo</string>
+  <string name="rakazo_call_title">Panggilan privacychad</string>
   <string name="rakazo_call_text">Mikrofon aktif</string>
   <string name="rakazo_call_answer">Jawab</string>
   <string name="rakazo_call_decline">Tolak</string>

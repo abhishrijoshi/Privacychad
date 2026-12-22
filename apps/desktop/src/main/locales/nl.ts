@@ -3,7 +3,7 @@ export const NL_MESSAGES: Record<string, string> = {
   "Check for Updates…": "Zoek naar updates…",
   "Computer Access…": "Computertoegang…",
   "Revoke Local Computer Access": "Toegang tot lokale computer intrekken",
-  "Change Rakazo Server…": "Rakazo-server wijzigen…",
+  "Change privacychad Server…": "privacychad-server wijzigen…",
   "Switch Server": "Server wisselen",
   "Open Server in New Window": "Server in nieuw venster openen",
   "Add Server…": "Server toevoegen…",
@@ -11,7 +11,7 @@ export const NL_MESSAGES: Record<string, string> = {
   "Hide Others": "Verberg andere",
   "Show All": "Toon alles",
   "Quick Ask": "Snel iets vragen",
-  "Open Rakazo": "Rakazo openen",
+  "Open privacychad": "privacychad openen",
   "Recent Bots": "Recente bots",
   "{name}, unread": "{name}, ongelezen",
   "1 unread chat": "1 ongelezen chat",
@@ -49,13 +49,13 @@ export const NL_MESSAGES: Record<string, string> = {
   "Downloading Update…": "Update downloaden…",
   "Restart to Update…": "Herstart om bij te werken…",
   "Installing Update…": "Update installeren…",
-  "Downloading Rakazo {version}…": "Rakazo {version} downloaden…",
-  "Rakazo {version} is ready to install.": "Rakazo {version} is klaar om te installeren.",
+  "Downloading privacychad {version}…": "privacychad {version} downloaden…",
+  "privacychad {version} is ready to install.": "privacychad {version} is klaar om te installeren.",
   Restart: "Herstart",
   Later: "Later",
   "Could not install the update.": "De update kon niet worden geïnstalleerd.",
   "Could not check for updates.": "Er kon niet worden gezocht naar updates.",
-  "Rakazo is up to date.": "Rakazo is up-to-date.",
+  "privacychad is up to date.": "privacychad is up-to-date.",
   "Version {version}": "Versie {version}",
   "Automatic updates are turned off for this install.":
     "Automatische updates zijn uitgeschakeld voor deze installatie.",
@@ -63,11 +63,11 @@ export const NL_MESSAGES: Record<string, string> = {
     "Automatische updates werken alleen in een geïnstalleerde versie.",
   "No desktop releases are published for this build yet.":
     "Er zijn nog geen desktopversies gepubliceerd voor deze build.",
-  "Move Rakazo to Applications to install updates.":
-    "Verplaats Rakazo naar Apps om updates te installeren.",
+  "Move privacychad to Applications to install updates.":
+    "Verplaats privacychad naar Apps om updates te installeren.",
   "Free up disk space to install updates.": "Maak schijfruimte vrij om updates te installeren.",
-  "This update could not be verified. Reinstall Rakazo from a trusted download.":
-    "Deze update kon niet worden geverifieerd. Installeer Rakazo opnieuw vanaf een vertrouwde download.",
+  "This update could not be verified. Reinstall privacychad from a trusted download.":
+    "Deze update kon niet worden geverifieerd. Installeer privacychad opnieuw vanaf een vertrouwde download.",
   "The update could not be completed. Try again later.":
     "De update kon niet worden voltooid. Probeer het later opnieuw.",
   "Could not reach the update server.": "De updateserver is niet bereikbaar.",
@@ -82,7 +82,7 @@ export const NL_MESSAGES: Record<string, string> = {
     "Livebediening begint met {app} en kan tussen apps schakelen. {provider} ontvangt je audio, de tekst in de vensters en afbeeldingen van de appvensters. Dit geldt ook voor toekomstige sessies met Livebediening op dit apparaat. Je kunt deze toestemming intrekken in de instellingen voor Livebediening.",
   "Allow hands-free Live on this device": "Handsfree livebediening toestaan op dit apparaat",
   "Hands-free Live can switch apps, click and fill empty fields without asking. Nearby voices or misleading screens could trigger actions.":
-    "Met handsfree livebediening kan Rakazo zonder toestemming te vragen van app wisselen, klikken en lege velden invullen. Stemmen in de buurt of misleidende informatie op het scherm kunnen acties activeren.",
+    "Met handsfree livebediening kan privacychad zonder toestemming te vragen van app wisselen, klikken en lege velden invullen. Stemmen in de buurt of misleidende informatie op het scherm kunnen acties activeren.",
   "Allow and start Live": "Toestaan en Livebediening starten",
   "Let your voice provider read and control {app} while you talk?":
     "Mag je spraakdienst tijdens het gesprek de inhoud van {app} lezen en de app bedienen?",
@@ -110,14 +110,14 @@ export const NL_MESSAGES: Record<string, string> = {
     "Er loopt al een inlogpoging. Annuleer die en probeer het opnieuw.",
   "Could not open browser sign-in. Close other sign-in attempts and retry.":
     "Inloggen via de browser kon niet worden geopend. Sluit andere inlogpogingen en probeer het opnieuw.",
-  "Sign-in callback rejected. Return to Rakazo to retry.":
-    "Het inlogantwoord is geweigerd. Ga terug naar Rakazo om het opnieuw te proberen.",
-  "You can close this tab and return to Rakazo.":
-    "Je kunt dit tabblad sluiten en teruggaan naar Rakazo.",
-  "Set up Rakazo": "Rakazo instellen",
-  "Quit Rakazo": "Stop Rakazo",
-  "Welcome to Rakazo": "Welkom bij Rakazo",
-  "Choose where Rakazo runs.": "Kies waar Rakazo draait.",
+  "Sign-in callback rejected. Return to privacychad to retry.":
+    "Het inlogantwoord is geweigerd. Ga terug naar privacychad om het opnieuw te proberen.",
+  "You can close this tab and return to privacychad.":
+    "Je kunt dit tabblad sluiten en teruggaan naar privacychad.",
+  "Set up privacychad": "privacychad instellen",
+  "Quit privacychad": "Stop privacychad",
+  "Welcome to privacychad": "Welkom bij privacychad",
+  "Choose where privacychad runs.": "Kies waar privacychad draait.",
   Instance: "Instantie",
   "This computer": "Deze computer",
   "Existing instance": "Bestaande instantie",
@@ -130,15 +130,15 @@ export const NL_MESSAGES: Record<string, string> = {
   Continue: "Doorgaan",
   Retry: "Opnieuw proberen",
   "Getting ready…": "Voorbereiden…",
-  "Downloading Rakazo…": "Rakazo downloaden…",
-  "Starting Rakazo…": "Rakazo starten…",
+  "Downloading privacychad…": "privacychad downloaden…",
+  "Starting privacychad…": "privacychad starten…",
   "Almost ready…": "Bijna klaar…",
-  "Rakazo is ready.": "Rakazo is klaar.",
+  "privacychad is ready.": "privacychad is klaar.",
   "{size} downloaded": "{size} gedownload",
   "{done} of {total}": "{done} van {total}",
   "Connecting…": "Verbinden…",
   "Checking…": "Controleren…",
-  "Rakazo answered at {url}.": "Rakazo antwoordde op {url}.",
+  "privacychad answered at {url}.": "privacychad antwoordde op {url}.",
   "Enter a server address first.": "Voer eerst een serveradres in.",
   "Could not save that address.": "Dat adres kon niet worden bewaard.",
   "Could not save that address. Try again.":
@@ -150,17 +150,17 @@ export const NL_MESSAGES: Record<string, string> = {
   "Could not run the connection check. Try again.":
     "De verbindingscontrole kon niet worden uitgevoerd. Probeer het opnieuw.",
   "Setup bridge unavailable.": "De installatiebrug is niet beschikbaar.",
-  "Setup could not start. Quit Rakazo and try again.":
-    "De installatie kon niet starten. Stop Rakazo en probeer het opnieuw.",
+  "Setup could not start. Quit privacychad and try again.":
+    "De installatie kon niet starten. Stop privacychad en probeer het opnieuw.",
   "Enter a server address.": "Voer een serveradres in.",
   "Enter a valid http:// or https:// address.": "Voer een geldig http://- of https://-adres in.",
   "Enter a valid server address. Public servers require HTTPS; a new local instance must use localhost.":
     "Voer een geldig serveradres in. Openbare servers vereisen HTTPS; een nieuwe lokale instantie moet localhost gebruiken.",
   "Invalid custom headers": "Ongeldige aangepaste headers",
-  "That address redirects elsewhere. Enter the final Rakazo server address.":
-    "Dat adres verwijst door naar een andere plek. Voer het uiteindelijke adres van de Rakazo-server in.",
-  "That address did not respond like a Rakazo server.":
-    "Dat adres antwoordde niet als een Rakazo-server.",
+  "That address redirects elsewhere. Enter the final privacychad server address.":
+    "Dat adres verwijst door naar een andere plek. Voer het uiteindelijke adres van de privacychad-server in.",
+  "That address did not respond like a privacychad server.":
+    "Dat adres antwoordde niet als een privacychad-server.",
   "The server answered with HTTP {status}.": "De server antwoordde met HTTP {status}.",
   "Timed out reaching that address.": "Time-out bij het bereiken van dat adres.",
   "Nothing is listening at that address yet.": "Er luistert nog niets op dat adres.",
@@ -184,8 +184,8 @@ export const NL_MESSAGES: Record<string, string> = {
     "De installatie kon niet worden bewaard. De vorige instantie is hersteld.",
   "Connected, but could not save setup for the next launch. Try Continue again.":
     "Verbonden, maar de installatie kon niet worden bewaard voor de volgende start. Klik nogmaals op Doorgaan.",
-  "The app-managed Rakazo services are not ready. Retry setup.":
-    "De Rakazo-services die de app beheert, zijn niet klaar. Start de installatie opnieuw.",
+  "The app-managed privacychad services are not ready. Retry setup.":
+    "De privacychad-services die de app beheert, zijn niet klaar. Start de installatie opnieuw.",
   "Docker is installed, but Docker Compose is missing. Install Docker Desktop or the docker-compose-plugin.":
     "Docker is geïnstalleerd, maar Docker Compose ontbreekt. Installeer Docker Desktop of de docker-compose-plugin.",
   "Could not check Docker Compose. Check the output below, then retry.":
@@ -206,10 +206,10 @@ export const NL_MESSAGES: Record<string, string> = {
     "Docker reageert niet meer. Start Docker en probeer het opnieuw.",
   "Docker Compose is missing. Install Docker Desktop or the docker-compose-plugin, then retry.":
     "Docker Compose ontbreekt. Installeer Docker Desktop of de docker-compose-plugin en probeer het opnieuw.",
-  "Downloading Rakazo images failed. Check the output below, then retry.":
-    "Het downloaden van de Rakazo-images is mislukt. Bekijk de uitvoer hieronder en probeer het opnieuw.",
-  "Rakazo services did not start. Check the output below, then retry.":
-    "De Rakazo-services zijn niet gestart. Bekijk de uitvoer hieronder en probeer het opnieuw.",
+  "Downloading privacychad images failed. Check the output below, then retry.":
+    "Het downloaden van de privacychad-images is mislukt. Bekijk de uitvoer hieronder en probeer het opnieuw.",
+  "privacychad services did not start. Check the output below, then retry.":
+    "De privacychad-services zijn niet gestart. Bekijk de uitvoer hieronder en probeer het opnieuw.",
   "The stack started but the web app did not answer. Retry, and check the output below.":
     "De stack is gestart, maar de web-app reageerde niet. Probeer het opnieuw en bekijk de uitvoer hieronder.",
   "Check that the desktop stack’s .env file is readable and no larger than 4 MiB, then retry.":
@@ -236,15 +236,15 @@ export const NL_MESSAGES: Record<string, string> = {
   "Chat Details": "Chatdetails",
   Help: "Help",
   "Keyboard Shortcuts": "Sneltoetsen",
-  "Downloading Rakazo failed. Check the internet connection, then retry.":
-    "Rakazo downloaden is mislukt. Controleer de internetverbinding en probeer het opnieuw.",
+  "Downloading privacychad failed. Check the internet connection, then retry.":
+    "privacychad downloaden is mislukt. Controleer de internetverbinding en probeer het opnieuw.",
   "Could not move your data from Docker. Check the output below, then retry.":
     "Je gegevens konden niet uit Docker worden overgezet. Bekijk de uitvoer hieronder en probeer het opnieuw.",
   "The computer runtime already running is too old. Update or quit it, then retry.":
     "De computerruntime die al draait is te oud. Werk hem bij of sluit hem af en probeer het opnieuw.",
-  "Your Rakazo data is in a different computer runtime. Quit the one running, then retry.":
-    "Je Rakazo-gegevens staan in een andere computerruntime. Sluit de runtime die draait af en probeer het opnieuw.",
-  "Run Rakazo without Docker?": "Rakazo zonder Docker gebruiken?",
+  "Your privacychad data is in a different computer runtime. Quit the one running, then retry.":
+    "Je privacychad-gegevens staan in een andere computerruntime. Sluit de runtime die draait af en probeer het opnieuw.",
+  "Run privacychad without Docker?": "privacychad zonder Docker gebruiken?",
   "Your bots and data move over. Docker is stopped, not removed.":
     "Je bots en gegevens gaan mee. Docker wordt gestopt, niet verwijderd.",
   Move: "Overzetten",
@@ -253,12 +253,12 @@ export const NL_MESSAGES: Record<string, string> = {
   "Your data stays on this computer.": "Je gegevens blijven op deze computer.",
   "Connect to a server you or your team already run.":
     "Maak verbinding met een server die jij of je team al draait.",
-  "Rakazo needs Docker Desktop to run on this computer.":
-    "Rakazo heeft Docker Desktop nodig om op deze computer te draaien.",
-  "Rakazo needs Docker to run on this computer.":
-    "Rakazo heeft Docker nodig om op deze computer te draaien.",
-  "Docker Desktop is a free app that runs Rakazo in the background. Install it and open it once.":
-    "Docker Desktop is een gratis app die Rakazo op de achtergrond draait. Installeer en open het één keer.",
+  "privacychad needs Docker Desktop to run on this computer.":
+    "privacychad heeft Docker Desktop nodig om op deze computer te draaien.",
+  "privacychad needs Docker to run on this computer.":
+    "privacychad heeft Docker nodig om op deze computer te draaien.",
+  "Docker Desktop is a free app that runs privacychad in the background. Install it and open it once.":
+    "Docker Desktop is een gratis app die privacychad op de achtergrond draait. Installeer en open het één keer.",
   "Install Docker Engine and start it.": "Installeer Docker Engine en start het.",
   "Download Docker Desktop": "Docker Desktop downloaden",
   "Install Docker": "Docker installeren",
@@ -267,19 +267,19 @@ export const NL_MESSAGES: Record<string, string> = {
   "Starting {app}…": "{app} wordt gestart…",
   "Docker is installed but not running. Start the Docker service to continue.":
     "Docker is geïnstalleerd maar draait niet. Start de Docker-service om door te gaan.",
-  "Rakazo stopped unexpectedly.": "Rakazo is onverwacht gestopt.",
+  "privacychad stopped unexpectedly.": "privacychad is onverwacht gestopt.",
   Reload: "Opnieuw laden",
   "Mac app control": "Mac-appbediening",
   "Set up Mac app control": "Mac-appbediening instellen",
-  "Commands already work. To use apps, allow Accessibility and Screen Recording for Rakazo in System Settings, then restart Rakazo.":
-    "Opdrachten werken al. Geef Rakazo toestemming voor Toegankelijkheid en Schermopname in Systeeminstellingen om apps te gebruiken en start Rakazo daarna opnieuw.",
+  "Commands already work. To use apps, allow Accessibility and Screen Recording for privacychad in System Settings, then restart privacychad.":
+    "Opdrachten werken al. Geef privacychad toestemming voor Toegankelijkheid en Schermopname in Systeeminstellingen om apps te gebruiken en start privacychad daarna opnieuw.",
   "Open System Settings": "Systeeminstellingen openen",
-  "Restart Rakazo": "Rakazo opnieuw starten",
+  "Restart privacychad": "privacychad opnieuw starten",
   "Not Now": "Niet nu",
-  "Restart Rakazo to finish setup": "Start Rakazo opnieuw om de configuratie te voltooien",
+  "Restart privacychad to finish setup": "Start privacychad opnieuw om de configuratie te voltooien",
   // Page apps
   "Keep on Top": "Altijd bovenop",
-  "Open in Rakazo": "Open in Rakazo",
+  "Open in privacychad": "Open in privacychad",
   "Uninstall…": "Verwijder…",
   "Uninstall {name}?": "{name} verwijderen?",
   Uninstall: "Verwijder",
@@ -322,9 +322,9 @@ export const NL_MESSAGES: Record<string, string> = {
   "Click something to ask about it, or drag to select an area.":
     "Klik op iets om er een vraag over te stellen of sleep om een gebied te selecteren.",
   "Drag the app into the list and turn it on.": "Sleep de app naar de lijst en schakel deze in.",
-  "Return to Rakazo": "Terug naar Rakazo",
-  "Point and Ask works in other apps. Move Rakazo out of the way.":
-    "‘Aanwijzen en vragen’ werkt in andere apps. Schuif het Rakazo-venster opzij.",
+  "Return to privacychad": "Terug naar privacychad",
+  "Point and Ask works in other apps. Move privacychad out of the way.":
+    "‘Aanwijzen en vragen’ werkt in andere apps. Schuif het privacychad-venster opzij.",
   "Can't tell which window is on top here.": "Hier is niet te zien welk venster bovenaan ligt.",
   "Password fields can't be picked.": "Wachtwoordvelden kunnen niet worden gekozen.",
   "Picking isn't available on this desktop. Press Enter to ask without picking.":
@@ -337,13 +337,13 @@ export const NL_MESSAGES: Record<string, string> = {
     "Dit lijkt op een wachtwoord of sleutel en kan daarom niet worden gekozen.",
   "This window is private, so it can't be picked.":
     "Dit venster is privé en kan daarom niet worden gekozen.",
-  "To pick a region, allow Rakazo in System Settings > Privacy & Security > Screen Recording.":
-    "Sta Rakazo toe in Systeeminstellingen > Privacy en beveiliging > Schermopname om een gebied te kiezen.",
-  "To pick, allow Rakazo in System Settings > Privacy & Security > Accessibility.":
-    "Sta Rakazo toe in Systeeminstellingen > Privacy en beveiliging > Toegankelijkheid om te kiezen.",
+  "To pick a region, allow privacychad in System Settings > Privacy & Security > Screen Recording.":
+    "Sta privacychad toe in Systeeminstellingen > Privacy en beveiliging > Schermopname om een gebied te kiezen.",
+  "To pick, allow privacychad in System Settings > Privacy & Security > Accessibility.":
+    "Sta privacychad toe in Systeeminstellingen > Privacy en beveiliging > Toegankelijkheid om te kiezen.",
   "Turn on accessibility support to pick.":
     "Zet ondersteuning voor toegankelijkheid aan om te kiezen.",
-  "Can’t reach Rakazo Cloud": "Kan Rakazo Cloud niet bereiken",
+  "Can’t reach privacychad Cloud": "Kan privacychad Cloud niet bereiken",
   "Can’t reach {host}": "Kan {host} niet bereiken",
   "Reconnecting…": "Opnieuw verbinden…",
   "Switch server": "Server wisselen",

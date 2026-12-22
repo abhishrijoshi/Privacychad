@@ -10,7 +10,7 @@ type Placement = { kind: "overlay" | "floating"; rect: Rect; display: Rect; focu
 
 type Found = { id: string; frame: Rect };
 
-const TITLES = "^Rakazo Point( and Ask)? [0-9.]+$";
+const TITLES = "^privacychad Point( and Ask)? [0-9.]+$";
 export const HYPRLAND_RULE = `hl.window_rule({ name = "rakazo-point", match = { title = "${TITLES}" }, float = true, pin = true, no_blur = true, no_dim = true, no_shadow = true, no_anim = true, border_size = 0, rounding = 0 })`;
 export const SWAY_RULE = `for_window [title="${TITLES}"] floating enable, border none`;
 
