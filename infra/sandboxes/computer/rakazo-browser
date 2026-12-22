@@ -515,6 +515,45 @@ case "$PROXY_PAC_URL" in
   *[[:space:]]*) PROXY_PAC_URL="" ;;
 esac
 FLAGS="--no-sandbox --disable-dev-shm-usage $GPU_FLAGS $LANGUAGE_FLAGS --no-first-run --no-default-browser-check --disable-session-crashed-bubble --hide-crash-restore-bubble --password-store=basic --restore-last-session --start-maximized --remote-debugging-address=127.0.0.1 --remote-debugging-port=$DEBUG_PORT"
+# Tabs down the side, by default: a profile whose user never chose gets Chrome's
+# vertical tabs, and a choice made in the browser (right-click the tabs) stays.
+# Chrome has no flag or policy for it, only this preference, which it reads at
+# startup and rewrites while it runs, so a live browser's profile is left alone.
+# Brave and the optional browser have tab strips of their own.
+vertical_tabs_by_default() {
+  timeout 3 /usr/bin/python3 -I - "$1" <<'PY'
+import json
+import os
+import sys
+from pathlib import Path
+
+root = Path(sys.argv[1])
+found = [path for path in root.glob("*/Preferences") if path.is_file() and not path.is_symlink()]
+for path in found or [root / "Default" / "Preferences"]:
+    draft = path.with_name("Preferences.rakazo-tmp")
+    try:
+        prefs = json.loads(path.read_text(encoding="utf-8")) if found else {}
+        tabs = prefs.setdefault("vertical_tabs", {})
+        if "enabled" in tabs:
+            continue
+        tabs["enabled"] = True
+        path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+        with os.fdopen(os.open(draft, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600), "w") as output:
+            json.dump(prefs, output, separators=(",", ":"))
+        os.replace(draft, path)
+    except (OSError, ValueError, TypeError, AttributeError):
+        # A profile Chrome cannot read either, or a full disk: the browser still starts.
+        draft.unlink(missing_ok=True)
+PY
+}
+case "$BIN" in
+  *brave*|"$optional/active/chromium") ;;
+  *)
+    if [ -z "$live_pid" ] && ! profile_lock_is_live "$ACTUAL_PROFILE"; then
+      vertical_tabs_by_default "$ACTUAL_PROFILE" 2>/dev/null || true
+    fi
+    ;;
+esac
 # A Chromium profile records the last directory opened. Keep the original
 # browser on its own directory after switching back from an optional one.
 marker="$ACTUAL_PROFILE/.rakazo-return-profile"

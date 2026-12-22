@@ -1424,6 +1424,76 @@ describe("graphical computer spec", () => {
   );
 
   it.skipIf(process.platform !== "linux")(
+    "turns on Chrome's vertical tabs once, and leaves the person's choice and other browsers alone",
+    () => {
+      const root = path.resolve(import.meta.dirname, "../../computer");
+      const temp = mkdtempSync(path.join(tmpdir(), "rakazo-browser-tabs-"));
+      const profile = path.join(temp, "profile");
+      const prefs = (name = "Default") => path.join(profile, name, "Preferences");
+      const tabs = (name?: string) => JSON.parse(readFileSync(prefs(name), "utf8")).vertical_tabs;
+      const save = (value: unknown, name?: string) => {
+        mkdirSync(path.dirname(prefs(name)), { recursive: true });
+        writeFileSync(prefs(name), typeof value === "string" ? value : JSON.stringify(value));
+      };
+      const launch = (browser = "google-chrome") => {
+        const bin = path.join(temp, browser);
+        mkdirSync(bin, { recursive: true });
+        writeFileSync(path.join(bin, browser), "#!/bin/sh\n", { mode: 0o755 });
+        const result = spawnSync(
+          "sh",
+          [path.join(root, "rakazo-browser"), `--user-data-dir=${profile}`],
+          {
+            env: { DISPLAY: ":1", HOME: temp, PATH: `${bin}${path.delimiter}/usr/bin:/bin` },
+            encoding: "utf8",
+          },
+        );
+        expect(result.status, result.stderr).toBe(0);
+      };
+      try {
+        // A new profile, then ones made before this, the second with a width but no choice.
+        launch();
+        expect(tabs()).toEqual({ enabled: true });
+        save({ keep: { me: 1 } });
+        save({ vertical_tabs: { uncollapsed_width: 200 } }, "Profile 1");
+        launch();
+        expect(JSON.parse(readFileSync(prefs(), "utf8"))).toEqual({
+          keep: { me: 1 },
+          vertical_tabs: { enabled: true },
+        });
+        expect(tabs("Profile 1")).toEqual({ uncollapsed_width: 200, enabled: true });
+
+        save({ vertical_tabs: { enabled: false } });
+        launch();
+        expect(tabs()).toEqual({ enabled: false });
+
+        save("{ not json");
+        launch();
+        expect(readFileSync(prefs(), "utf8")).toBe("{ not json");
+
+        save({});
+        launch("brave-browser");
+        expect(tabs()).toBeUndefined();
+
+        // A running browser rewrites its preferences, so they are left to it.
+        const live = spawn(
+          "/bin/sh",
+          ["-c", "sleep 60; :", "x", `--user-data-dir=${profile}`, "--remote-debugging-port=9"],
+          { stdio: "ignore", detached: true },
+        );
+        try {
+          symlinkSync(`testhost-${live.pid}`, path.join(profile, "SingletonLock"));
+          launch();
+          expect(tabs()).toBeUndefined();
+        } finally {
+          if (live.pid) process.kill(-live.pid, "SIGKILL");
+        }
+      } finally {
+        rmSync(temp, { recursive: true, force: true });
+      }
+    },
+  );
+
+  it.skipIf(process.platform !== "linux")(
     "spawns Chromium when the caller passes the profile and debug flags itself",
     () => {
       const root = path.resolve(import.meta.dirname, "../../computer");
