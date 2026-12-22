@@ -827,7 +827,7 @@ it("links OAuth failures in chat to the shared recovery guide without approving 
     );
     await act(async () => host.querySelector("button")?.click());
     expect(host.querySelector('[role="alert"] a')?.getAttribute("href")).toBe(
-      "https://rakazo.com/docs/troubleshooting/#mcp-oauth-redirect-mismatch",
+      "https://git.webseclabs.com/abhishri/privacychad/src/branch/main/docs/troubleshooting.md#mcp-oauth-redirect-mismatch",
     );
     expect(calls.approve.mock.calls).toHaveLength(approvalsBefore);
     expect(host.querySelector("button")?.disabled).toBe(false);

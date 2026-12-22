@@ -139,6 +139,9 @@ export function SidebarFooter({
 }: Props) {
   const { t } = useLingui();
   const update = useSidebarUpdate();
+  const mobileAppUrl = /Android/i.test(navigator.userAgent)
+    ? ANDROID_APP_STORE_URL
+    : IOS_APP_STORE_URL;
   const [failedImage, setFailedImage] = useState<string | null>(null);
   const pillRef = useRef<HTMLButtonElement>(null);
   const labelRef = useRef<HTMLSpanElement>(null);
@@ -324,17 +327,17 @@ export function SidebarFooter({
               </Button>
             ))}
             <div className="my-1 border-t border-border" />
-            <a
-              className={`${buttonVariants({ variant: "ghost", size: "lg" })} w-full justify-start gap-2.5 font-normal`}
-              href={
-                /Android/i.test(navigator.userAgent) ? ANDROID_APP_STORE_URL : IOS_APP_STORE_URL
-              }
-              target="_blank"
-              rel="noreferrer"
-            >
-              <Smartphone className="text-muted-foreground" strokeWidth={1.75} />
-              <Trans>Get the mobile app</Trans>
-            </a>
+            {mobileAppUrl ? (
+              <a
+                className={`${buttonVariants({ variant: "ghost", size: "lg" })} w-full justify-start gap-2.5 font-normal`}
+                href={mobileAppUrl}
+                target="_blank"
+                rel="noreferrer"
+              >
+                <Smartphone className="text-muted-foreground" strokeWidth={1.75} />
+                <Trans>Get the mobile app</Trans>
+              </a>
+            ) : null}
             {onInvite ? (
               <Button
                 variant="ghost"
@@ -348,22 +351,24 @@ export function SidebarFooter({
             ) : null}
             <a
               className={`${buttonVariants({ variant: "ghost", size: "lg" })} w-full justify-start gap-2.5 font-normal`}
-              href="https://github.com/elie222/rakazo/blob/main/docs/self-host.md"
+              href="https://git.webseclabs.com/abhishri/privacychad/src/branch/main/docs/self-host.md"
               target="_blank"
               rel="noreferrer"
             >
               <BookOpen className="text-muted-foreground" strokeWidth={1.75} />
               <Trans>Docs</Trans>
             </a>
-            <a
-              className={`${buttonVariants({ variant: "ghost", size: "lg" })} w-full justify-start gap-2.5 font-normal`}
-              href={CHANGELOG_URL}
-              target="_blank"
-              rel="noreferrer"
-            >
-              <History className="text-muted-foreground" strokeWidth={1.75} />
-              <Trans>Changelog</Trans>
-            </a>
+            {CHANGELOG_URL ? (
+              <a
+                className={`${buttonVariants({ variant: "ghost", size: "lg" })} w-full justify-start gap-2.5 font-normal`}
+                href={CHANGELOG_URL}
+                target="_blank"
+                rel="noreferrer"
+              >
+                <History className="text-muted-foreground" strokeWidth={1.75} />
+                <Trans>Changelog</Trans>
+              </a>
+            ) : null}
             {onFeedback ? (
               <Button
                 variant="ghost"

@@ -1152,7 +1152,7 @@ it.each([false, true])(
         "Usage",
         "Network access",
         "Labs",
-        "Changelog",
+        // privacychad has no changelog page, so there is no Changelog row.
         "Send feedback",
       ]);
       const artifacts = view.button("Artifacts")!;

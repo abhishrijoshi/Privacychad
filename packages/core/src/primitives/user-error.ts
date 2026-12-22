@@ -4,7 +4,7 @@ import { isAbortError, isTimeoutError } from "./async.js";
 /** Only reviewed, public documentation links belong here; never use URLs from an error body. */
 const ERROR_GUIDES: Readonly<Record<string, string>> = {
   [MCP_OAUTH_REDIRECT_MISMATCH]:
-    "https://rakazo.com/docs/troubleshooting/#mcp-oauth-redirect-mismatch",
+    "https://git.webseclabs.com/abhishri/privacychad/src/branch/main/docs/troubleshooting.md#mcp-oauth-redirect-mismatch",
 };
 
 /** The `code` an error or response body carries, if any. */

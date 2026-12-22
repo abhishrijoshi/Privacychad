@@ -19,7 +19,8 @@ export function meetingLinkNotice() {
 }
 
 export function meetingSetup(reason: "provider" | "space" | "calendar" | undefined) {
-  const guide = "https://rakazo.com/docs/self-host-meetings/";
+  const guide =
+    "https://git.webseclabs.com/abhishri/privacychad/src/branch/main/docs/self-host-meetings.md";
   if (reason === "calendar") {
     return {
       title: i18n._({ id: "Auto-join calendar meetings" }),

@@ -60,6 +60,17 @@ vi.mock("../../lib/query/rpc", () => ({
 import { QueryUserProvider } from "../../lib/query/query";
 import { FeedbackDialog } from "./FeedbackDialog";
 
+// privacychad ships with no store, changelog or support links; these tests cover a build that has them.
+vi.mock("@rakazo/contracts", async (original) => ({
+  ...(await original<typeof import("@rakazo/contracts")>()),
+  IOS_APP_STORE_URL: "https://apps.example.test/privacychad",
+  ANDROID_APP_STORE_URL: "https://play.example.test/privacychad",
+  ANDROID_APK_URL: "https://downloads.example.test/privacychad.apk",
+  CHANGELOG_URL: "https://example.test/changelog/",
+  FEEDBACK_ISSUE_URL: "https://issues.example.test/new",
+  SUPPORT_EMAIL: "support@example.test",
+}));
+
 let container: HTMLDivElement;
 let root: Root;
 

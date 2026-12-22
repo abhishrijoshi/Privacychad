@@ -5,7 +5,8 @@ import { Star } from "lucide-react";
 // Separate keys so a count written by another tab can never undo a dismissal.
 export const STAR_PROMPT_SENT_KEY = "rakazo.githubStarPrompt.sent";
 export const STAR_PROMPT_DISMISSED_KEY = "rakazo.githubStarPrompt.dismissed";
-const REPOSITORY_URL = "https://github.com/elie222/rakazo";
+// privacychad has no GitHub repository to star, so the prompt stays off until it has one.
+const REPOSITORY_URL: string | null = null;
 const MESSAGES_BEFORE_ASKING = 5;
 const TOAST_ID = "github-star-prompt";
 
@@ -19,7 +20,7 @@ function dismiss() {
 
 /** Counts a sent message and, after five, asks once for a GitHub star until dismissed. */
 export function recordMessageSent(): void {
-  if (shownThisSession) return;
+  if (shownThisSession || REPOSITORY_URL === null) return;
   try {
     if (localStorage.getItem(STAR_PROMPT_DISMISSED_KEY) !== null) return;
     const sent = (Number(localStorage.getItem(STAR_PROMPT_SENT_KEY)) || 0) + 1;
@@ -65,7 +66,7 @@ function GitHubStarPrompt() {
         </Button>
         <a
           className={buttonVariants()}
-          href={REPOSITORY_URL}
+          href={REPOSITORY_URL ?? undefined}
           target="_blank"
           rel="noreferrer"
           onClick={close}

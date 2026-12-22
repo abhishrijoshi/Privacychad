@@ -60,7 +60,7 @@ export function DeploymentMessagingSection({
         ) : null}{" "}
         <a
           className="underline underline-offset-2"
-          href="https://github.com/elie222/rakazo/blob/main/docs/self-host-integrations.md#messaging-apps"
+          href="https://git.webseclabs.com/abhishri/privacychad/src/branch/main/docs/self-host-integrations.md#messaging-apps"
           target="_blank"
           rel="noopener noreferrer"
         >

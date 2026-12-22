@@ -232,14 +232,16 @@ export function DesktopUpdateSection() {
       <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-baseline gap-3 text-body text-muted-foreground">
           <span>v{state.currentVersion}</span>
-          <a
-            href={CHANGELOG_URL}
-            target="_blank"
-            rel="noreferrer"
-            className="underline underline-offset-4 hover:text-foreground"
-          >
-            <Trans>Changelog</Trans>
-          </a>
+          {CHANGELOG_URL ? (
+            <a
+              href={CHANGELOG_URL}
+              target="_blank"
+              rel="noreferrer"
+              className="underline underline-offset-4 hover:text-foreground"
+            >
+              <Trans>Changelog</Trans>
+            </a>
+          ) : null}
         </div>
         <Button
           variant="outline"

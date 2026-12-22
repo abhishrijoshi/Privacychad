@@ -71,7 +71,11 @@ import {
 import { errorText } from "../../lib/api/user-error";
 import { signOut } from "../../lib/auth/api-auth";
 import { replaceWithSignIn } from "../../lib/auth/auth-routing";
-import { selfHosted, showSelfHostedSupport } from "../../lib/billing/self-hosted-support";
+import {
+  selfHosted,
+  selfHostedSupportOffered,
+  showSelfHostedSupport,
+} from "../../lib/billing/self-hosted-support";
 import { endCallBeforeSessionEnd } from "../../lib/calls/call-session";
 import { appUsageSupported } from "../../lib/devices/app-usage";
 import { dateLocaleForUi, useUiLocale } from "../../lib/i18n/i18n";
@@ -102,6 +106,13 @@ type Icon = Pick<ComponentProps<typeof NativeSymbol>, "ios" | "android">;
 type SettingsLink = { title: string; href: Href; icon: Icon };
 
 /** The settings hub: the account, then settings in web nav order, shortcuts, usage/billing and support. */
+const changelogUrl = CHANGELOG_URL;
+/** Where self-hosted feedback can go outside the app; null sends it to the server's form. */
+const feedbackLinks =
+  FEEDBACK_ISSUE_URL && SUPPORT_EMAIL
+    ? { issueUrl: FEEDBACK_ISSUE_URL, supportEmail: SUPPORT_EMAIL }
+    : null;
+
 export default function Account() {
   useRestoreSpaces();
   const sideInsets = useSideInsets();
@@ -660,27 +671,30 @@ export default function Account() {
         ) : null}
 
         <SettingsGroup>
-          <SettingsRow
-            accessibilityRole="button"
-            leading={icon({ ios: "clock.arrow.circlepath", android: "time-outline" })}
-            title={t`Changelog`}
-            onPress={() => void openExternalUrl(CHANGELOG_URL)}
-          />
+          {changelogUrl ? (
+            <SettingsRow
+              accessibilityRole="button"
+              leading={icon({ ios: "clock.arrow.circlepath", android: "time-outline" })}
+              title={t`Changelog`}
+              onPress={() => void openExternalUrl(changelogUrl)}
+            />
+          ) : null}
           {me ? (
             <SettingsRow
               accessibilityRole="button"
-              chevron={me.billingEnabled ? "right" : undefined}
+              chevron={me.billingEnabled || !feedbackLinks ? "right" : undefined}
               leading={icon({ ios: "bubble.left", android: "chatbubble-ellipses-outline" })}
               title={t`Send feedback`}
               onPress={() => {
-                if (me.billingEnabled) {
+                if (me.billingEnabled || !feedbackLinks) {
                   router.push("/feedback");
                   return;
                 }
+                const { issueUrl, supportEmail: SUPPORT_EMAIL } = feedbackLinks;
                 Alert.alert(t`Send feedback`, t`Open a GitHub issue or email ${SUPPORT_EMAIL}.`, [
                   {
                     text: t`Open a GitHub issue`,
-                    onPress: () => void openExternalUrl(FEEDBACK_ISSUE_URL),
+                    onPress: () => void openExternalUrl(issueUrl),
                   },
                   {
                     text: t`Email us`,
@@ -700,14 +714,16 @@ export default function Account() {
               <SettingsRow
                 accessibilityRole="link"
                 title={t`Self-hosting guide`}
-                onPress={() => void openExternalUrl(`${SELF_HOST_URL}/#configure-and-operate`)}
+                onPress={() => void openExternalUrl(`${SELF_HOST_URL}#configure-and-operate`)}
               />
-              <SettingsRow
-                accessibilityRole="button"
-                leading={icon({ ios: "heart", android: "heart-outline" })}
-                title={t`Support privacychad`}
-                onPress={showSelfHostedSupport}
-              />
+              {selfHostedSupportOffered() ? (
+                <SettingsRow
+                  accessibilityRole="button"
+                  leading={icon({ ios: "heart", android: "heart-outline" })}
+                  title={t`Support privacychad`}
+                  onPress={showSelfHostedSupport}
+                />
+              ) : null}
             </>
           ) : null}
           {writeReviewUrl() ? (

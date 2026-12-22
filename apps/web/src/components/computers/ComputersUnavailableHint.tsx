@@ -130,7 +130,7 @@ export function ComputersUnavailableHint({
           ) : null}
           <a
             className={buttonVariants({ variant: "ghost", size: "sm" })}
-            href="https://github.com/elie222/rakazo/blob/main/docs/self-host-sandbox-providers.md"
+            href="https://git.webseclabs.com/abhishri/privacychad/src/branch/main/docs/self-host-sandbox-providers.md"
             target="_blank"
             rel="noreferrer"
           >

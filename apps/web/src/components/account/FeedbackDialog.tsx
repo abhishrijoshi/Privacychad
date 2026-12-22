@@ -52,6 +52,10 @@ export function FeedbackDialog({
     },
   });
   const saving = submit.pending;
+  const issueUrl = FEEDBACK_ISSUE_URL;
+  const supportEmail = SUPPORT_EMAIL;
+  // With no issue tracker or support inbox to send people to, feedback goes to the server's form.
+  const links = issueUrl && supportEmail ? { issueUrl, supportEmail } : null;
 
   function handleOpenChange(next: boolean) {
     if (saving) return;
@@ -71,7 +75,7 @@ export function FeedbackDialog({
             <Trans>Send feedback</Trans>
           </DialogTitle>
         </DialogHeader>
-        {billingEnabled ? (
+        {billingEnabled || !links ? (
           <form
             className="contents"
             onSubmit={(event) => {
@@ -126,7 +130,7 @@ export function FeedbackDialog({
           <div className="flex flex-col gap-2">
             <a
               className={`${buttonVariants({ variant: "secondary", size: "lg" })} w-full justify-start gap-2.5`}
-              href={FEEDBACK_ISSUE_URL}
+              href={links.issueUrl}
               target="_blank"
               rel="noreferrer"
             >
@@ -143,7 +147,7 @@ export function FeedbackDialog({
                 variant="secondary"
                 size="lg"
                 className="w-full justify-start gap-2.5"
-                onClick={() => copy(SUPPORT_EMAIL)}
+                onClick={() => copy(links.supportEmail)}
               >
                 {copied ? (
                   <Check aria-hidden="true" className="text-muted-foreground" strokeWidth={1.75} />
@@ -152,17 +156,19 @@ export function FeedbackDialog({
                 )}
                 <Trans>Email us</Trans>
                 <span className="ms-auto text-body-sm text-muted-foreground">
-                  {copied ? <Trans>Copied</Trans> : SUPPORT_EMAIL}
+                  {copied ? <Trans>Copied</Trans> : links.supportEmail}
                 </span>
               </Button>
             ) : (
               <a
                 className={`${buttonVariants({ variant: "secondary", size: "lg" })} w-full justify-start gap-2.5`}
-                href={`mailto:${SUPPORT_EMAIL}`}
+                href={`mailto:${links.supportEmail}`}
               >
                 <Mail aria-hidden="true" className="text-muted-foreground" strokeWidth={1.75} />
                 <Trans>Email us</Trans>
-                <span className="ms-auto text-body-sm text-muted-foreground">{SUPPORT_EMAIL}</span>
+                <span className="ms-auto text-body-sm text-muted-foreground">
+                  {links.supportEmail}
+                </span>
               </a>
             )}
           </div>

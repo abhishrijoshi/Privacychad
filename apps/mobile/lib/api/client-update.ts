@@ -123,18 +123,22 @@ export async function reloadAppForRecovery(timeoutMs = UPDATE_CHECK_TIMEOUT_MS):
   return reloadBundle();
 }
 
-async function androidUpdateUrl(): Promise<string> {
+async function androidUpdateUrl(): Promise<string | null> {
   const source = await androidInstallSource();
   if (source === "play") return ANDROID_APP_STORE_URL;
   if (source === "apk") return ANDROID_APK_URL;
 
+  const play = ANDROID_APP_STORE_URL;
+  const apk = ANDROID_APK_URL;
+  // With nowhere to send people, the required-update alert is all they get.
+  if (!play || !apk) return play ?? apk;
   return new Promise((resolve) => {
     Alert.alert(
       t`Update required`,
       t`Choose where you installed privacychad.`,
       [
-        { text: t`Google Play`, onPress: () => resolve(ANDROID_APP_STORE_URL) },
-        { text: t`GitHub APK`, onPress: () => resolve(ANDROID_APK_URL) },
+        { text: t`Google Play`, onPress: () => resolve(play) },
+        { text: t`GitHub APK`, onPress: () => resolve(apk) },
       ],
       { cancelable: false },
     );
@@ -151,7 +155,7 @@ export async function applyRequiredUpdate(timeoutMs = UPDATE_CHECK_TIMEOUT_MS): 
       : Platform.OS === "ios"
         ? IOS_APP_STORE_URL
         : ANDROID_APK_URL;
-  await bestEffort("open required update", Linking.openURL(url));
+  if (url) await bestEffort("open required update", Linking.openURL(url));
 }
 
 let prompting = false;

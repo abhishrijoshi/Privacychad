@@ -5,13 +5,15 @@ import { Link, Text } from "react-email";
 import { emailText, greeting, linkStyle, message, withNodes } from "./email.js";
 import { emailCopy } from "./email-copy/deployment-copy.js";
 
-const APPS: Readonly<Record<string, string>> = {
-  iPhone: IOS_APP_STORE_URL,
-  Android: ANDROID_APP_STORE_URL,
-  Mac: "https://rakazo.com/api/download?platform=mac",
-  Windows: "https://rakazo.com/api/download?platform=windows",
-  Linux: "https://rakazo.com/api/download?platform=linux",
-};
+const APPS: Readonly<Record<string, string>> = Object.fromEntries(
+  Object.entries({
+    iPhone: IOS_APP_STORE_URL,
+    Android: ANDROID_APP_STORE_URL,
+    Mac: "https://rakazo.com/api/download?platform=mac",
+    Windows: "https://rakazo.com/api/download?platform=windows",
+    Linux: "https://rakazo.com/api/download?platform=linux",
+  }).filter((entry): entry is [string, string] => entry[1] !== null),
+);
 
 const stepStyle = { margin: "20px 0 4px" };
 

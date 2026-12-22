@@ -111,7 +111,7 @@ function ReleaseFreshnessNotice({
       />{" "}
       <a
         className="underline underline-offset-2"
-        href="https://rakazo.com/docs/self-host-upgrading/"
+        href="https://git.webseclabs.com/abhishri/privacychad/src/branch/main/docs/self-host-upgrading.md"
         target="_blank"
         rel="noreferrer"
       >

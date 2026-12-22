@@ -8,6 +8,17 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { DesktopUpdatesProvider } from "../../../components/DesktopUpdates";
 import { SidebarFooter, sidebarMarkCount } from "./sidebar-footer";
 
+// privacychad ships with no store, changelog or support links; these tests cover a build that has them.
+vi.mock("@rakazo/contracts", async (original) => ({
+  ...(await original<typeof import("@rakazo/contracts")>()),
+  IOS_APP_STORE_URL: "https://apps.example.test/privacychad",
+  ANDROID_APP_STORE_URL: "https://play.example.test/privacychad",
+  ANDROID_APK_URL: "https://downloads.example.test/privacychad.apk",
+  CHANGELOG_URL: "https://example.test/changelog/",
+  FEEDBACK_ISSUE_URL: "https://issues.example.test/new",
+  SUPPORT_EMAIL: "support@example.test",
+}));
+
 let host: HTMLDivElement;
 let root: ReturnType<typeof createRoot>;
 beforeEach(() => {
@@ -231,7 +242,7 @@ it("offers Google Play on Android", async () => {
   const mobile = [...document.querySelectorAll("a")].find(
     (link) => link.textContent === "Get the mobile app",
   )!;
-  expect(mobile.href).toBe("https://play.google.com/store/apps/details?id=com.rakazo.app");
+  expect(mobile.href).toBe("https://play.example.test/privacychad");
 });
 
 it("falls back when app artwork fails and accepts replacement artwork", async () => {
