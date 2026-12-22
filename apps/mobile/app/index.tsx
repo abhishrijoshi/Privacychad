@@ -20,6 +20,7 @@ import {
   View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { AllBrowsersRow } from "../components/inbox/all-browsers-row";
 import { BotOrganizeModal } from "../components/inbox/bot-organize-modal";
 import { BotReorderList } from "../components/inbox/bot-reorder-list";
 import { ActivitySection } from "../components/inbox/inbox-activity";
@@ -793,6 +794,7 @@ function Home({
   const activityView = !onShareSelect && activityMode && Boolean(userId);
   const showActivity = activityView && !showLoadFailure;
   const showPins = !onShareSelect && !activityView && !showLoadFailure && hasPinnedPages;
+  const showBrowsers = !onShareSelect && !activityView && !showLoadFailure && visible.length > 0;
   const showOnboarding =
     !onShareSelect && !activityView && !showLoadFailure && !creatingFirstBot && checklist.visible;
   const rows = activityView || showLoadFailure ? [] : listData;
@@ -804,6 +806,7 @@ function Home({
       inlineError ||
       spaceRecoveryId ||
       showActivity ||
+      showBrowsers ||
       showPins ||
       showOnboarding,
   );
@@ -836,6 +839,18 @@ function Home({
         >
           <Text style={styles.spaceTitle}>{t`Try again.`}</Text>
         </Pressable>
+      ) : null}
+      {showBrowsers ? (
+        <AllBrowsersRow
+          spaces={inbox.spaces}
+          shown={inboxShown}
+          onPress={() =>
+            router.push({
+              pathname: "/browsers",
+              params: inbox.selected ? { organizationId: inbox.selected.value } : {},
+            })
+          }
+        />
       ) : null}
       {showPins ? <PinnedPagesSection enabled /> : null}
       {showOnboarding ? (

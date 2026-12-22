@@ -711,6 +711,7 @@ function LayoutContent() {
                           contentStyle: { backgroundColor: native.groupedPage },
                         }}
                       />
+                      <Stack.Screen name="browsers" options={glassHeaderOptions(t`All browsers`)} />
                       <Stack.Screen name="artifacts" options={glassHeaderOptions(t`Artifacts`)} />
                       <Stack.Screen name="artifact" options={{ title: t`Artifact` }} />
                       <Stack.Screen name="pages" options={glassHeaderOptions(t`Pages`)} />
