@@ -54,12 +54,27 @@ def window_profile(pid):
             raw = handle.read()
     except OSError:
         return None
-    args = [arg for arg in raw.split(b"\0") if arg]
+    return command_line_profile(raw)
+
+
+def command_line_profile(raw):
+    """The --user-data-dir on a command line, or None. Some Chromium builds replace their
+    arguments with one title joined by spaces, so that form is read too."""
+    text = os.fsdecode(raw).strip("\0")
+    args = [arg for arg in text.split("\0") if arg]
+    if len(args) == 1 and " --" in text:
+        _, flag, rest = text.partition(" --user-data-dir=")
+        if flag:
+            # The folder's name may hold spaces and pages may follow it: the longest part that is
+            # a real folder is the profile.
+            ends = [index for index, char in enumerate(rest) if char == " "] + [len(rest)]
+            return next((rest[:end] for end in reversed(ends) if os.path.isdir(rest[:end])), rest[: ends[0]])
+        args = text.split(" ")
     for index, arg in enumerate(args):
-        if arg.startswith(b"--user-data-dir="):
-            return arg.split(b"=", 1)[1].decode("utf-8", "surrogateescape")
-        if arg == b"--user-data-dir" and index + 1 < len(args):
-            return args[index + 1].decode("utf-8", "surrogateescape")
+        if arg.startswith("--user-data-dir="):
+            return arg.split("=", 1)[1]
+        if arg == "--user-data-dir" and index + 1 < len(args):
+            return args[index + 1]
     return None
 
 

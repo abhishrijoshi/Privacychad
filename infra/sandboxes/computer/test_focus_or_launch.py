@@ -97,6 +97,28 @@ class MatchingWindowTest(unittest.TestCase):
         self.assertEqual(helper.matching_window(listing, "chromium"), "0x01800003")
 
 
+class CommandLineProfileTest(unittest.TestCase):
+    def test_reads_separate_arguments(self):
+        raw = b"/usr/lib/chromium/chromium\0--user-data-dir=/profiles/mine\0--remote-debugging-port=9222\0"
+        self.assertEqual(helper.command_line_profile(raw), "/profiles/mine")
+        raw = b"/usr/lib/chromium/chromium\0--user-data-dir\0/profiles/mine\0"
+        self.assertEqual(helper.command_line_profile(raw), "/profiles/mine")
+
+    def test_reads_a_command_line_chromium_joined_into_one_title(self):
+        with tempfile.TemporaryDirectory() as root:
+            profile = os.path.join(root, "bot profile")
+            os.mkdir(profile)
+            raw = f"/usr/lib/chromium/chromium --remote-debugging-port=9222 --user-data-dir={profile} https://example.com/a b\0".encode()
+            self.assertEqual(helper.command_line_profile(raw), profile)
+        raw = b"/usr/lib/chromium/chromium --user-data-dir=/profiles/mine --no-first-run\0"
+        self.assertEqual(helper.command_line_profile(raw), "/profiles/mine")
+
+    def test_other_processes_have_no_profile(self):
+        self.assertIsNone(helper.command_line_profile(b"xterm\0-e\0bash\0"))
+        self.assertIsNone(helper.command_line_profile(b"bash --login\0"))
+        self.assertIsNone(helper.command_line_profile(b""))
+
+
 class MainTest(unittest.TestCase):
     def run_wrapper(self, argv, listing=LISTING, launch_code=None):
         calls = []
