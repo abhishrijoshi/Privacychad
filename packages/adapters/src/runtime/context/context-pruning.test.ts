@@ -1,5 +1,6 @@
 import type { Message } from "@earendil-works/pi-ai";
 import { describe, expect, it } from "vitest";
+import { PAGE_DIFF_HEADER, pageDiffForModel } from "../../browser/page-diff.js";
 import {
   normalizedImageLimit,
   pruneComputerScreenshotContext,
@@ -62,6 +63,76 @@ describe("context pruning on rebuild", () => {
       { type: "text", text: expect.stringContaining("page s1") },
     ]);
     expect(pruned[1]).toMatchObject({ toolCallId: "s1", toolName: "browser_snapshot" });
+  });
+
+  /** A page of 120 fixed lines and 25 that change at every step, as page tools return it. */
+  const pageLook = (step: number, url = "https://shop.example/cart") => ({
+    ok: true,
+    url,
+    tree: [
+      ...Array.from({ length: 120 }, (_, i) => `- link "Item number ${i}" [ref=e${i}]`),
+      ...Array.from({ length: 25 }, (_, i) => `- text "Row ${step}-${i} changed at this step"`),
+    ].join("\n"),
+  });
+  const trimmed = (messages: Message[]) =>
+    pruneStalePageStateContext(messages).flatMap((message) =>
+      message.role === "toolResult" && JSON.stringify(message.content).includes("trimmed to save")
+        ? [message.toolCallId]
+        : [],
+    );
+
+  it("keeps the whole page while later results list only what changed on it", () => {
+    const memory = {};
+    const looks = [0, 1, 2, 3].map((step) =>
+      pageResult(
+        `s${step}`,
+        "browser_act",
+        JSON.stringify(pageDiffForModel(pageLook(step), memory)),
+      ),
+    );
+    // The first is the page; the next three are changes, each big enough to count as a page.
+    expect(looks.map((look) => look.content[0]!.text.includes(PAGE_DIFF_HEADER))).toEqual([
+      false,
+      true,
+      true,
+      true,
+    ]);
+    expect(trimmed(looks)).toEqual([]);
+    // Small results after it, and a filtered look, do not push it out either.
+    const query = {
+      role: "assistant",
+      content: [
+        { type: "toolCall", id: "q", name: "browser_snapshot", arguments: { query: "pay" } },
+      ],
+    } as unknown as Message;
+    const filteredLook = pageResult("q", "browser_snapshot", JSON.stringify(pageLook(9)));
+    expect(trimmed([...looks, query, filteredLook])).toEqual([]);
+    // A page before it is superseded and still goes.
+    const before = pageResult(
+      "old",
+      "browser_navigate",
+      JSON.stringify(pageLook(0, "https://shop.example")),
+    );
+    expect(trimmed([before, ...looks])).toEqual(["old"]);
+  });
+
+  it("lets the page and its changes go once newer pages replace them", () => {
+    const memory = {};
+    const looks = [0, 1].map((step) =>
+      pageResult(
+        `s${step}`,
+        "browser_act",
+        JSON.stringify(pageDiffForModel(pageLook(step), memory)),
+      ),
+    );
+    const newer = [2, 3, 4].map((step) =>
+      pageResult(
+        `s${step}`,
+        "browser_navigate",
+        JSON.stringify(pageLook(step, `https://shop.example/${step}`)),
+      ),
+    );
+    expect(trimmed([...looks, ...newer])).toEqual(["s0", "s1"]);
   });
 
   it("does not charge backup image capacity for page state the rebuild discards", () => {

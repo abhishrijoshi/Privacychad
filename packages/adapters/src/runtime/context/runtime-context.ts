@@ -14,6 +14,7 @@ import { withoutThinkingFrom } from "../thinking-signatures.js";
 import {
   imagePartCount,
   normalizedImageLimit,
+  pageDiffBases,
   pruneForRebuild,
   shortenResult,
   messageText as text,
@@ -599,6 +600,10 @@ export function createRuntimeContextPolicy(
       recentToolResults.add(index);
       wholeResultTokens += tokens;
     }
+    // A page's changes kept whole are no use beside a shortened page.
+    const { bases } = pageDiffBases(messages);
+    for (const index of [...recentToolResults])
+      for (const base of bases.get(index) ?? []) recentToolResults.add(base);
     const keptWhole = verbatimToolResults(messages, request.verbatimMcpServers);
     const shortenOlderResults = (keepRecent: boolean) =>
       messages.map((message, index) => {

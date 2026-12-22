@@ -1,5 +1,6 @@
 import type { Message } from "@earendil-works/pi-ai";
 import { modelImageLimitError } from "@rakazo/core";
+import { PAGE_DIFF_HEADER } from "../../browser/page-diff.js";
 import type { ContextSelectionOptions } from "./context-selection.js";
 import { shortenToolResultText } from "./context-selection.js";
 import {
@@ -35,9 +36,42 @@ const DEFAULT_PAGE_STATE_RESULTS_TO_KEEP = 3;
 const STALE_PAGE_STATE_MIN_CHARS = 1_000;
 
 /**
- * Replace all but the most recent large page-state tool results with a short note. The runtime
- * context policy applies this only when it rebuilds a run's transcript, never to a transcript the
- * model has already seen.
+ * After a step on the same page only the lines that changed are sent (see page-diff.ts), so such a
+ * result means nothing without the whole page it builds on and the changes sent in between. Maps
+ * each of those results to the earlier ones it needs; `current` lists what the bot's present
+ * picture of its page is made of.
+ */
+export function pageDiffBases(messages: readonly Message[]): {
+  bases: ReadonlyMap<number, readonly number[]>;
+  current: readonly number[];
+} {
+  const bases = new Map<number, readonly number[]>();
+  // A look filtered by a query is part of the page: it neither starts nor joins a chain.
+  const filtered = new Set<string>();
+  let chain: number[] = [];
+  for (const [index, message] of messages.entries()) {
+    if (message.role === "assistant") {
+      for (const part of message.content)
+        if (part.type === "toolCall" && String(part.arguments?.query ?? "").trim())
+          filtered.add(part.id);
+      continue;
+    }
+    if (message.role !== "toolResult" || !message.toolName.startsWith("browser_")) continue;
+    if (message.isError || filtered.has(message.toolCallId)) continue;
+    const text = message.content.map((part) => (part.type === "text" ? part.text : "")).join("");
+    if (text.includes(PAGE_DIFF_HEADER)) {
+      bases.set(index, chain);
+      chain = [...chain, index];
+    } else if (text.includes('"tree":')) chain = [index];
+    else if (text === STALE_PAGE_STATE_NOTE) chain = [];
+  }
+  return { bases, current: chain };
+}
+
+/**
+ * Replace all but the most recent large page-state tool results with a short note, keeping what a
+ * kept list of changes builds on. The runtime context policy applies this only when it rebuilds a
+ * run's transcript, never to a transcript the model has already seen.
  */
 export function pruneStalePageStateContext(
   messages: Message[],
@@ -45,6 +79,8 @@ export function pruneStalePageStateContext(
 ): Message[] {
   let remaining = Math.max(0, Math.floor(keep));
   let transformed: Message[] | undefined;
+  const { bases, current } = pageDiffBases(messages);
+  const needed = new Set(remaining > 0 ? current : []);
   for (let index = messages.length - 1; index >= 0; index -= 1) {
     const message = messages[index];
     if (message?.role !== "toolResult" || !PAGE_STATE_TOOL_NAMES.has(message.toolName)) continue;
@@ -52,8 +88,9 @@ export function pruneStalePageStateContext(
     const returnedError = (message.details as { error?: unknown } | undefined)?.error;
     if (message.isError || (returnedError !== undefined && returnedError !== null)) continue;
     if (textLength(message) < STALE_PAGE_STATE_MIN_CHARS) continue;
-    if (remaining > 0) {
-      remaining -= 1;
+    if (remaining > 0 || needed.has(index)) {
+      remaining = Math.max(0, remaining - 1);
+      for (const base of bases.get(index) ?? []) needed.add(base);
       continue;
     }
     transformed ??= [...messages];

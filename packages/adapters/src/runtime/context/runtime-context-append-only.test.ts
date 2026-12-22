@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import type { Api, Context, Message, Model } from "@earendil-works/pi-ai";
 import type { AgentRunRequest } from "@rakazo/adapter-kit";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { PAGE_DIFF_HEADER, pageDiffForModel } from "../../browser/page-diff.js";
 import { restoreTurnCheckpoint, serializeTurnCheckpoint } from "../../runs/turn/turn-checkpoint.js";
 import {
   ContextCacheTracker,
@@ -923,5 +924,71 @@ describe("rebuildPaysOff with the prompt cache off", () => {
   });
   it("leaves the cached cost balance alone by default", () => {
     expect(rebuildPaysOff(kept, { tokens: 50_000, images: 0 }, 50_000, 55_000, 4)).toBe(false);
+  });
+});
+
+describe("a page and the changes sent after it", () => {
+  it("keeps the page whole through a rebuild while kept results only list its changes", () => {
+    const memory = {};
+    const look = (step: number) =>
+      JSON.stringify(
+        pageDiffForModel(
+          {
+            url: "https://shop.example/cart",
+            tree: [
+              "- heading FIRST-LINE-OF-THE-PAGE",
+              ...Array.from({ length: 120 }, (_, i) => `- link "Item number ${i}" [ref=e${i}]`),
+              ...Array.from({ length: 25 }, (_, i) => `- text "Row ${step}-${i} just changed"`),
+            ].join("\n"),
+          },
+          memory,
+        ),
+      );
+    const steps: Step[] = [
+      ...Array.from({ length: 12 }, (_, index) => ({
+        tool: "shell" as const,
+        text: `output ${index} ${"synthetic shell output ".repeat(433)}`,
+      })),
+      ...Array.from({ length: 4 }, (_, step) => ({
+        tool: "browser_snapshot" as const,
+        text: look(step),
+      })),
+    ];
+    // A fresh policy on the finished run rebuilds from scratch, as a resumed turn does.
+    const input = request({ contextStrategy: "retrieval" });
+    const messages: Message[] = [
+      ...initialMessages(input),
+      ...steps.flatMap((step, index): Message[] => [
+        {
+          role: "assistant",
+          content: [
+            {
+              type: "toolCall",
+              id: `call-${index}`,
+              name: "tool" in step ? step.tool : "",
+              arguments: {},
+            },
+          ],
+          timestamp: index,
+        } as unknown as Message,
+        {
+          role: "toolResult",
+          toolCallId: `call-${index}`,
+          toolName: "tool" in step ? step.tool : "",
+          content: [{ type: "text", text: "text" in step ? step.text : "" }],
+          isError: false,
+          timestamp: index,
+        } as Message,
+      ]),
+    ];
+    const sent = JSON.stringify(
+      createRuntimeContextPolicy(input).prepareContext(
+        { systemPrompt: input.instructions, tools: [], messages },
+        model,
+      ),
+    );
+    expect(sent).toContain(PAGE_DIFF_HEADER);
+    expect(sent).toContain("FIRST-LINE-OF-THE-PAGE");
+    expect(sent).toContain("Item number 119");
   });
 });
