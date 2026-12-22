@@ -71,14 +71,35 @@ describe("takesToolStep", () => {
   };
   const user: Context["messages"][number] = { role: "user", content: "hi", timestamp: 0 };
 
+  const call = {
+    role: "assistant",
+    content: [{ type: "toolCall", id: "call-1", name: "web_fetch", arguments: {} }],
+  } as unknown as Context["messages"][number];
+  const loop = [user, call, toolResult, call, toolResult];
+
   it("takes a call that continues a tool loop and fits the steps model", () => {
-    expect(takesToolStep({ messages: [user, toolResult] }, 1_000, 200_000)).toBe(true);
+    expect(takesToolStep({ messages: loop }, 1_000, 200_000)).toBe(true);
+    // A message that arrives mid-run, such as a finished command, does not start the count again.
+    expect(takesToolStep({ messages: [...loop, user, call, toolResult] }, 1_000, 200_000)).toBe(
+      true,
+    );
+  });
+
+  it("leaves the call after the first tool step to main, whatever earlier turns did", () => {
+    expect(takesToolStep({ messages: [user, call, toolResult] }, 1_000, 200_000)).toBe(false);
+    const earlier = [user, call, toolResult, call, toolResult].map((message) => ({
+      ...message,
+      rakazoHistory: true,
+    })) as Context["messages"];
+    expect(takesToolStep({ messages: [...earlier, user, call, toolResult] }, 1_000, 200_000)).toBe(
+      false,
+    );
   });
 
   it("leaves the first call after a user or steering message, and an oversized one, to main", () => {
     expect(takesToolStep({ messages: [user] }, 1_000, 200_000)).toBe(false);
-    expect(takesToolStep({ messages: [user, toolResult, user] }, 1_000, 200_000)).toBe(false);
-    expect(takesToolStep({ messages: [user, toolResult] }, 150_000, 200_000)).toBe(false);
+    expect(takesToolStep({ messages: [...loop, user] }, 1_000, 200_000)).toBe(false);
+    expect(takesToolStep({ messages: loop }, 150_000, 200_000)).toBe(false);
   });
 });
 

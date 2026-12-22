@@ -713,8 +713,14 @@ function addStepsModels() {
     });
 }
 
-it("takes tool steps on the steps model with its own key and leaves the reply to main", async () => {
-  const replies: Array<string | undefined> = [undefined, undefined, "fast words", "main words"];
+it("takes tool steps after the first on the steps model with its own key and leaves the reply to main", async () => {
+  const replies: Array<string | undefined> = [
+    undefined,
+    undefined,
+    undefined,
+    "fast words",
+    "main words",
+  ];
   fake.stream.mockImplementation((target: Model<"openai-completions">) => {
     if (!replies.length) throw new Error("Unexpected model call");
     return stepsResponse(target, replies.shift(), `call-${replies.length}`);
@@ -726,14 +732,25 @@ it("takes tool steps on the steps model with its own key and leaves the reply to
 
   expect(fake.stream.mock.calls.map(([model, , options]) => [model.id, options?.apiKey])).toEqual([
     ["main", "main-key"],
+    ["main", "main-key"],
     ["fast", "fast-key"],
     ["fast", "fast-key"],
     ["main", "main-key"],
   ]);
-  expect(input.executeTool).toHaveBeenCalledTimes(2);
+  expect(input.executeTool).toHaveBeenCalledTimes(3);
   const text = events.flatMap((event) => (event.type === "text" ? [event.text] : [])).join("");
   expect(text).toContain("main words");
   expect(text).not.toContain("fast words");
+});
+
+it("never asks the steps model in a run with one tool step", async () => {
+  const replies: Array<string | undefined> = [undefined, "main words"];
+  fake.stream.mockImplementation((target: Model<"openai-completions">) =>
+    stepsResponse(target, replies.shift(), "call-1"),
+  );
+  addStepsModels();
+  for await (const _ of new PiAgentRuntime().run(stepsRequest()));
+  expect(fake.stream.mock.calls.map(([model]) => model.id)).toEqual(["main", "main"]);
 });
 
 it("keeps every step on main without a steps model", async () => {

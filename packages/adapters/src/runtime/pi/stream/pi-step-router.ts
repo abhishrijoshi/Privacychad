@@ -4,9 +4,28 @@ import { AssistantMessageEventStream } from "@earendil-works/pi-ai/utils/event-s
 /** The share of the steps model's window a step may fill, leaving room for its output. */
 const STEPS_WINDOW_SHARE = 0.7;
 
+/** Tool steps the main model takes first. */
+const MAIN_TOOL_STEPS = 2;
+
+/** Whether this run, not its replayed history, already made enough tool steps to be a loop. */
+function inToolLoop(context: Context): boolean {
+  let steps = 0;
+  for (const message of context.messages)
+    if (
+      message.role === "assistant" &&
+      !("rakazoHistory" in message) &&
+      message.content.some((part) => part.type === "toolCall") &&
+      ++steps >= MAIN_TOOL_STEPS
+    )
+      return true;
+  return false;
+}
+
 /**
  * Whether the steps model may take this call: one that continues a tool loop (the last message is
- * a tool result) and fits its window. The first call after a user or steering message, and every
+ * a tool result, and the run made at least two tool steps) and fits its window. Many replies need
+ * one tool call: there the steps model would read the whole prompt uncached only for its answer to
+ * be dropped, while the main model's prompt is still cached. The first call after a user or steering message, and every
  * call that may write the reply, stay with the main model.
  */
 export function takesToolStep(
@@ -16,6 +35,7 @@ export function takesToolStep(
 ): boolean {
   return (
     context.messages.at(-1)?.role === "toolResult" &&
+    inToolLoop(context) &&
     estimatedTokens <= stepsContextWindow * STEPS_WINDOW_SHARE
   );
 }
