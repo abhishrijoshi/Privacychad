@@ -48,8 +48,8 @@ export function useModelOAuthSignIn(options: {
   const [oauth, setOauth] = useState<ModelOAuthBegin | null>(null);
   const [pasteCode, setPasteCode] = useState("");
   const [oauthPending, setOauthPending] = useState(false);
-  // A pasted code is being exchanged: the card says so, so nobody pastes it again.
-  const [codeSubmitting, setCodeSubmitting] = useState(false);
+  // The sign-in whose pasted code is being exchanged: the card says so, so nobody pastes it again.
+  const [exchangingLoginId, setExchangingLoginId] = useState<string | null>(null);
   const oauthAbortRef = useRef<AbortController | null>(null);
   const oauthLoginIdRef = useRef<string | null>(null);
   const oauthCodeSubmittingRef = useRef(false);
@@ -84,7 +84,7 @@ export function useModelOAuthSignIn(options: {
   function cancelOAuthAttempt(reason: ModelSignInCancelReason = "cancelled", resetState = true) {
     releaseOAuthCapture();
     oauthCodeSubmittingRef.current = false;
-    setCodeSubmitting(false);
+    setExchangingLoginId(null);
     const loginId = oauthLoginIdRef.current;
     oauthLoginIdRef.current = null;
     cancelModelOAuthAttempt(oauthAbortRef, () => {
@@ -125,7 +125,7 @@ export function useModelOAuthSignIn(options: {
     if (!controller || !code) return;
     oauthCodeSubmittingRef.current = true;
     // The code stays in the box while it is exchanged, so the press visibly took.
-    setCodeSubmitting(true);
+    setExchangingLoginId(attempt.loginId);
     onClearErrorRef.current?.();
     let submitted = false;
     let retryable = false;
@@ -157,7 +157,7 @@ export function useModelOAuthSignIn(options: {
       if (oauthAbortRef.current === controller) {
         oauthCodeSubmittingRef.current = false;
       }
-      setCodeSubmitting(oauthCodeSubmittingRef.current);
+      setExchangingLoginId((id) => (id === attempt.loginId ? null : id));
       if (!retryable) {
         // Only drop this attempt's listener — a newer sign-in may already own the ref.
         releaseOAuthCapture(capture);
@@ -258,7 +258,7 @@ export function useModelOAuthSignIn(options: {
     pasteCode,
     setPasteCode,
     oauthPending,
-    codeSubmitting,
+    codeSubmitting: oauth !== null && exchangingLoginId === oauth.loginId,
     cancelOAuthAttempt,
     reportSignInStep,
     startSubscriptionSignIn,

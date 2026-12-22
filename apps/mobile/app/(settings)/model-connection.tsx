@@ -48,6 +48,7 @@ import { CompatibleEndpointForm } from "../../components/models/compatible-endpo
 import { ConnectionModelList } from "../../components/models/connection-model-list";
 import { DisclosureRow } from "../../components/models/model-connection-fields";
 import { createModelsStyles } from "../../components/models/model-connection-styles";
+import { PasteCodeField } from "../../components/models/paste-code-field";
 import { NativeActionButton } from "../../components/native/native-action-button";
 import { NativeSymbol } from "../../components/native/native-symbol";
 import {
@@ -683,25 +684,13 @@ export default function ModelConnection() {
                     onPress={() => void openSignInPage(oauth)}
                     style={{ marginTop: 12 }}
                   />
-                  <TextInput
-                    accessibilityLabel={t`Code from ${ph({ host: signInHost })}`}
-                    placeholder={t`Paste code`}
-                    placeholderTextColor={native.tertiaryLabel}
-                    value={pasteCode}
-                    onChangeText={setPasteCode}
-                    editable={!codeSubmitting}
-                    autoCapitalize="none"
-                    autoCorrect={false}
-                    style={[styles.keyInput, styles.nestedInput]}
-                  />
-                  <NativeActionButton
-                    disabled={!pasteCode.trim()}
-                    busy={codeSubmitting}
-                    fill
-                    label={codeSubmitting ? t`Connecting…` : t`Submit`}
-                    onPress={() => void submitOAuthCode()}
-                    prominence="secondary"
-                    style={{ marginTop: 12 }}
+                  <PasteCodeField
+                    host={signInHost}
+                    code={pasteCode}
+                    onChangeCode={setPasteCode}
+                    submitting={codeSubmitting}
+                    onSubmit={() => void submitOAuthCode()}
+                    inputStyle={[styles.keyInput, styles.nestedInput]}
                   />
                 </>
               ) : (
