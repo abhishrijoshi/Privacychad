@@ -1,3 +1,4 @@
+import { PRIVACYCHAD_SERVER_URL } from "@rakazo/contracts/default-server";
 import { isLoopbackAddress, isLoopbackHost, normalizeHost } from "@rakazo/contracts/network-host";
 import type { ConfigContext, ExpoConfig } from "expo/config";
 
@@ -9,7 +10,7 @@ const EXPO_PROJECT_ID = /^[A-Za-z0-9-]+$/;
 export default ({ config }: ConfigContext): ExpoConfig => {
   const releaseContext = releaseApiUrlContext();
   if (releaseContext) {
-    assertDeviceApiUrl(process.env.EXPO_PUBLIC_API_URL, releaseContext);
+    assertDeviceApiUrl(process.env.EXPO_PUBLIC_API_URL ?? PRIVACYCHAD_SERVER_URL, releaseContext);
   }
 
   let result = config as ExpoConfig;
@@ -90,7 +91,11 @@ export default ({ config }: ConfigContext): ExpoConfig => {
     }
   }
 
-  const rpId = passkeyRpId(process.env.EXPO_PUBLIC_API_URL);
+  // A release build with no server set uses privacychad's, as lib/api/server-config.ts does.
+  const rpId = passkeyRpId(
+    process.env.EXPO_PUBLIC_API_URL ??
+      (process.env.NODE_ENV === "production" ? PRIVACYCHAD_SERVER_URL : undefined),
+  );
   if (rpId) {
     // Native passkeys only work for domains the binary is associated with, so the app reads the
     // same list at runtime to hide passkeys on other servers. Developer mode makes a

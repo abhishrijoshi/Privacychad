@@ -368,11 +368,12 @@ describe("mobile app config", () => {
         label: "Xcode iOS device Release build",
         env: { EAS_BUILD_PROFILE: undefined, CONFIGURATION: "Release", PLATFORM_NAME: "iphoneos" },
       },
-    ])("requires a reachable https:// API URL for $label", ({ label, env }) => {
+    ])("requires a reachable https:// API URL for $label", ({ env }) => {
       for (const [key, value] of Object.entries(env)) vi.stubEnv(key, value);
 
+      // With none set, a release build uses the privacychad server.
       vi.stubEnv("EXPO_PUBLIC_API_URL", undefined);
-      expect(() => appConfig(context(config))).toThrow(label);
+      expect(() => appConfig(context(config))).not.toThrow();
 
       vi.stubEnv("EXPO_PUBLIC_API_URL", "http://127.0.0.1:3100");
       expect(() => appConfig(context(config))).toThrow("must use HTTPS");
@@ -385,6 +386,14 @@ describe("mobile app config", () => {
 
       vi.stubEnv("EXPO_PUBLIC_API_URL", "https://app.example.com");
       expect(() => appConfig(context(config))).not.toThrow();
+    });
+
+    it("gives a production build with no server set privacychad's server and passkey domain", () => {
+      vi.stubEnv("EXPO_PUBLIC_API_URL", undefined);
+      vi.stubEnv("NODE_ENV", "production");
+      const result = appConfig(context(config));
+      expect(result.extra?.passkeyRpIds).toEqual(["app.privacychad.com"]);
+      expect(result.ios?.associatedDomains).toContain("webcredentials:app.privacychad.com");
     });
 
     it.each([

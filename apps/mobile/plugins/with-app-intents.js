@@ -34,7 +34,12 @@ const WIDGET_FILES = [
 function withAppIntents(config) {
   config = withInfoPlist(config, (config) => {
     const plist = config.modResults;
-    plist.RakazoDefaultApiBase = process.env.EXPO_PUBLIC_API_URL ?? "http://127.0.0.1:3100";
+    // A release build with no server set uses privacychad's, as lib/api/server-config.ts does.
+    plist.RakazoDefaultApiBase =
+      process.env.EXPO_PUBLIC_API_URL ??
+      (process.env.NODE_ENV === "production"
+        ? "https://app.privacychad.com"
+        : "http://127.0.0.1:3100");
     plist.NSSupportsLiveActivities = true;
     // Keeps the microphone, and so the app, running while a recorded message sends.
     plist.UIBackgroundModes = [...new Set([...(plist.UIBackgroundModes ?? []), "audio"])];

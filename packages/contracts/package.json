@@ -52,6 +52,11 @@
       "development": "./src/clients/network-host.ts",
       "default": "./src/clients/network-host.ts"
     },
+    "./default-server": {
+      "types": "./src/clients/default-server.ts",
+      "development": "./src/clients/default-server.ts",
+      "default": "./src/clients/default-server.ts"
+    },
     "./groups": {
       "types": "./src/spaces/groups.ts",
       "development": "./src/spaces/groups.ts",

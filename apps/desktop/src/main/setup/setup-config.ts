@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import type { DesktopSetup, DesktopStackProbeResponse } from "@rakazo/contracts";
 import { parseServerHeaders } from "@rakazo/contracts";
+import { PRIVACYCHAD_SERVER_URL } from "@rakazo/contracts/default-server";
 import { isLoopbackHost, normalizeServerUrl } from "@rakazo/contracts/network-host";
 import { isAbortError, isTimeoutError } from "@rakazo/core";
 import { t } from "../i18n.js";
@@ -8,7 +9,7 @@ import { t } from "../i18n.js";
 /** Managed desktop origin; development keeps its usual web/API ports. */
 export const DEFAULT_LOCAL_WEB_URL = "http://127.0.0.1:45173";
 /** Hosted privacychad; setup saves it as an `existing` server so it opens like any other. */
-export const RAKAZO_CLOUD_URL = "https://privacychad.com";
+export const RAKAZO_CLOUD_URL = PRIVACYCHAD_SERVER_URL;
 export const PROBE_RESPONSE_LIMIT_BYTES = 64 * 1024;
 
 export { normalizeServerUrl } from "@rakazo/contracts/network-host";
