@@ -21,7 +21,7 @@ import { rpc } from "../../lib/api/api";
 import type { MobileMessage } from "../../lib/api/mobile-types";
 import { errorText } from "../../lib/api/user-error";
 import type { Latest, Mood, SwipeBot } from "./swipe-order";
-import { botMood, latestExchange, swipeOrder } from "./swipe-order";
+import { botMood, keepOrder, latestExchange } from "./swipe-order";
 
 /**
  * Labs: "TikTok style agents". One bot per full-screen card, swiped vertically, with what you
@@ -56,7 +56,14 @@ export function SwipeAgentsFeed<T extends SwipeBot>({
   const { t } = useLingui();
   const { height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
-  const ordered = useMemo(() => swipeOrder(bots), [bots]);
+  // Cards keep their places while the feed is open, so stopping or answering a bot never moves
+  // the card on screen away from under the person.
+  const placed = useRef<string[] | null>(null);
+  const ordered = useMemo(() => {
+    const next = keepOrder(placed.current, bots);
+    placed.current = next.map((bot) => bot.id);
+    return next;
+  }, [bots]);
   const [visible, setVisible] = useState(0);
   const [digestOpen, setDigestOpen] = useState(false);
   const onViewable = useRef(({ viewableItems }: { viewableItems: { index?: number | null }[] }) => {

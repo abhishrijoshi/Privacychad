@@ -42,6 +42,27 @@ export function swipeOrder<T extends SwipeBot>(bots: readonly T[]): T[] {
     );
 }
 
+/**
+ * The feed's order while it stays open. The first order puts bots waiting on the person first,
+ * but a bot's status changes under the person's finger (they stop it, reply to it, it finishes),
+ * and re-sorting then would move the card they are on and show another bot in its place. So bots
+ * already in the feed keep their places, bots that left drop out, and new ones join at the end.
+ * The feed sorts afresh the next time it opens.
+ */
+export function keepOrder<T extends SwipeBot>(
+  previous: readonly string[] | null,
+  bots: readonly T[],
+): T[] {
+  if (!previous) return swipeOrder(bots);
+  const shown = new Map(bots.filter((bot) => !bot.archivedAt).map((bot) => [bot.id, bot]));
+  const kept = previous.flatMap((id) => {
+    const bot = shown.get(id);
+    return bot ? [bot] : [];
+  });
+  const known = new Set(previous);
+  return [...kept, ...swipeOrder(bots.filter((bot) => !known.has(bot.id)))];
+}
+
 export type Latest = { asked?: string; answer?: string; steps: string[] };
 
 /** The last thing the person asked, the bot's answer after it, and the steps it took since. */
