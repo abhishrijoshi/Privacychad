@@ -17,7 +17,7 @@ describe("mcpOAuthAppReturnUrl", () => {
   it("hands a desktop sign-in back to the desktop app", () => {
     const state = `${mcpOAuthStatePrefix("desktop")}session-1`;
     const url = new URL(mcpOAuthAppReturnUrl(new URLSearchParams({ code: "code-1", state }))!);
-    expect(`${url.protocol}//${url.host}`).toBe("rakazo://mcp-oauth");
+    expect(`${url.protocol}//${url.host}`).toBe("privacychad://mcp-oauth");
     expect(url.searchParams.get("state")).toBe(state);
     expect(url.searchParams.get("code")).toBe("code-1");
   });
@@ -26,7 +26,7 @@ describe("mcpOAuthAppReturnUrl", () => {
     const state = `${MOBILE_MCP_OAUTH_STATE_PREFIX}session-1`;
     const url = new URL(mcpOAuthAppReturnUrl(new URLSearchParams({ code: "code-1", state }))!);
 
-    expect(`${url.protocol}//${url.host}`).toBe("rakazo://mcp-oauth");
+    expect(`${url.protocol}//${url.host}`).toBe("privacychad://mcp-oauth");
     expect(url.searchParams.get("code")).toBe("code-1");
     expect(url.searchParams.get("state")).toBe(state);
   });

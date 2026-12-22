@@ -32,7 +32,7 @@ export type SignInProvider = z.infer<typeof signInProviderSchema>;
 export const EXACT_SIGN_IN_CALLBACK_URL = "rakazo-exact://sign-in";
 
 /** Where the desktop app's single sign-on returns from the user's browser with a one-time code. */
-export const DESKTOP_SSO_RETURN_URL = "rakazo://sso";
+export const DESKTOP_SSO_RETURN_URL = "privacychad://sso";
 
 /** Readable by the sign-in page; set only after a sign-in succeeds. Holds a provider id or `email`. */
 export const LAST_SIGN_IN_COOKIE = "rakazo_last_sign_in";

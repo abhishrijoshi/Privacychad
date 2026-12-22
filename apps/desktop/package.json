@@ -42,9 +42,9 @@
     "afterPack": "./scripts/verify-mac-helpers.cjs",
     "protocols": [
       {
-        "name": "Rakazo",
+        "name": "privacychad",
         "schemes": [
-          "rakazo"
+          "privacychad"
         ]
       }
     ],

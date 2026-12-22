@@ -1,8 +1,8 @@
 {
   "expo": {
     "name": "privacychad",
-    "slug": "rakazo",
-    "scheme": "rakazo",
+    "slug": "privacychad",
+    "scheme": "privacychad",
     "version": "1.0.33",
     "orientation": "default",
     "userInterfaceStyle": "automatic",

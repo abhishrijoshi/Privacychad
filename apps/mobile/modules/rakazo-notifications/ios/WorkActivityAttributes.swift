@@ -35,7 +35,7 @@ extension WorkActivityAttributes.ContentState.Row {
 
 func chatLink(spaceId: String, botId: String?, groupId: String? = nil) -> URL? {
   var parts = URLComponents()
-  parts.scheme = "rakazo"
+  parts.scheme = "privacychad"
   parts.host = groupId == nil ? "thread" : "group-thread"
   parts.queryItems = [
     groupId.map { URLQueryItem(name: "groupId", value: $0) }

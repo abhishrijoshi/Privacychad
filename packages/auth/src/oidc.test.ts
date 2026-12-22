@@ -444,7 +444,7 @@ describe("OIDC callbacks", () => {
       const callback = await start(
         undefined,
         false,
-        "rakazo://sign-in",
+        "privacychad://sign-in",
         false,
         {
           serverContext: { signupAttribution: { surface: "desktop" } },
@@ -454,7 +454,7 @@ describe("OIDC callbacks", () => {
       // The callback's browser has an unrelated web attribution cookie and no native header.
       cookies += `; rakazo_signup_attribution=${encodeURIComponent(JSON.stringify({ surface: "web", utmSource: "unrelated" }))}`;
       const returned = await request(callback);
-      expect(new URL(returned.headers.get("location")!).protocol).toBe("rakazo:");
+      expect(new URL(returned.headers.get("location")!).protocol).toBe("privacychad:");
       expect(rows("user")[0]).toMatchObject({ signupSurface: surface });
       expect(rows("user")[0]?.signupUtmSource).toBeUndefined();
     },
@@ -791,13 +791,15 @@ describe("OIDC callbacks", () => {
       name: "Local",
     });
     rows("user")[0]!.emailVerified = true;
-    const callback = await start(undefined, true, "rakazo://account");
+    const callback = await start(undefined, true, "privacychad://account");
     const authorize = `${issuer}/authorize?state=${new URL(`${origin}${callback}`).searchParams.get("state")}`;
     cookies = "";
     await request(
       `/expo-authorization-proxy?${new URLSearchParams({ authorizationURL: authorize })}`,
     );
-    expect(new URL((await request(callback)).headers.get("location")!).protocol).toBe("rakazo:");
+    expect(new URL((await request(callback)).headers.get("location")!).protocol).toBe(
+      "privacychad:",
+    );
     expect(rows("account").filter((account) => account.providerId === "oidc")).toHaveLength(1);
   });
   it("drops an unverified account's SSO links when its mailbox owner resets the password", async () => {
@@ -842,7 +844,7 @@ describe("OIDC callbacks", () => {
         return createVerificationValue.call(context.internalAdapter, input);
       },
     );
-    const callback = await start(undefined, false, "rakazo://sign-in");
+    const callback = await start(undefined, false, "privacychad://sign-in");
     const authorize = `${issuer}/authorize?state=${new URL(`${origin}${callback}`).searchParams.get("state")}`;
     const callbackMarkers = rows("verification").filter((row) =>
       String(row.identifier).startsWith("oidc-callback-"),
@@ -856,7 +858,7 @@ describe("OIDC callbacks", () => {
     ).toHaveLength(callbackMarkers);
     const returned = await request(callback);
     const destination = new URL(returned.headers.get("location")!);
-    expect(destination.protocol).toBe("rakazo:");
+    expect(destination.protocol).toBe("privacychad:");
     const signed = destination.searchParams
       .get("cookie")!
       .match(/(?:__Secure-)?better-auth\.session_token=([^;]+)/)![1]!;
@@ -950,7 +952,7 @@ describe("OIDC callbacks", () => {
 
     it("returns the attempt and a code in place of the session cookie, which the verifier exchanges", async () => {
       const returned = await desktopReturn();
-      expect(returned.protocol).toBe("rakazo:");
+      expect(returned.protocol).toBe("privacychad:");
       expect(returned.host).toBe("sso");
       expect([...returned.searchParams.keys()].sort()).toEqual(["code", "nonce", "returnTo"]);
       expect(returned.searchParams.get("returnTo")).toBe(`${origin}/app`);
@@ -1536,7 +1538,7 @@ describe("SSO-only account deletion", () => {
       "/sign-in/social",
       {
         provider: "oidc",
-        callbackURL: "rakazo://sign-in",
+        callbackURL: "privacychad://sign-in",
         additionalData: { reauthenticate: true },
       },
       token,
@@ -1563,7 +1565,7 @@ describe("SSO-only account deletion", () => {
       `/callback/oidc?state=${url.searchParams.get("state")}&code=native-reauth`,
     );
     const destination = new URL(returned.headers.get("location")!);
-    expect(destination.protocol).toBe("rakazo:");
+    expect(destination.protocol).toBe("privacychad:");
     const signed = destination.searchParams
       .get("cookie")!
       .match(/(?:__Secure-)?better-auth\.session_token=([^;]+)/)![1]!;

@@ -169,7 +169,7 @@ export default function PairScreen() {
                 onSubmitEditing={() => {
                   if (parsed?.ok) connect.run({ server: parsed.server, code: parsed.code });
                 }}
-                placeholder="rakazo://pair?…"
+                placeholder="privacychad://pair?…"
                 placeholderTextColor={tokens.mutedForeground}
                 returnKeyType="go"
                 style={{

@@ -490,14 +490,14 @@ describe("browser passkey sign-in on custom servers", () => {
       });
     vi.mocked(WebBrowser.openAuthSessionAsync).mockResolvedValueOnce({
       type: "success",
-      url: "rakazo://sign-in?code=one-time-code",
+      url: "privacychad://sign-in?code=one-time-code",
     });
 
     await expect(signInWithPasskey(customCapabilities)).resolves.toBe(true);
 
     expect(WebBrowser.openAuthSessionAsync).toHaveBeenCalledWith(
       "https://self-hosted.example.test/api/auth/mobile-passkey?challenge=abc",
-      "rakazo://sign-in",
+      "privacychad://sign-in",
       { preferEphemeralSession: true },
     );
     expect(requests()).toEqual([

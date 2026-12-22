@@ -49,7 +49,7 @@ struct PageEntry: TimelineEntry {
   var link: URL? {
     guard let pageId else { return nil }
     var url = URLComponents()
-    url.scheme = "rakazo"
+    url.scheme = "privacychad"
     url.host = "page"
     url.queryItems = [URLQueryItem(name: "pageId", value: pageId), URLQueryItem(name: "widget", value: "1")]
     return url.url

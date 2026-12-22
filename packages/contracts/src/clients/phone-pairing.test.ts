@@ -25,7 +25,7 @@ describe("phone-pairing contracts", () => {
   it("builds and parses LAN HTTP and HTTPS pairing URLs", () => {
     const lanUrl = buildPhonePairingUrl("http://192.168.1.20:45173", VALID_CODE);
     expect(lanUrl).toBe(
-      `rakazo://pair?server=http%3A%2F%2F192.168.1.20%3A45173&code=${VALID_CODE}`,
+      `privacychad://pair?server=http%3A%2F%2F192.168.1.20%3A45173&code=${VALID_CODE}`,
     );
     expect(parsePhonePairingUrl(lanUrl!)).toEqual({
       ok: true,
@@ -46,7 +46,7 @@ describe("phone-pairing contracts", () => {
     expect(buildPhonePairingUrl("https://example.com", "short")).toBeNull();
 
     expect(
-      parsePhonePairingUrl(`rakazo://pair?server=http%3A%2F%2Fexample.com&code=${VALID_CODE}`),
+      parsePhonePairingUrl(`privacychad://pair?server=http%3A%2F%2Fexample.com&code=${VALID_CODE}`),
     ).toEqual({ ok: false, reason: "insecure-http" });
 
     expect(
@@ -55,18 +55,18 @@ describe("phone-pairing contracts", () => {
 
     expect(
       parsePhonePairingUrl(
-        `rakazo://pair?server=https%3A%2F%2Fexample.com%2Fextra&code=${VALID_CODE}`,
+        `privacychad://pair?server=https%3A%2F%2Fexample.com%2Fextra&code=${VALID_CODE}`,
       ),
     ).toEqual({ ok: false, reason: "invalid-url" });
 
     expect(
       parsePhonePairingUrl(
-        `rakazo://pair?server=https%3A%2F%2Fuser%3Apass%40example.com&code=${VALID_CODE}`,
+        `privacychad://pair?server=https%3A%2F%2Fuser%3Apass%40example.com&code=${VALID_CODE}`,
       ),
     ).toEqual({ ok: false, reason: "invalid-url" });
 
     expect(
-      parsePhonePairingUrl("rakazo://pair?server=https%3A%2F%2Fexample.com&code=too-short"),
+      parsePhonePairingUrl("privacychad://pair?server=https%3A%2F%2Fexample.com&code=too-short"),
     ).toEqual({ ok: false, reason: "invalid-code" });
   });
 });

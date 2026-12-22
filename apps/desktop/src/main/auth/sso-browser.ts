@@ -171,7 +171,7 @@ const invalidRequest = () => new ClientError("BAD_REQUEST", "Invalid sign-in req
 
 /**
  * The `desktop.sso.prepare`, `desktop.sso.open` and `desktop.sso.cancel` handlers, and the return
- * the OS hands over as `rakazo://sso`. The provider's page runs in the user's browser, so its
+ * the OS hands over as `privacychad://sso`. The provider's page runs in the user's browser, so its
  * passkey prompt can complete there. The return carries a one-time code rather than the session,
  * which only this app can swap for the cookies the server set on that browser: the verifier whose
  * hash rode on the return as a challenge never leaves the main process.

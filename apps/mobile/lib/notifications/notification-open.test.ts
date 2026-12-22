@@ -93,7 +93,7 @@ describe("notification tap routing", () => {
   it("opens the thread named by an Android deep link, including its thread id", () => {
     expect(
       notificationOpenTargetFromLink(
-        "rakazo://thread?botId=bot-1&name=Ada%20Lovelace&spaceId=space-2&threadId=thread-9",
+        "privacychad://thread?botId=bot-1&name=Ada%20Lovelace&spaceId=space-2&threadId=thread-9",
       ),
     ).toEqual({
       pathname: "/thread",
@@ -118,7 +118,7 @@ describe("notification tap routing", () => {
     expect(notificationOpenTarget(null)).toBeNull();
     expect(notificationOpenTarget({ kind: "completion" })).toBeNull();
     expect(notificationOpenTargetFromLink("https://example.com/thread?botId=bot-1")).toBeNull();
-    expect(notificationOpenTargetFromLink("rakazo://account")).toBeNull();
+    expect(notificationOpenTargetFromLink("privacychad://account")).toBeNull();
     expect(notificationOpenTargetFromLink("not a url")).toBeNull();
   });
 

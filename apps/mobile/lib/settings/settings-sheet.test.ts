@@ -82,7 +82,7 @@ describe("settings links", () => {
     },
   );
   it("still clears old shares when an MCP sign-in link starts the app", () => {
-    redirectSystemPath({ path: "rakazo://mcp-oauth?code=c&state=mobile-1", initial: true });
+    redirectSystemPath({ path: "privacychad://mcp-oauth?code=c&state=mobile-1", initial: true });
 
     expect(receiveIncomingShare).toHaveBeenCalledWith(false, true);
   });

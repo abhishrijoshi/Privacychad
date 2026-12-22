@@ -11,7 +11,7 @@ const browserCallbacks = new Set(
 
 /** A link to a screen outside settings closes the settings sheet first, so the screen opens on
  * the root stack instead of over the sheet. Settings links open inside the sheet. Something
- * shared from another app (expo-sharing opens `rakazo://expo-sharing`) opens the share target screen. */
+ * shared from another app (expo-sharing opens `privacychad://expo-sharing`) opens the share target screen. */
 export function redirectSystemPath({ path, initial }: { path: string; initial: boolean }): string {
   const screen = linkScreen(path);
   const isShare = screen === "expo-sharing";

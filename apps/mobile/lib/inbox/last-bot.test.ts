@@ -140,7 +140,7 @@ describe("last bot shortcut target", () => {
       .mockResolvedValueOnce({ response: Response.json({}), body: { user: { id: "account-a" } } });
     vi.mocked(openAuthSessionAsync).mockResolvedValue({
       type: "success",
-      url: `rakazo://account?cookie=${encodeURIComponent("better-auth.session_token=reauthed-session; Path=/; HttpOnly")}`,
+      url: `privacychad://account?cookie=${encodeURIComponent("better-auth.session_token=reauthed-session; Path=/; HttpOnly")}`,
     });
     expect(await continueWithSso("reauthenticate")).toBe(true);
     expect(await loadLastBotId()).toBe("researcher");

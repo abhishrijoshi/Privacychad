@@ -77,7 +77,8 @@ export function notificationOpenTargetFromLink(url: string): NotificationRoute |
   } catch {
     return null;
   }
-  if (parsed.protocol !== "rakazo:") return null;
+  // Widgets and older builds of the app sent `rakazo:` links.
+  if (parsed.protocol !== "privacychad:" && parsed.protocol !== "rakazo:") return null;
   const screen = (parsed.hostname || parsed.pathname.replace(/^\//, "")).replace(/\/$/, "");
   const data: Record<string, string> = {};
   for (const [key, value] of parsed.searchParams) data[key] = value;

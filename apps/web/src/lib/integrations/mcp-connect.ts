@@ -36,7 +36,7 @@ function capturesLoopback(): true | undefined {
   return desktop?.mcpBrowser && desktop.oauth ? true : undefined;
 }
 
-/** Desktop apps whose OS delivers `rakazo://` links sign in through the user's regular browser. */
+/** Desktop apps whose OS delivers `privacychad://` links sign in through the user's regular browser. */
 function desktopBrowserClient(): "desktop" | undefined {
   return desktopBridge()?.mcpBrowser?.open ? "desktop" : undefined;
 }
