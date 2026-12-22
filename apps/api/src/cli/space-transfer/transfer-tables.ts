@@ -138,6 +138,7 @@ export const TABLE_PLANS: Readonly<Record<string, TablePlan>> = {
   bots: bySpace,
   bot_members: bySpace,
   bot_sections: bySpace,
+  bot_scripts: bySpace,
   bot_deletions: bySpace,
   bot_email_addresses: { space: `"botId" IN (${SPACE_BOTS})` },
   bot_email_messages: bySpace,
