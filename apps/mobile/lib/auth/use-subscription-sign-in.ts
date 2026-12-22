@@ -62,6 +62,8 @@ export function useSubscriptionSignIn({
   const [oauth, setOauth] = useState<ModelOAuthBegin | null>(null);
   const [pasteCode, setPasteCode] = useState("");
   const [oauthPending, setOauthPending] = useState(false);
+  // A pasted code is being exchanged: the card says so, so nobody pastes it again.
+  const [codeSubmitting, setCodeSubmitting] = useState(false);
   const oauthAbortRef = useRef<AbortController | null>(null);
   const oauthLoginIdRef = useRef<string | null>(null);
   const oauthCodeSubmittingRef = useRef(false);
@@ -130,6 +132,7 @@ export function useSubscriptionSignIn({
       const loginId = oauthLoginIdRef.current;
       oauthLoginIdRef.current = null;
       oauthCodeSubmittingRef.current = false;
+      setCodeSubmitting(false);
       cancelModelOAuthAttempt(oauthAbortRef, () => {
         setOauth(null);
         setOauthPending(false);
@@ -224,7 +227,8 @@ export function useSubscriptionSignIn({
     const code = pasteCode.trim();
     if (!controller || !code) return;
     oauthCodeSubmittingRef.current = true;
-    setPasteCode("");
+    // The code stays in the box while it is exchanged, so the press visibly took.
+    setCodeSubmitting(true);
     clearFeedback();
     let submitted = false;
     let retryable = false;
@@ -238,11 +242,13 @@ export function useSubscriptionSignIn({
       );
       submitted = true;
       await finishSubscriptionSignIn(oauth, controller);
+      setPasteCode("");
     } catch (err) {
       if (controller.signal.aborted) return;
       if (submitted) {
         oauthLoginIdRef.current = null;
         setOauth(null);
+        setPasteCode("");
         void rpc("models/cancelOAuth", { loginId: oauth.loginId, reason: "interrupted" }).catch(
           () => undefined,
         );
@@ -256,6 +262,7 @@ export function useSubscriptionSignIn({
     } finally {
       // A newer sign-in started by Start over owns the guard now; leave it alone.
       if (oauthAbortRef.current === controller) oauthCodeSubmittingRef.current = false;
+      setCodeSubmitting(oauthCodeSubmittingRef.current);
       if (!retryable) {
         finishModelOAuthAttempt(oauthAbortRef, controller, () => setOauthPending(false));
       }
@@ -279,6 +286,7 @@ export function useSubscriptionSignIn({
     pasteCode,
     setPasteCode,
     oauthPending,
+    codeSubmitting,
     pageOpen: oauth !== null && sheetLoginId === oauth.loginId,
     cancelOAuth,
     leaveSignIn,

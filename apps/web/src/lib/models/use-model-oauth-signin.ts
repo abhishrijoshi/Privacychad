@@ -48,6 +48,8 @@ export function useModelOAuthSignIn(options: {
   const [oauth, setOauth] = useState<ModelOAuthBegin | null>(null);
   const [pasteCode, setPasteCode] = useState("");
   const [oauthPending, setOauthPending] = useState(false);
+  // A pasted code is being exchanged: the card says so, so nobody pastes it again.
+  const [codeSubmitting, setCodeSubmitting] = useState(false);
   const oauthAbortRef = useRef<AbortController | null>(null);
   const oauthLoginIdRef = useRef<string | null>(null);
   const oauthCodeSubmittingRef = useRef(false);
@@ -82,6 +84,7 @@ export function useModelOAuthSignIn(options: {
   function cancelOAuthAttempt(reason: ModelSignInCancelReason = "cancelled", resetState = true) {
     releaseOAuthCapture();
     oauthCodeSubmittingRef.current = false;
+    setCodeSubmitting(false);
     const loginId = oauthLoginIdRef.current;
     oauthLoginIdRef.current = null;
     cancelModelOAuthAttempt(oauthAbortRef, () => {
@@ -121,7 +124,8 @@ export function useModelOAuthSignIn(options: {
     const code = (captured ?? pasteCode).trim();
     if (!controller || !code) return;
     oauthCodeSubmittingRef.current = true;
-    setPasteCode("");
+    // The code stays in the box while it is exchanged, so the press visibly took.
+    setCodeSubmitting(true);
     onClearErrorRef.current?.();
     let submitted = false;
     let retryable = false;
@@ -132,11 +136,13 @@ export function useModelOAuthSignIn(options: {
       );
       submitted = true;
       await finishSubscriptionSignIn(attempt, controller);
+      setPasteCode("");
     } catch (err) {
       if (controller.signal.aborted) return;
       if (submitted) {
         oauthLoginIdRef.current = null;
         setOauth(null);
+        setPasteCode("");
         void rpc.models
           .cancelOAuth({ loginId: attempt.loginId, reason: "interrupted" })
           .catch(() => undefined);
@@ -151,6 +157,7 @@ export function useModelOAuthSignIn(options: {
       if (oauthAbortRef.current === controller) {
         oauthCodeSubmittingRef.current = false;
       }
+      setCodeSubmitting(oauthCodeSubmittingRef.current);
       if (!retryable) {
         // Only drop this attempt's listener — a newer sign-in may already own the ref.
         releaseOAuthCapture(capture);
@@ -251,6 +258,7 @@ export function useModelOAuthSignIn(options: {
     pasteCode,
     setPasteCode,
     oauthPending,
+    codeSubmitting,
     cancelOAuthAttempt,
     reportSignInStep,
     startSubscriptionSignIn,

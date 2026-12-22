@@ -23,6 +23,7 @@ export function SubscriptionSignInSteps({
   pasteCode,
   onPasteCodeChange,
   onSubmitCode,
+  submittingCode = false,
   onPageOpened,
   endAligned = false,
 }: {
@@ -40,6 +41,8 @@ export function SubscriptionSignInSteps({
   pasteCode: string;
   onPasteCodeChange: (code: string) => void;
   onSubmitCode: () => void;
+  /** The pasted code is being exchanged: the box and its button wait, so it is sent once. */
+  submittingCode?: boolean;
   onPageOpened: () => void;
   /** Puts the lone start button at the end of the row, as settings forms place their action. */
   endAligned?: boolean;
@@ -165,9 +168,14 @@ export function SubscriptionSignInSteps({
                 placeholder={t`Paste code`}
                 autoComplete="off"
                 spellCheck={false}
+                readOnly={submittingCode}
               />
-              <Button variant="secondary" disabled={!pasteCode.trim()} onClick={onSubmitCode}>
-                <Trans>Submit</Trans>
+              <Button
+                variant="secondary"
+                disabled={submittingCode || !pasteCode.trim()}
+                onClick={onSubmitCode}
+              >
+                {submittingCode ? <Trans>Connecting…</Trans> : <Trans>Submit</Trans>}
               </Button>
             </span>
             <Button variant="text" size="sm" className="mt-2" onClick={onRestart}>

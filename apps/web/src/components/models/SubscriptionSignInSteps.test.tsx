@@ -38,7 +38,7 @@ const onPageOpened = vi.fn();
 
 function render(
   oauth: ModelOAuthBegin | null,
-  options: { setup?: typeof setup; pasteCode?: string } = {},
+  options: { setup?: typeof setup; pasteCode?: string; submittingCode?: boolean } = {},
 ) {
   act(() =>
     root.render(
@@ -54,6 +54,7 @@ function render(
         pasteCode={options.pasteCode ?? ""}
         onPasteCodeChange={vi.fn()}
         onSubmitCode={onSubmitCode}
+        submittingCode={options.submittingCode}
         onPageOpened={onPageOpened}
       />,
     ),
@@ -129,4 +130,15 @@ it("starts a new sign-in from either kind once one is under way", () => {
     [...host.querySelectorAll("button")].find((b) => b.textContent === "Start over")?.click(),
   );
   expect(onRestart).toHaveBeenCalledTimes(2);
+});
+
+it("says it is connecting while a pasted code is exchanged, and takes no second press", () => {
+  render(pasteBack, { pasteCode: "pasted-code", submittingCode: true });
+  const button = [...host.querySelectorAll("button")].find((b) => b.textContent === "Connecting…");
+  expect(button?.disabled).toBe(true);
+  expect(host.querySelector("input")?.value).toBe("pasted-code");
+  expect(host.querySelector("input")?.readOnly).toBe(true);
+  render(pasteBack, { pasteCode: "pasted-code" });
+  const submit = [...host.querySelectorAll("button")].find((b) => b.textContent === "Submit");
+  expect(submit?.disabled).toBe(false);
 });

@@ -254,6 +254,7 @@ export default function ModelConnection() {
     pasteCode,
     setPasteCode,
     oauthPending,
+    codeSubmitting,
     pageOpen,
     cancelOAuth,
     leaveSignIn,
@@ -688,14 +689,16 @@ export default function ModelConnection() {
                     placeholderTextColor={native.tertiaryLabel}
                     value={pasteCode}
                     onChangeText={setPasteCode}
+                    editable={!codeSubmitting}
                     autoCapitalize="none"
                     autoCorrect={false}
                     style={[styles.keyInput, styles.nestedInput]}
                   />
                   <NativeActionButton
                     disabled={!pasteCode.trim()}
+                    busy={codeSubmitting}
                     fill
-                    label={t`Submit`}
+                    label={codeSubmitting ? t`Connecting…` : t`Submit`}
                     onPress={() => void submitOAuthCode()}
                     prominence="secondary"
                     style={{ marginTop: 12 }}

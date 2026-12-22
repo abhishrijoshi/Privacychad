@@ -53,6 +53,7 @@ export function ConnectionControls({
   isOpenAiCompatible,
   oauth,
   oauthPending,
+  codeSubmitting,
   pasteCode,
   pending,
   selected,
@@ -99,6 +100,7 @@ export function ConnectionControls({
   | "isOpenAiCompatible"
   | "oauth"
   | "oauthPending"
+  | "codeSubmitting"
   | "pasteCode"
   | "pending"
   | "selected"
@@ -153,6 +155,7 @@ export function ConnectionControls({
             pasteCode={pasteCode}
             onPasteCodeChange={setPasteCode}
             onSubmitCode={() => void submitOAuthCode()}
+            submittingCode={codeSubmitting}
             onPageOpened={() => reportSignInStep("page_opened")}
             endAligned
           />

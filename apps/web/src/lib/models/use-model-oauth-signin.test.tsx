@@ -6,7 +6,12 @@ import { createRoot } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { useModelOAuthSignIn } from "./use-model-oauth-signin";
 
-const models = vi.hoisted(() => ({ beginOAuth: vi.fn(), cancelOAuth: vi.fn() }));
+const models = vi.hoisted(() => ({
+  beginOAuth: vi.fn(),
+  cancelOAuth: vi.fn(),
+  submitOAuthCode: vi.fn(),
+  finishOAuth: vi.fn(),
+}));
 const analytics = vi.hoisted(() => ({ modelSignInStep: vi.fn() }));
 const desktop = vi.hoisted(() => ({ bridge: undefined as unknown }));
 vi.mock("../query/space-rpc", () => ({ useSpaceRpc: () => ({ models, analytics }) }));
@@ -192,4 +197,67 @@ it("aborts a prior in-flight sign-in attempt when a new sign-in starts", async (
     void latest.startSubscriptionSignIn({ provider: "subscription" });
   });
   expect(firstSignal?.aborted).toBe(true);
+});
+
+it("keeps a pasted code in view and says it is connecting, so one press sends it once", async () => {
+  models.beginOAuth.mockResolvedValue({
+    mode: "auth-url",
+    loginId: "login",
+    verificationUri,
+    expiresInSeconds: 300,
+  });
+  const submitted = deferred<{ ok: true }>();
+  models.submitOAuthCode.mockReturnValue(submitted.promise);
+  models.finishOAuth.mockResolvedValue({ id: "credential", modelId: "model" });
+  waitForModelOAuth.mockResolvedValueOnce(undefined);
+  await act(async () => {
+    void latest.startSubscriptionSignIn({ provider: "subscription" });
+  });
+  act(() => latest.setPasteCode(" pasted-code "));
+  await act(async () => {
+    void latest.submitOAuthCode();
+  });
+  // The press took: the code stays and the card says it is connecting.
+  expect(latest.codeSubmitting).toBe(true);
+  expect(latest.pasteCode).toBe(" pasted-code ");
+  // A second press while it connects sends nothing more.
+  await act(async () => {
+    void latest.submitOAuthCode();
+  });
+  expect(models.submitOAuthCode).toHaveBeenCalledTimes(1);
+  expect(models.submitOAuthCode.mock.calls[0]?.[0]).toEqual({
+    loginId: "login",
+    code: "pasted-code",
+  });
+  await act(async () => {
+    submitted.resolve({ ok: true });
+  });
+  expect(models.finishOAuth).toHaveBeenCalledTimes(1);
+  expect(latest.codeSubmitting).toBe(false);
+  expect(latest.pasteCode).toBe("");
+  expect(latest.oauth).toBeNull();
+  expect(onError).not.toHaveBeenCalled();
+});
+
+it("gives a refused code back, ready to send again", async () => {
+  models.beginOAuth.mockResolvedValue({
+    mode: "auth-url",
+    loginId: "login",
+    verificationUri,
+    expiresInSeconds: 300,
+  });
+  models.submitOAuthCode.mockRejectedValue(
+    new Error("This sign-in is not waiting for a pasted code."),
+  );
+  await act(async () => {
+    void latest.startSubscriptionSignIn({ provider: "subscription" });
+  });
+  act(() => latest.setPasteCode("pasted-code"));
+  await act(async () => {
+    await latest.submitOAuthCode();
+  });
+  expect(latest.codeSubmitting).toBe(false);
+  expect(latest.pasteCode).toBe("pasted-code");
+  expect(latest.oauth).not.toBeNull();
+  expect(onError).toHaveBeenCalledTimes(1);
 });

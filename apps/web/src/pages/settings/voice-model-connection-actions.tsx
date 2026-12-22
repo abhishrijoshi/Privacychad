@@ -48,6 +48,7 @@ export function VoiceModelConnectionActions({
           pasteCode={signIn.pasteCode}
           onPasteCodeChange={signIn.setPasteCode}
           onSubmitCode={() => void signIn.submitOAuthCode()}
+          submittingCode={signIn.codeSubmitting}
           onPageOpened={() => signIn.reportSignInStep("page_opened")}
           endAligned
         />
