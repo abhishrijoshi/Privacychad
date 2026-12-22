@@ -43,6 +43,8 @@ export const COMPUTER_IMAGE_CONTEXT_FILES = [
   "rakazo-browser-egress",
   "rakazo-focus-or-launch",
   "rakazo-page-browser",
+  "rakazo-code-net",
+  "rakazo-code-proxy",
   "page_cover.py",
   "page_secrets.py",
   "install-agent-browser.sh",
