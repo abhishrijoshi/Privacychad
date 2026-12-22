@@ -75,7 +75,11 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       ...withoutOwner,
       ...(ownOwner ? { owner: ownOwner } : {}),
       extra: { ...result.extra, eas: { ...result.extra?.eas, projectId: ownProjectId } },
-      updates: { ...result.updates, url: `https://u.expo.dev/${ownProjectId}` },
+      // privacychad ships with updates off; a build with its own Expo project turns them on.
+      updates: {
+        ...withoutUpdateSwitches(result.updates),
+        url: `https://u.expo.dev/${ownProjectId}`,
+      },
     };
   } else {
     if (movedOffUpstreamBundle) {
@@ -271,6 +275,11 @@ function asRecord(value: unknown): Record<string, unknown> | undefined {
 }
 
 /** Keeps a self-signed build without its own Expo project off upstream's pushes and OTA channel. */
+function withoutUpdateSwitches(updates: ExpoConfig["updates"]): ExpoConfig["updates"] {
+  const { enabled: _enabled, checkAutomatically: _check, ...rest } = updates ?? {};
+  return rest;
+}
+
 function detachUpstreamExpoProject(config: ExpoConfig): ExpoConfig {
   const { owner: _owner, ...withoutOwner } = config;
   const eas = asRecord(config.extra?.eas);
