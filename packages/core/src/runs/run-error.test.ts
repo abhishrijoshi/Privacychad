@@ -581,6 +581,7 @@ describe("normalizeRunError", () => {
     it("says a retry may help only when the answer was garbled or empty", () => {
       for (const garbled of [
         "Unhandled stop reason: MALFORMED_RESPONSE",
+        "Unhandled stop reason: schema_enforcement_failed",
         "Provider returned an empty response",
         "Provider finish_reason: error",
         '400: {"error":{"message":"Model returned invalid JSON arguments for function: shell"}}',

@@ -60,6 +60,12 @@ import {
 } from "./pi-runtime-models.js";
 import { MODEL_STREAM_IDLE_TIMEOUT_MESSAGE } from "./stream/pi-runtime-stream.js";
 
+/**
+ * Claude Opus 5.6 and Sonnet 5.6 can stop a reply with `schema_enforcement_failed` when a strict
+ * tool call did not match its schema. Pi has no mapping for it, so it reports it as an unhandled
+ * stop reason. None of that reply's tool calls run, and Anthropic says a resend can succeed.
+ */
+const SCHEMA_ENFORCEMENT_FAILED = /^Unhandled stop reason: schema_enforcement_failed$/;
 const MODEL_PROVIDER_RETRY_DELAYS_MS = [2_000, 8_000, 20_000] as const;
 /** Same-model repeats of a call that ended normally with nothing to show, before a backup. */
 const EMPTY_REPLY_RETRIES = 2;
@@ -481,7 +487,8 @@ export function fallbackAwareModelStream(
               const malformedToolCall =
                 !requestTooLarge &&
                 (event.error.rawStopReason === "MALFORMED_FUNCTION_CALL" ||
-                  isMalformedToolCallArguments(event.error.errorMessage ?? ""));
+                  isMalformedToolCallArguments(event.error.errorMessage ?? "") ||
+                  SCHEMA_ENFORCEMENT_FAILED.test(event.error.errorMessage ?? ""));
               if (
                 malformedToolCall &&
                 !regeneratedToolCall &&

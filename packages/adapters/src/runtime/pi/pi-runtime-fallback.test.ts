@@ -308,6 +308,33 @@ describe("Pi runtime transient model retries", () => {
     expect(providerState.stream).toHaveBeenCalledTimes(3);
   });
 
+  it("regenerates a reply that stopped because a strict tool call missed its schema", async () => {
+    const input = request();
+    const call = {
+      type: "toolCall" as const,
+      id: "saved",
+      name: "write_effect",
+      arguments: { value: "once" },
+    };
+    const failure = message(
+      primary,
+      [],
+      "error",
+      "Unhandled stop reason: schema_enforcement_failed",
+    );
+    providerState.stream
+      .mockImplementationOnce(() => stream(primary, message(primary, [call], "toolUse")))
+      .mockImplementationOnce(() => stream(primary, failure))
+      .mockImplementation(() =>
+        stream(primary, message(primary, [{ type: "text", text: "Done." }], "stop")),
+      );
+
+    const events = await run(input);
+    expect(events.at(-1)).toEqual({ type: "done", text: "Done." });
+    expect(input.executeTool).toHaveBeenCalledTimes(1);
+    expect(providerState.stream).toHaveBeenCalledTimes(3);
+  });
+
   it("uses a larger backup after a native model rejects the context length", async () => {
     providerState.models.set(`${primary.provider}/${primary.id}`, {
       ...primary,
