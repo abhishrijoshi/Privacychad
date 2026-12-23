@@ -1,3 +1,4 @@
+import { bestEffort } from "@rakazo/logging/best-effort";
 import type { AppearancePreference, ResolvedAppearance } from "@rakazo/ui-tokens";
 import {
   normalizeAppearancePreference,
@@ -93,8 +94,9 @@ export async function setColorTheme(theme: ColorTheme): Promise<ColorTheme> {
   }
   // A later pick saved while this write was in flight wins.
   if (generation !== themeWriteGeneration) {
-    await SecureStore.setItemAsync(UI_COLOR_THEME_STORAGE_KEY, getCachedColorTheme()).catch(
-      () => undefined,
+    await bestEffort(
+      "save the newer colour theme",
+      SecureStore.setItemAsync(UI_COLOR_THEME_STORAGE_KEY, getCachedColorTheme()),
     );
   }
   return theme;

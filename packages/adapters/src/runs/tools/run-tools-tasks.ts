@@ -1,5 +1,6 @@
 import { redactSecrets, textEditsGiven } from "@rakazo/core";
 import { isPrivateBot, routineVisibleWhere } from "@rakazo/db";
+import { bestEffort } from "@rakazo/logging";
 import type { FleetCardSummary } from "../../approvals/approval-ask.js";
 import { approvalDetailLength, MAX_APPROVAL_SUMMARY_LENGTH } from "../../approvals/approval-ask.js";
 import {
@@ -118,14 +119,16 @@ export const taskTools: ToolHandlers = {
       ...(thread.groupId ? { groupThreadId: thread.id } : {}),
     });
     // Saved scripts are extra: the catalog still answers when they can't be read.
-    const scripts = await Promise.resolve()
-      .then(() =>
-        deps.prisma.botScript.findMany({
-          where: { spaceId: run.spaceId, botId: bot.id },
-          orderBy: { createdAt: "asc" },
-        }),
-      )
-      .catch(() => []);
+    const scripts =
+      (await bestEffort(
+        "read saved scripts for the task catalog",
+        Promise.resolve().then(() =>
+          deps.prisma.botScript.findMany({
+            where: { spaceId: run.spaceId, botId: bot.id },
+            orderBy: { createdAt: "asc" },
+          }),
+        ),
+      )) ?? [];
     if (scripts.length === 0 || !catalog || typeof catalog !== "object") return catalog;
     return { ...catalog, savedScripts: scriptsForModel(scripts) };
   },

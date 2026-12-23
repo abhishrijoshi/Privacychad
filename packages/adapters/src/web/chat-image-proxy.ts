@@ -1,3 +1,4 @@
+import { bestEffort } from "@rakazo/logging";
 import { detectImageMimeType } from "../media/image-mime-type.js";
 import type { ResolveHostname } from "../network/network-address.js";
 import { fetchSafeWebBytes } from "./web-ssrf.js";
@@ -94,9 +95,10 @@ export function createChatImageProxy(options: ChatImageProxyOptions = {}): ChatI
       // A busy server answers "no image" without remembering it, so a later tap can try again.
       if (running >= MAX_CONCURRENT) return { image: null };
       running += 1;
-      const lookup = fetchChatImage(url, options)
-        .catch(() => null)
-        .then((image): ChatImageAnswer => {
+      // A failed fetch is logged, so images that never load on a server can be traced.
+      const lookup = bestEffort("load an image in a reply", fetchChatImage(url, options))
+        .then((loaded): ChatImageAnswer => {
+          const image = loaded ?? null;
           remember(url, image);
           return { image };
         })
