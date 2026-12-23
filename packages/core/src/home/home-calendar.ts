@@ -4,10 +4,10 @@ import { calendarOccurrences } from "../calendar/occurrences.js";
 import type { HomeTask, HomeTasks } from "./home-tasks.js";
 
 /** `task` is a routine an agent will do that day; `calendar` is the person's own entry. */
-export type HomeCalendarKind = "needs_you" | "working" | "task" | "calendar" | "done";
+type HomeCalendarKind = "needs_you" | "working" | "task" | "calendar" | "done";
 
 /** `until` is the last day of something that began on an earlier one. */
-export type HomeCalendarTime = { type: "all_day" } | { type: "at" | "until"; at: string };
+type HomeCalendarTime = { type: "all_day" } | { type: "at" | "until"; at: string };
 
 export type HomeCalendarItem = {
   /** Unique within its day. */

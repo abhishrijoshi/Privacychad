@@ -6,7 +6,7 @@ import { useRouter } from "expo-router";
 import type { AlertButton } from "react-native";
 import { Alert } from "react-native";
 import { errorText } from "../../../lib/api/user-error";
-import { rpcQuery, useSave } from "../../../lib/query/query";
+import { queryClient, rpcQuery, useSave } from "../../../lib/query/query";
 
 /** What the full calendar opens for an entry: its details and what can be done with it. */
 export function useOpenEntry({
@@ -19,7 +19,7 @@ export function useOpenEntry({
 }) {
   const { t } = useLingui();
   const router = useRouter();
-  const labs = useQuery(rpcQuery("me")).data?.labs;
+  const labs = useQuery(rpcQuery("me"), queryClient).data?.labs;
   const stale = [rpcQuery("calendar/range", { from: "", to: "" }).queryKey.slice(0, -1)];
   const onFailed = (cause: Error) => Alert.alert(t`Calendar`, errorText(cause, t`Try again.`));
   const finish = useSave({

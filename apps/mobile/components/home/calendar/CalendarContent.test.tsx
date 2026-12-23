@@ -2,7 +2,8 @@
 
 import type { Bot, CalendarEntry } from "@rakazo/contracts";
 import { flush } from "@rakazo/core/test-async";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { QueryClient } from "@tanstack/react-query";
+import { router } from "expo-router";
 import type { ReactNode } from "react";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
@@ -16,15 +17,10 @@ type Answers = Record<string, (input: unknown) => unknown>;
 const app = vi.hoisted(() => ({
   answers: {} as Answers,
   alert: vi.fn(),
-  push: vi.fn(),
   nav: { openChat: vi.fn(), openReview: vi.fn() },
   client: null as unknown as QueryClient,
 }));
 
-vi.mock("expo-router", () => ({
-  useIsFocused: () => true,
-  useRouter: () => ({ push: app.push }),
-}));
 vi.mock("react-native", () => {
   type Props = {
     children?: ReactNode;
@@ -147,13 +143,7 @@ let unmount = () => {};
 async function mount() {
   const container = document.body.appendChild(document.createElement("div"));
   const root = createRoot(container);
-  await act(async () =>
-    root.render(
-      <QueryClientProvider client={app.client}>
-        <CalendarContent data={data} onClose={() => undefined} />
-      </QueryClientProvider>,
-    ),
-  );
+  await act(async () => root.render(<CalendarContent data={data} onClose={() => undefined} />));
   await act(flush);
   unmount = () => {
     act(() => root.unmount());
@@ -218,7 +208,8 @@ it("keeps the month and the routines while the calendar is off, and turns it on"
   await press("Turn on calendar");
   await vi.waitFor(() => expect(button("Saturday, December 26, 2026, 1 thing")).toBeDefined());
   expect(button("Turn on calendar")).toBeUndefined();
-  expect(button("Open full calendar")).toBeDefined();
+  await press("Open full calendar");
+  expect(vi.mocked(router.push)).toHaveBeenCalledWith("/calendar");
 });
 
 it("treats a refused calendar as off, never as an error", async () => {

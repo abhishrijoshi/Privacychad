@@ -41,12 +41,15 @@ export function useHomeCalendar({ data, day, today }: { data: HomeData; day: Dat
   // Keyed on the month, so picking another day of it keeps the same read.
   const month = useMemo(() => homeMonth(day), [monthKey]);
   const meRead = rpcQuery("me");
-  const me = useQuery(meRead);
+  const me = useQuery(meRead, queryClient);
   const labOn = hasLab(me.data?.labs, CALENDAR);
-  const range = useQuery({
-    ...rpcQuery("calendar/range", { from: month.from, to: month.to }),
-    enabled: focused && labOn,
-  });
+  const range = useQuery(
+    {
+      ...rpcQuery("calendar/range", { from: month.from, to: month.to }),
+      enabled: focused && labOn,
+    },
+    queryClient,
+  );
   // Turned off on another device, or by the server: off is a state here, not a failure.
   const refused = errorCode(range.error) === "FORBIDDEN" || errorCode(range.error) === "NOT_FOUND";
   const off = Boolean(me.data) && (!labOn || refused);
@@ -55,18 +58,21 @@ export function useHomeCalendar({ data, day, today }: { data: HomeData; day: Dat
   const chunks: string[][] = [];
   for (let start = 0; start < botIds.length; start += ROUTINE_MENTION_BATCH_MAX)
     chunks.push(botIds.slice(start, start + ROUTINE_MENTION_BATCH_MAX));
-  const routines = useQueries({
-    queries: chunks.map((ids) => ({
-      ...rpcQuery("routines/listForMentions", { botIds: ids }),
-      enabled: focused && off,
-    })),
-    combine: joinRoutines,
-  });
+  const routines = useQueries(
+    {
+      queries: chunks.map((ids) => ({
+        ...rpcQuery("routines/listForMentions", { botIds: ids }),
+        enabled: focused && off,
+      })),
+      combine: joinRoutines,
+    },
+    queryClient,
+  );
   // An account without tasks is refused this read; its days then hold only the calendar.
-  const tickets = useQuery({
-    ...rpcQuery("tickets/list", { scope: "board" }),
-    enabled: focused,
-  }).data?.tickets;
+  const tickets = useQuery(
+    { ...rpcQuery("tickets/list", { scope: "board" }), enabled: focused },
+    queryClient,
+  ).data?.tickets;
 
   const refreshRange = () => refreshRpcQueries("calendar/range");
   useSpaceChanges("collections", refreshRange, focused);
