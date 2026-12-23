@@ -110,9 +110,9 @@ export interface AppEnv extends MessagingEnvironmentValues {
   piSessionRecording: boolean;
   /** Labs features this deployment turns on for every account. */
   deploymentLabs: LabFeature[];
-  /** USER_DEVICES_ENABLED=false stops users connecting their own computers. Default on. */
   /** Whether Today may look up headlines for a place someone typed. */
   homeNewsEnabled: boolean;
+  /** USER_DEVICES_ENABLED=false stops users connecting their own computers. Default on. */
   userDevicesEnabled: boolean;
   /** Private address peers use to reach this instance's desktop sockets, if different from its bind address. */
   userDeviceForwardOrigin?: string;
