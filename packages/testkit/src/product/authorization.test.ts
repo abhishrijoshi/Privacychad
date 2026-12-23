@@ -976,6 +976,8 @@ describeWithDatabase("API authorization and resource isolation", () => {
       ["bootstrap"],
       ["security/events"],
       ["audit/events"],
+      ["home/runs"],
+      ["home/news", { place: "Lisbon" }],
       ["boards/list"],
       ["boards/get"],
       ["boards/rename"],

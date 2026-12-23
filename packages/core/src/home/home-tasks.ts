@@ -66,6 +66,7 @@ export function buildHomeTasks({
   const result: HomeTasks = { needsYou: [], working: [], waiting: [], done: [] };
   const recentEnough = (at: string | null) => at !== null && now - Date.parse(at) < HOME_DONE_MS;
   const usedRuns = new Set<string>();
+  const ticketTitles = new Map(tickets.map((ticket) => [ticket.id, ticket.title]));
   // A run from an older server names no task, so it is matched only when its agent has a single
   // open one.
   const openByBot = new Map<string, number>();
@@ -78,20 +79,26 @@ export function buildHomeTasks({
     )
       openByBot.set(ticket.assigneeBotId, (openByBot.get(ticket.assigneeBotId) ?? 0) + 1);
 
+  const runsOf = (ticket: Ticket) => {
+    const named = active.filter((row) => row.ticketId === ticket.id);
+    if (named.length || !ticket.assigneeBotId || openByBot.get(ticket.assigneeBotId) !== 1)
+      return named;
+    return active.filter(
+      (row) =>
+        row.trigger === "tickets" &&
+        row.ticketId === undefined &&
+        row.botId === ticket.assigneeBotId,
+    );
+  };
+
   for (const ticket of tickets) {
-    if (ticket.archivedAt) continue;
-    const finished = ticket.status === "done" || ticket.status === "closed";
+    // "Won't do" is not done, and nothing is left to do about it.
+    if (ticket.archivedAt || ticket.status === "closed") continue;
+    const finished = ticket.status === "done";
     if (finished && !recentEnough(ticket.completedAt ?? ticket.updatedAt)) continue;
-    const run = finished
-      ? undefined
-      : (active.find((row) => row.ticketId === ticket.id) ??
-        (ticket.assigneeBotId && openByBot.get(ticket.assigneeBotId) === 1
-          ? active.find(
-              (row) =>
-                row.trigger === "tickets" && !row.ticketId && row.botId === ticket.assigneeBotId,
-            )
-          : undefined));
-    if (run) usedRuns.add(run.runId);
+    const runs = finished ? [] : runsOf(ticket);
+    const run = runs.find((row) => isRunWaitingOnUser(row.status)) ?? runs[0];
+    for (const row of runs) usedRuns.add(row.runId);
     const waits = run && isRunWaitingOnUser(run.status);
     const state: HomeTaskState = finished
       ? "done"
@@ -119,7 +126,7 @@ export function buildHomeTasks({
 
   const seenChats = new Set<string>();
   const addRun = (run: RunActivityRow, state: HomeTaskState) => {
-    const title = runTitle(run);
+    const title = (run.ticketId && ticketTitles.get(run.ticketId)) || runTitle(run);
     if (!title && state !== "needs_you") return;
     result[state === "needs_you" ? "needsYou" : state].push({
       key: `run:${run.runId}`,
@@ -129,7 +136,7 @@ export function buildHomeTasks({
       botId: run.botId,
       botName: run.botName,
       groupId: run.groupId,
-      ticketId: null,
+      ticketId: run.ticketId ?? null,
       runId: run.runId,
       waitingMessageId: run.waitingMessageId ?? null,
       progress: null,

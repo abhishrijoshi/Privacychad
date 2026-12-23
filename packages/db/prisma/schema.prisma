@@ -3802,6 +3802,8 @@ model Ticket {
   description     String?
   status          String    @default("todo")
   priority        String?
+  /// 1 to 99, only ever as the assignee reported it.
+  progress        Int?
   assigneeBotId   String?
   assigneeBot     Bot?      @relation("TicketAssigneeBot", fields: [assigneeBotId], references: [id], onDelete: SetNull)
   createdByBotId  String?

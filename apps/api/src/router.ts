@@ -23,6 +23,7 @@ import type {
   EncryptedSecretStore,
   Experiments,
   FaviconResolver,
+  HomeNews,
   IntegrationProviderSettings,
   McpConnector,
   McpEventClient,
@@ -82,6 +83,7 @@ import { contentRoutes } from "./routes/content.js";
 import { createRouterContext } from "./routes/context.js";
 import { credentialProviderRoutes } from "./routes/credential-providers.js";
 import { devicesRoutes } from "./routes/devices.js";
+import { homeRoutes } from "./routes/home.js";
 import { mailRoutes } from "./routes/mail.js";
 import { mcpRoutes } from "./routes/mcp.js";
 import { memoryRoutes } from "./routes/memory.js";
@@ -160,6 +162,8 @@ export interface RouterDeps {
   favicons?: FaviconResolver;
   /** Web images replies link to, loaded through the server; defaults to the per-process cache. */
   chatImages?: ChatImageProxy;
+  /** Headlines for Today; absent when this server turned them off. */
+  homeNews?: HomeNews;
   /** Detached refresh for an expired bearer, so the live catalog never refreshes inline. */
   refreshExpiredModelCredential?: (
     scope: { userId: string; spaceId: string },
@@ -277,6 +281,7 @@ export function createRouter(deps: RouterDeps) {
     ...memoryRoutes(ctx),
     ...routinesRoutes(ctx),
     ...boardsRoutes(ctx),
+    ...homeRoutes(ctx),
     ...capabilitiesRoutes(ctx),
     ...mcpRoutes(ctx),
     ...onboardingRoutes(ctx),

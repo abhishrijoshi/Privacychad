@@ -538,6 +538,33 @@ describe("ticket mutations", () => {
       }),
     );
   });
+  it("keeps the progress an agent reports until the work it describes is over", async () => {
+    const progressAfter = async (
+      current: { status: string; progress: number | null },
+      update: Partial<Parameters<typeof updateTicket>[1]>,
+    ) => {
+      const s = mutationDeps(ticket(current));
+      const result = await updateTicket(s.deps, {
+        spaceId: "ws",
+        userId: "user-1",
+        botId: "bot-1",
+        id: "t1",
+        ...update,
+      });
+      return "ticket" in result ? result.ticket?.progress : result.error;
+    };
+    const doing = { status: "doing", progress: 40 };
+    expect(await progressAfter({ status: "todo", progress: null }, { progress: 10 })).toBe(10);
+    expect(await progressAfter(doing, { progress: 55 })).toBe(55);
+    expect(await progressAfter(doing, { title: "Renamed" })).toBe(40);
+    expect(await progressAfter(doing, { status: "blocked" })).toBe(40);
+    for (const status of ["todo", "done", "closed"])
+      expect(await progressAfter(doing, { status, progress: 90 })).toBeNull();
+    expect(await progressAfter(doing, { ownerBotId: "bot-2" })).toBeNull();
+    expect(await progressAfter(doing, { ownerBotId: "bot-1" })).toBe(40);
+    for (const progress of [0, 100, 33.3, Number.NaN])
+      expect(await progressAfter(doing, { progress })).toContain("progress:");
+  });
   it("does not wake a bot creating or assigning a ticket to itself", async () => {
     const s = mutationDeps();
     await createTicket(s.deps, { spaceId: "ws", userId: "user-1", botId: "bot-1", title: "Ship" });

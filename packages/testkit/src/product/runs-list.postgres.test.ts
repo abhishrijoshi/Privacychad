@@ -166,6 +166,46 @@ describeRunsList("runs.list activity tracker", () => {
     expect(await active()).toEqual([]);
   });
 
+  it("gives Today task work with its ticket, and a question until it is answered", async () => {
+    const cookie = await signup(app, `runs-today-${stamp}@rakazo.test`, "Today User");
+    const { id: botId } = await rpc<{ id: string }>(app, cookie, "bots/create", {
+      name: "Assistant",
+    });
+    const { spaceId } = await prisma.bot.findUniqueOrThrow({ where: { id: botId } });
+    const board = await prisma.board.create({ data: { spaceId, name: "Tasks" } });
+    const ticket = await prisma.ticket.create({
+      data: { spaceId, boardId: board.id, number: 7, title: "Plan the trip", assigneeBotId: botId },
+    });
+    const working = await seedRun(prisma, botId, "running", "Work on ticket RAK-7. Read it.");
+    const orphan = await seedRun(prisma, botId, "running", "Work on ticket RAK-8. Read it.");
+    await prisma.run.updateMany({
+      where: { id: { in: [working.id, orphan.id] } },
+      data: { trigger: "tickets" },
+    });
+    const asking = await seedRun(prisma, botId, "waiting_input", "Original question");
+    const card = await createThreadMessage(prisma, {
+      threadId: asking.threadId,
+      role: "bot",
+      botId,
+      runId: asking.id,
+      blocks: [{ kind: "ask", text: "Continue?", status: "pending" }],
+    });
+    await rpc(app, cookie, "threads/markRead", { botId, displayedSeq: card.seq });
+
+    const list = async (proc: string, body?: unknown) =>
+      (await rpc<{ runs: RunActivityRow[] }>(app, cookie, proc, body)).runs;
+    // The activity list stays as it was: no task work, and a question read is a question gone.
+    expect(await list("runs/list", { filter: "active" })).toEqual([]);
+    const today = new Map((await list("home/runs")).map((row) => [row.runId, row]));
+    expect(today.size).toBe(3);
+    expect(today.get(working.id)).toMatchObject({ ticketId: ticket.id, promptSnippet: "" });
+    expect(today.get(orphan.id)).toMatchObject({ ticketId: null, promptSnippet: "" });
+    expect(today.get(asking.id)).toMatchObject({ ticketId: null, waitingMessageId: card.id });
+
+    const stranger = await signup(app, `runs-today-other-${stamp}@rakazo.test`, "Other");
+    expect((await rpc<{ runs: unknown[] }>(app, stranger, "home/runs")).runs).toEqual([]);
+  });
+
   it("never returns runs from another workspace", async () => {
     const ownerCookie = await signup(app, `runs-owner-${stamp}@rakazo.test`, "Owner");
     const ownerBot = await rpc<{ id: string }>(app, ownerCookie, "bots/create", {

@@ -111,6 +111,8 @@ export interface AppEnv extends MessagingEnvironmentValues {
   /** Labs features this deployment turns on for every account. */
   deploymentLabs: LabFeature[];
   /** USER_DEVICES_ENABLED=false stops users connecting their own computers. Default on. */
+  /** Whether Today may look up headlines for a place someone typed. */
+  homeNewsEnabled: boolean;
   userDevicesEnabled: boolean;
   /** Private address peers use to reach this instance's desktop sockets, if different from its bind address. */
   userDeviceForwardOrigin?: string;
@@ -417,6 +419,9 @@ export function loadEnv(source: NodeJS.ProcessEnv = process.env): AppEnv {
     dataDir: source.DATA_DIR ?? "./data",
     piSessionRecording: source.PI_SESSION_RECORDING === "true",
     deploymentLabs: deploymentLabsFromEnv(source),
+    homeNewsEnabled: !["off", "false", "0"].includes(
+      source.RAKAZO_HOME_NEWS?.trim().toLowerCase() ?? "",
+    ),
     userDevicesEnabled: parseEnvFlag("USER_DEVICES_ENABLED", source.USER_DEVICES_ENABLED, true),
     userDeviceForwardOrigin: userDeviceForwardOrigin(source.USER_DEVICE_FORWARD_ORIGIN),
     computerSettingsEnabled: source.COMPUTER_SETTINGS_ENABLED === "true",

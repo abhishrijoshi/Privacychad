@@ -307,6 +307,7 @@ export const taskTools: ToolHandlers = {
         description: args.description !== undefined ? String(args.description) : undefined,
         priority: args.priority !== undefined ? String(args.priority) : undefined,
         status: args.status !== undefined ? String(args.status) : undefined,
+        progress: args.progress != null ? Number(args.progress) : undefined,
         archived: typeof args.archived === "boolean" ? args.archived : undefined,
         ownerBotId: args.ownerBotId !== undefined ? String(args.ownerBotId) : undefined,
       }),
