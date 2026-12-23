@@ -44,7 +44,7 @@ export type HomeTaskAttempt = {
   inChat?: boolean;
 };
 
-export type HomeTaskPorts = {
+type HomeTaskPorts = {
   /** The features that are on for the account. */
   labs: () => Promise<readonly string[] | undefined>;
   /** Turns tasks on for the account and leaves its other features as they are. */
