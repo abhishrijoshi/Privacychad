@@ -26,6 +26,9 @@ import { CallLayout } from "./components/call/CallLayout";
 import { ErrorBoundary } from "./components/ErrorBoundary";
 import { MarkdownLinkPrompt } from "./components/messages/markdown-link-prompt";
 import { PageLoading } from "./components/PageLoading";
+import { HomeLayout } from "./home/HomeLayout";
+import { useApplyHomeLook } from "./home/home-look";
+import { HOME_PATHS } from "./home/home-nav";
 import { isAddingAccount } from "./lib/auth/account-switching";
 import { authClient } from "./lib/auth/auth";
 import { fetchAuthCapabilities } from "./lib/auth/auth-capabilities";
@@ -55,12 +58,12 @@ import { identifyMonitoringUser } from "./lib/platform/monitoring";
 import { markAfterPaint, markOnce } from "./lib/platform/performance";
 import { lazyComponent } from "./lib/platform/preload-recovery";
 import { remoteImagesPreference } from "./lib/preferences/remote-images-preference";
+import { uiDesignPreference } from "./lib/preferences/ui-design";
 import { QueryUserProvider, setQueryUser } from "./lib/query/query";
 import { rpc } from "./lib/query/rpc";
 import { useWorkspaceApps } from "./lib/use-lab";
 import { IntegrationCallbackPage } from "./pages/integrations/IntegrationCallback";
 import { ShellPage } from "./pages/Shell";
-import { AppRailLayout } from "./pages/shell/app-rail";
 import { readShellOverlay, shellOverlayAnalyticsScreen } from "./pages/shell/shell-overlay-url";
 
 const IntegrationSetupPage = lazyComponent(() =>
@@ -125,6 +128,15 @@ const CalendarPage = lazyComponent(() =>
 );
 const CollectionsPage = lazyComponent(() =>
   import("./pages/space/Collections").then((module) => module.CollectionsPage),
+);
+const HomeCalendarPage = lazyComponent(() =>
+  import("./home/HomeCalendarPage").then((module) => module.HomeCalendarPage),
+);
+const ScreensPage = lazyComponent(() =>
+  import("./home/ScreensPage").then((module) => module.ScreensPage),
+);
+const TodayPage = lazyComponent(() =>
+  import("./home/TodayPage").then((module) => module.TodayPage),
 );
 const MailPage = lazyComponent(() =>
   import("./pages/space/Mail").then((module) => module.MailPage),
@@ -199,6 +211,7 @@ function pageAppSignIn(pathname: string, search: string): string {
 
 export function App() {
   const loadRemoteImages = remoteImagesPreference.use();
+  useApplyHomeLook();
   return (
     <RemoteImagesContext.Provider value={loadRemoteImages}>
       <RemoteImageProxyContext.Provider value={remoteImageProxy}>
@@ -226,6 +239,9 @@ function SessionApp() {
   const calendarEnabled = workspaceApps.some((app) => app.id === "calendar");
   const boardEnabled = workspaceApps.some((app) => app.id === "board");
   const collectionsEnabled = workspaceApps.some((app) => app.id === "collections");
+  const homeDesign = uiDesignPreference.use() === "home";
+  // Where the app opens when no link says otherwise.
+  const landing = homeDesign ? HOME_PATHS.today : "/app";
   const session = authClient.useSession();
   const { pathname, search } = useLocation();
   const screen =
@@ -286,6 +302,14 @@ function SessionApp() {
   }
 
   const user = session.data?.user;
+  // Pages with no place in the classic rail; the Today design's menu stays beside them too.
+  const linkedPages = (
+    <Route element={<CallLayout />}>
+      <Route path="/app/artifacts" element={<ArtifactsPage />} />
+      <Route path="/app/artifacts/:artifactId" element={<ArtifactsPage />} />
+      <Route path="/app/x/:linkId" element={<NavLinkPage />} />
+    </Route>
+  );
   return (
     <QueryUserProvider value={user?.id ?? null}>
       <AiDataConsentPrompt key={user?.id ?? "anonymous"} />
@@ -296,7 +320,7 @@ function SessionApp() {
               <Route
                 path="/"
                 element={
-                  user ? <Navigate to="/app" replace /> : <DefaultAuthRedirect next={next} />
+                  user ? <Navigate to={landing} replace /> : <DefaultAuthRedirect next={next} />
                 }
               />
               {["/sign-in", "/sign-in/email"].map((path) => (
@@ -305,7 +329,7 @@ function SessionApp() {
                   path={path}
                   element={
                     user && !isAddingAccount(user.id) ? (
-                      <Navigate to={next ?? "/app"} replace />
+                      <Navigate to={next ?? landing} replace />
                     ) : (
                       <AuthPage key={path} mode="in" addingAccount={Boolean(user)} />
                     )
@@ -329,7 +353,7 @@ function SessionApp() {
                 path="/forgot-password"
                 element={
                   user && !isAddingAccount(user.id) ? (
-                    <Navigate to="/app" replace />
+                    <Navigate to={landing} replace />
                   ) : (
                     <AuthPage key="forgot" mode="forgot" addingAccount={Boolean(user)} />
                   )
@@ -563,21 +587,33 @@ function SessionApp() {
                   )
                 }
               >
-                <Route element={<AppRailLayout apps={workspaceApps} />}>
+                <Route element={<HomeLayout apps={workspaceApps} />}>
                   <Route path="/app" element={<ShellPage />} />
                   <Route path="/app/g/:groupId" element={<ShellPage />} />
                   <Route path="/app/:botId" element={<ShellPage />} />
                   <Route element={<CallLayout />}>
                     <Route path="/app/browsers" element={<AllBrowsersPage />} />
+                    {/* Links to the new pages still open the app in the classic design. */}
+                    <Route
+                      path={HOME_PATHS.today}
+                      element={homeDesign ? <TodayPage /> : <Navigate to="/app" replace />}
+                    />
+                    <Route
+                      path={HOME_PATHS.screens}
+                      element={homeDesign ? <ScreensPage /> : <Navigate to="/app" replace />}
+                    />
                   </Route>
                   {mailEnabled ? (
                     <Route element={<CallLayout />}>
                       <Route path="/app/mail" element={<MailPage />} />
                     </Route>
                   ) : null}
-                  {calendarEnabled ? (
+                  {homeDesign || calendarEnabled ? (
                     <Route element={<CallLayout />}>
-                      <Route path="/app/calendar" element={<CalendarPage />} />
+                      <Route
+                        path={HOME_PATHS.calendar}
+                        element={homeDesign ? <HomeCalendarPage /> : <CalendarPage />}
+                      />
                     </Route>
                   ) : null}
                   {boardEnabled ? (
@@ -591,14 +627,13 @@ function SessionApp() {
                       <Route path="/app/collections/:collectionId" element={<CollectionsPage />} />
                     </Route>
                   ) : null}
+                  {homeDesign ? linkedPages : null}
                 </Route>
                 <Route element={<CallLayout />}>
                   <Route path="/onboarding/:step?" element={<OnboardingPage />} />
-                  <Route path="/app/artifacts" element={<ArtifactsPage />} />
-                  <Route path="/app/artifacts/:artifactId" element={<ArtifactsPage />} />
-                  <Route path="/app/x/:linkId" element={<NavLinkPage />} />
                   <Route path="/app/c/:conversationId" element={<ConversationAsksPage />} />
                 </Route>
+                {homeDesign ? null : linkedPages}
               </Route>
               <Route path="*" element={<NotFoundPage />} />
             </Routes>

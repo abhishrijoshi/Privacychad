@@ -1,4 +1,8 @@
 /* The Today design. Colours come only from the --h-* properties set by home-look.ts. */
+/* This file can load before the app's own styles, so it names their order: utilities still win
+   over what is in `components` here. */
+@layer theme, base, components, utilities;
+
 .h-page {
   background: var(--h-page);
   color: var(--h-ink);
@@ -56,5 +60,227 @@
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
     background: var(--h-card);
+  }
+}
+
+/* The frame: one page behind everything, so the soft lights run across the menu and the page. */
+.h-frame {
+  /* The chat list is fixed beside the menu, so it needs the menu's width. */
+  --h-menu-width: 104px;
+}
+.h-frame .h-page {
+  background: none;
+}
+
+/* The menu: a floating bar on phones, a narrow strip on tablets, a full menu on wide windows. */
+.h-menu {
+  display: flex;
+  align-items: center;
+  flex: none;
+  gap: 2px;
+  min-height: 64px;
+  margin: 6px 14px 12px;
+  padding: 0 7px 0 6px;
+  border-radius: 32px;
+  color: var(--h-soft);
+}
+[data-glass="off"] .h-menu {
+  box-shadow: 0 10px 24px -14px var(--h-scrim);
+}
+@media (max-width: 47.99rem) {
+  .h-menu[data-keyboard-open] {
+    display: none;
+  }
+}
+@media (min-width: 48rem) {
+  .h-frame .h-menu {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 3px;
+    width: var(--h-menu-width);
+    min-height: 0;
+    margin: 0;
+    padding: 20px 10px 18px;
+    overflow-y: auto;
+    border-radius: 0;
+    background: color-mix(in srgb, var(--h-page) 40%, var(--h-quiet));
+    box-shadow: none;
+  }
+  [data-glass="on"] .h-frame .h-menu {
+    border-inline-end: 1px solid var(--h-glass-edge);
+    background: color-mix(in srgb, var(--h-glass-quiet) 45%, transparent);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+@media (min-width: 68.75rem) {
+  .h-frame {
+    --h-menu-width: 244px;
+  }
+  .h-frame .h-menu {
+    padding-inline: 14px;
+  }
+}
+
+.h-frame :is(a, button, input):focus-visible,
+.h-button:focus-visible {
+  outline: 2.5px solid var(--h-pick);
+  outline-offset: 2px;
+}
+
+@layer components {
+  .h-menu-item {
+    position: relative;
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    min-width: 0;
+    min-height: 50px;
+    border-radius: 15px;
+    color: var(--h-soft);
+    text-align: center;
+  }
+  .h-menu-item:is(:hover, [aria-current="page"]) {
+    color: var(--h-ink);
+  }
+  .h-count {
+    min-width: 18px;
+    padding: 0 5px;
+    border-radius: 11px;
+    background: var(--h-strong);
+    color: var(--h-on-strong);
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+  }
+  .h-menu .h-count {
+    position: absolute;
+    top: 1px;
+    inset-inline-start: calc(50% + 6px);
+  }
+  @media (min-width: 48rem) {
+    .h-menu-item {
+      flex: none;
+      min-height: 60px;
+      padding: 6px 4px;
+    }
+    .h-menu-item:hover {
+      background: color-mix(in srgb, var(--h-ink) 6%, transparent);
+    }
+    .h-menu-item[aria-current="page"] {
+      background: var(--h-card);
+    }
+    [data-glass="on"] .h-menu-item[aria-current="page"] {
+      background: var(--h-glass-quiet);
+    }
+  }
+  @media (min-width: 68.75rem) {
+    .h-menu-item {
+      flex-direction: row;
+      justify-content: flex-start;
+      gap: 12px;
+      min-height: 46px;
+      padding: 6px 13px;
+      text-align: start;
+    }
+    .h-menu .h-count {
+      position: static;
+      margin-inline-start: auto;
+    }
+  }
+
+  /* Buttons: filled for the one main action, quiet for the rest. */
+  .h-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    min-height: 44px;
+    padding: 6px 18px;
+    border-radius: 27px;
+    background: var(--h-quiet);
+    color: var(--h-ink);
+    text-align: center;
+    cursor: pointer;
+  }
+  .h-button:hover {
+    background: color-mix(in srgb, var(--h-quiet), var(--h-ink) 7%);
+  }
+  .h-button-strong {
+    background: var(--h-strong);
+    color: var(--h-on-strong);
+  }
+  .h-button-strong:hover {
+    background: color-mix(in srgb, var(--h-strong), var(--h-on-strong) 10%);
+  }
+
+  /* The one big line at the top of a page. */
+  .h-headline {
+    font-size: var(--text-heading1);
+    font-weight: 600;
+    line-height: var(--text-heading1--line-height);
+    letter-spacing: var(--text-heading1--letter-spacing);
+    overflow-wrap: break-word;
+  }
+  @media (min-width: 40rem) {
+    .h-headline {
+      font-size: var(--text-display);
+      line-height: var(--text-display--line-height);
+      letter-spacing: var(--text-display--letter-spacing);
+    }
+  }
+
+  /* The first thing that needs the person. */
+  .h-hero {
+    border-radius: 26px;
+    background: var(--h-hero);
+    color: var(--h-hero-ink);
+  }
+  [data-glass="on"] .h-hero {
+    box-shadow: inset 0 0 0 1px var(--h-glass-edge);
+  }
+  .h-hero .h-button {
+    background: var(--h-hero-button);
+    color: var(--h-hero-on-button);
+  }
+  .h-hero .h-button:hover {
+    background: color-mix(in srgb, var(--h-hero-button), var(--h-hero-on-button) 9%);
+  }
+  .h-hero-chip {
+    border-radius: 14px;
+    background: var(--h-hero-chip);
+    color: var(--h-hero-on-chip);
+  }
+
+  /* A line of the list: the whole line opens its chat. */
+  .h-line {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    min-height: 52px;
+    padding: 7px 10px;
+    border-radius: 18px;
+  }
+  a.h-line:hover {
+    background: color-mix(in srgb, var(--h-ink) 5%, transparent);
+  }
+  .h-done {
+    color: var(--h-done);
+  }
+  .h-done .h-face {
+    filter: grayscale(1);
+    opacity: 0.55;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .h-button,
+    .h-menu-item,
+    a.h-line {
+      transition:
+        background-color 120ms ease-out,
+        color 120ms ease-out;
+    }
   }
 }

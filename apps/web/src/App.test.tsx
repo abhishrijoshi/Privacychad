@@ -5,7 +5,7 @@ import type { ReactNode } from "react";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { MemoryRouter, useLocation } from "react-router-dom";
-import { expect, it, vi } from "vitest";
+import { beforeEach, expect, it, vi } from "vitest";
 
 interface SessionState {
   isPending: boolean;
@@ -80,6 +80,13 @@ vi.mock("./pages/PageAppPage", () => ({
 }));
 
 import { App } from "./App";
+import { uiDesignPreference } from "./lib/preferences/ui-design";
+
+// The Today design's own routes are covered in home/home-routes.test.tsx.
+beforeEach(() => {
+  uiDesignPreference.set("classic");
+  vi.stubGlobal("matchMedia", () => new EventTarget());
+});
 
 it.each([
   signedIn,

@@ -48,7 +48,7 @@ import type { RpcClient } from "../../../lib/query/rpc";
 import { switchOrganization, useOrganizations } from "../../../lib/spaces/organizations";
 import { useWorkspaceApps } from "../../../lib/use-lab";
 import { SpaceSearchResults } from "../../space/SpaceSearch";
-import { isWideAppRail, SIDEBAR_TOOLTIP_DELAY_MS, useAppRail } from "../app-rail";
+import { isWideAppRail, SIDEBAR_TOOLTIP_DELAY_MS, useAppRail, useHomeMenuShown } from "../app-rail";
 import type { ChatMenuState } from "../chat/chat-context-menu";
 import { CreateOrganizationDialog, InviteDialog } from "../organization-dialogs";
 import type { Panel } from "../right-panel-state";
@@ -175,6 +175,7 @@ export function ShellSidebar({
 }) {
   const { t } = useLingui();
   const rail = useAppRail();
+  const homeMenu = useHomeMenuShown();
   const wideRail = isWideAppRail();
   const [onboardingVisible, setOnboardingVisible] = useState(true);
   const workspaceApps = useWorkspaceApps();
@@ -227,11 +228,13 @@ export function ShellSidebar({
               ? `absolute inset-y-0 start-0 z-40 flex w-[calc(100%-48px)] max-w-[316px] shrink-0 flex-col border-e border-sidebar-border bg-sidebar transition-transform duration-200 ease-out motion-reduce:transition-none ${mobileOpen ? "translate-x-0" : "-translate-x-full rtl:translate-x-full"}`
               : // The sidebar is fixed to the window edge, so it steps aside for the rail there.
                 `h-full overflow-hidden border-sidebar-border ${
-                  rail
-                    ? wideRail
-                      ? "data-[side=left]:left-18 data-[side=right]:right-18"
-                      : "data-[side=left]:left-13 data-[side=right]:right-13"
-                    : ""
+                  homeMenu
+                    ? "data-[side=left]:left-(--h-menu-width) data-[side=right]:right-(--h-menu-width)"
+                    : rail
+                      ? wideRail
+                        ? "data-[side=left]:left-18 data-[side=right]:right-18"
+                        : "data-[side=left]:left-13 data-[side=right]:right-13"
+                      : ""
                 }`
           }
         >
@@ -374,7 +377,8 @@ export function ShellSidebar({
               </Suspense>
             ) : (
               <>
-                {pins ? (
+                {/* The Today design's menu has All browsers; its phone bar has no room for it. */}
+                {pins && (!homeMenu || isMobile) ? (
                   <SidebarBrowsersRow
                     queries={pins.queries}
                     bots={bots}
