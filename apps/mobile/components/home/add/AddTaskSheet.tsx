@@ -95,6 +95,9 @@ export function AddTaskSheet({
     if (!open.current && reason) Alert.alert(t`Your task did not start`, reason);
   }
 
+  // Little is left above the keyboard: the faces must still show, or Start looks broken.
+  const tight = height / fontScale < 620;
+
   const hearing =
     listening || transcribing ? (
       <HomeText variant="small" color={palette.soft} accessibilityLiveRegion="polite">
@@ -141,7 +144,7 @@ export function AddTaskSheet({
                   if (listening) dictation.finish(() => void start());
                   else void start();
                 }}
-                style={styles.grow}
+                style={[styles.grow, styles.start]}
               />
             </View>
           </View>
@@ -184,11 +187,11 @@ export function AddTaskSheet({
                 color: palette.ink,
                 minHeight: hasText ? 0 : 104,
                 // Long text scrolls inside the field, so who and Start stay within reach.
-                maxHeight: Math.max(LINE * fontScale * 2.5, height * 0.2),
+                maxHeight: tight ? LINE * fontScale * 2 : height * 0.2,
               },
             ]}
           />
-          <View style={styles.controls}>
+          <View style={[styles.controls, tight && styles.controlsTight]}>
             <HomeIconButton label={t`Close`} icon={CLOSE} size={36} filled onPress={onClose} />
             {hasText && !dictation.unavailable ? (
               <Pressable
@@ -277,6 +280,7 @@ const styles = StyleSheet.create({
     textAlignVertical: "top",
   },
   controls: { alignItems: "center", gap: 8 },
+  controlsTight: { flexDirection: "row-reverse" },
   mic: { width: 40, height: 40, borderRadius: 20, alignItems: "center", justifyContent: "center" },
   pressed: { opacity: 0.72 },
   gutter: { paddingHorizontal: 22 },
@@ -285,5 +289,7 @@ const styles = StyleSheet.create({
   inset: { paddingHorizontal: 6 },
   footer: { gap: 10 },
   startRow: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 10 },
+  // It grows to fill the row, so the padding only decides when it moves to a row of its own.
+  start: { paddingHorizontal: 14 },
   talkRow: { flexDirection: "row", alignItems: "center", gap: 10 },
 });
