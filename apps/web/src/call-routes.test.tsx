@@ -105,6 +105,7 @@ vi.mock("./pages/space/Artifacts", () => ({ ArtifactsPage: () => <div>Artifacts 
 
 import { App } from "./App";
 import { endCall, getSnapshot, startCall } from "./lib/calls/call-session";
+import { uiDesignPreference } from "./lib/preferences/ui-design";
 
 let container: HTMLDivElement;
 let root: ReturnType<typeof createRoot>;
@@ -162,6 +163,7 @@ async function render(path: string) {
 }
 
 beforeEach(() => {
+  uiDesignPreference.set("classic");
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
   vi.stubGlobal("matchMedia", () => ({
     matches: false,

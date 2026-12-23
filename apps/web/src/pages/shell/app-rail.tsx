@@ -18,12 +18,26 @@ type OpenSpaceChat = (spaceId: string, path: string) => void;
 
 const AppRailContext = createContext<{
   shown: boolean;
+  menu: boolean;
   openSpaceChat: RefObject<OpenSpaceChat | undefined>;
 } | null>(null);
 
 /** True when the rail is on screen from the md breakpoint up and holds the window controls there. */
 export function useAppRail() {
   return use(AppRailContext)?.shown ?? false;
+}
+
+/** True inside the Today design, whose own menu replaces the rail and is wider. */
+export function useHomeMenuShown() {
+  return use(AppRailContext)?.menu ?? false;
+}
+
+/** Switches organizations in place inside an open shell, and by loading the page elsewhere. */
+export function useSwitchOrganization() {
+  const userId = useQueryUserId();
+  const rail = use(AppRailContext);
+  return (organization: Organization) =>
+    void switchOrganization(userId, organization, rail?.openSpaceChat.current);
 }
 
 /** Lets the rail switch organizations in place while this shell is open. */
@@ -41,19 +55,35 @@ export function useRailSpaceSwitch(openSpaceChat: OpenSpaceChat) {
 /**
  * Chats and workspace apps share one frame, so switching between them keeps the rail in place.
  * The rail shows when at least one workspace app is enabled, or for someone in more than one
- * organization.
+ * organization. The Today design passes its own `menu` to stand in the rail's place.
  */
-export function AppRailLayout({ apps }: { apps: readonly WorkspaceAppDescriptor[] }) {
+export function AppRailLayout({
+  apps,
+  menu,
+}: {
+  apps: readonly WorkspaceAppDescriptor[];
+  menu?: ReactNode;
+}) {
   const { organizations, activeOrganizationId } = useOrganizations();
   const showOrganizations = organizations.length > 1;
-  const shown = apps.length > 0 || showOrganizations;
+  const hasMenu = menu !== undefined;
+  const shown = hasMenu || apps.length > 0 || showOrganizations;
   const openSpaceChat = useRef<OpenSpaceChat | undefined>(undefined);
-  const context = useMemo(() => ({ shown, openSpaceChat }), [shown]);
-  // The same tree either way, so the rail appearing never remounts the page beside it.
+  const context = useMemo(() => ({ shown, menu: hasMenu, openSpaceChat }), [shown, hasMenu]);
+  // The same tree either way, so the rail appearing, or the menu replacing it, never remounts the
+  // page beside it.
   return (
     <AppRailContext value={context}>
-      <div className="flex h-full min-w-0">
-        {shown ? (
+      <div
+        className={
+          hasMenu
+            ? "h-page h-frame flex h-full min-w-0 flex-col-reverse md:flex-row"
+            : "flex h-full min-w-0"
+        }
+      >
+        {hasMenu ? (
+          menu
+        ) : shown ? (
           <AppRail
             apps={apps}
             organizations={showOrganizations ? organizations : []}
@@ -61,7 +91,7 @@ export function AppRailLayout({ apps }: { apps: readonly WorkspaceAppDescriptor[
             openSpaceChat={openSpaceChat}
           />
         ) : null}
-        <div className="h-full min-w-0 flex-1">
+        <div className={hasMenu ? "min-h-0 min-w-0 flex-1" : "h-full min-w-0 flex-1"}>
           {/* A page still loading leaves the rail on screen instead of blanking the window. */}
           <Suspense fallback={shown ? null : <PageLoading />}>
             <Outlet />
