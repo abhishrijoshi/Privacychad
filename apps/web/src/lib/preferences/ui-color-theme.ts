@@ -1,15 +1,16 @@
 import type { ColorTheme } from "@rakazo/ui-tokens/themes";
-import { normalizeColorTheme, UI_COLOR_THEME_STORAGE_KEY } from "@rakazo/ui-tokens/themes";
-import { createStoredPreference } from "./stored-preference";
+import { isColorTheme, UI_COLOR_THEME_STORAGE_KEY } from "@rakazo/ui-tokens/themes";
+import { createDesignPreference } from "./design-preference";
 import { applyResolvedAppearance } from "./ui-appearance";
+import { DEFAULT_LOOK } from "./ui-design";
 
 export type { ColorTheme };
 
 /** The colour theme, kept on this device only, beside System/Light/Dark. */
-export const uiColorThemePreference = createStoredPreference({
+export const uiColorThemePreference = createDesignPreference<ColorTheme>({
   key: UI_COLOR_THEME_STORAGE_KEY,
-  parse: normalizeColorTheme,
-  serialize: (theme) => theme,
+  parse: (raw, design) =>
+    isColorTheme(raw) ? raw : design === "home" ? DEFAULT_LOOK.theme : "default",
 });
 
 uiColorThemePreference.subscribe(() => applyColorTheme());

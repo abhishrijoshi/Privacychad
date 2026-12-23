@@ -26,6 +26,7 @@ beforeEach(() => {
       },
     },
   });
+  uiAppearancePreference.set("system");
   container = document.createElement("div");
   document.body.append(container);
   root = createRoot(container);
@@ -36,7 +37,6 @@ afterEach(async () => {
   container.remove();
   Reflect.deleteProperty(document, "modelContext");
   history.replaceState(null, "", "/");
-  uiAppearancePreference.set("system");
   localStorage.clear();
 });
 

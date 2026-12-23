@@ -6,16 +6,19 @@ import {
   UI_APPEARANCE_STORAGE_KEY,
   webTokensForAppearance,
 } from "@rakazo/ui-tokens";
-import { createStoredPreference } from "./stored-preference";
+import { createDesignPreference } from "./design-preference";
+import { DEFAULT_LOOK } from "./ui-design";
 
 export type { AppearancePreference, ResolvedAppearance };
 
 const THEME_COLOR_META = 'meta[name="theme-color"]';
 
-export const uiAppearancePreference = createStoredPreference({
+export const uiAppearancePreference = createDesignPreference<AppearancePreference>({
   key: UI_APPEARANCE_STORAGE_KEY,
-  parse: normalizeAppearancePreference,
-  serialize: (preference) => preference,
+  parse: (raw, design) =>
+    raw === null && design === "home"
+      ? DEFAULT_LOOK.appearance
+      : normalizeAppearancePreference(raw),
 });
 
 uiAppearancePreference.subscribe(() => applyUiAppearance());

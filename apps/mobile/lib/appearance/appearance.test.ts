@@ -5,15 +5,21 @@ const store = new Map<string, string>();
 const schemeListeners = new Set<(event: { colorScheme: "light" | "dark" | null }) => void>();
 let colorScheme: "light" | "dark" | null = "dark";
 let colorSchemeOverride: "light" | "dark" | null = null;
+const platform = { OS: "ios", Version: 35 };
+let storageLocked = false;
 
 vi.mock("expo-secure-store", () => ({
-  getItemAsync: vi.fn(async (key: string) => store.get(key) ?? null),
+  getItemAsync: vi.fn(async (key: string) => {
+    if (storageLocked) throw new Error("locked");
+    return store.get(key) ?? null;
+  }),
   setItemAsync: vi.fn(async (key: string, value: string) => {
     store.set(key, value);
   }),
 }));
 
 vi.mock("react-native", () => ({
+  Platform: platform,
   Appearance: {
     getColorScheme: () => colorSchemeOverride ?? colorScheme,
     setColorScheme: (scheme: "light" | "dark" | "unspecified") => {
@@ -36,6 +42,8 @@ describe("mobile appearance", () => {
     schemeListeners.clear();
     colorScheme = "dark";
     colorSchemeOverride = null;
+    platform.OS = "ios";
+    storageLocked = false;
     vi.resetModules();
   });
 
@@ -147,5 +155,144 @@ describe("mobile appearance", () => {
         store.set(key, value);
       });
     }
+  });
+});
+
+describe("the two designs on Android", () => {
+  beforeEach(() => {
+    store.clear();
+    schemeListeners.clear();
+    colorScheme = "dark";
+    colorSchemeOverride = null;
+    platform.OS = "android";
+    storageLocked = false;
+    vi.resetModules();
+  });
+
+  async function app() {
+    const appearance = await import("./appearance");
+    const { designPreference, glassPreference } = await import("./design");
+    const look = () => ({
+      design: designPreference.get(),
+      theme: appearance.getCachedColorTheme(),
+      appearance: appearance.getCachedAppearancePreference(),
+      glass: glassPreference.get(),
+    });
+    return { ...appearance, designPreference, glassPreference, look };
+  }
+
+  /** What the next launch shows: fresh modules, the same storage. */
+  async function relaunch() {
+    vi.resetModules();
+    const next = await app();
+    await next.loadAppearancePreference();
+    return next;
+  }
+
+  it("opens in Green, light, without glass, whatever the phone's own scheme is", async () => {
+    const { look, loadAppearancePreference, resolveMobileAppearance } = await app();
+    await loadAppearancePreference();
+    expect(look()).toEqual({ design: "home", theme: "green", appearance: "light", glass: false });
+    expect(resolveMobileAppearance()).toBe("light");
+    expect(colorSchemeOverride).toBe("light");
+  });
+
+  it("keeps the old design's saved look apart from the new one's", async () => {
+    store.set("rakazo.uiAppearance", "dark");
+    store.set("rakazo.uiColorTheme", "paper");
+    const { look, loadAppearancePreference, setColorTheme, setDesign, setAppearancePreference } =
+      await app();
+    await loadAppearancePreference();
+    expect(look()).toMatchObject({ design: "home", theme: "green", appearance: "light" });
+
+    await setColorTheme("midnight");
+    await setAppearancePreference("system");
+    await setDesign("classic");
+    expect(look()).toMatchObject({ design: "classic", theme: "paper", appearance: "dark" });
+
+    await setAppearancePreference("light");
+    await setDesign("home");
+    expect(look()).toMatchObject({ design: "home", theme: "midnight", appearance: "system" });
+    await setDesign("classic");
+    expect(look()).toMatchObject({ design: "classic", theme: "paper", appearance: "light" });
+
+    const next = await relaunch();
+    expect(next.look()).toMatchObject({ design: "classic", theme: "paper", appearance: "light" });
+    await next.setDesign("home");
+    expect(next.look()).toMatchObject({ theme: "midnight", appearance: "system" });
+  });
+
+  it("never shows one design in the other's colours while switching", async () => {
+    store.set("rakazo.uiAppearance", "dark");
+    const { look, loadAppearancePreference, setDesign, designPreference } = await app();
+    await loadAppearancePreference();
+    const seen: unknown[] = [];
+    designPreference.subscribe(() => seen.push(look()));
+    const switching = setDesign("classic");
+    expect(look()).toMatchObject({ design: "home", theme: "green", appearance: "light" });
+    await switching;
+    expect(seen).toEqual([
+      { design: "classic", theme: "default", appearance: "dark", glass: false },
+    ]);
+  });
+
+  it("stays put when someone changes their mind before the other look is read", async () => {
+    const { look, loadAppearancePreference, setDesign } = await app();
+    await loadAppearancePreference();
+    await Promise.all([setDesign("classic"), setDesign("home")]);
+    expect(look()).toMatchObject({ design: "home", theme: "green", appearance: "light" });
+  });
+
+  it("sets and remembers a ready-made look and glass", async () => {
+    const { READY_LOOKS, readyLook } = await import("./design");
+    const shown = () => {
+      const { theme, appearance, glass } = look();
+      return readyLook(theme, appearance, glass);
+    };
+    const { look, loadAppearancePreference, setLook, setDesign, glassPreference, setColorTheme } =
+      await app();
+    await loadAppearancePreference();
+    expect(shown()).toBe("green");
+    await setLook(READY_LOOKS.blackGlass);
+    expect(shown()).toBe("blackGlass");
+    expect(look()).toEqual({ design: "home", theme: "green", appearance: "dark", glass: true });
+    expect(colorSchemeOverride).toBe("dark");
+    await setDesign("classic");
+    await setDesign("home");
+    expect((await relaunch()).look()).toEqual({
+      design: "home",
+      theme: "green",
+      appearance: "dark",
+      glass: true,
+    });
+
+    await glassPreference.set(false);
+    expect(shown()).toBeNull();
+    await setColorTheme("forest");
+    await glassPreference.set(true);
+    expect((await relaunch()).look()).toMatchObject({ theme: "forest", glass: true });
+  });
+
+  it("falls back to the default look when storage can't be read, and keeps picks made since", async () => {
+    storageLocked = true;
+    const { look, loadAppearancePreference, setColorTheme, setDesign } = await app();
+    await loadAppearancePreference();
+    expect(look()).toEqual({ design: "home", theme: "green", appearance: "light", glass: false });
+    await setColorTheme("contrast");
+    await loadAppearancePreference();
+    expect(look()).toMatchObject({ theme: "contrast" });
+    await setDesign("classic");
+    expect(look()).toMatchObject({ design: "classic", theme: "default", appearance: "system" });
+    await setDesign("home");
+    expect(look()).toMatchObject({ theme: "contrast", appearance: "light" });
+  });
+
+  it("has nothing to switch to on iOS", async () => {
+    platform.OS = "ios";
+    store.set("rakazo.uiDesign", "home");
+    const { look, loadAppearancePreference, setDesign } = await app();
+    await loadAppearancePreference();
+    await setDesign("home");
+    expect(look()).toMatchObject({ design: "classic", theme: "default", appearance: "system" });
   });
 });

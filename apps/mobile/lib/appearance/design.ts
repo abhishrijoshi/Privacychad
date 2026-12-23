@@ -19,8 +19,37 @@ export const DEFAULT_LOOK = {
   glass: boolean;
 };
 
+/** The ready-made looks offered above the themes; each sets theme, light or dark and glass. */
+export const READY_LOOKS = {
+  green: { theme: "green", appearance: "light", glass: false },
+  blackGlass: { theme: "green", appearance: "dark", glass: true },
+} as const satisfies Record<
+  string,
+  { theme: ColorTheme; appearance: AppearancePreference; glass: boolean }
+>;
+
+export type ReadyLook = keyof typeof READY_LOOKS;
+
+/** The ready-made look that theme, light or dark and glass make up together, or null. */
+export function readyLook(
+  theme: ColorTheme,
+  appearance: AppearancePreference,
+  glass: boolean,
+): ReadyLook | null {
+  const names = Object.keys(READY_LOOKS) as ReadyLook[];
+  return (
+    names.find((name) => {
+      const look = READY_LOOKS[name];
+      return look.theme === theme && look.appearance === appearance && look.glass === glass;
+    }) ?? null
+  );
+}
+
 /** iOS keeps the classic design until the new one is built for it. */
 export const HOME_DESIGN_AVAILABLE = Platform.OS !== "ios";
+
+/** Android draws a live blur from version 12 (API 31). */
+export const GLASS_AVAILABLE = Platform.OS !== "android" || Number(Platform.Version) >= 31;
 
 export const designPreference = createDevicePreference<AppDesign>({
   key: "rakazo.uiDesign",
