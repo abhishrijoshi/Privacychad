@@ -12654,10 +12654,6 @@ msgstr "Gizlenen bir şey yok"
 msgid "Nothing is waiting on you here."
 msgstr "Burada yanıtınızı bekleyen bir şey yok."
 
-#: apps/mobile/components/swipe/swipe-agents-feed.tsx
-msgid "Nothing private was sent in the last 7 days."
-msgstr "Son 7 günde gizli bir şey gönderilmedi."
-
 #: apps/mobile/app/(settings)/memory.tsx
 #: apps/web/src/pages/settings/SharedNotesSettings.tsx
 #: apps/web/src/pages/space/KnowledgeSection.tsx
@@ -12672,6 +12668,10 @@ msgstr "Henüz kayıtlı bir şey yok."
 #: apps/web/src/pages/space/Calendar.tsx
 msgid "Nothing scheduled"
 msgstr "Planlanan bir şey yok"
+
+#: apps/mobile/components/swipe/swipe-agents-feed.tsx
+msgid "Nothing was hidden from the AI here in the last 7 days. Only details the privacy guard recognizes are hidden."
+msgstr "Son 7 günde burada yapay zekâdan hiçbir şey gizlenmedi. Yalnızca gizlilik korumasının tanıdığı bilgiler gizlenir."
 
 #: apps/mobile/components/swipe/swipe-agents-feed.tsx
 msgid "Nothing yet."
@@ -16686,6 +16686,10 @@ msgstr "Webhook anahtarını göster"
 #: apps/web/src/components/billing/PlanUsage.tsx
 msgid "Showing last reading"
 msgstr "Son ölçüm gösteriliyor"
+
+#: apps/mobile/components/swipe/swipe-agents-feed.tsx
+msgid "Showing only what was hidden in the most recent requests."
+msgstr "Yalnızca en son isteklerde gizlenenler gösteriliyor."
 
 #: apps/mobile/components/thread/thread-error-notice.tsx
 msgid "Showing the last loaded messages."

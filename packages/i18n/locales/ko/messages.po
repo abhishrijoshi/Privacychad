@@ -12654,10 +12654,6 @@ msgstr "숨긴 내용 없음"
 msgid "Nothing is waiting on you here."
 msgstr "여기에서 응답을 기다리는 항목이 없습니다."
 
-#: apps/mobile/components/swipe/swipe-agents-feed.tsx
-msgid "Nothing private was sent in the last 7 days."
-msgstr "지난 7일 동안 개인 정보가 전송되지 않았습니다."
-
 #: apps/mobile/app/(settings)/memory.tsx
 #: apps/web/src/pages/settings/SharedNotesSettings.tsx
 #: apps/web/src/pages/space/KnowledgeSection.tsx
@@ -12672,6 +12668,10 @@ msgstr "아직 저장된 항목이 없습니다."
 #: apps/web/src/pages/space/Calendar.tsx
 msgid "Nothing scheduled"
 msgstr "예정된 일정 없음"
+
+#: apps/mobile/components/swipe/swipe-agents-feed.tsx
+msgid "Nothing was hidden from the AI here in the last 7 days. Only details the privacy guard recognizes are hidden."
+msgstr "지난 7일 동안 여기서 AI에게 숨긴 정보가 없습니다. 개인정보 보호 기능이 인식한 정보만 숨겨집니다."
 
 #: apps/mobile/components/swipe/swipe-agents-feed.tsx
 msgid "Nothing yet."
@@ -16686,6 +16686,10 @@ msgstr "웹훅 키 표시"
 #: apps/web/src/components/billing/PlanUsage.tsx
 msgid "Showing last reading"
 msgstr "마지막으로 확인한 값 표시 중"
+
+#: apps/mobile/components/swipe/swipe-agents-feed.tsx
+msgid "Showing only what was hidden in the most recent requests."
+msgstr "가장 최근 요청에서 숨긴 내용만 표시합니다."
 
 #: apps/mobile/components/thread/thread-error-notice.tsx
 msgid "Showing the last loaded messages."

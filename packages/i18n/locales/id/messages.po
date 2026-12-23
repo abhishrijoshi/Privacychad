@@ -12648,10 +12648,6 @@ msgstr "Tidak ada yang disembunyikan"
 msgid "Nothing is waiting on you here."
 msgstr "Tidak ada yang menunggu Anda di sini."
 
-#: apps/mobile/components/swipe/swipe-agents-feed.tsx
-msgid "Nothing private was sent in the last 7 days."
-msgstr "Tidak ada yang pribadi terkirim dalam 7 hari terakhir."
-
 #: apps/mobile/app/(settings)/memory.tsx
 #: apps/web/src/pages/settings/SharedNotesSettings.tsx
 #: apps/web/src/pages/space/KnowledgeSection.tsx
@@ -12666,6 +12662,10 @@ msgstr "Belum ada yang disimpan."
 #: apps/web/src/pages/space/Calendar.tsx
 msgid "Nothing scheduled"
 msgstr "Tidak ada jadwal"
+
+#: apps/mobile/components/swipe/swipe-agents-feed.tsx
+msgid "Nothing was hidden from the AI here in the last 7 days. Only details the privacy guard recognizes are hidden."
+msgstr "Tidak ada yang disembunyikan dari AI di sini dalam 7 hari terakhir. Hanya detail yang dikenali penjaga privasi yang disembunyikan."
 
 #: apps/mobile/components/swipe/swipe-agents-feed.tsx
 msgid "Nothing yet."
@@ -16680,6 +16680,10 @@ msgstr "Tampilkan kunci Webhook"
 #: apps/web/src/components/billing/PlanUsage.tsx
 msgid "Showing last reading"
 msgstr "Menampilkan hasil pengukuran terakhir"
+
+#: apps/mobile/components/swipe/swipe-agents-feed.tsx
+msgid "Showing only what was hidden in the most recent requests."
+msgstr "Hanya menampilkan yang disembunyikan pada permintaan terbaru."
 
 #: apps/mobile/components/thread/thread-error-notice.tsx
 msgid "Showing the last loaded messages."

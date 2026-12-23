@@ -12649,10 +12649,6 @@ msgstr "Нічого не приховано"
 msgid "Nothing is waiting on you here."
 msgstr "Тут на вас нічого не чекає."
 
-#: apps/mobile/components/swipe/swipe-agents-feed.tsx
-msgid "Nothing private was sent in the last 7 days."
-msgstr "За останні 7 днів нічого приватного не надіслано."
-
 #: apps/mobile/app/(settings)/memory.tsx
 #: apps/web/src/pages/settings/SharedNotesSettings.tsx
 #: apps/web/src/pages/space/KnowledgeSection.tsx
@@ -12667,6 +12663,10 @@ msgstr "Ще нічого не збережено."
 #: apps/web/src/pages/space/Calendar.tsx
 msgid "Nothing scheduled"
 msgstr "Нічого не заплановано"
+
+#: apps/mobile/components/swipe/swipe-agents-feed.tsx
+msgid "Nothing was hidden from the AI here in the last 7 days. Only details the privacy guard recognizes are hidden."
+msgstr "За останні 7 днів тут нічого не було приховано від ШІ. Приховуються лише дані, які розпізнає фільтр конфіденційності."
 
 #: apps/mobile/components/swipe/swipe-agents-feed.tsx
 msgid "Nothing yet."
@@ -16681,6 +16681,10 @@ msgstr "Показати ключ вебхука"
 #: apps/web/src/components/billing/PlanUsage.tsx
 msgid "Showing last reading"
 msgstr "Останні отримані дані"
+
+#: apps/mobile/components/swipe/swipe-agents-feed.tsx
+msgid "Showing only what was hidden in the most recent requests."
+msgstr "Показано лише те, що було приховано в найновіших запитах."
 
 #: apps/mobile/components/thread/thread-error-notice.tsx
 msgid "Showing the last loaded messages."

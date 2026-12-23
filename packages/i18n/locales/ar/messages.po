@@ -12654,10 +12654,6 @@ msgstr "لم يُخفَ شيء"
 msgid "Nothing is waiting on you here."
 msgstr "لا شيء بانتظارك هنا."
 
-#: apps/mobile/components/swipe/swipe-agents-feed.tsx
-msgid "Nothing private was sent in the last 7 days."
-msgstr "لم يُرسَل أي شيء خاص خلال آخر 7 أيام."
-
 #: apps/mobile/app/(settings)/memory.tsx
 #: apps/web/src/pages/settings/SharedNotesSettings.tsx
 #: apps/web/src/pages/space/KnowledgeSection.tsx
@@ -12672,6 +12668,10 @@ msgstr "لم يُحفظ شيء بعد."
 #: apps/web/src/pages/space/Calendar.tsx
 msgid "Nothing scheduled"
 msgstr "لا شيء مجدول"
+
+#: apps/mobile/components/swipe/swipe-agents-feed.tsx
+msgid "Nothing was hidden from the AI here in the last 7 days. Only details the privacy guard recognizes are hidden."
+msgstr "لم يُخفَ شيء عن الذكاء الاصطناعي هنا خلال آخر 7 أيام. يُخفى فقط ما يتعرّف عليه حارس الخصوصية من تفاصيل."
 
 #: apps/mobile/components/swipe/swipe-agents-feed.tsx
 msgid "Nothing yet."
@@ -16686,6 +16686,10 @@ msgstr "إظهار مفتاح Webhook"
 #: apps/web/src/components/billing/PlanUsage.tsx
 msgid "Showing last reading"
 msgstr "عرض آخر قراءة"
+
+#: apps/mobile/components/swipe/swipe-agents-feed.tsx
+msgid "Showing only what was hidden in the most recent requests."
+msgstr "يُعرض فقط ما أُخفي في أحدث الطلبات."
 
 #: apps/mobile/components/thread/thread-error-notice.tsx
 msgid "Showing the last loaded messages."

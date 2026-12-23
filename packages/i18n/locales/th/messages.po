@@ -12648,10 +12648,6 @@ msgstr "ไม่มีสิ่งที่ซ่อน"
 msgid "Nothing is waiting on you here."
 msgstr "ไม่มีรายการที่รอคุณอยู่ตรงนี้"
 
-#: apps/mobile/components/swipe/swipe-agents-feed.tsx
-msgid "Nothing private was sent in the last 7 days."
-msgstr "ไม่มีการส่งข้อมูลส่วนตัวใน 7 วันที่ผ่านมา"
-
 #: apps/mobile/app/(settings)/memory.tsx
 #: apps/web/src/pages/settings/SharedNotesSettings.tsx
 #: apps/web/src/pages/space/KnowledgeSection.tsx
@@ -12666,6 +12662,10 @@ msgstr "ยังไม่มีรายการที่บันทึกไ
 #: apps/web/src/pages/space/Calendar.tsx
 msgid "Nothing scheduled"
 msgstr "ไม่มีกำหนดการ"
+
+#: apps/mobile/components/swipe/swipe-agents-feed.tsx
+msgid "Nothing was hidden from the AI here in the last 7 days. Only details the privacy guard recognizes are hidden."
+msgstr "ไม่มีสิ่งใดถูกซ่อนจาก AI ที่นี่ในช่วง 7 วันที่ผ่านมา จะซ่อนเฉพาะข้อมูลที่ตัวป้องกันความเป็นส่วนตัวจดจำได้เท่านั้น"
 
 #: apps/mobile/components/swipe/swipe-agents-feed.tsx
 msgid "Nothing yet."
@@ -16680,6 +16680,10 @@ msgstr "แสดง webhook key"
 #: apps/web/src/components/billing/PlanUsage.tsx
 msgid "Showing last reading"
 msgstr "กำลังแสดงค่าที่อ่านได้ล่าสุด"
+
+#: apps/mobile/components/swipe/swipe-agents-feed.tsx
+msgid "Showing only what was hidden in the most recent requests."
+msgstr "แสดงเฉพาะสิ่งที่ถูกซ่อนในคำขอล่าสุดเท่านั้น"
 
 #: apps/mobile/components/thread/thread-error-notice.tsx
 msgid "Showing the last loaded messages."

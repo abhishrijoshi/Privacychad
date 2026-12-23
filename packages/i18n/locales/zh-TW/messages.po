@@ -12655,10 +12655,6 @@ msgstr "沒有隱藏內容"
 msgid "Nothing is waiting on you here."
 msgstr "這裡沒有等待你處理的請求。"
 
-#: apps/mobile/components/swipe/swipe-agents-feed.tsx
-msgid "Nothing private was sent in the last 7 days."
-msgstr "過去 7 天沒有傳送任何隱私內容。"
-
 #: apps/mobile/app/(settings)/memory.tsx
 #: apps/web/src/pages/settings/SharedNotesSettings.tsx
 #: apps/web/src/pages/space/KnowledgeSection.tsx
@@ -12673,6 +12669,10 @@ msgstr "尚未儲存任何內容。"
 #: apps/web/src/pages/space/Calendar.tsx
 msgid "Nothing scheduled"
 msgstr "沒有排定的行程"
+
+#: apps/mobile/components/swipe/swipe-agents-feed.tsx
+msgid "Nothing was hidden from the AI here in the last 7 days. Only details the privacy guard recognizes are hidden."
+msgstr "過去 7 天內，這裡沒有向 AI 隱藏任何內容。只有隱私保護能辨識的資訊才會被隱藏。"
 
 #: apps/mobile/components/swipe/swipe-agents-feed.tsx
 msgid "Nothing yet."
@@ -16687,6 +16687,10 @@ msgstr "顯示 Webhook 金鑰"
 #: apps/web/src/components/billing/PlanUsage.tsx
 msgid "Showing last reading"
 msgstr "顯示上次取得的資料"
+
+#: apps/mobile/components/swipe/swipe-agents-feed.tsx
+msgid "Showing only what was hidden in the most recent requests."
+msgstr "僅顯示最近請求中隱藏的內容。"
 
 #: apps/mobile/components/thread/thread-error-notice.tsx
 msgid "Showing the last loaded messages."

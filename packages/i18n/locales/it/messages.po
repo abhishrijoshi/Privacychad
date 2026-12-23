@@ -12648,10 +12648,6 @@ msgstr "Niente di nascosto"
 msgid "Nothing is waiting on you here."
 msgstr "Non c'è nulla in attesa di te qui."
 
-#: apps/mobile/components/swipe/swipe-agents-feed.tsx
-msgid "Nothing private was sent in the last 7 days."
-msgstr "Negli ultimi 7 giorni non è stato inviato nulla di privato."
-
 #: apps/mobile/app/(settings)/memory.tsx
 #: apps/web/src/pages/settings/SharedNotesSettings.tsx
 #: apps/web/src/pages/space/KnowledgeSection.tsx
@@ -12666,6 +12662,10 @@ msgstr "Ancora nulla di salvato."
 #: apps/web/src/pages/space/Calendar.tsx
 msgid "Nothing scheduled"
 msgstr "Nessuna attività pianificata"
+
+#: apps/mobile/components/swipe/swipe-agents-feed.tsx
+msgid "Nothing was hidden from the AI here in the last 7 days. Only details the privacy guard recognizes are hidden."
+msgstr "Negli ultimi 7 giorni qui non è stato nascosto nulla all’IA. Vengono nascosti solo i dati che il filtro privacy riconosce."
 
 #: apps/mobile/components/swipe/swipe-agents-feed.tsx
 msgid "Nothing yet."
@@ -16680,6 +16680,10 @@ msgstr "Mostra chiave webhook"
 #: apps/web/src/components/billing/PlanUsage.tsx
 msgid "Showing last reading"
 msgstr "Ultimi dati disponibili"
+
+#: apps/mobile/components/swipe/swipe-agents-feed.tsx
+msgid "Showing only what was hidden in the most recent requests."
+msgstr "Vengono mostrati solo i dati nascosti nelle richieste più recenti."
 
 #: apps/mobile/components/thread/thread-error-notice.tsx
 msgid "Showing the last loaded messages."

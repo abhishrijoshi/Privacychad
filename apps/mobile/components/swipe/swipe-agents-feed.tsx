@@ -22,6 +22,7 @@ import type { MobileMessage } from "../../lib/api/mobile-types";
 import { errorText } from "../../lib/api/user-error";
 import type { Latest, Mood, SwipeBot } from "./swipe-order";
 import { botMood, keepOrder, latestExchange } from "./swipe-order";
+import { hiddenForBot } from "./swipe-privacy";
 
 /**
  * Labs: "TikTok style agents". One bot per full-screen card, swiped vertically, with what you
@@ -334,20 +335,18 @@ function PrivacySheet({
 }) {
   const { t } = useLingui();
   const [swaps, setSwaps] = useState<PrivacySwap[] | null>(null);
+  const [partial, setPartial] = useState(false);
   const [error, setError] = useState<string | null>(null);
   useEffect(() => {
     if (!open || !enabled) return;
     let live = true;
-    rpc("privacy/activity", { limit: 100 })
-      .then((page) => {
+    void hiddenForBot(bot.name, (cursor) =>
+      rpc("privacy/activity", { limit: 100, ...(cursor ? { cursor } : {}) }),
+    )
+      .then((read) => {
         if (!live) return;
-        const seen = new Set<string>();
-        setSwaps(
-          page.items
-            .filter((item) => item.botName === bot.name)
-            .flatMap((item) => item.swaps)
-            .filter((swap) => !seen.has(swap.fake) && seen.add(swap.fake)),
-        );
+        setSwaps(read.swaps);
+        setPartial(read.partial);
       })
       .catch((cause) => {
         if (live) setError(errorText(cause, t`Could not load what was hidden`));
@@ -365,8 +364,16 @@ function PrivacySheet({
       ) : null}
       {error ? <Text style={styles.sheetMuted}>{error}</Text> : null}
       {enabled && swaps === null && !error ? <ActivityIndicator /> : null}
-      {swaps?.length === 0 ? (
-        <Text style={styles.sheetMuted}>{t`Nothing private was sent in the last 7 days.`}</Text>
+      {/* An empty list means the privacy guard hid nothing: it cannot tell what it did not recognize. */}
+      {swaps?.length === 0 && !partial ? (
+        <Text style={styles.sheetMuted}>
+          {t`Nothing was hidden from the AI here in the last 7 days. Only details the privacy guard recognizes are hidden.`}
+        </Text>
+      ) : null}
+      {partial ? (
+        <Text
+          style={styles.sheetMuted}
+        >{t`Showing only what was hidden in the most recent requests.`}</Text>
       ) : null}
       {swaps?.map((swap) => (
         <View key={`${swap.kind}-${swap.fake}`} style={styles.swapRow}>
