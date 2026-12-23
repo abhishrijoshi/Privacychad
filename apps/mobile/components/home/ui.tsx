@@ -200,6 +200,7 @@ export function HomeSheet({
   children,
   footer,
   scroll = true,
+  contentKey,
 }: {
   /** What a screen reader announces the sheet as. */
   label: string;
@@ -208,6 +209,8 @@ export function HomeSheet({
   /** Stays in view under the scrolling content: the main buttons. */
   footer?: ReactNode;
   scroll?: boolean;
+  /** Changes when other content takes this one's place in the open sheet, to start at its top. */
+  contentKey?: string;
 }) {
   const palette = useHomePalette();
   const glass = useGlass();
@@ -287,6 +290,7 @@ export function HomeSheet({
             )}
             {scroll ? (
               <ScrollView
+                key={contentKey}
                 style={styles.sheetScroll}
                 contentContainerStyle={
                   runsOut && { paddingBottom: panel ? 24 : insets.bottom + 14 }

@@ -200,9 +200,12 @@ afterEach(async () => {
 });
 
 const settle = () => act(async () => void (await vi.advanceTimersByTimeAsync(5)));
-async function open(shown: HomeTask = task) {
+async function open(
+  shown: HomeTask = task,
+  tasks: Partial<HomeData["tasks"]> = { needsYou: [shown] },
+) {
   const data = {
-    tasks: { needsYou: [shown], working: [], waiting: [], done: [] },
+    tasks: { needsYou: [], working: [], waiting: [], done: [], ...tasks },
     bots: [],
     refresh,
   } as unknown as HomeData;
@@ -266,8 +269,43 @@ it("sends the message once, as edited, and only then says it was approved", asyn
   expect(mocks.haptic).toHaveBeenCalledOnce();
   expect(onClose).not.toHaveBeenCalled();
   await act(async () => void (await vi.advanceTimersByTimeAsync(2_500)));
-  expect(onClose).toHaveBeenCalledOnce();
   expect(refresh).toHaveBeenCalled();
+  expect(onClose).not.toHaveBeenCalled();
+});
+
+it("stays open between questions, and closes once the agent is done", async () => {
+  const question = (text: string): MessageBlock => ({ kind: "ask", text, status: "pending" });
+  blocks = [question("What size?")];
+  await open();
+  await type("Type your answer", "Medium");
+  await press("Send answer");
+  await act(async () => void (await vi.advanceTimersByTimeAsync(2_500)));
+  // The answered question is still in the list, then its agent works on.
+  expect(container.textContent).toContain("Ada is working on it");
+  const working = { ...task, state: "working" as const, waitingMessageId: null };
+  await open(task, { working: [working] });
+  await act(async () => void (await vi.advanceTimersByTimeAsync(60_000)));
+  expect(container.textContent).toContain("Ada is working on it");
+  expect(onClose).not.toHaveBeenCalled();
+
+  blocks = [question("Which colour?")];
+  mocks.rpc.mockImplementation(async (proc: string) =>
+    proc === "threads/messages"
+      ? { messages: [{ id: "message-2", runId: "run-1", blocks }] }
+      : { ok: true },
+  );
+  await open(task, { needsYou: [{ ...task, waitingMessageId: "message-2" }] });
+  expect(container.textContent).not.toContain("is working on it");
+  expect(container.querySelector<HTMLTextAreaElement>("textarea")?.value).toBe("");
+  await type("Type your answer", "Blue");
+  await press("Send answer");
+  expect(calls("threads/answer").at(-1)).toMatchObject({ messageId: "message-2", answer: "Blue" });
+  await act(async () => void (await vi.advanceTimersByTimeAsync(2_500)));
+  await open(task, {});
+  expect(container.textContent).toContain("Nothing else needs you");
+  expect(onClose).not.toHaveBeenCalled();
+  await act(async () => void (await vi.advanceTimersByTimeAsync(4_500)));
+  expect(onClose).toHaveBeenCalledOnce();
 });
 
 it("does not send without a recipient or to a broken address", async () => {

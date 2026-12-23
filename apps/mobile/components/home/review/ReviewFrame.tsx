@@ -1,6 +1,7 @@
 import { useLingui } from "@lingui/react/macro";
 import type { HomeTask } from "@rakazo/core";
 import type { ReactNode } from "react";
+import { createContext, use, useLayoutEffect, useState } from "react";
 import { Platform, ScrollView, StyleSheet, useWindowDimensions, View } from "react-native";
 import { useReanimatedKeyboardAnimation } from "react-native-keyboard-controller";
 import Animated, { useAnimatedStyle } from "react-native-reanimated";
@@ -12,25 +13,47 @@ import { HomeButton, HomeIconButton, HomeSheet, HomeText } from "../ui";
 /** Commands and tool arguments. */
 export const CODE_FONT = Platform.OS === "ios" ? "Menlo" : "monospace";
 
-/** A sheet on a phone, plain on a wide window, with the buttons always in view. */
+const FooterSlot = createContext<(footer: ReactNode) => void>(() => undefined);
+
+/**
+ * The one sheet that stays open while reviews take each other's place in it. Its children keep
+ * their identity when only the buttons change, so a review handing over its buttons is not drawn
+ * again for it.
+ */
+export function ReviewSheetFrame({
+  id,
+  onClose,
+  children,
+}: {
+  /** Which review is on show. */
+  id: string;
+  onClose: () => void;
+  children: ReactNode;
+}) {
+  const { t } = useLingui();
+  const [footer, setFooter] = useState<ReactNode>(null);
+  return (
+    <HomeSheet label={t`Review`} onClose={onClose} footer={footer} contentKey={id}>
+      <FooterSlot value={setFooter}>{children}</FooterSlot>
+    </HomeSheet>
+  );
+}
+
+/** One review's content and buttons: in the open sheet on a phone, plain on a wide window. */
 export function ReviewFrame({
   panel,
-  onClose,
   footer,
   children,
 }: {
   panel: boolean;
-  onClose: () => void;
   footer: ReactNode;
   children: ReactNode;
 }) {
-  const { t } = useLingui();
-  if (panel) return <PanelFrame footer={footer}>{children}</PanelFrame>;
-  return (
-    <HomeSheet label={t`Review`} onClose={onClose} footer={footer}>
-      {children}
-    </HomeSheet>
-  );
+  const setFooter = use(FooterSlot);
+  useLayoutEffect(() => {
+    if (!panel) setFooter(footer);
+  });
+  return panel ? <PanelFrame footer={footer}>{children}</PanelFrame> : children;
 }
 
 function PanelFrame({ footer, children }: { footer: ReactNode; children: ReactNode }) {

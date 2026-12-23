@@ -2,8 +2,10 @@ import { plural } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { useNow } from "@rakazo/chat-ui/hooks";
 import type { HomeTask } from "@rakazo/core";
+import { homeReviewId } from "@rakazo/core";
 import { Skeleton } from "@rakazo/ui-web";
 import { ChevronRight, Plus } from "lucide-react";
+import type { ComponentProps } from "react";
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { Notice } from "../components/Notice";
@@ -12,7 +14,7 @@ import { HOME_PATHS, useHomeNav } from "./home-nav";
 import { PhoneMenu } from "./menu";
 import { NeedsYouCards, TaskLines } from "./today-list";
 import { TodayNews } from "./today-news";
-import { ReviewFrame, reviewKey } from "./today-review";
+import { ReviewFrame, useReviewQueue } from "./today-review";
 import { TodaySearch } from "./today-search";
 import { useHomeData } from "./use-home-data";
 import { useWideWindow } from "./use-wide-window";
@@ -26,20 +28,18 @@ export function TodayPage() {
   const data = useHomeData();
   const wide = useWideWindow();
   const [closed, setClosed] = useState(false);
+  const queue = useReviewQueue(nav.reviewing ?? undefined, () => undefined);
   // An answered card stays in the list until the next read, and must not open again meanwhile.
-  const [answered, setAnswered] = useState<ReadonlySet<string>>(new Set());
-  const { needsYou } = data.tasks;
-  const next = needsYou.find((task) => !answered.has(reviewKey(task)));
-  const shown = wide ? (nav.reviewing ?? (closed ? undefined : next)) : undefined;
+  const next = data.tasks.needsYou.find((task) => !queue.answered.has(homeReviewId(task)));
+  const shown = wide ? (queue.task ?? (closed ? undefined : next)) : undefined;
 
   function openReview(task: HomeTask) {
     setClosed(false);
     nav.openReview(task);
   }
   function finishReview(task: HomeTask) {
-    setAnswered((current) => new Set(current).add(reviewKey(task)));
     nav.closeReview();
-    void data.refresh();
+    queue.answer(task);
   }
 
   return (
@@ -53,8 +53,10 @@ export function TodayPage() {
       {shown ? (
         <ReviewColumn
           task={shown}
+          between={queue.between}
           onClose={() => {
             setClosed(true);
+            queue.close();
             nav.closeReview();
           }}
           onDone={() => finishReview(shown)}
@@ -64,7 +66,7 @@ export function TodayPage() {
   );
 }
 
-function ReviewColumn(props: { task: HomeTask; onClose: () => void; onDone: () => void }) {
+function ReviewColumn(props: ComponentProps<typeof ReviewFrame>) {
   const { t } = useLingui();
   return (
     <aside

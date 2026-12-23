@@ -63,6 +63,7 @@ import { HomeNavContext } from "./home-nav";
 import { HomeMenu } from "./menu";
 import { TodayPage } from "./TodayPage";
 import { homeNewsPlace } from "./today-news-place";
+import { ReviewDialog } from "./today-review";
 
 const NONE: HomeTasks = { needsYou: [], working: [], waiting: [], done: [] };
 const task = (over: Partial<HomeTask> & Pick<HomeTask, "key" | "title">): HomeTask => ({
@@ -209,6 +210,38 @@ it("moves on after an answer, and stays closed once closed", async () => {
   expect(review()).toBe("Second ask");
   await press("Close review");
   expect(host.querySelector("aside")).toBeNull();
+});
+
+it.each(["beside the list", "in a dialog"])("asks the next question %s", async (place) => {
+  vi.useFakeTimers({ shouldAdvanceTime: true });
+  const onClose = vi.fn();
+  const draw = () =>
+    place === "in a dialog" ? render(<ReviewDialog task={first} onClose={onClose} />) : render();
+  const shown = () => document.querySelector(place === "in a dialog" ? '[role="dialog"]' : "aside");
+  try {
+    show({ needsYou: [first] });
+    await draw();
+    await act(async () => shown()!.querySelector<HTMLElement>('[data-testid="review"]')?.click());
+    expect(shown()?.textContent).toContain("Test Agent is working on it");
+    show({ working: [{ ...first, state: "working", waitingMessageId: null }] });
+    await draw();
+    await act(async () => void (await vi.advanceTimersByTimeAsync(60_000)));
+    expect(shown()?.textContent).toContain("Test Agent is working on it");
+
+    show({ needsYou: [{ ...first, title: "And the colour?", waitingMessageId: "message-3" }] });
+    await draw();
+    expect(shown()?.textContent).toContain("And the colour?");
+    await act(async () => shown()!.querySelector<HTMLElement>('[data-testid="review"]')?.click());
+    show(NONE);
+    await draw();
+    expect(shown()?.textContent).toContain("Nothing else needs you");
+    expect(onClose).not.toHaveBeenCalled();
+    await act(async () => void (await vi.advanceTimersByTimeAsync(4_500)));
+    if (place === "in a dialog") expect(onClose).toHaveBeenCalledOnce();
+    else expect(shown()).toBeNull();
+  } finally {
+    vi.useRealTimers();
+  }
 });
 
 it("leaves Review to a dialog where there is no room beside the list", async () => {

@@ -3,7 +3,12 @@ import { useTimeout } from "@rakazo/chat-ui/hooks";
 import type { ComputerReleaseReason, OutgoingDraftValues } from "@rakazo/contracts";
 import { TICKET_COMMENT_MAX_LENGTH } from "@rakazo/contracts";
 import type { HomeTask } from "@rakazo/core";
-import { isApprovalAskBlock, plainTextFromMarkdown } from "@rakazo/core";
+import {
+  homeReviewId,
+  isApprovalAskBlock,
+  nextHomeReview,
+  plainTextFromMarkdown,
+} from "@rakazo/core";
 import { useRouter } from "expo-router";
 import type { ReactNode } from "react";
 import { useEffect, useState } from "react";
@@ -18,7 +23,14 @@ import { NativeSymbol } from "../../native/native-symbol";
 import { HomeButton, HomeText } from "../ui";
 import { AskReview, ReplyInput, SecretReview } from "./AskReview";
 import { PayReview } from "./PayReview";
-import { ReviewButtons, ReviewFrame, ReviewHeader, ReviewNotice, ReviewTitle } from "./ReviewFrame";
+import {
+  ReviewButtons,
+  ReviewFrame,
+  ReviewHeader,
+  ReviewNotice,
+  ReviewSheetFrame,
+  ReviewTitle,
+} from "./ReviewFrame";
 import { draftProblem, useReviewAnswer } from "./review-answer";
 import { SendReview } from "./SendReview";
 import { TicketReview } from "./TicketReview";
@@ -29,9 +41,18 @@ const CONFIRMED_MS = 2_200;
 /** A longer amount stays above, where it has room, instead of being cut on the button. */
 const AMOUNT_ON_BUTTON = 16;
 
-/** On a phone, Review as a sheet. */
-export function ReviewSheet({
-  task,
+/** Long enough to read that there is nothing more, and for a last question to still arrive. */
+const OVER_MS = 4_000;
+/** Longer than a double tap, so one meant for the last question does not answer this one. */
+const SETTLE_MS = 700;
+
+/** On a phone, Review as a sheet. It stays open from one question to the next. */
+export function ReviewSheet(props: { task: HomeTask; data: HomeData; onClose: () => void }) {
+  return <ReviewQueue key={homeReviewId(props.task)} {...props} />;
+}
+
+function ReviewQueue({
+  task: opened,
   data,
   onClose,
 }: {
@@ -39,7 +60,76 @@ export function ReviewSheet({
   data: HomeData;
   onClose: () => void;
 }) {
-  return <Review key={reviewKey(task)} panel={false} task={task} data={data} onDone={onClose} />;
+  const [shown, setShown] = useState({ task: opened, settled: true });
+  const [answered, setAnswered] = useState<ReadonlySet<string>>(new Set());
+  const { task } = shown;
+  const id = homeReviewId(task);
+  const next = answered.has(id) ? nextHomeReview(data.tasks, task, answered) : null;
+  if (next && typeof next === "object") setShown({ task: next, settled: false });
+  useTimeout(() => setShown({ task, settled: true }), shown.settled ? null : SETTLE_MS);
+  useTimeout(onClose, next === "over" ? OVER_MS : null);
+  return (
+    <ReviewSheetFrame id={id} onClose={onClose}>
+      {next === "working" || next === "over" ? (
+        <BetweenReviews task={task} data={data} over={next === "over"} onClose={onClose} />
+      ) : (
+        <View key={id} pointerEvents={shown.settled ? "auto" : "none"}>
+          <Review
+            panel={false}
+            task={task}
+            data={data}
+            onClose={onClose}
+            onAnswered={() => setAnswered((current) => new Set(current).add(id))}
+          />
+        </View>
+      )}
+    </ReviewSheetFrame>
+  );
+}
+
+/** An answer is given and its agent may ask again: the next question appears here. */
+function BetweenReviews({
+  task,
+  data,
+  over,
+  onClose,
+}: {
+  task: HomeTask;
+  data: HomeData;
+  over: boolean;
+  onClose: () => void;
+}) {
+  const { t } = useLingui();
+  const palette = useHomePalette();
+  const name = task.botName ?? t`Your agent`;
+  return (
+    <ReviewFrame
+      panel={false}
+      footer={
+        <View style={styles.footer}>
+          <ReviewButtons yes={{ label: t`Close`, onPress: onClose }} />
+        </View>
+      }
+    >
+      <ReviewHeader
+        task={{ ...task, waitingMessageId: null }}
+        bot={data.bots.find((bot) => bot.id === task.botId)}
+        place={null}
+        onClose={onClose}
+      />
+      <View style={styles.done}>
+        {over ? null : <ActivityIndicator color={palette.soft} />}
+        <HomeText variant="heading" accessibilityLiveRegion="polite" style={styles.centered}>
+          {over ? t`Nothing else needs you right now.` : t`${name} is working on it`}
+        </HomeText>
+        {over ? null : (
+          <HomeText variant="small" color={palette.soft} style={styles.centered}>
+            {t`If it needs anything else, it asks right here.`}
+          </HomeText>
+        )}
+      </View>
+    </ReviewFrame>
+  );
 }
 
 /** The same content without a sheet around it, for the side panel on a wide window. */
@@ -52,22 +142,31 @@ export function ReviewPanel({
   data: HomeData;
   onDone: () => void;
 }) {
-  return <Review key={reviewKey(task)} panel task={task} data={data} onDone={onDone} />;
+  return (
+    <Review
+      key={homeReviewId(task)}
+      panel
+      task={task}
+      data={data}
+      onClose={onDone}
+      onAnswered={onDone}
+    />
+  );
 }
 
-/** Another card is another review: nothing typed or pressed for one carries over. */
-const reviewKey = (task: HomeTask) => `${task.key}:${task.waitingMessageId ?? ""}`;
-
+/** Keyed by its question: nothing typed or pressed for one carries over to another. */
 function Review({
   panel,
   task,
   data,
-  onDone,
+  onClose,
+  onAnswered,
 }: {
   panel: boolean;
   task: HomeTask;
   data: HomeData;
-  onDone: () => void;
+  onClose: () => void;
+  onAnswered: () => void;
 }) {
   const { t } = useLingui();
   const palette = useHomePalette();
@@ -110,14 +209,14 @@ function Review({
     AccessibilityInfo.announceForAccessibility(text);
   }
   function finish() {
-    onDone();
+    onAnswered();
     void data.refresh();
   }
   useTimeout(finish, confirmed === null ? null : CONFIRMED_MS);
 
   const canOpenChat = Boolean(task.botId || task.groupId);
   function openChat() {
-    if (!panel) onDone();
+    if (!panel) onClose();
     nav.openChat(task);
   }
   const chatLink = canOpenChat ? (
@@ -136,16 +235,12 @@ function Review({
   const index = needsYou.findIndex((entry) => entry.key === task.key);
   const place = index >= 0 && needsYou.length > 1 ? { index, total: needsYou.length } : null;
   const frame = (body: ReactNode, footer: ReactNode) => (
-    <ReviewFrame
-      panel={panel}
-      onClose={onDone}
-      footer={<View style={styles.footer}>{footer}</View>}
-    >
+    <ReviewFrame panel={panel} footer={<View style={styles.footer}>{footer}</View>}>
       <ReviewHeader
         task={task}
         bot={data.bots.find((bot) => bot.id === task.botId)}
         place={place}
-        onClose={onDone}
+        onClose={onClose}
       />
       {body}
     </ReviewFrame>
