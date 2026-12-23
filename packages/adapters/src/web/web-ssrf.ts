@@ -260,7 +260,8 @@ async function withSafeEgress<T>(
   const resolve = options.resolveHostname ?? defaultResolveHostname;
   const timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS;
   const baseFetch = fetchPairedWithDispatcher(options.fetch);
-  const dispatcher = createCheckedProxyDispatcher(resolve, assertPublicDestination);
+  // Undici gives up connecting after ten seconds unless told the caller's own limit.
+  const dispatcher = createCheckedProxyDispatcher(resolve, assertPublicDestination, timeoutMs);
   // One deadline for the whole redirect chain + body read + cleanup, not per hop.
   const signal = combineSignals(options.signal, AbortSignal.timeout(timeoutMs));
   const cleanup =

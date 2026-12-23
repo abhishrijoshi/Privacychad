@@ -1,12 +1,13 @@
 import type { NewsHeadline, NewsSource } from "@rakazo/adapter-kit";
-import { decodeHtmlEntities } from "@rakazo/contracts";
 import { abortableDelay } from "@rakazo/core";
 import { z } from "zod";
 import type { ResolveHostname } from "../../../network/network-address.js";
+import { httpsUrl, plainTitle } from "../../../news/news-text.js";
 import { fetchSafeWebText, WebHttpError } from "../../../web/web-ssrf.js";
 
 const ENDPOINT = "https://api.gdeltproject.org/api/v2/doc/doc";
-const TIMEOUT_MS = 8_000;
+/** Its TLS handshake alone can take ten seconds. */
+const TIMEOUT_MS = 25_000;
 const MAX_BYTES = 512 * 1024;
 const MAX_RECORDS = 75;
 const DAY_MS = 24 * 60 * 60_000;
@@ -102,11 +103,6 @@ function parseAnswer(body: string): z.infer<typeof Answer> {
   return parsed.data;
 }
 
-function httpsUrl(value: string): URL | null {
-  const url = URL.parse(value);
-  return url?.protocol === "https:" && !url.username && !url.password ? url : null;
-}
-
 /** `20270110T120000Z` as a time. */
 function seenTime(value: string | undefined): number | null {
   const parts = /^(\d{4})(\d\d)(\d\d)T(\d\d)(\d\d)(\d\d)Z$/.exec(value ?? "");
@@ -114,17 +110,4 @@ function seenTime(value: string | undefined): number | null {
   const [, year, month, day, hour, minute, second] = parts;
   const at = Date.parse(`${year}-${month}-${day}T${hour}:${minute}:${second}Z`);
   return Number.isNaN(at) ? null : at;
-}
-
-function plainTitle(value: string): string {
-  return (
-    decodeHtmlEntities(value)
-      .replace(/<\/?[a-z!][^>]*>/gi, " ")
-      // Control characters, and the marks that reorder the text around them.
-      .replace(/[\p{Cc}\u200e\u200f\u202a-\u202e\u2066-\u2069\ufeff]/gu, " ")
-      .replace(/\s+/g, " ")
-      // GDELT puts a space around every mark.
-      .replace(/ ([,.:;])(?= |$)/g, "$1")
-      .trim()
-  );
 }

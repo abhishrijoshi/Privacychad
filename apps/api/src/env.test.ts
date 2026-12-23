@@ -174,9 +174,10 @@ describe("loadEnv", () => {
   });
   it("turns headlines on Today off only when asked to", () => {
     for (const value of [undefined, "", "on"])
-      expect(loadEnv({ ...base, RAKAZO_HOME_NEWS: value }).homeNewsEnabled).toBe(true);
+      expect(loadEnv({ ...base, RAKAZO_HOME_NEWS: value }).homeNewsSource).toBe("gdelt");
     for (const value of ["off", " OFF ", "false"])
-      expect(loadEnv({ ...base, RAKAZO_HOME_NEWS: value }).homeNewsEnabled).toBe(false);
+      expect(loadEnv({ ...base, RAKAZO_HOME_NEWS: value }).homeNewsSource).toBeNull();
+    expect(loadEnv({ ...base, RAKAZO_HOME_NEWS: " Google " }).homeNewsSource).toBe("google");
   });
 
   it("loads operator menu links and refuses to start on a bad value", () => {

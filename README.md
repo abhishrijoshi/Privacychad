@@ -183,7 +183,7 @@ useful, go star Rakazo.
 
 Rakazo itself includes third-party code credited in [NOTICE](NOTICE).
 
-News search by [GDELT](https://www.gdeltproject.org/).
+News search by [GDELT](https://www.gdeltproject.org/), or by Google News when the server is set to use it.
 
 ## License
 

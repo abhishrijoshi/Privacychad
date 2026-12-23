@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- **Self-hosting:** `RAKAZO_HOME_NEWS=google` searches Google News for Today's headlines instead of GDELT.
+
 ### Changed
 
 - Answering what an agent asked on Today no longer closes the question. It stays open while the agent works and shows its next question in the same place, until nothing else needs you.

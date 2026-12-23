@@ -36,6 +36,16 @@ describe("home news", () => {
     expect(headlines).toHaveBeenCalledTimes(2);
   });
 
+  it("leaves a source that failed alone for a while without using up searches", async () => {
+    const { news, headlines, pass } = setup();
+    headlines.mockRejectedValueOnce(new Error("timeout"));
+    for (let ask = 0; ask < 15; ask += 1)
+      await expect(news.about("user-1", "Lisbon")).rejects.toThrow(HomeNewsUnavailableError);
+    expect(headlines).toHaveBeenCalledOnce();
+    pass(2 * MINUTE);
+    expect(await news.about("user-1", "Lisbon")).toHaveLength(1);
+  });
+
   it("shares one search between people who ask at the same time", async () => {
     const { news, headlines } = setup();
     const answer = deferred<NewsHeadline[]>();

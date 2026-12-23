@@ -7,6 +7,8 @@ import { warnExpectedFailure } from "@rakazo/logging";
 const FRESH_MS = 30 * 60_000;
 /** While the source is down, headlines this old are still better than none. */
 const STALE_MS = 24 * 60 * 60_000;
+/** A source that just failed is left alone this long, and asking meanwhile uses up no search. */
+const FAILED_MS = 2 * 60_000;
 const MAX_PLACES = 200;
 const TITLE_MAX_LENGTH = 300;
 /** Searches one person can cause; answers the server already has are not counted. */
@@ -34,6 +36,7 @@ export function createHomeNews(source: NewsSource, now: () => number = Date.now)
   const cache = new Map<string, { items: HomeNewsItem[]; at: number }>();
   const inFlight = new Map<string, Promise<HomeNewsItem[]>>();
   const searches = new Map<string, number[]>();
+  const failures = new Map<string, number>();
 
   const allowSearch = (userId: string) => {
     const since = now() - SEARCHES_WINDOW_MS;
@@ -48,11 +51,15 @@ export function createHomeNews(source: NewsSource, now: () => number = Date.now)
     try {
       const items = homeNewsItems(await source.headlines(place));
       cache.delete(place);
+      failures.delete(place);
       cache.set(place, { items, at: now() });
       // Oldest answer first.
       if (cache.size > MAX_PLACES) cache.delete(cache.keys().next().value!);
       return items;
     } catch (error) {
+      failures.delete(place);
+      failures.set(place, now());
+      if (failures.size > MAX_PLACES) failures.delete(failures.keys().next().value!);
       const unavailable = new HomeNewsUnavailableError({ cause: error });
       warnExpectedFailure("news search failed", unavailable);
       const last = cache.get(place);
@@ -68,6 +75,10 @@ export function createHomeNews(source: NewsSource, now: () => number = Date.now)
       if (cached && now() - cached.at < FRESH_MS) return cached.items;
       const pending = inFlight.get(place);
       if (pending) return pending;
+      if (now() - (failures.get(place) ?? Number.NEGATIVE_INFINITY) < FAILED_MS) {
+        if (cached && now() - cached.at < STALE_MS) return cached.items;
+        throw new HomeNewsUnavailableError();
+      }
       allowSearch(userId);
       const found = search(place).finally(() => inFlight.delete(place));
       inFlight.set(place, found);
