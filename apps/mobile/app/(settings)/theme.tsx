@@ -26,6 +26,7 @@ import {
   glassPreference,
   HOME_DESIGN_AVAILABLE,
   READY_LOOKS,
+  readyLook,
 } from "../../lib/appearance/design";
 import { useColorThemeLabels } from "../../lib/appearance/theme-labels";
 import { useAppDesign } from "../../lib/home/use-home-look";
@@ -53,9 +54,7 @@ function useGlassOn(): boolean {
 function Looks() {
   const { t } = useLingui();
   const styles = useThemedStyles(createStyles);
-  const glass = useGlassOn();
-  const theme = getCachedColorTheme();
-  const appearance = getCachedAppearancePreference();
+  const current = readyLook(getCachedColorTheme(), getCachedAppearancePreference(), useGlassOn());
   const looks: { look: ReadyLook; label: string }[] = [
     { look: "green", label: t`Green` },
     { look: "blackGlass", label: t`Black glass green` },
@@ -64,22 +63,17 @@ function Looks() {
     <View accessibilityLabel={t`Looks`} style={styles.section}>
       <SettingsLabel>{t`Looks`}</SettingsLabel>
       <View style={styles.looks}>
-        {looks.map(({ look, label }) => {
-          const parts = READY_LOOKS[look];
-          const chosen =
-            parts.theme === theme && parts.appearance === appearance && parts.glass === glass;
-          return (
-            <LookCard
-              key={look}
-              look={look}
-              label={label}
-              chosen={chosen}
-              onPress={() => {
-                if (!chosen) void setLook(parts);
-              }}
-            />
-          );
-        })}
+        {looks.map(({ look, label }) => (
+          <LookCard
+            key={look}
+            look={look}
+            label={label}
+            chosen={look === current}
+            onPress={() => {
+              if (look !== current) void setLook(READY_LOOKS[look]);
+            }}
+          />
+        ))}
       </View>
     </View>
   );

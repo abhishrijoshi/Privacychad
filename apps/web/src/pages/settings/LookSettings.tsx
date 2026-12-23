@@ -12,6 +12,7 @@ import type { ReadyLook } from "../../lib/preferences/ui-design";
 import {
   homeDesignAvailable,
   READY_LOOKS,
+  readyLook,
   uiDesignPreference,
   uiGlassPreference,
 } from "../../lib/preferences/ui-design";
@@ -70,18 +71,15 @@ export function LookSettings() {
 function LookPicker() {
   const { t } = useLingui();
   const labelId = useId();
-  const theme = uiColorThemePreference.use();
-  const appearance = uiAppearancePreference.use();
-  const glass = uiGlassPreference.use();
+  const chosen = readyLook(
+    uiColorThemePreference.use(),
+    uiAppearancePreference.use(),
+    uiGlassPreference.use(),
+  );
   const looks: { look: ReadyLook; label: string }[] = [
     { look: "green", label: t`Green` },
     { look: "blackGlass", label: t`Black glass green` },
   ];
-  const chosen = looks.find(({ look }) => {
-    const parts = READY_LOOKS[look];
-    return parts.theme === theme && parts.appearance === appearance && parts.glass === glass;
-  });
-
   return (
     <SettingsRow
       label={
@@ -93,7 +91,7 @@ function LookPicker() {
       <ToggleGroup
         aria-labelledby={labelId}
         data-testid="ui-look-select"
-        value={chosen ? [chosen.look] : []}
+        value={chosen ? [chosen] : []}
         onValueChange={([next]) => {
           const look = looks.find((item) => item.look === next);
           if (!look) return;
@@ -112,7 +110,7 @@ function LookPicker() {
             data-testid={`ui-look-${look}`}
             className="group/look flex h-auto min-w-0 flex-col gap-2 whitespace-normal rounded-xl p-0.5 hover:bg-transparent aria-pressed:bg-transparent"
           >
-            <span className="block w-full overflow-hidden rounded-xl border border-border group-aria-pressed/look:ring-2 group-aria-pressed/look:ring-ring group-aria-pressed/look:ring-offset-2 group-aria-pressed/look:ring-offset-background">
+            <span className="block w-full overflow-hidden rounded-xl group-aria-pressed/look:ring-2 group-aria-pressed/look:ring-ring group-aria-pressed/look:ring-offset-2 group-aria-pressed/look:ring-offset-background">
               <LookPreview look={look} />
             </span>
             <span className="px-1 pb-1 text-center text-body-sm font-normal group-aria-pressed/look:font-medium">
@@ -161,6 +159,17 @@ function LookPreview({ look }: { look: ReadyLook }) {
       <rect x={58} y={68} width={44} height={3.5} rx={1.75} fill={palette.ink} />
       <rect x={58} y={75} width={26} height={3} rx={1.5} fill={palette.soft} />
       <rect x={58} y={84} width={36} height={3} rx={1.5} fill={palette.done} />
+      {/* A hairline, so a look still has an edge on a page of its own colour. */}
+      <rect
+        x={0.5}
+        y={0.5}
+        width={159}
+        height={103}
+        rx={10}
+        fill="none"
+        stroke={palette.ink}
+        strokeOpacity={0.16}
+      />
     </svg>
   );
 }

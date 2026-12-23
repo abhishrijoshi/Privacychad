@@ -244,11 +244,17 @@ describe("the two designs on Android", () => {
   });
 
   it("sets and remembers a ready-made look and glass", async () => {
-    const { READY_LOOKS } = await import("./design");
+    const { READY_LOOKS, readyLook } = await import("./design");
+    const shown = () => {
+      const { theme, appearance, glass } = look();
+      return readyLook(theme, appearance, glass);
+    };
     const { look, loadAppearancePreference, setLook, setDesign, glassPreference, setColorTheme } =
       await app();
     await loadAppearancePreference();
+    expect(shown()).toBe("green");
     await setLook(READY_LOOKS.blackGlass);
+    expect(shown()).toBe("blackGlass");
     expect(look()).toEqual({ design: "home", theme: "green", appearance: "dark", glass: true });
     expect(colorSchemeOverride).toBe("dark");
     await setDesign("classic");
@@ -260,6 +266,8 @@ describe("the two designs on Android", () => {
       glass: true,
     });
 
+    await glassPreference.set(false);
+    expect(shown()).toBeNull();
     await setColorTheme("forest");
     await glassPreference.set(true);
     expect((await relaunch()).look()).toMatchObject({ theme: "forest", glass: true });
