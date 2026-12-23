@@ -8,6 +8,8 @@ let folds: FoldRegion[] = [];
 vi.mock("./fold-regions", () => ({ useFoldRegions: () => folds }));
 vi.mock("react-native", () => ({
   I18nManager: { isRTL: false },
+  // iOS keeps the classic design, whose window has no rail.
+  Platform: { OS: "ios" },
   useWindowDimensions: () => ({ width: 951, height: 669 }),
 }));
 vi.mock("react-native-safe-area-context", () => ({

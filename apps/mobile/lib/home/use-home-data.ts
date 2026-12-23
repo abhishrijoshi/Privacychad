@@ -24,7 +24,11 @@ export type HomeData = {
 
 /** Today's tasks and the person's agents, from the reads the app already has. */
 export function useHomeData(): HomeData {
-  const focused = useIsFocused();
+  return useHomeDataWhile(useIsFocused());
+}
+
+/** The same for what is not a screen, such as the rail beside an open chat. */
+export function useHomeDataWhile(focused: boolean): HomeData {
   const bots = useQuery({ ...rpcQuery("bots/list"), enabled: focused });
   // A server that has not turned tasks on refuses this read; chats still fill the list.
   const tickets = useQuery({ ...rpcQuery("tickets/list", { scope: "board" }), enabled: focused });

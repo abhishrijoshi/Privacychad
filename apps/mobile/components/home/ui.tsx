@@ -93,7 +93,7 @@ function Glows({ palette }: { palette: HomePalette }) {
   );
 }
 
-/** A floating surface: blurred when glass is on, solid card colour when it is not. */
+/** A floating surface: blurred when glass is on and there is something to blur, else solid. */
 export function Glass({
   surface,
   style,
@@ -106,7 +106,7 @@ export function Glass({
   const palette = useHomePalette();
   const glass = useGlass();
   const target = use(BlurTarget);
-  if (!glass) {
+  if (!glass || !target) {
     return <View style={[{ backgroundColor: palette.card }, styles.lift, style]}>{children}</View>;
   }
   return (
@@ -116,7 +116,7 @@ export function Glass({
         intensity={surface === "bar" ? 55 : 70}
         tint={palette.dark ? "dark" : "light"}
         blurMethod="dimezisBlurViewSdk31Plus"
-        blurTarget={target ?? undefined}
+        blurTarget={target}
       />
       <View
         pointerEvents="none"
@@ -147,6 +147,9 @@ function radiusOf(style: StyleProp<ViewStyle>): ViewStyle {
   };
 }
 
+/** A window this wide shows a sheet as a panel in its middle. */
+const PANEL_WINDOW = 600;
+
 /**
  * A sheet inside the app's own window, so glass can blur what is behind it (a native modal is its
  * own window). Back, a tap outside and the close button all call `onClose`. It rises with the
@@ -170,12 +173,17 @@ export function HomeSheet({
   const palette = useHomePalette();
   const glass = useGlass();
   const insets = useSafeAreaInsets();
-  const { height } = useWindowDimensions();
+  const { width, height } = useWindowDimensions();
+  const panel = width >= PANEL_WINDOW;
   const { t } = useLingui();
   const keyboard = useReanimatedKeyboardAnimation();
+  // The keyboard's own height already includes the home bar's room. It lifts a sheet's content
+  // and moves a panel's middle.
   const lift = useAnimatedStyle(() => ({
-    // The keyboard's own height already includes the home bar's room.
-    paddingBottom: Math.max(insets.bottom, -keyboard.height.value) + 14,
+    paddingBottom: panel ? 24 : Math.max(insets.bottom, -keyboard.height.value) + 14,
+  }));
+  const place = useAnimatedStyle(() => ({
+    paddingBottom: panel ? Math.max(insets.bottom, -keyboard.height.value) + 24 : 0,
   }));
   useEffect(() => {
     if (Platform.OS !== "android") return;
@@ -205,12 +213,29 @@ export function HomeSheet({
       <Animated.View
         entering={SlideInDown.duration(260).easing(Easing.out(Easing.cubic))}
         exiting={SlideOutDown.duration(200)}
-        style={styles.sheetPlace}
+        style={[
+          styles.sheetPlace,
+          panel && [
+            styles.panelPlace,
+            {
+              paddingTop: insets.top + 24,
+              paddingLeft: insets.left + 24,
+              paddingRight: insets.right + 24,
+            },
+          ],
+          place,
+        ]}
         pointerEvents="box-none"
       >
-        <Glass surface="sheet" style={[styles.sheet, { maxHeight: height - insets.top - 24 }]}>
-          <Animated.View accessibilityLabel={label} style={[styles.sheetBody, lift]}>
-            <View style={[styles.handle, { backgroundColor: palette.quiet }]} />
+        <Glass
+          surface="sheet"
+          style={panel ? styles.panel : [styles.sheet, { maxHeight: height - insets.top - 24 }]}
+        >
+          <Animated.View
+            accessibilityLabel={label}
+            style={[styles.sheetBody, panel && styles.panelBody, lift]}
+          >
+            {panel ? null : <View style={[styles.handle, { backgroundColor: palette.quiet }]} />}
             {scroll ? (
               <ScrollView
                 style={styles.sheetScroll}
@@ -463,6 +488,9 @@ const styles = StyleSheet.create({
   pressed: { opacity: 0.72 },
   sheetPlace: { flex: 1, justifyContent: "flex-end" },
   sheet: { borderTopLeftRadius: 30, borderTopRightRadius: 30 },
+  panelPlace: { justifyContent: "center", alignItems: "center" },
+  panel: { width: "100%", maxWidth: 660, flexShrink: 1, borderRadius: 34 },
+  panelBody: { paddingHorizontal: 24, paddingTop: 24 },
   sheetBody: { flexShrink: 1, paddingHorizontal: 16, paddingTop: 10, gap: 12 },
   sheetScroll: { flexGrow: 0, flexShrink: 1 },
   handle: { alignSelf: "center", width: 38, height: 4, borderRadius: 2 },

@@ -2,6 +2,8 @@ import * as SecureStore from "expo-secure-store";
 import { useSyncExternalStore } from "react";
 import { I18nManager, useWindowDimensions } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { designPreference } from "../appearance/design";
+import { foldsBesideRail, homeRailWidth } from "../home/wide-layout";
 import { crossesWindow } from "./fold-layout";
 import type { FoldRegion } from "./fold-regions";
 import { useFoldRegions } from "./fold-regions";
@@ -94,30 +96,81 @@ const currentState = () => state;
 
 /**
  * split: the window is wide enough for the chat list and a chat side by side.
+ * railWidth: what the Today design's rail takes on the start side, cutout included; 0 without one.
+ * inboxFits: the list and a chat fit beside each other in what the rail leaves.
  * inboxShown: the list is beside the screen; a book-like fold keeps it there so no column
  * straddles the hinge.
+ * windowWidth: the window without the rail.
  * contentWidth: what is left for the screen beside the list.
  */
+export function splitViewLayout({
+  width,
+  height,
+  cutout,
+  folds,
+  rtl,
+  hasRail,
+  hidden,
+  chosenWidth,
+}: SplitState & {
+  width: number;
+  height: number;
+  /** A camera cutout on the start side. */
+  cutout: number;
+  folds: FoldRegion[];
+  rtl: boolean;
+  hasRail: boolean;
+}) {
+  const split = splitsWindow(width, cutout);
+  const railWidth = split && hasRail ? homeRailWidth(width - cutout) + cutout : 0;
+  // The rail covers the cutout, so the list and the screen share what is left as a window.
+  const windowWidth = width - railWidth;
+  const edgeInset = railWidth ? 0 : cutout;
+  const { inboxWidth, gap, folded } = splitPaneLayout(
+    windowWidth,
+    height,
+    chosenWidth,
+    railWidth ? foldsBesideRail(folds, width, railWidth, rtl) : folds,
+    edgeInset,
+  );
+  const inboxFits = splitsWindow(windowWidth, edgeInset);
+  const inboxShown = inboxFits && (!hidden || folded);
+  return {
+    split,
+    railWidth,
+    inboxHidden: hidden,
+    inboxFits,
+    inboxShown,
+    inboxWidth,
+    foldGap: gap,
+    foldActive: folded,
+    windowWidth,
+    edgeInset,
+    contentWidth: inboxShown ? windowWidth - inboxWidth - gap : windowWidth,
+  };
+}
+
 export function useSplitView() {
   const { width, height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const folds = useFoldRegions();
   const { hidden, chosenWidth } = useSyncExternalStore(subscribe, currentState, currentState);
-  const edgeInset = I18nManager.isRTL ? insets.right : insets.left;
-  const split = splitsWindow(width, edgeInset);
-  const { inboxWidth, gap, folded } = splitPaneLayout(width, height, chosenWidth, folds, edgeInset);
-  const inboxShown = split && (!hidden || folded);
-  return {
-    split,
-    inboxHidden: hidden,
-    inboxShown,
-    inboxWidth,
-    foldGap: gap,
-    foldActive: folded,
-    windowWidth: width,
-    edgeInset,
-    contentWidth: inboxShown ? width - inboxWidth - gap : width,
-  };
+  const design = useSyncExternalStore(
+    designPreference.subscribe,
+    designPreference.get,
+    designPreference.get,
+  );
+  const rtl = I18nManager.isRTL;
+  return splitViewLayout({
+    width,
+    height,
+    cutout: rtl ? insets.right : insets.left,
+    folds,
+    rtl,
+    hasRail: design === "home",
+    hidden,
+    chosenWidth,
+  });
 }
 
 /** A vertical division already includes its safety margins in window coordinates. */
