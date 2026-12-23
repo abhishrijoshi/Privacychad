@@ -63,7 +63,10 @@ describe("renderer recovery", () => {
     expect(contents.reload).toHaveBeenCalledTimes(2);
     expect(mocks.showMessageBox).toHaveBeenCalledExactlyOnceWith(
       win,
-      expect.objectContaining({ message: "privacychad stopped unexpectedly.", buttons: ["Reload"] }),
+      expect.objectContaining({
+        message: "privacychad stopped unexpectedly.",
+        buttons: ["Reload"],
+      }),
     );
   });
 

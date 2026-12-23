@@ -242,7 +242,13 @@ describe("placing point windows on Hyprland", () => {
   it("finds its own window by pid and title, not another app's window with the same title", () => {
     const clients = [
       { address: "0xaaa", pid: 900, title: "privacychad Point 1.2", at: [0, 0], size: [10, 10] },
-      { address: "0xccc", pid: 42, title: "privacychad Point 1.2", at: [1533, 0], size: [766, 431] },
+      {
+        address: "0xccc",
+        pid: 42,
+        title: "privacychad Point 1.2",
+        at: [1533, 0],
+        size: [766, 431],
+      },
     ];
     expect(findHyprlandWindow(clients, 42, "privacychad Point 1.2")).toEqual({
       id: "0xccc",
@@ -268,7 +274,11 @@ describe("placing point windows on Hyprland", () => {
     const pattern = new RegExp(HYPRLAND_RULE.match(/title = "([^"]+)"/)![1]!);
     for (const title of ["privacychad Point 1.2", "privacychad Point and Ask 3"])
       expect(pattern.test(title)).toBe(true);
-    for (const title of ["privacychad", "privacychad Point and Ask", "privacychad Point 1 - Firefox"])
+    for (const title of [
+      "privacychad",
+      "privacychad Point and Ask",
+      "privacychad Point 1 - Firefox",
+    ])
       expect(pattern.test(title)).toBe(false);
     expect(HYPRLAND_RULE).toMatch(/no_blur = true, no_dim = true/);
     expect(SWAY_RULE).toContain(pattern.source);

@@ -113,7 +113,8 @@ export const VI_MESSAGES: Record<string, string> = {
     "Không mở được đăng nhập qua trình duyệt. Đóng các lượt đăng nhập khác rồi thử lại.",
   "Sign-in callback rejected. Return to privacychad to retry.":
     "Phản hồi đăng nhập bị từ chối. Quay lại privacychad để thử lại.",
-  "You can close this tab and return to privacychad.": "Bạn có thể đóng tab này và quay lại privacychad.",
+  "You can close this tab and return to privacychad.":
+    "Bạn có thể đóng tab này và quay lại privacychad.",
   "Set up privacychad": "Thiết lập privacychad",
   "Quit privacychad": "Thoát privacychad",
   "Welcome to privacychad": "Chào mừng đến với privacychad",
@@ -249,7 +250,8 @@ export const VI_MESSAGES: Record<string, string> = {
     "Kết nối tới máy chủ mà bạn hoặc nhóm bạn đang chạy.",
   "privacychad needs Docker Desktop to run on this computer.":
     "privacychad cần Docker Desktop để chạy trên máy tính này.",
-  "privacychad needs Docker to run on this computer.": "privacychad cần Docker để chạy trên máy tính này.",
+  "privacychad needs Docker to run on this computer.":
+    "privacychad cần Docker để chạy trên máy tính này.",
   "Docker Desktop is a free app that runs privacychad in the background. Install it and open it once.":
     "Docker Desktop là ứng dụng miễn phí chạy privacychad ở chế độ nền. Hãy cài và mở nó một lần.",
   "Install Docker Engine and start it.": "Cài Docker Engine và khởi động nó.",

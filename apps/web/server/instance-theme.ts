@@ -111,10 +111,26 @@ function block(selector: string, lines: string[]): string {
   return lines.length ? `${selector} {\n${lines.join("\n")}\n}` : "";
 }
 
+/** The Today design's own colours that stand for the same thing as a token. */
+const HOME_SLOTS: Partial<Record<keyof WebColorTokens, string>> = {
+  background: "--h-page",
+  card: "--h-card",
+  foreground: "--h-ink",
+  mutedForeground: "--h-soft",
+  faintForeground: "--h-done",
+  border: "--h-line",
+  primary: "--h-strong",
+  primaryForeground: "--h-on-strong",
+  ring: "--h-pick",
+};
+
 function colorLines(overlay: Overlay): string[] {
-  return (Object.keys(overlay) as (keyof WebColorTokens)[]).map(
-    (token) => `  ${cssVariableName(token)}: ${overlay[token]};`,
-  );
+  return (Object.keys(overlay) as (keyof WebColorTokens)[]).flatMap((token) => {
+    const line = `  ${cssVariableName(token)}: ${overlay[token]};`;
+    const slot = HOME_SLOTS[token];
+    // The app sets these on the root's own style, which only `!important` outranks.
+    return slot ? [line, `  ${slot}: ${overlay[token]} !important;`] : [line];
+  });
 }
 
 function fontFace(font: FontFile, index: number): string {

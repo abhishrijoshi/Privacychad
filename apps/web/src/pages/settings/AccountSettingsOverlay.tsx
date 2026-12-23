@@ -70,9 +70,8 @@ import { authErrorText } from "../../lib/query/user-error";
 import { useOrganizations } from "../../lib/spaces/organizations";
 import { AvatarPackPicker } from "../shell/bots/avatar-pack-picker";
 import { CustomAvatarsOption } from "../shell/bots/custom-avatars-option";
-import { AppearancePicker } from "./AppearancePicker";
 import { AppIconPicker } from "./AppIconPicker";
-import { ColorThemePicker } from "./ColorThemePicker";
+import { LookSettings } from "./LookSettings";
 import { ServerAdminRow } from "./ServerAdminRow";
 
 /** Who is signed in, how they sign in, and their data. */
@@ -339,8 +338,7 @@ export function LookAndChatSettingsPanels({
   return (
     <div className="space-y-8">
       <SettingsGroup title={<Trans>Preferences</Trans>}>
-        <SettingsRow label={<Trans>Appearance</Trans>} control={<AppearancePicker />} />
-        <ColorThemePicker />
+        <LookSettings />
         {onBotAvatarSetChange ? (
           <SettingsRow
             label={<Trans>Bot style</Trans>}

@@ -14,6 +14,7 @@ const api = vi.hoisted(() => ({
   bootstrap: vi.fn(),
   preferences: { update: vi.fn() },
   bots: { list: vi.fn() },
+  home: { runs: vi.fn(async () => ({ runs: [] })) },
   runs: { list: vi.fn() },
   tickets: { list: vi.fn() },
   routines: { listForMentions: vi.fn() },

@@ -18,6 +18,12 @@ export type HomeData = {
   refresh: () => Promise<void>;
 };
 
+/** Tasks are off for this account, or the server is older than them. Nothing is wrong then. */
+function refusedTasks(error: unknown): boolean {
+  const status = (error as { status?: unknown } | null)?.status;
+  return typeof status === "number" && [400, 403, 404, 405, 501].includes(status);
+}
+
 /** Today's tasks and the person's agents, from the reads the app already has. */
 export function useHomeData(): HomeData {
   const queries = useSpaceQueries();
@@ -27,28 +33,41 @@ export function useHomeData(): HomeData {
     ...queries.tickets.list.queryOptions({ input: { scope: "board" } }),
     retry: false,
   });
-  const active = useQuery({
-    ...queries.runs.list.queryOptions({ input: { filter: "active" } }),
+  // The new server's own list for Today holds task work too; an older one has only the chats'.
+  const today = useQuery({
+    ...queries.home.runs.queryOptions(),
+    retry: false,
     refetchInterval: (query) => (query.state.data?.runs.length ? WORKING_REFRESH_MS : false),
   });
+  const active = useQuery({
+    ...queries.runs.list.queryOptions({ input: { filter: "active" } }),
+    enabled: today.isError,
+    refetchInterval: (query) => (query.state.data?.runs.length ? WORKING_REFRESH_MS : false),
+  });
+  const running = today.data ?? active.data;
   const recent = useQuery(queries.runs.list.queryOptions({ input: { filter: "recent" } }));
   const tasks = useMemo(
     () =>
       buildHomeTasks({
         tickets: tickets.data?.tickets ?? [],
-        active: active.data?.runs ?? [],
+        active: running?.runs ?? [],
         recent: recent.data?.runs ?? [],
         botNames: new Map((bots.data ?? []).map((bot) => [bot.id, bot.name])),
       }),
-    [active.data, bots.data, recent.data, tickets.data],
+    [bots.data, recent.data, running, tickets.data],
   );
   return {
     tasks,
     bots: bots.data ?? [],
-    loading: active.isPending && !active.data,
-    error: active.data ? null : active.error,
+    // Tasks count too, or Today would say that nothing needs anyone before it knows.
+    loading: (!running && !active.isError) || tickets.isPending,
+    error: running
+      ? tickets.data || refusedTasks(tickets.error)
+        ? null
+        : tickets.error
+      : active.error,
     refresh: async () => {
-      await Promise.all([bots.refetch(), tickets.refetch(), active.refetch(), recent.refetch()]);
+      await Promise.all([bots.refetch(), tickets.refetch(), today.refetch(), recent.refetch()]);
     },
   };
 }

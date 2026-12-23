@@ -1,10 +1,10 @@
 import type { HomePalette } from "@rakazo/ui-tokens/home-palette";
-import { homePalette } from "@rakazo/ui-tokens/home-palette";
+import { homePalette, onGlass } from "@rakazo/ui-tokens/home-palette";
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { AccessibilityInfo, Platform } from "react-native";
 import { getCachedColorTheme, tokensForTheme } from "../appearance/appearance";
 import type { AppDesign } from "../appearance/design";
-import { designPreference, glassPreference } from "../appearance/design";
+import { designPreference, GLASS_AVAILABLE, glassPreference } from "../appearance/design";
 import { useResolvedAppearance } from "../native/native";
 
 /** Which of the two designs the app shows. */
@@ -20,14 +20,12 @@ export function useAppDesign(): AppDesign {
 export function useHomePalette(): HomePalette {
   const appearance = useResolvedAppearance();
   const theme = getCachedColorTheme();
-  return useMemo(
-    () => homePalette(tokensForTheme(appearance, theme), theme, appearance),
-    [appearance, theme],
-  );
+  const glass = useGlass();
+  return useMemo(() => {
+    const palette = homePalette(tokensForTheme(appearance, theme), theme, appearance);
+    return glass ? onGlass(palette) : palette;
+  }, [appearance, theme, glass]);
 }
-
-/** Android draws a live blur from version 12 (API 31). */
-const CAN_BLUR = Platform.OS !== "android" || Number(Platform.Version) >= 31;
 
 /** True when the person turned glass on and this phone can draw it readably. Else draw it solid. */
 export function useGlass(): boolean {
@@ -38,7 +36,7 @@ export function useGlass(): boolean {
   );
   const [wantsSolid, setWantsSolid] = useState(false);
   useEffect(() => {
-    if (!on || !CAN_BLUR) return;
+    if (!on || !GLASS_AVAILABLE) return;
     let gone = false;
     const read =
       Platform.OS === "android"
@@ -58,5 +56,5 @@ export function useGlass(): boolean {
       change?.remove();
     };
   }, [on]);
-  return on && CAN_BLUR && !wantsSolid;
+  return on && GLASS_AVAILABLE && !wantsSolid;
 }

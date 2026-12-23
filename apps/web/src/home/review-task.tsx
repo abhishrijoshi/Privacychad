@@ -2,7 +2,6 @@ import { useLingui } from "@lingui/react/macro";
 import { ChatMarkdown } from "@rakazo/chat-ui/web";
 import { TICKET_COMMENT_MAX_LENGTH } from "@rakazo/contracts";
 import type { HomeTask } from "@rakazo/core";
-import { newClientId } from "@rakazo/core";
 import { Label, SectionHeading, Textarea, toast } from "@rakazo/ui-web";
 import { useQuery } from "@tanstack/react-query";
 import { useId, useRef, useState } from "react";
@@ -13,7 +12,7 @@ import type { RpcClient } from "../lib/query/rpc";
 import { errorText } from "../lib/query/user-error";
 import { useOnce } from "./review-answer";
 
-type Sent = { note: string; nonce: string; steps: number };
+type Sent = { note: string; steps: number };
 
 /** A finished or stuck task that asks for a look, with no card to answer. */
 export function ReviewTask({
@@ -48,7 +47,7 @@ export function ReviewTask({
 
   async function sendBack(text: string, rpc: RpcClient) {
     if (!ticket || !task.botId) return;
-    if (sent.current?.note !== text) sent.current = { note: text, nonce: newClientId(), steps: 0 };
+    if (sent.current?.note !== text) sent.current = { note: text, steps: 0 };
     const progress = sent.current;
     if (progress.steps < 1) {
       await rpc.tickets.comment({ ticketId, body: text });
@@ -58,13 +57,6 @@ export function ReviewTask({
       await rpc.tickets.update({ id: ticketId, status: "todo" });
       progress.steps = 2;
     }
-    // A comment alone does not wake the agent; a message in its chat does.
-    const { ref, title } = ticket;
-    await rpc.threads.send({
-      botId: task.botId,
-      text: t`About ${ref}, “${title}”: ${text}`,
-      clientNonce: progress.nonce,
-    });
     toast.success(t`${agentName} has your note.`);
   }
 

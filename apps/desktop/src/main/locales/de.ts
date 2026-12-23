@@ -50,7 +50,8 @@ export const DE_MESSAGES: Record<string, string> = {
   "Restart to Update…": "Zum Aktualisieren neu starten …",
   "Installing Update…": "Update wird installiert …",
   "Downloading privacychad {version}…": "privacychad {version} wird geladen …",
-  "privacychad {version} is ready to install.": "privacychad {version} ist bereit zur Installation.",
+  "privacychad {version} is ready to install.":
+    "privacychad {version} ist bereit zur Installation.",
   Restart: "Neu starten",
   Later: "Später",
   "Could not install the update.": "Das Update konnte nicht installiert werden.",
@@ -279,7 +280,8 @@ export const DE_MESSAGES: Record<string, string> = {
   "Open System Settings": "Systemeinstellungen öffnen",
   "Restart privacychad": "privacychad neu starten",
   "Not Now": "Nicht jetzt",
-  "Restart privacychad to finish setup": "privacychad neu starten, um die Einrichtung abzuschließen",
+  "Restart privacychad to finish setup":
+    "privacychad neu starten, um die Einrichtung abzuschließen",
   // Page apps
   "Keep on Top": "Immer im Vordergrund",
   "Open in privacychad": "In privacychad öffnen",

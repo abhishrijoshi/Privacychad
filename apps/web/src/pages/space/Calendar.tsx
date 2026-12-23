@@ -459,7 +459,7 @@ export function CalendarPage() {
   );
 }
 
-function CreateCalendarEntryDialog({
+export function CreateCalendarEntryDialog({
   open,
   onOpenChange,
   onSaved,
@@ -605,7 +605,7 @@ function CreateCalendarEntryDialog({
   );
 }
 
-function CalendarEntryDetailDialog({
+export function CalendarEntryDetailDialog({
   entry,
   collectionsEnabled,
   onClose,

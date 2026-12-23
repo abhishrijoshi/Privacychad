@@ -146,7 +146,12 @@ export function contrastRatio(foreground: string, background: string): number {
 }
 
 /** The colour, moved toward `toward` in small steps until it reads at `ratio` on every background. */
-export function readable(color: string, backgrounds: string[], ratio: number, toward: string): string {
+export function readable(
+  color: string,
+  backgrounds: string[],
+  ratio: number,
+  toward: string,
+): string {
   let current = color.slice(0, 7);
   for (let step = 0; step < 40; step++) {
     if (backgrounds.every((background) => contrastRatio(current, background) >= ratio)) {

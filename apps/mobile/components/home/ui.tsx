@@ -507,8 +507,9 @@ const styles = StyleSheet.create({
   buttonLabel: { fontSize: 17, fontWeight: "600" },
   buttonSmallLabel: { fontSize: 15.5, fontWeight: "600" },
   icon: { alignItems: "center", justifyContent: "center" },
-  segmented: { flexDirection: "row", borderRadius: 25, padding: 4 },
+  segmented: { flexDirection: "row", maxWidth: "100%", borderRadius: 25, padding: 4 },
   segment: {
+    flexShrink: 1,
     minHeight: 42,
     justifyContent: "center",
     paddingHorizontal: 11,

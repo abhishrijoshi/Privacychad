@@ -13,6 +13,7 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
 const api = vi.hoisted(() => ({
   bots: { list: vi.fn(async () => []) },
+  home: { runs: vi.fn(async () => ({ runs: [] })) },
   runs: { list: vi.fn() },
   threads: { messages: vi.fn(), answer: vi.fn(), send: vi.fn() },
   tickets: { get: vi.fn(), comments: vi.fn(), comment: vi.fn(), update: vi.fn() },
@@ -236,8 +237,7 @@ it("sends a task back with one note, going on where a failed try stopped", async
   api.tickets.get.mockResolvedValue({ id: "t1", ref: "T-1", title: "Draft", description: null });
   api.tickets.comments.mockResolvedValue([]);
   api.tickets.comment.mockResolvedValue({});
-  api.tickets.update.mockResolvedValue({});
-  api.threads.send.mockRejectedValueOnce(new TypeError("Failed to fetch")).mockResolvedValue({});
+  api.tickets.update.mockRejectedValueOnce(new TypeError("Failed to fetch")).mockResolvedValue({});
   await show([], { ...task, waitingMessageId: null, runId: null });
   await act(async () => button("Send it back").click());
   expect(button("Send it back").disabled).toBe(true);
@@ -247,8 +247,8 @@ it("sends a task back with one note, going on where a failed try stopped", async
     await settle();
   }
   expect(api.tickets.comment.mock.calls).toEqual([[{ ticketId: "t1", body: "Shorter please" }]]);
-  expect(api.tickets.update.mock.calls).toEqual([[{ id: "t1", status: "todo" }]]);
-  const [first, second] = api.threads.send.mock.calls.map(([input]) => input);
-  expect(second).toEqual(first);
+  const moved = [{ id: "t1", status: "todo" }];
+  expect(api.tickets.update.mock.calls).toEqual([moved, moved]);
+  expect(api.threads.send).not.toHaveBeenCalled();
   expect(onDone).toHaveBeenCalledOnce();
 });

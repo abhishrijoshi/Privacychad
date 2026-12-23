@@ -160,7 +160,8 @@ export const UK_MESSAGES: Record<string, string> = {
   "Invalid custom headers": "Неправильні власні заголовки",
   "That address redirects elsewhere. Enter the final privacychad server address.":
     "Ця адреса перенаправляє в інше місце. Введіть остаточну адресу сервера privacychad.",
-  "That address did not respond like a privacychad server.": "Ця адреса не відповіла як сервер privacychad.",
+  "That address did not respond like a privacychad server.":
+    "Ця адреса не відповіла як сервер privacychad.",
   "The server answered with HTTP {status}.": "Сервер відповів HTTP {status}.",
   "Timed out reaching that address.": "Час очікування відповіді від цієї адреси вичерпано.",
   "Nothing is listening at that address yet.": "За цією адресою ще нічого не слухає.",

@@ -2,7 +2,7 @@ import type { AnalyticsScreen } from "@rakazo/contracts";
 
 /** Convert navigation to a fixed vocabulary; never return paths, entity ids or search parameters. */
 export function analyticsScreen(pathname: string): AnalyticsScreen | undefined {
-  if (pathname === "/" || pathname === "/app") return "home";
+  if (["/", "/app", "/app/today"].includes(pathname)) return "home";
   if (pathname === "/onboarding") return "onboarding";
   if (
     /^\/app\/artifacts(?:\/[^/]+)?$/.test(pathname) ||

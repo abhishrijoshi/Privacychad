@@ -9,7 +9,7 @@ import type { HomeNav, HomeSheetState, HomeTab } from "../../lib/home/home-nav";
 import { HomeNavContext } from "../../lib/home/home-nav";
 import { useHomeData } from "../../lib/home/use-home-data";
 import { useTodayColumns } from "../../lib/home/use-today-columns";
-import { rpcQuery } from "../../lib/query/query";
+import { queryClient, rpcQuery } from "../../lib/query/query";
 import { AddTaskSheet } from "./add/AddTaskSheet";
 import { CalendarSheet } from "./calendar/CalendarSheet";
 import { HomeBar, homeBarRoom } from "./HomeBar";
@@ -30,7 +30,7 @@ export function HomeShell({ chats, wide = false }: { chats: ReactNode; wide?: bo
   const [sheet, setSheet] = useState<HomeSheetState>(null);
   const data = useHomeData();
   const reviewBeside = useTodayColumns().review && tab === "today";
-  const me = useQuery(rpcQuery("me")).data;
+  const me = useQuery(rpcQuery("me"), queryClient).data;
   const closeSheet = useCallback(() => setSheet(null), []);
   const nav = useMemo<HomeNav>(
     () => ({

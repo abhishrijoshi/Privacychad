@@ -1,6 +1,7 @@
 import { useLingui } from "@lingui/react/macro";
 import type { Bot } from "@rakazo/contracts";
 import { TICKET_DESCRIPTION_MAX_LENGTH } from "@rakazo/contracts";
+import type { HomeStartPriority, HomeTaskAttempt } from "@rakazo/core";
 import { HOME_PRIORITIES, newClientId } from "@rakazo/core";
 import {
   BotAvatar,
@@ -22,7 +23,7 @@ import { useQueryUserId, useSave, useSpaceQueries } from "../lib/query/query";
 import { errorText } from "../lib/query/user-error";
 import { HoldToTalkStrip } from "../pages/shell/composer/hold-to-talk";
 import { readAddTaskDraft, writeAddTaskDraft } from "./add-draft";
-import type { HomePriority, StartTaskInput } from "./add-start";
+import type { StartTaskInput } from "./add-start";
 import { startTask } from "./add-start";
 import { AddTalkButton, useAddTalk } from "./add-talk";
 import "./parts.css";
@@ -35,13 +36,11 @@ export function AddTaskDialog({ text, onClose }: { text?: string; onClose: () =>
   const bots = (botsQuery.data ?? []).filter((bot) => !bot.archivedAt);
   const [words, setWords] = useState(() => text?.trim() || readAddTaskDraft(userId));
   const [botId, setBotId] = useState<string | null>(null);
-  const [priority, setPriority] = useState<HomePriority>("normal");
+  const [priority, setPriority] = useState<HomeStartPriority>("normal");
   const field = useRef<HTMLTextAreaElement>(null);
-  const nonce = useRef(newClientId());
+  const attempt = useRef<(HomeTaskAttempt & { of: string }) | null>(null);
 
   function edit(next: string) {
-    // Other words are another message, so a retry of the old ones must not swallow them.
-    nonce.current = newClientId();
     setWords(next);
     writeAddTaskDraft(userId, next);
   }
@@ -73,11 +72,14 @@ export function AddTaskDialog({ text, onClose }: { text?: string; onClose: () =>
   const canStart = Boolean(words.trim() && picked) && !tooLong && !start.pending && !talk.recording;
   function run() {
     if (!canStart || !picked) return;
+    // The same words, agent and priority tried again are one task; anything else is a new one.
+    const of = JSON.stringify([words.trim(), picked.id, priority]);
+    if (attempt.current?.of !== of) attempt.current = { of, nonce: newClientId() };
     start.run({
       text: words,
       bot: { id: picked.id, name: picked.name },
       priority,
-      clientNonce: nonce.current,
+      attempt: attempt.current,
     });
   }
   function onKeyDown(event: KeyboardEvent) {
@@ -276,13 +278,13 @@ function PriorityPicker({
   onChange,
   disabled,
 }: {
-  value: HomePriority;
-  onChange: (priority: HomePriority) => void;
+  value: HomeStartPriority;
+  onChange: (priority: HomeStartPriority) => void;
   disabled: boolean;
 }) {
   const { t } = useLingui();
   const name = useId();
-  const labels: Record<HomePriority, string> = {
+  const labels: Record<HomeStartPriority, string> = {
     low: t`Low`,
     normal: t`Normal`,
     urgent: t`Urgent`,

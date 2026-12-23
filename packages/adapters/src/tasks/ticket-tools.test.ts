@@ -538,6 +538,22 @@ describe("ticket mutations", () => {
       }),
     );
   });
+  it("wakes the agent when a person sends its finished or stuck work back, and only then", async () => {
+    const wakes = async (from: string, to: string, by: { botId?: string } = {}) => {
+      const s = mutationDeps();
+      s.tx.ticket.findFirst.mockResolvedValue({
+        ...(await s.tx.ticket.findFirst()),
+        status: from,
+      });
+      await updateTicket(s.deps, { spaceId: "ws", userId: "user-1", id: "t1", status: to, ...by });
+      return s.changes.mock.calls.at(-1)?.[0].wakeAssignee;
+    };
+    expect(await wakes("review", "todo")).toBe(true);
+    expect(await wakes("blocked", "todo")).toBe(true);
+    expect(await wakes("doing", "todo")).toBe(false);
+    expect(await wakes("review", "done")).toBe(false);
+    expect(await wakes("review", "todo", { botId: "bot-9" })).toBe(false);
+  });
   it("keeps the progress an agent reports until the work it describes is over", async () => {
     const progressAfter = async (
       current: { status: string; progress: number | null },

@@ -164,7 +164,8 @@ export const AR_MESSAGES: Record<string, string> = {
   "Invalid custom headers": "ترويسات مخصصة غير صالحة",
   "That address redirects elsewhere. Enter the final privacychad server address.":
     "يعيد هذا العنوان التوجيه إلى مكان آخر. أدخل العنوان النهائي لخادم privacychad.",
-  "That address did not respond like a privacychad server.": "لم يستجب هذا العنوان كخادم privacychad.",
+  "That address did not respond like a privacychad server.":
+    "لم يستجب هذا العنوان كخادم privacychad.",
   "The server answered with HTTP {status}.": "استجاب الخادم بالرمز HTTP {status}.",
   "Timed out reaching that address.": "انتهت المهلة أثناء الوصول إلى هذا العنوان.",
   "Nothing is listening at that address yet.": "لا توجد خدمة تستمع على هذا العنوان بعد.",
@@ -255,7 +256,8 @@ export const AR_MESSAGES: Record<string, string> = {
   "Connect to a server you or your team already run.": "اتصل بخادم تشغّله أنت أو فريقك بالفعل.",
   "privacychad needs Docker Desktop to run on this computer.":
     "يحتاج privacychad إلى Docker Desktop للعمل على هذا الحاسوب.",
-  "privacychad needs Docker to run on this computer.": "يحتاج privacychad إلى Docker للعمل على هذا الحاسوب.",
+  "privacychad needs Docker to run on this computer.":
+    "يحتاج privacychad إلى Docker للعمل على هذا الحاسوب.",
   "Docker Desktop is a free app that runs privacychad in the background. Install it and open it once.":
     "Docker Desktop تطبيق مجاني يشغّل privacychad في الخلفية. ثبّته وافتحه مرة واحدة.",
   "Install Docker Engine and start it.": "ثبّت Docker Engine وشغّله.",

@@ -25,6 +25,7 @@ const ticket = (id: string, title: string, botId: string, status: string, progre
 const api = vi.hoisted(() => ({
   bots: { list: vi.fn() },
   tickets: { list: vi.fn() },
+  home: { runs: vi.fn(async () => ({ runs: [] })) },
   runs: { list: vi.fn(async () => ({ runs: [] })) },
   computer: { browsers: vi.fn(), browserTabImage: vi.fn(async () => ({ image: null })) },
 }));

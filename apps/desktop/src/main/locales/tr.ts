@@ -114,7 +114,8 @@ export const TR_MESSAGES: Record<string, string> = {
     "Tarayıcıda oturum açma başlatılamadı. Diğer oturum açma denemelerini kapatıp yeniden deneyin.",
   "Sign-in callback rejected. Return to privacychad to retry.":
     "Oturum açma yanıtı reddedildi. Yeniden denemek için privacychad’ya dönün.",
-  "You can close this tab and return to privacychad.": "Bu sekmeyi kapatıp privacychad’ya dönebilirsiniz.",
+  "You can close this tab and return to privacychad.":
+    "Bu sekmeyi kapatıp privacychad’ya dönebilirsiniz.",
   "Set up privacychad": "privacychad’yu Kur",
   "Quit privacychad": "privacychad’dan Çık",
   "Welcome to privacychad": "privacychad’ya hoş geldiniz",

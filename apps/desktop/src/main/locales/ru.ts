@@ -116,7 +116,8 @@ export const RU_MESSAGES: Record<string, string> = {
     "Не удалось открыть вход в браузере. Закройте другие попытки входа и повторите.",
   "Sign-in callback rejected. Return to privacychad to retry.":
     "Ответ на вход отклонён. Вернитесь в privacychad, чтобы повторить попытку.",
-  "You can close this tab and return to privacychad.": "Можно закрыть эту вкладку и вернуться в privacychad.",
+  "You can close this tab and return to privacychad.":
+    "Можно закрыть эту вкладку и вернуться в privacychad.",
   "Set up privacychad": "Настройка privacychad",
   "Quit privacychad": "Завершить privacychad",
   "Welcome to privacychad": "Добро пожаловать в privacychad",

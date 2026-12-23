@@ -327,14 +327,22 @@ export async function updateTicket(
       },
     });
     const restored = current.archivedAt !== null && row.archivedAt === null;
+    // A person who sends finished or stuck work back wants its agent to go on with it.
+    const sentBack =
+      !input.botId &&
+      (current.status === "review" || current.status === "blocked") &&
+      row.status === "todo";
     return {
       row,
       reassigned,
-      wake: !row.archivedAt && (reassigned || restored) && row.assigneeBotId !== input.botId,
+      wake:
+        !row.archivedAt &&
+        (reassigned || restored || sentBack) &&
+        row.assigneeBotId !== input.botId,
     };
   });
   if (!result) return { error: "Ticket not found." };
-  // A new assignee was checked above. A restore keeps the assignee, so it wakes
+  // A new assignee was checked above. A restore or a task sent back keeps the assignee, so it wakes
   // that bot only when it belongs to the acting user.
   const wakeAssignee =
     result.wake &&

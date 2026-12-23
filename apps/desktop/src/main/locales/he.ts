@@ -110,7 +110,8 @@ export const HE_MESSAGES: Record<string, string> = {
     "לא ניתן היה לפתוח התחברות בדפדפן. יש לסגור ניסיונות התחברות אחרים ולנסות שוב.",
   "Sign-in callback rejected. Return to privacychad to retry.":
     "תגובת ההתחברות נדחתה. יש לחזור ל-privacychad כדי לנסות שוב.",
-  "You can close this tab and return to privacychad.": "אפשר לסגור את הכרטיסייה הזו ולחזור ל-privacychad.",
+  "You can close this tab and return to privacychad.":
+    "אפשר לסגור את הכרטיסייה הזו ולחזור ל-privacychad.",
   "Set up privacychad": "הגדרת privacychad",
   "Quit privacychad": "יציאה מ-privacychad",
   "Welcome to privacychad": "ברוכים הבאים ל-privacychad",
@@ -154,7 +155,8 @@ export const HE_MESSAGES: Record<string, string> = {
   "Invalid custom headers": "כותרות מותאמות אישית לא תקינות",
   "That address redirects elsewhere. Enter the final privacychad server address.":
     "הכתובת הזו מפנה למקום אחר. יש להזין את הכתובת הסופית של שרת privacychad.",
-  "That address did not respond like a privacychad server.": "הכתובת הזו לא הגיבה כמו שרת privacychad.",
+  "That address did not respond like a privacychad server.":
+    "הכתובת הזו לא הגיבה כמו שרת privacychad.",
   "The server answered with HTTP {status}.": "השרת הגיב עם HTTP {status}.",
   "Timed out reaching that address.": "תם הזמן לחיבור לכתובת הזו.",
   "Nothing is listening at that address yet.": "עדיין אין שום דבר שמאזין בכתובת הזו.",
@@ -246,7 +248,8 @@ export const HE_MESSAGES: Record<string, string> = {
     "התחברות לשרת שאתם או הצוות שלכם כבר מפעילים.",
   "privacychad needs Docker Desktop to run on this computer.":
     "privacychad צריך את Docker Desktop כדי לפעול במחשב הזה.",
-  "privacychad needs Docker to run on this computer.": "privacychad צריך את Docker כדי לפעול במחשב הזה.",
+  "privacychad needs Docker to run on this computer.":
+    "privacychad צריך את Docker כדי לפעול במחשב הזה.",
   "Docker Desktop is a free app that runs privacychad in the background. Install it and open it once.":
     "Docker Desktop היא אפליקציה חינמית שמפעילה את privacychad ברקע. מתקינים ופותחים אותה פעם אחת.",
   "Install Docker Engine and start it.": "מתקינים את Docker Engine ומפעילים אותו.",

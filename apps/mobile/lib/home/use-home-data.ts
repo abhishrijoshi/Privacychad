@@ -6,7 +6,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useIsFocused } from "expo-router";
 import { useCallback, useMemo } from "react";
 import { useSpaceChanges } from "../api/roster-signals";
-import { refreshRpcQueries, rpcQuery } from "../query/query";
+import { queryClient, refreshRpcQueries, rpcQuery } from "../query/query";
 
 /** While something works, its line keeps moving even if a live update is missed. */
 const WORKING_REFRESH_MS = 15_000;
@@ -22,6 +22,12 @@ export type HomeData = {
   refresh: () => Promise<void>;
 };
 
+/** Tasks are off for this account, or the server is older than them. Nothing is wrong then. */
+function refusedTasks(error: unknown): boolean {
+  const status = (error as { status?: unknown } | null)?.status;
+  return typeof status === "number" && [400, 403, 404, 405, 501].includes(status);
+}
+
 /** Today's tasks and the person's agents, from the reads the app already has. */
 export function useHomeData(): HomeData {
   return useHomeDataWhile(useIsFocused());
@@ -29,16 +35,36 @@ export function useHomeData(): HomeData {
 
 /** The same for what is not a screen, such as the rail beside an open chat. */
 export function useHomeDataWhile(focused: boolean): HomeData {
-  const bots = useQuery({ ...rpcQuery("bots/list"), enabled: focused });
+  const bots = useQuery({ ...rpcQuery("bots/list"), enabled: focused }, queryClient);
   // A server that has not turned tasks on refuses this read; chats still fill the list.
-  const tickets = useQuery({ ...rpcQuery("tickets/list", { scope: "board" }), enabled: focused });
-  const active = useQuery({
-    ...rpcQuery("runs/list", { filter: "active" }),
-    enabled: focused,
-    refetchInterval: (query) =>
-      focused && query.state.data?.runs.length ? WORKING_REFRESH_MS : false,
-  });
-  const recent = useQuery({ ...rpcQuery("runs/list", { filter: "recent" }), enabled: focused });
+  const tickets = useQuery(
+    { ...rpcQuery("tickets/list", { scope: "board" }), enabled: focused },
+    queryClient,
+  );
+  // The new server's own list for Today holds task work too; an older one has only the chats'.
+  const today = useQuery(
+    {
+      ...rpcQuery("home/runs"),
+      enabled: focused,
+      refetchInterval: (query) =>
+        focused && query.state.data?.runs.length ? WORKING_REFRESH_MS : false,
+    },
+    queryClient,
+  );
+  const active = useQuery(
+    {
+      ...rpcQuery("runs/list", { filter: "active" }),
+      enabled: focused && today.isError,
+      refetchInterval: (query) =>
+        focused && query.state.data?.runs.length ? WORKING_REFRESH_MS : false,
+    },
+    queryClient,
+  );
+  const running = today.data ?? active.data;
+  const recent = useQuery(
+    { ...rpcQuery("runs/list", { filter: "recent" }), enabled: focused },
+    queryClient,
+  );
   const refresh = useCallback(async () => {
     await bestEffort(
       "refresh today",
@@ -46,6 +72,7 @@ export function useHomeDataWhile(focused: boolean): HomeData {
         refreshRpcQueries("bots/list"),
         refreshRpcQueries("tickets/list"),
         refreshRpcQueries("runs/list"),
+        refreshRpcQueries("home/runs"),
       ]),
     );
   }, []);
@@ -55,18 +82,23 @@ export function useHomeDataWhile(focused: boolean): HomeData {
     () =>
       buildHomeTasks({
         tickets: tickets.data?.tickets ?? [],
-        active: active.data?.runs ?? [],
+        active: running?.runs ?? [],
         recent: recent.data?.runs ?? [],
         botNames: new Map((bots.data ?? []).map((bot) => [bot.id, bot.name])),
       }),
-    [active.data, bots.data, recent.data, tickets.data],
+    [bots.data, recent.data, running, tickets.data],
   );
   return {
     tasks,
     bots: bots.data ?? [],
-    loading: active.isPending && !active.data,
-    error: active.data ? null : active.error,
-    refreshing: active.isRefetching || tickets.isRefetching,
+    // Tasks count too, or Today would say that nothing needs anyone before it knows.
+    loading: (!running && !active.isError) || tickets.isPending,
+    error: running
+      ? tickets.data || refusedTasks(tickets.error)
+        ? null
+        : tickets.error
+      : active.error,
+    refreshing: today.isRefetching || tickets.isRefetching,
     refresh,
   };
 }

@@ -46,9 +46,11 @@ describe("instance theme", () => {
       ),
     );
     expect(css).toContain(
-      'html[data-theme="dark"] {\n  --background: #101418;\n  --card-foreground: #EEEEEE;\n}',
+      'html[data-theme="dark"] {\n  --background: #101418;\n  --h-page: #101418 !important;\n  --card-foreground: #EEEEEE;\n}',
     );
-    expect(css).toContain('html[data-theme="light"] {\n  --primary: #8A4B12;\n}');
+    expect(css).toContain(
+      'html[data-theme="light"] {\n  --primary: #8A4B12;\n  --h-strong: #8A4B12 !important;\n}',
+    );
     expect(css).toContain(
       "html:root {\n  --font-sans: Inter, system-ui, sans-serif;\n  --radius: 0.5rem;\n}",
     );

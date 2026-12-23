@@ -520,7 +520,9 @@ function ProxiedImage({
 }) {
   const src = useProxiedImage(href);
   if (!src) return <>{alt || host}</>;
-  return <img src={src} alt={alt ?? ""} title={title} loading="lazy" referrerPolicy="no-referrer" />;
+  return (
+    <img src={src} alt={alt ?? ""} title={title} loading="lazy" referrerPolicy="no-referrer" />
+  );
 }
 
 function LinkedRemoteImage({

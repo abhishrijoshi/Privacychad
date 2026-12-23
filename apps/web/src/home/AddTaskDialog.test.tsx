@@ -13,6 +13,7 @@ const api = vi.hoisted(() => ({
   voice: { status: vi.fn(async () => null) },
   bots: { list: vi.fn() },
   preferences: { update: vi.fn() },
+  home: { runs: vi.fn(async () => ({ runs: [] })) },
   runs: { list: vi.fn() },
   tickets: { create: vi.fn(), list: vi.fn() },
   threads: { send: vi.fn() },
@@ -48,6 +49,7 @@ beforeEach(() => {
     .mockReset()
     .mockResolvedValue([bot("bot-1", "Ada"), bot("bot-2", "Bo", "Finds trains")]);
   setLabs(["board", "mail"]);
+  api.tickets.list.mockReset().mockResolvedValue({ tickets: [] });
   writeAddTaskDraft(null, "");
   onClose = vi.fn<() => void>();
 });

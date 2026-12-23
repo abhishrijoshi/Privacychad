@@ -1,6 +1,6 @@
 import { tokensForAppearance } from "@rakazo/ui-tokens";
 import type { HomePalette } from "@rakazo/ui-tokens/home-palette";
-import { homePalette } from "@rakazo/ui-tokens/home-palette";
+import { homePalette, onGlass } from "@rakazo/ui-tokens/home-palette";
 import { themedTokens } from "@rakazo/ui-tokens/themes";
 import type { CSSProperties } from "react";
 import { useEffect, useMemo, useSyncExternalStore } from "react";
@@ -26,15 +26,12 @@ export function useHomePalette(): HomePalette {
     () => "light" as const,
   );
   const appearance = preference === "system" ? system : preference;
-  return useMemo(
-    () =>
-      homePalette(
-        themedTokens(tokensForAppearance(appearance), theme, appearance),
-        theme,
-        appearance,
-      ),
-    [theme, appearance],
-  );
+  const glass = uiGlassPreference.use();
+  return useMemo(() => {
+    const tokens = themedTokens(tokensForAppearance(appearance), theme, appearance);
+    const palette = homePalette(tokens, theme, appearance);
+    return glass ? onGlass(palette) : palette;
+  }, [theme, appearance, glass]);
 }
 
 /** The palette as `--h-*` custom properties; `home.css` draws with nothing else. */

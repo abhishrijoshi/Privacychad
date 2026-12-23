@@ -94,7 +94,16 @@ describe("today's words", () => {
     expect(waitingWords(waiting, send).detail).toBe("To sam@example.com, by email");
     expect(waitingWords(waiting, { ...send, to: null }).detail).toBe("An email");
     expect(
-      waitingWords(waiting, { kind: "pay", site: null, total: "$12.00", items: [], button: null }),
+      waitingWords(waiting, {
+        kind: "pay",
+        site: null,
+        totalFrom: "page",
+        pageTotal: null,
+        more: null,
+        total: "$12.00",
+        items: [],
+        button: null,
+      }),
     ).toEqual({ title: "Task a", detail: null, amount: "$12.00" });
   });
 

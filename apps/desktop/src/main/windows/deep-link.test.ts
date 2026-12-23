@@ -294,7 +294,10 @@ describe("parseMcpOAuthLink", () => {
       code: null,
     });
     expect(
-      extractMcpOAuthLinkFromArgv(["privacychad", "privacychad://mcp-oauth?state=desktop-2&code=xyz"]),
+      extractMcpOAuthLinkFromArgv([
+        "privacychad",
+        "privacychad://mcp-oauth?state=desktop-2&code=xyz",
+      ]),
     ).toEqual({
       state: "desktop-2",
       code: "xyz",

@@ -97,7 +97,7 @@ const green: Record<ResolvedAppearance, HomePalette> = {
     line: "#DDE3D6",
     ink: "#213026",
     soft: "#56655A",
-    done: "#626D65",
+    done: "#5B665E",
     strong: "#2C4537",
     onStrong: "#F4F7EF",
     pick: "#2C4537",
@@ -171,7 +171,7 @@ export function homePalette(
     line: compositeColor(tokens.border, card),
     ink,
     soft: readable(compositeColor(tokens.mutedForeground, card), [card, page, quiet], 4.5, ink),
-    done: readable(compositeColor(tokens.faintForeground, page), [page, card], 4.5, ink),
+    done: readable(compositeColor(tokens.faintForeground, page), [page, card, quiet], 4.5, ink),
     strong: tokens.primary,
     onStrong: tokens.primaryForeground,
     pick: readable(accent, [card, page], 3, ink),
@@ -184,7 +184,7 @@ export function homePalette(
     heroOnChip: readable("#E9CD9D", [mixColor(hero, "#E9CD9D", 0.14)], 4.5, "#FFFFFF"),
     warn: readable(tokens.warning, [warnFill, card], 4.5, ink),
     warnFill,
-    bad: tokens.destructive,
+    bad: readable(tokens.destructive, [card, page, quiet], 4.5, ink),
     scrim: dark ? "#00000080" : alpha(ink, 0.38),
     glows: [
       alpha(mixColor(accent, dark ? page : "#FFFFFF", 0.2), dark ? 0.5 : 0.42),
@@ -192,5 +192,27 @@ export function homePalette(
       alpha(mixColor(accent, "#C39A62", 0.7), dark ? 0.32 : 0.4),
     ],
     glass: glassFor(dark, page, card, ink),
+  };
+}
+
+/**
+ * The palette while glass is on. The words are deepened (or lifted) until they read on the
+ * brightest part of the soft lights, on a sheet, and on the quiet chips of one.
+ */
+export function onGlass(palette: HomePalette): HomePalette {
+  const { page, card, glows, glass, ink } = palette;
+  const lit = glows.map((glow) => compositeColor(glow, page));
+  const under = [card, page, ...lit].map((color) =>
+    compositeColor(glass.sheet, compositeColor(glass.scrim, color)),
+  );
+  const behind = [...lit, ...under, ...under.map((sheet) => compositeColor(glass.quiet, sheet))];
+  const words = (color: string) => readable(color, behind, 4.5, ink);
+  return {
+    ...palette,
+    soft: words(palette.soft),
+    done: readable(palette.done, [...lit, ...under], 4.5, ink),
+    warn: readable(palette.warn, [...behind, palette.warnFill], 4.5, ink),
+    bad: words(palette.bad),
+    pick: readable(palette.pick, behind, 3, ink),
   };
 }
