@@ -14,7 +14,7 @@ import {
   sendWith,
 } from "../query/query";
 
-export type TaskDraft = {
+type TaskDraft = {
   text: string;
   /** Who does it. Only ever set by a tap: nobody is picked for the person. */
   botId: string | null;
