@@ -27,6 +27,11 @@ const UNCOVERED: Record<string, string> = {
   theme: "privacychad's colour theme screen; no catalog flow captures it yet",
   pair: "requires a desktop This computer pairing code; the catalog fixtures run without a desktop host",
   share: "Android only: iOS has no share extension yet",
+  browsers: "privacychad's All browsers screen; no catalog flow captures it yet",
+  "menu/advanced": "privacychad's Settings menu groups; no catalog flow captures them yet",
+  "menu/apps": "privacychad's Settings menu groups; no catalog flow captures them yet",
+  "menu/plan": "privacychad's Settings menu groups; no catalog flow captures them yet",
+  "menu/privacy": "privacychad's Settings menu groups; no catalog flow captures them yet",
   "bot-templates/share":
     "opens from a bot's own menu with its id; the catalog flow does not open one yet",
   "this-phone": "Android only: iOS has no app usage action yet",
