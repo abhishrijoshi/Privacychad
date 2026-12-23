@@ -4,9 +4,11 @@ import type { WorkspaceAppDescriptor, WorkspaceAppId } from "@rakazo/contracts";
 import type { Href } from "expo-router";
 import { useRouter } from "expo-router";
 import type { ReactNode } from "react";
+import { use } from "react";
 import { Platform, Pressable, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { mobileTokens, resolveMobileAppearance } from "../../lib/appearance/appearance";
+import { HomeNavContext } from "../../lib/home/home-nav";
 import type { CreateAction } from "../../lib/inbox/create-chooser";
 import { createMenuActions, isCreateAction } from "../../lib/inbox/create-chooser";
 import { setInboxHidden, useSplitView } from "../../lib/layout/split-view";
@@ -58,6 +60,8 @@ export function InboxHeader({
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { foldActive } = useSplitView();
+  // The Chats tab of the Today design has no chat beside the list to make room for.
+  const inChatsTab = use(HomeNavContext) !== null;
   if (reordering) {
     return (
       <View
@@ -102,7 +106,9 @@ export function InboxHeader({
       {/* Beside a chat Settings sits at the foot of the list, and this corner hides the list
           unless a fold keeps it in place. */}
       {embedded ? (
-        foldActive ? null : (
+        inChatsTab ? (
+          <View />
+        ) : foldActive ? null : (
           <GlassSurface
             shape="circle"
             style={styles.headerCircle}

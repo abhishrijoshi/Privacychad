@@ -4,15 +4,16 @@ vi.mock("./fold-regions", () => ({ useFoldRegions: () => [] }));
 
 vi.mock("react-native", () => ({
   I18nManager: { isRTL: false },
+  // iOS keeps the classic design, whose window has no rail.
+  Platform: { OS: "ios" },
   useWindowDimensions: () => ({ width: 0, height: 0 }),
 }));
 vi.mock("react-native-safe-area-context", () => ({
   useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }),
 }));
 
-const { closesSplitPane, inboxPaneWidth, inboxPaneWidthDuringDrag, splitsWindow } = await import(
-  "./split-view"
-);
+const { closesSplitPane, inboxPaneWidth, inboxPaneWidthDuringDrag, splitsWindow, splitViewLayout } =
+  await import("./split-view");
 
 describe("split view", () => {
   it.each([
@@ -122,5 +123,38 @@ it("recognizes even a zero-width vertical division as a fixed divider", async ()
     inboxWidth: 475,
     gap: 0,
     folded: true,
+  });
+});
+
+describe("with the Today design's rail", () => {
+  const layout = (width: number, cutout = 0) =>
+    splitViewLayout({
+      width,
+      height: 800,
+      cutout,
+      folds: [],
+      rtl: false,
+      hasRail: true,
+      hidden: false,
+      chosenWidth: null,
+    });
+
+  it("shows a chat list only where a readable chat still fits beside both", () => {
+    expect(layout(412)).toMatchObject({ split: false, railWidth: 0, inboxFits: false });
+    expect(layout(640)).toMatchObject({
+      split: true,
+      railWidth: 72,
+      inboxShown: false,
+      contentWidth: 568,
+    });
+    const unfolded = layout(673);
+    expect(unfolded).toMatchObject({ railWidth: 72, inboxShown: true });
+    expect(unfolded.contentWidth).toBeGreaterThanOrEqual(360);
+  });
+
+  it("covers a camera cutout once and leaves nothing of the window over", () => {
+    const tablet = layout(1180, 30);
+    expect(tablet).toMatchObject({ railWidth: 134, edgeInset: 0 });
+    expect(tablet.railWidth + tablet.inboxWidth + tablet.contentWidth).toBe(1180);
   });
 });

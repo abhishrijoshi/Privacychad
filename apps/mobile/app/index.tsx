@@ -6,7 +6,15 @@ import { accountDisplay, chatSnoozed } from "@rakazo/core";
 import { bestEffort } from "@rakazo/logging/best-effort";
 import type { Href } from "expo-router";
 import { Redirect, useGlobalSearchParams, useIsFocused, usePathname, useRouter } from "expo-router";
-import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import type { ListViewToken } from "react-native";
 import {
   ActivityIndicator,
@@ -72,6 +80,7 @@ import { chatRpc } from "../lib/inbox/chat-rpc";
 import type { CreateAction } from "../lib/inbox/create-chooser";
 import { creationSpace } from "../lib/inbox/create-chooser";
 import { onInboxChanged, onOpenChatFromInbox } from "../lib/inbox/inbox-changes";
+import { inboxPlace, rememberInboxPlace } from "../lib/inbox/inbox-place";
 import { retainInboxValue } from "../lib/inbox/inbox-retention";
 import type { InboxItem, InboxSpace } from "../lib/inbox/inbox-spaces";
 import {
@@ -128,14 +137,15 @@ function openMobileSpace(spaceId: string | undefined, open: () => void) {
 }
 
 export default function HomeRoute() {
-  const { split } = useSplitView();
+  const { split, inboxFits } = useSplitView();
   const design = useAppDesign();
-  if (design === "home") return <HomeDesign wide={split} />;
+  if (design === "home") return <HomeDesign wide={split} chatsBeside={inboxFits} />;
   return split ? <PickChatPane /> : <HomeSession />;
 }
 
 /** The Today design once someone is signed in; until then the classic screen sends them there. */
-function HomeDesign({ wide }: { wide: boolean }) {
+function HomeDesign({ wide, chatsBeside }: { wide: boolean; chatsBeside: boolean }) {
+  const focused = useIsFocused();
   const generation = useSyncExternalStore(subscribeSessionGeneration, currentSessionGeneration);
   const ready = useSyncExternalStore(subscribeSessionGeneration, currentReadySessionGeneration);
   const organizationEpoch = useSyncExternalStore(
@@ -157,7 +167,9 @@ function HomeDesign({ wide }: { wide: boolean }) {
     <HomeShell
       key={`${generation}:${ready}:${organizationEpoch}`}
       wide={wide}
-      chats={wide ? <InboxPane /> : <HomeSession tabbed />}
+      // One element whatever the width, so folding keeps the list. With a chat open, the frame's
+      // own list is in sight and this one rests.
+      chats={<HomeSession embedded={chatsBeside} tabbed={!chatsBeside} visible={focused} />}
     />
   );
 }
@@ -490,6 +502,12 @@ function Home({
         : 0;
   const topBarInset = useTopBarInset();
   const listRef = useRef<FlatList<InboxItem>>(null);
+  const sharesPlace = useAppDesign() === "home" && embedded;
+  const [startOffset] = useState(() => (sharesPlace ? { x: 0, y: inboxPlace() } : undefined));
+  useLayoutEffect(() => {
+    if (sharesPlace && paneVisible)
+      listRef.current?.scrollToOffset({ offset: inboxPlace(), animated: false });
+  }, [sharesPlace, paneVisible]);
   const jumpSignals = useSyncExternalStore(
     mobileLogoAvatarActivity.subscribe,
     useMemo(() => {
@@ -998,6 +1016,9 @@ function Home({
                     <FlatList<InboxItem>
                       ref={listRef}
                       {...unreadJump.listProps}
+                      contentOffset={startOffset}
+                      onScrollEndDrag={sharesPlace ? rememberInboxPlace : undefined}
+                      onMomentumScrollEnd={sharesPlace ? rememberInboxPlace : undefined}
                       style={{ flex: 1 }}
                       // Rows scrolled out of view freeze their avatars until they come back.
                       onViewableItemsChanged={onViewableItemsChanged}

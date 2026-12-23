@@ -23,7 +23,15 @@ import {
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
 import type { ReactNode } from "react";
-import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import {
   AppState,
   I18nManager,
@@ -44,6 +52,8 @@ import { CallKeyboardFrame } from "../components/calls/call-keyboard-frame";
 import { IncomingCall } from "../components/calls/IncomingCall";
 import { VoicePlayerBar } from "../components/calls/voice-player-bar";
 import { ComputerUpdateProgress } from "../components/computers/computer-update-progress";
+import { InsetsBesideRail } from "../components/home/wide/InsetsBesideRail";
+import { RailBesideChat } from "../components/home/wide/RailBesideChat";
 import { CodeCopyButton } from "../components/messages/code-copy-button";
 import { MermaidDiagram } from "../components/messages/mermaid-diagram";
 import { MessageMenuHost } from "../components/messages/message-action-menu";
@@ -88,6 +98,7 @@ import { startIncomingCalls } from "../lib/calls/incoming-calls";
 import { loadComposerEnterToSendPreference } from "../lib/composer/composer-enter-to-send-preference";
 import { loadComposerModelPickerPreference } from "../lib/composer/composer-model-picker-preference";
 import { useDeviceRuntime } from "../lib/devices/device-runtime";
+import { useAppDesign } from "../lib/home/use-home-look";
 import { bootstrapI18n, i18n, refreshDeviceDateFormat } from "../lib/i18n/i18n";
 import { clearLastBot } from "../lib/inbox/last-bot";
 import { invalidateHomeBotsForSpace, publishHomeBots } from "../lib/inbox/publish-home-bots";
@@ -177,7 +188,11 @@ const FULL_WINDOW_ROUTES = new Set([
   "/share",
 ]);
 
-/** On a wide window the chat list stays on the left and the stack shows the open chat beside it. */
+/**
+ * On a wide window the chat list stays on the left and the stack shows the open chat beside it.
+ * The Today design puts its rail before the list. Its first screen has a rail and a list of its
+ * own, so there the stack takes the whole window.
+ */
 function SplitFrame({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const segments = useSegments();
@@ -189,33 +204,53 @@ function SplitFrame({ children }: { children: ReactNode }) {
   useEffect(() => {
     paneSpace.current = pathname === "/" ? null : selectedSpaceId();
   }, [routeKey]);
-  const { split, inboxShown, inboxWidth, foldGap, foldActive, windowWidth, edgeInset } =
-    useSplitView();
+  const {
+    split,
+    railWidth,
+    inboxFits,
+    inboxShown,
+    inboxWidth,
+    foldGap,
+    foldActive,
+    windowWidth,
+    edgeInset,
+  } = useSplitView();
   const tokens = useMobileTokens();
   // iOS presents settings as a sheet over the window; Android pushes them as a page, which
   // takes the whole window rather than sitting beside the chat list.
   const settingsPage = Platform.OS !== "ios" && segments[0] === "(settings)";
   const access = useAppAccess();
+  const sharesWindow =
+    access.state === "allowed" && !FULL_WINDOW_ROUTES.has(pathname) && !settingsPage;
+  const design = useAppDesign();
+  const besideRail = design === "home" && sharesWindow && pathname !== "/";
+  const [railSheet, setRailSheet] = useState(false);
+  // All browsers is a place in the rail, not something opened from the chat list.
+  const hasInboxPlace =
+    sharesWindow && inboxFits && (design === "classic" || (besideRail && pathname !== "/browsers"));
+  const showsInbox = hasInboxPlace && inboxShown;
+  // Going back to Today keeps the list ready for the next chat instead of loading it again.
+  const [keepsInbox, setKeepsInbox] = useState(false);
+  if (design === "home" && showsInbox && !keepsInbox) setKeepsInbox(true);
   const canShowInbox =
-    access.state === "allowed" && split && !FULL_WINDOW_ROUTES.has(pathname) && !settingsPage;
-  const showsInbox = canShowInbox && inboxShown;
+    hasInboxPlace || (keepsInbox && design === "home" && sharesWindow && inboxFits);
   // Dragging resizes the list natively; the width is kept when the finger lifts.
   const paneWidth = useSharedValue(inboxWidth);
   const openProgress = useSharedValue(showsInbox ? 1 : 0);
   const dragStart = useRef(inboxWidth);
-  const prevCanShow = useRef(canShowInbox);
+  const prevCanShow = useRef(hasInboxPlace);
   useEffect(() => {
     paneWidth.value = inboxWidth;
   }, [inboxWidth, paneWidth]);
-  useEffect(() => {
+  useLayoutEffect(() => {
     const target = showsInbox ? 1 : 0;
-    if (prevCanShow.current !== canShowInbox) {
-      prevCanShow.current = canShowInbox;
+    if (prevCanShow.current !== hasInboxPlace) {
+      prevCanShow.current = hasInboxPlace;
       openProgress.value = target;
       return;
     }
     openProgress.value = withSpring(target, SIDEBAR_SPRING);
-  }, [canShowInbox, openProgress, showsInbox]);
+  }, [hasInboxPlace, openProgress, showsInbox]);
   const rtl = I18nManager.isRTL;
   const resize = Gesture.Pan()
     .enabled(showsInbox && !foldActive)
@@ -246,7 +281,7 @@ function SplitFrame({ children }: { children: ReactNode }) {
     transform: [{ translateX: (openProgress.value - 1) * paneWidth.value * (rtl ? -1 : 1) }],
   }));
   const handleStyle = useAnimatedStyle(() => {
-    const edge = paneWidth.value * openProgress.value - DIVIDER_GRAB_WIDTH / 2;
+    const edge = railWidth + paneWidth.value * openProgress.value - DIVIDER_GRAB_WIDTH / 2;
     return {
       ...(rtl ? { right: edge } : { left: edge }),
       opacity: openProgress.value,
@@ -254,29 +289,38 @@ function SplitFrame({ children }: { children: ReactNode }) {
   });
   return (
     <View style={{ flex: 1, flexDirection: "row", backgroundColor: tokens.background }}>
+      {besideRail && (split || railSheet) ? <RailBesideChat onSheet={setRailSheet} /> : null}
       {canShowInbox ? (
         <Animated.View
           pointerEvents={showsInbox ? "auto" : "none"}
-          accessibilityElementsHidden={!showsInbox}
-          importantForAccessibility={showsInbox ? "yes" : "no-hide-descendants"}
+          accessibilityElementsHidden={!showsInbox || railSheet}
+          importantForAccessibility={showsInbox && !railSheet ? "yes" : "no-hide-descendants"}
           style={paneClipStyle}
         >
           <Animated.View style={paneContentStyle}>
-            <InboxPane
-              visible={showsInbox}
-              onSelectSpace={(spaceId) => {
-                if (closesSplitPane(pathname, paneSpace.current, spaceId)) {
-                  router.dismissTo("/");
-                }
-              }}
-            />
+            <InsetsBesideRail rail={railWidth > 0}>
+              <InboxPane
+                visible={showsInbox}
+                onSelectSpace={(spaceId) => {
+                  if (closesSplitPane(pathname, paneSpace.current, spaceId)) {
+                    router.dismissTo("/");
+                  }
+                }}
+              />
+            </InsetsBesideRail>
           </Animated.View>
         </Animated.View>
       ) : null}
       {/* Keeps its place among the children so the navigation stack survives folding. */}
-      <View style={{ flex: 1, marginLeft: showsInbox ? foldGap : 0 }}>
+      <View
+        style={{ flex: 1, marginLeft: showsInbox ? foldGap : 0 }}
+        accessibilityElementsHidden={railSheet}
+        importantForAccessibility={railSheet ? "no-hide-descendants" : "auto"}
+      >
         <AppAccess.Provider value={access}>
-          <InboxBesideContext.Provider value={showsInbox}>{children}</InboxBesideContext.Provider>
+          <InboxBesideContext.Provider value={showsInbox || (besideRail && split)}>
+            {children}
+          </InboxBesideContext.Provider>
         </AppAccess.Provider>
       </View>
       {canShowInbox && !foldActive ? (
@@ -378,7 +422,7 @@ function LayoutContent() {
   const { t } = useLingui();
   const insets = useSafeAreaInsets();
   // Beside the list a chat swaps in place, the way it does when picked from a sidebar.
-  const { split, inboxHidden, foldActive } = useSplitView();
+  const { split, inboxFits, inboxHidden, foldActive } = useSplitView();
   const canInvite = Boolean(useReferral());
   const router = useRouter();
   const chatAnimation = split ? "none" : undefined;
@@ -746,7 +790,7 @@ function LayoutContent() {
                           animation: chatAnimation,
                           ...chatRouteHeader(
                             route,
-                            { split, inboxHidden, foldActive },
+                            { split: inboxFits, inboxHidden, foldActive },
                             router,
                             canInvite,
                           ),
@@ -787,7 +831,7 @@ function LayoutContent() {
                           animation: chatAnimation,
                           ...chatRouteHeader(
                             route,
-                            { split, inboxHidden, foldActive },
+                            { split: inboxFits, inboxHidden, foldActive },
                             router,
                             canInvite,
                           ),

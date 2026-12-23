@@ -138,7 +138,7 @@ export function Thread({ sessionEpoch, userId }: { sessionEpoch: number; userId:
   const foreground = useAppForeground();
   const router = useRouter();
   // Beside the chat list on a wide window, the chat has only the width the list leaves.
-  const { inboxShown, contentWidth: windowWidth } = useSplitView();
+  const { inboxShown, railWidth, contentWidth: windowWidth } = useSplitView();
   const nativeHeaderHeight = useHeaderHeight();
   const headerHeight = threadHeaderFloats() ? nativeHeaderHeight : 0;
   const call = useCallSession();
@@ -148,7 +148,7 @@ export function Thread({ sessionEpoch, userId }: { sessionEpoch: number; userId:
   const insets = useSafeAreaInsets();
   // An unfolded or tablet window keeps messages and the composer in a centred reading column.
   const columnInsets = readableGutters(windowWidth, {
-    left: inboxShown ? 0 : insets.left,
+    left: inboxShown || railWidth ? 0 : insets.left,
     right: insets.right,
   });
   const columnWidth = windowWidth - columnInsets.left - columnInsets.right;
