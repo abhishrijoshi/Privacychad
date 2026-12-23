@@ -1,0 +1,507 @@
+import { useLingui } from "@lingui/react/macro";
+import type { HomePalette } from "@rakazo/ui-tokens/home-palette";
+import { BlurTargetView, BlurView } from "expo-blur";
+import type { ComponentProps, ComponentRef, ReactNode, RefObject } from "react";
+import { createContext, use, useEffect, useRef, useState } from "react";
+import type { StyleProp, TextProps, TextStyle, ViewStyle } from "react-native";
+import {
+  ActivityIndicator,
+  BackHandler,
+  Platform,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  useWindowDimensions,
+  View,
+} from "react-native";
+import { useReanimatedKeyboardAnimation } from "react-native-keyboard-controller";
+import Animated, {
+  Easing,
+  FadeIn,
+  FadeOut,
+  SlideInDown,
+  SlideOutDown,
+  useAnimatedStyle,
+} from "react-native-reanimated";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import Svg, { Defs, Ellipse, RadialGradient, Stop } from "react-native-svg";
+import { useGlass, useHomePalette } from "../../lib/home/use-home-look";
+import { hapticSelection } from "../../lib/native/haptics";
+import { NativeSymbol } from "../native/native-symbol";
+
+type SymbolName = Pick<ComponentProps<typeof NativeSymbol>, "ios" | "android">;
+
+/** Sizes from the drawings. */
+export const HOME_GUTTER = 22;
+export const HOME_CARD_INSET = 14;
+
+const BlurTarget = createContext<RefObject<ComponentRef<typeof View> | null> | null>(null);
+
+/**
+ * The page behind everything: its colour, the soft lights when glass is on, and what glass blurs.
+ * `over` holds what floats (the bar, sheets); it must not sit inside the blurred content.
+ */
+export function HomeBackdrop({ children, over }: { children: ReactNode; over?: ReactNode }) {
+  const palette = useHomePalette();
+  const glass = useGlass();
+  const target = useRef<ComponentRef<typeof View> | null>(null);
+  return (
+    <View style={[styles.fill, { backgroundColor: palette.page }]}>
+      <BlurTargetView ref={target} style={[styles.fill, { backgroundColor: palette.page }]}>
+        {glass ? <Glows palette={palette} /> : null}
+        {children}
+      </BlurTargetView>
+      <BlurTarget value={target}>{over}</BlurTarget>
+    </View>
+  );
+}
+
+function Glows({ palette }: { palette: HomePalette }) {
+  const { width, height } = useWindowDimensions();
+  const [top, middle, bottom] = palette.glows;
+  const spots = [
+    { color: top, cx: width * 1.02, cy: height * 0.14, rx: 240, ry: 200 },
+    { color: middle, cx: width * -0.06, cy: height * 0.73, rx: 300, ry: 220 },
+    { color: bottom, cx: width * 0.74, cy: height * 0.99, rx: 280, ry: 170 },
+  ];
+  return (
+    <Svg
+      width={width}
+      height={height}
+      style={StyleSheet.absoluteFill}
+      pointerEvents="none"
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
+    >
+      <Defs>
+        {spots.map((spot, index) => (
+          <RadialGradient key={spot.color} id={`glow${index}`} cx="50%" cy="50%" r="50%">
+            <Stop
+              offset="0"
+              stopColor={spot.color.slice(0, 7)}
+              stopOpacity={Number.parseInt(spot.color.slice(7) || "FF", 16) / 255}
+            />
+            <Stop offset="0.73" stopColor={spot.color.slice(0, 7)} stopOpacity={0} />
+          </RadialGradient>
+        ))}
+      </Defs>
+      {spots.map((spot, index) => (
+        <Ellipse key={spot.color} {...spot} fill={`url(#glow${index})`} color={undefined} />
+      ))}
+    </Svg>
+  );
+}
+
+/** A floating surface: blurred when glass is on, solid card colour when it is not. */
+export function Glass({
+  surface,
+  style,
+  children,
+}: {
+  surface: "bar" | "sheet";
+  style?: StyleProp<ViewStyle>;
+  children?: ReactNode;
+}) {
+  const palette = useHomePalette();
+  const glass = useGlass();
+  const target = use(BlurTarget);
+  if (!glass) {
+    return <View style={[{ backgroundColor: palette.card }, styles.lift, style]}>{children}</View>;
+  }
+  return (
+    <View style={[styles.clip, style]}>
+      <BlurView
+        style={StyleSheet.absoluteFill}
+        intensity={surface === "bar" ? 55 : 70}
+        tint={palette.dark ? "dark" : "light"}
+        blurMethod="dimezisBlurViewSdk31Plus"
+        blurTarget={target ?? undefined}
+      />
+      <View
+        pointerEvents="none"
+        style={[
+          StyleSheet.absoluteFill,
+          {
+            backgroundColor: palette.glass[surface],
+            borderColor: palette.glass.edge,
+            borderTopColor: palette.glass.shine,
+            borderWidth: 1,
+          },
+          radiusOf(style),
+        ]}
+      />
+      {children}
+    </View>
+  );
+}
+
+function radiusOf(style: StyleProp<ViewStyle>): ViewStyle {
+  const flat = StyleSheet.flatten(style) ?? {};
+  return {
+    borderRadius: flat.borderRadius,
+    borderTopLeftRadius: flat.borderTopLeftRadius,
+    borderTopRightRadius: flat.borderTopRightRadius,
+    borderBottomLeftRadius: flat.borderBottomLeftRadius,
+    borderBottomRightRadius: flat.borderBottomRightRadius,
+  };
+}
+
+/**
+ * A sheet inside the app's own window, so glass can blur what is behind it (a native modal is its
+ * own window). Back, a tap outside and the close button all call `onClose`. It rises with the
+ * keyboard. Mount it to open it.
+ */
+export function HomeSheet({
+  label,
+  onClose,
+  children,
+  footer,
+  scroll = true,
+}: {
+  /** What a screen reader announces the sheet as. */
+  label: string;
+  onClose: () => void;
+  children: ReactNode;
+  /** Stays in view under the scrolling content: the main buttons. */
+  footer?: ReactNode;
+  scroll?: boolean;
+}) {
+  const palette = useHomePalette();
+  const glass = useGlass();
+  const insets = useSafeAreaInsets();
+  const { height } = useWindowDimensions();
+  const { t } = useLingui();
+  const keyboard = useReanimatedKeyboardAnimation();
+  const lift = useAnimatedStyle(() => ({
+    // The keyboard's own height already includes the home bar's room.
+    paddingBottom: Math.max(insets.bottom, -keyboard.height.value) + 14,
+  }));
+  useEffect(() => {
+    if (Platform.OS !== "android") return;
+    const back = BackHandler.addEventListener("hardwareBackPress", () => {
+      onClose();
+      return true;
+    });
+    return () => back.remove();
+  }, [onClose]);
+  return (
+    <View style={StyleSheet.absoluteFill} accessibilityViewIsModal>
+      <Animated.View
+        entering={FadeIn.duration(180)}
+        exiting={FadeOut.duration(140)}
+        style={[
+          StyleSheet.absoluteFill,
+          { backgroundColor: glass ? palette.glass.scrim : palette.scrim },
+        ]}
+      >
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={t`Close`}
+          style={styles.fill}
+          onPress={onClose}
+        />
+      </Animated.View>
+      <Animated.View
+        entering={SlideInDown.duration(260).easing(Easing.out(Easing.cubic))}
+        exiting={SlideOutDown.duration(200)}
+        style={styles.sheetPlace}
+        pointerEvents="box-none"
+      >
+        <Glass surface="sheet" style={[styles.sheet, { maxHeight: height - insets.top - 24 }]}>
+          <Animated.View accessibilityLabel={label} style={[styles.sheetBody, lift]}>
+            <View style={[styles.handle, { backgroundColor: palette.quiet }]} />
+            {scroll ? (
+              <ScrollView
+                style={styles.sheetScroll}
+                keyboardShouldPersistTaps="handled"
+                showsVerticalScrollIndicator={false}
+              >
+                {children}
+              </ScrollView>
+            ) : (
+              children
+            )}
+            {footer}
+          </Animated.View>
+        </Glass>
+      </Animated.View>
+    </View>
+  );
+}
+
+const TEXT = {
+  title: { fontSize: 31, lineHeight: 37, fontWeight: "600", letterSpacing: -0.7 },
+  ask: { fontSize: 24, lineHeight: 31, fontWeight: "500", letterSpacing: -0.5 },
+  heading: { fontSize: 18, lineHeight: 23, fontWeight: "600", letterSpacing: -0.2 },
+  row: { fontSize: 16, lineHeight: 21, fontWeight: "500" },
+  section: { fontSize: 15, lineHeight: 20, fontWeight: "600" },
+  small: { fontSize: 14.5, lineHeight: 19, fontWeight: "400" },
+} as const satisfies Record<string, TextStyle>;
+
+export function HomeText({
+  variant = "row",
+  color,
+  style,
+  ...props
+}: TextProps & { variant?: keyof typeof TEXT; color?: string }) {
+  const palette = useHomePalette();
+  return (
+    <Text
+      {...props}
+      style={[TEXT[variant], { color: color ?? palette.ink }, styles.start, style]}
+    />
+  );
+}
+
+/** `hero` sits on the filled Needs you card. */
+export function HomeButton({
+  label,
+  onPress,
+  tone = "strong",
+  icon,
+  busy = false,
+  disabled = false,
+  size = "large",
+  style,
+  accessibilityHint,
+}: {
+  label: string;
+  onPress: () => void;
+  tone?: "strong" | "quiet" | "hero";
+  icon?: SymbolName;
+  busy?: boolean;
+  disabled?: boolean;
+  size?: "large" | "small";
+  style?: StyleProp<ViewStyle>;
+  accessibilityHint?: string;
+}) {
+  const palette = useHomePalette();
+  const glass = useGlass();
+  const off = disabled || busy;
+  const [background, ink] =
+    tone === "hero"
+      ? [palette.heroButton, palette.heroOnButton]
+      : tone === "quiet"
+        ? [glass ? palette.glass.quiet : palette.quiet, palette.ink]
+        : [palette.strong, palette.onStrong];
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      accessibilityHint={accessibilityHint}
+      accessibilityState={{ disabled: off, busy }}
+      disabled={off}
+      onPress={onPress}
+      style={({ pressed }) => [
+        styles.button,
+        size === "small" && styles.buttonSmall,
+        { backgroundColor: background },
+        disabled && !busy && { backgroundColor: palette.quiet },
+        pressed && styles.pressed,
+        style,
+      ]}
+    >
+      {busy ? (
+        <ActivityIndicator color={ink} />
+      ) : (
+        <>
+          {icon ? <NativeSymbol {...icon} size={20} color={disabled ? palette.soft : ink} /> : null}
+          <Text
+            numberOfLines={1}
+            style={[
+              size === "small" ? styles.buttonSmallLabel : styles.buttonLabel,
+              { color: disabled ? palette.soft : ink },
+            ]}
+          >
+            {label}
+          </Text>
+        </>
+      )}
+    </Pressable>
+  );
+}
+
+export function HomeIconButton({
+  label,
+  icon,
+  onPress,
+  filled = false,
+  size = 44,
+}: {
+  label: string;
+  icon: SymbolName;
+  onPress: () => void;
+  filled?: boolean;
+  size?: number;
+}) {
+  const palette = useHomePalette();
+  const glass = useGlass();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      hitSlop={Math.max(0, (48 - size) / 2)}
+      onPress={onPress}
+      style={({ pressed }) => [
+        styles.icon,
+        { width: size, height: size, borderRadius: size / 2 },
+        filled && { backgroundColor: glass ? palette.glass.quiet : palette.quiet },
+        pressed && styles.pressed,
+      ]}
+    >
+      <NativeSymbol {...icon} size={Math.round(size * 0.5)} color={palette.ink} />
+    </Pressable>
+  );
+}
+
+/** One of a few choices, such as Low, Normal, Urgent. */
+export function Segmented<T extends string>({
+  label,
+  options,
+  value,
+  onChange,
+}: {
+  label: string;
+  options: readonly { value: T; label: string }[];
+  value: T;
+  onChange: (value: T) => void;
+}) {
+  const palette = useHomePalette();
+  const glass = useGlass();
+  return (
+    <View
+      accessibilityRole="radiogroup"
+      accessibilityLabel={label}
+      style={[styles.segmented, { backgroundColor: glass ? palette.glass.quiet : palette.quiet }]}
+    >
+      {options.map((option) => {
+        const chosen = option.value === value;
+        return (
+          <Pressable
+            key={option.value}
+            accessibilityRole="radio"
+            accessibilityState={{ checked: chosen }}
+            onPress={() => {
+              hapticSelection();
+              onChange(option.value);
+            }}
+            style={[styles.segment, chosen && { backgroundColor: palette.chosen }]}
+          >
+            <Text style={[styles.segmentLabel, { color: chosen ? palette.ink : palette.soft }]}>
+              {option.label}
+            </Text>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+}
+
+export function HomeCard({
+  children,
+  style,
+}: {
+  children: ReactNode;
+  style?: StyleProp<ViewStyle>;
+}) {
+  const palette = useHomePalette();
+  return <View style={[styles.card, { backgroundColor: palette.card }, style]}>{children}</View>;
+}
+
+/** The round letter that opens Settings, with whatever belongs at the other end. */
+export function HomeTopBar({
+  initial,
+  onSettings,
+  children,
+}: {
+  initial: string;
+  onSettings: () => void;
+  children?: ReactNode;
+}) {
+  const palette = useHomePalette();
+  const insets = useSafeAreaInsets();
+  const { t } = useLingui();
+  return (
+    <View style={[styles.top, { paddingTop: insets.top + 10 }]}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={t`Settings`}
+        hitSlop={6}
+        onPress={onSettings}
+        style={({ pressed }) => [
+          styles.letter,
+          { backgroundColor: palette.card },
+          pressed && styles.pressed,
+        ]}
+      >
+        <Text style={[styles.letterText, { color: palette.ink }]}>{initial}</Text>
+      </Pressable>
+      <View style={styles.topEnd}>{children}</View>
+    </View>
+  );
+}
+
+/** Keeps a value while its sheet animates away. */
+export function useLastValue<T>(value: T | null): T | null {
+  const [last, setLast] = useState(value);
+  if (value !== null && value !== last) setLast(value);
+  return value ?? last;
+}
+
+const styles = StyleSheet.create({
+  fill: { flex: 1 },
+  start: { textAlign: "auto" },
+  clip: { overflow: "hidden" },
+  lift: {
+    shadowColor: "black",
+    shadowOpacity: 0.16,
+    shadowRadius: 18,
+    shadowOffset: { width: 0, height: 8 },
+    elevation: 6,
+  },
+  pressed: { opacity: 0.72 },
+  sheetPlace: { flex: 1, justifyContent: "flex-end" },
+  sheet: { borderTopLeftRadius: 30, borderTopRightRadius: 30 },
+  sheetBody: { flexShrink: 1, paddingHorizontal: 16, paddingTop: 10, gap: 12 },
+  sheetScroll: { flexGrow: 0, flexShrink: 1 },
+  handle: { alignSelf: "center", width: 38, height: 4, borderRadius: 2 },
+  button: {
+    minHeight: 50,
+    borderRadius: 25,
+    paddingHorizontal: 20,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 8,
+  },
+  buttonSmall: { minHeight: 44, borderRadius: 22, paddingHorizontal: 18 },
+  buttonLabel: { fontSize: 17, fontWeight: "600" },
+  buttonSmallLabel: { fontSize: 15.5, fontWeight: "600" },
+  icon: { alignItems: "center", justifyContent: "center" },
+  segmented: { flexDirection: "row", borderRadius: 25, padding: 4 },
+  segment: {
+    minHeight: 42,
+    justifyContent: "center",
+    paddingHorizontal: 11,
+    borderRadius: 21,
+  },
+  segmentLabel: { fontSize: 15, fontWeight: "500" },
+  card: { borderRadius: 26, marginHorizontal: HOME_CARD_INSET },
+  top: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    paddingHorizontal: HOME_GUTTER - 2,
+    paddingBottom: 10,
+  },
+  topEnd: { flexDirection: "row", alignItems: "center", gap: 6 },
+  letter: {
+    width: 38,
+    height: 38,
+    borderRadius: 19,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  letterText: { fontSize: 16, fontWeight: "600" },
+});

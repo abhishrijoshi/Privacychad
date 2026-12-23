@@ -66,6 +66,7 @@ export * from "./devices/paired-device.js";
 export * from "./devices/user-devices.js";
 export * from "./experiments.js";
 export * from "./ids.js";
+export * from "./home/home.js";
 export * from "./integrations/agent-import.js";
 export * from "./integrations/agent-import-setup.js";
 export * from "./integrations/approvals.js";

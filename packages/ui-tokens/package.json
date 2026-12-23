@@ -6,6 +6,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./layout": "./src/layout.ts",
+    "./home-palette": "./src/home-palette.ts",
     "./icons": "./src/icons.ts",
     "./css": "./src/tokens.css",
     "./themes": "./src/themes.ts",

@@ -7,7 +7,14 @@ import { cssVariableName } from "./index.js";
  * working, page icons) alone. Every theme stays soft: muted surfaces and a quiet accent, with
  * contrast coming from light against dark rather than from bright colour.
  */
-export const COLOR_THEMES = ["default", "midnight", "paper", "contrast", "forest"] as const;
+export const COLOR_THEMES = [
+  "default",
+  "green",
+  "midnight",
+  "paper",
+  "contrast",
+  "forest",
+] as const;
 
 export type ColorTheme = (typeof COLOR_THEMES)[number];
 
@@ -30,6 +37,10 @@ export const colorThemeSwatches = {
     light: { page: "#F7F6F3", card: "#FFFFFF", ink: "#2B2A27", accent: "#6B6B66" },
     dark: { page: "#1A1918", card: "#242321", ink: "#ECEAE5", accent: "#A3A19B" },
   },
+  green: {
+    light: { page: "#E8ECE2", card: "#FBFCF8", ink: "#213026", accent: "#4F6B58" },
+    dark: { page: "#000000", card: "#131715", ink: "#EDF1EC", accent: "#8FB59E" },
+  },
   midnight: {
     light: { page: "#F2F3F5", card: "#FFFFFF", ink: "#1E2228", accent: "#5B6573" },
     dark: { page: "#000000", card: "#141414", ink: "#E8E6E1", accent: "#7D8590" },
@@ -47,6 +58,39 @@ export const colorThemeSwatches = {
     dark: { page: "#151A14", card: "#1E241D", ink: "#E3E8DE", accent: "#93A587" },
   },
 } as const satisfies Record<ColorTheme, Record<ResolvedAppearance, ThemeSwatch>>;
+
+/** Slots a theme draws itself instead of deriving them from its swatch. */
+const colorThemeSlots: Partial<
+  Record<ColorTheme, Record<ResolvedAppearance, Partial<WebColorTokens>>>
+> = {
+  // Green's main button is its deep green, not its ink.
+  green: {
+    light: {
+      primary: "#2C4537",
+      primaryHover: "#3A5646",
+      primaryForeground: "#F4F7EF",
+      chatUser: "#2C4537",
+      chatUserForeground: "#F4F7EF",
+      muted: "#DCE3D5",
+      mutedForeground: "#56655A",
+      faintForeground: "#626D65",
+      border: "#DDE3D6",
+      sidebar: "#DFE5D8",
+    },
+    dark: {
+      primary: "#375946",
+      primaryHover: "#446B55",
+      primaryForeground: "#F4F7EF",
+      chatUser: "#2C4537",
+      chatUserForeground: "#F1F4EB",
+      muted: "#232A26",
+      mutedForeground: "#A6B0A9",
+      faintForeground: "#8B958E",
+      border: "#252B28",
+      sidebar: "#0B0E0C",
+    },
+  },
+};
 
 export function isColorTheme(value: string | null | undefined): value is ColorTheme {
   return (COLOR_THEMES as readonly string[]).includes(value ?? "");
@@ -102,7 +146,7 @@ export function contrastRatio(foreground: string, background: string): number {
 }
 
 /** The colour, moved toward `toward` in small steps until it reads at `ratio` on every background. */
-function readable(color: string, backgrounds: string[], ratio: number, toward: string): string {
+export function readable(color: string, backgrounds: string[], ratio: number, toward: string): string {
   let current = color.slice(0, 7);
   for (let step = 0; step < 40; step++) {
     if (backgrounds.every((background) => contrastRatio(current, background) >= ratio)) {
@@ -165,6 +209,7 @@ export function colorThemeOverlay(
     sidebarAccentForeground: text,
     scrollbar: ink(text, dark ? "38" : "3D"),
     scrollbarHover: ink(text, dark ? "80" : "85"),
+    ...colorThemeSlots[theme]?.[appearance],
   };
 }
 

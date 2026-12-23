@@ -104,6 +104,8 @@ export const TicketSchema = z.object({
   createdAt: z.string(),
   updatedAt: z.string(),
   completedAt: z.string().nullable(),
+  /** 1 to 99, as the agent last reported it; null when it has not. Older servers omit it. */
+  progress: z.number().int().min(1).max(99).nullable().optional(),
   /** Older servers omit this field and cannot archive tickets. */
   archivedAt: z.string().nullable().optional(),
 });

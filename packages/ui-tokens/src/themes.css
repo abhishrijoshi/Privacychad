@@ -73,6 +73,83 @@
   --primary-disabled: #2b2a2726;
 }
 
+:where(:not([data-theme="light"]))[data-color-theme="green"] {
+  --background: #000000;
+  --dialog: #0a0c0b;
+  --foreground: #edf1ec;
+  --card: #131715;
+  --card-foreground: #edf1ec;
+  --popover: #131715;
+  --popover-foreground: #edf1ec;
+  --glass-fill: #1e2220;
+  --glass-stroke: #edf1ec26;
+  --primary: #375946;
+  --primary-foreground: #f4f7ef;
+  --secondary: #edf1ec14;
+  --secondary-foreground: #edf1ec;
+  --chat-user: #2c4537;
+  --chat-user-foreground: #f1f4eb;
+  --muted: #232a26;
+  --muted-foreground: #a6b0a9;
+  --faint-foreground: #8b958e;
+  --accent: #edf1ec1a;
+  --accent-foreground: #edf1ec;
+  --border: #252b28;
+  --input: #edf1ec38;
+  --ring: #8fb59e;
+  --sidebar: #0b0e0c;
+  --sidebar-foreground: #edf1ec;
+  --sidebar-border: #edf1ec0f;
+  --sidebar-accent: #edf1ec14;
+  --sidebar-accent-foreground: #edf1ec;
+  --link: #67a5d8;
+  --status-working: #67a5d8;
+  --scrollbar: #edf1ec38;
+  --scrollbar-hover: #edf1ec80;
+  --primary-hover: #446b55;
+  --primary-disabled: #edf1ec21;
+}
+
+:where([data-theme="light"])[data-color-theme="green"] {
+  --background: #e8ece2;
+  --dialog: #fbfcf8;
+  --foreground: #213026;
+  --card: #fbfcf8;
+  --card-foreground: #213026;
+  --popover: #fbfcf8;
+  --popover-foreground: #213026;
+  --glass-fill: #fbfcf8;
+  --glass-stroke: #21302616;
+  --primary: #2c4537;
+  --primary-foreground: #f4f7ef;
+  --secondary: #2130260f;
+  --secondary-foreground: #213026;
+  --chat-user: #2c4537;
+  --chat-user-foreground: #f4f7ef;
+  --muted: #dce3d5;
+  --muted-foreground: #56655a;
+  --faint-foreground: #626d65;
+  --accent: #2130260f;
+  --accent-foreground: #213026;
+  --destructive: #bf2933;
+  --border: #dde3d6;
+  --input: #2130263d;
+  --ring: #4f6b58;
+  --sidebar: #dfe5d8;
+  --sidebar-foreground: #213026;
+  --sidebar-border: #2130261f;
+  --sidebar-accent: #21302614;
+  --sidebar-accent-foreground: #213026;
+  --link: #266ca2;
+  --success: #057844;
+  --warning: #955b06;
+  --status-working: #266ca2;
+  --scrollbar: #2130263d;
+  --scrollbar-hover: #21302685;
+  --primary-hover: #3a5646;
+  --primary-disabled: #21302626;
+}
+
 :where(:not([data-theme="light"]))[data-color-theme="midnight"] {
   --background: #000000;
   --dialog: #0a0a0a;

@@ -145,6 +145,8 @@ export type RunActivityChatFilter = z.infer<typeof RunActivityChatFilterSchema>;
 
 const RunActivityRowSchema = z.object({
   waitingMessageId: Id.optional(),
+  /** The board task this run works on. Older servers omit it. */
+  ticketId: Id.nullable().optional(),
   runId: Id,
   botId: Id,
   botName: z.string(),

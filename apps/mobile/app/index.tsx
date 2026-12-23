@@ -20,6 +20,8 @@ import {
   View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { homeBarRoom } from "../components/home/HomeBar";
+import { HomeShell } from "../components/home/HomeShell";
 import { AllBrowsersRow } from "../components/inbox/all-browsers-row";
 import { BotOrganizeModal } from "../components/inbox/bot-organize-modal";
 import { BotReorderList } from "../components/inbox/bot-reorder-list";
@@ -63,6 +65,7 @@ import { explicitSignInRoute } from "../lib/auth/auth-routing";
 import { hasSignedInBefore, rememberSignedIn } from "../lib/auth/returning-user";
 import { AvatarViewportScope, createAvatarViewport } from "../lib/bots/avatar-life";
 import { mobileLogoAvatarActivity } from "../lib/bots/logo-avatar-activity";
+import { useAppDesign } from "../lib/home/use-home-look";
 import { useUiLocale } from "../lib/i18n/i18n";
 import { useArchivedCount } from "../lib/inbox/archived/use-archived-count";
 import { chatRpc } from "../lib/inbox/chat-rpc";
@@ -126,7 +129,37 @@ function openMobileSpace(spaceId: string | undefined, open: () => void) {
 
 export default function HomeRoute() {
   const { split } = useSplitView();
+  const design = useAppDesign();
+  if (design === "home") return <HomeDesign wide={split} />;
   return split ? <PickChatPane /> : <HomeSession />;
+}
+
+/** The Today design once someone is signed in; until then the classic screen sends them there. */
+function HomeDesign({ wide }: { wide: boolean }) {
+  const generation = useSyncExternalStore(subscribeSessionGeneration, currentSessionGeneration);
+  const ready = useSyncExternalStore(subscribeSessionGeneration, currentReadySessionGeneration);
+  const organizationEpoch = useSyncExternalStore(
+    subscribeOrganizationSwitch,
+    organizationSwitchEpoch,
+  );
+  const [signedIn, setSignedIn] = useState(false);
+  useEffect(() => {
+    let gone = false;
+    void settledSessionToken().then((token) => {
+      if (!gone) setSignedIn(Boolean(token));
+    });
+    return () => {
+      gone = true;
+    };
+  }, [generation, ready]);
+  if (!signedIn) return <HomeSession />;
+  return (
+    <HomeShell
+      key={`${generation}:${ready}:${organizationEpoch}`}
+      wide={wide}
+      chats={wide ? <InboxPane /> : <HomeSession tabbed />}
+    />
+  );
 }
 
 /** The chat list beside the open chat on a wide window. */
@@ -140,14 +173,14 @@ export function InboxPane(props: InboxPaneProps) {
   return <HomeSession embedded {...props} />;
 }
 
-type HomeProps = InboxPaneProps & { embedded?: boolean };
+type HomeProps = InboxPaneProps & { embedded?: boolean; tabbed?: boolean };
 
 export function HomeSession(props: HomeProps) {
   const account = useSyncExternalStore(subscribeSessionGeneration, currentSessionAccountGeneration);
   return <AccountInbox key={account} {...props} />;
 }
 
-function AccountInbox({ embedded = false, visible = true, ...props }: HomeProps) {
+function AccountInbox({ embedded = false, tabbed = false, visible = true, ...props }: HomeProps) {
   const generation = useSyncExternalStore(subscribeSessionGeneration, currentSessionGeneration);
   const ready = useSyncExternalStore(subscribeSessionGeneration, currentReadySessionGeneration);
   const inboxFilter = useState<string | null>(null);
@@ -158,6 +191,7 @@ function AccountInbox({ embedded = false, visible = true, ...props }: HomeProps)
   return (
     <Home
       embedded={embedded}
+      tabbed={tabbed}
       visible={visible}
       inboxFilter={inboxFilter}
       key={`${generation}:${ready}:${organizationEpoch}`}
@@ -169,11 +203,14 @@ function AccountInbox({ embedded = false, visible = true, ...props }: HomeProps)
 function Home({
   inboxFilter: [filter, setFilter],
   embedded,
+  tabbed,
   visible: sidebarVisible = true,
   onSelectSpace,
   onShareSelect,
 }: InboxPaneProps & {
   embedded: boolean;
+  /** One tab of the Today design, whose bar floats over the end of the list. */
+  tabbed: boolean;
   inboxFilter: [string | null, (id: string | null) => void];
 }) {
   const tokens = mobileTokens();
@@ -444,11 +481,13 @@ function Home({
   const nativeHeader = iosAtLeast(26) && !embedded && !onShareSelect;
   const showToolbar = nativeHeader && ready && hasSession && !reordering;
   const topBarRoom = nativeHeader || onShareSelect ? 0 : inboxHeaderHeight(insets.top, embedded);
-  const bottomBarRoom = showToolbar
-    ? INBOX_TOOLBAR_ROOM
-    : embedded && !onShareSelect
-      ? inboxFooterRoom(insets.bottom)
-      : 0;
+  const bottomBarRoom = tabbed
+    ? homeBarRoom(insets.bottom)
+    : showToolbar
+      ? INBOX_TOOLBAR_ROOM
+      : embedded && !onShareSelect
+        ? inboxFooterRoom(insets.bottom)
+        : 0;
   const topBarInset = useTopBarInset();
   const listRef = useRef<FlatList<InboxItem>>(null);
   const jumpSignals = useSyncExternalStore(

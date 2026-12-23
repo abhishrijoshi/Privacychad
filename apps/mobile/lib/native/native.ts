@@ -10,6 +10,7 @@ import {
 } from "../appearance/appearance";
 import { translucentColor } from "../appearance/color";
 import { getCachedColorTheme, tokensForTheme } from "../appearance/color-theme";
+import { designPreference } from "../appearance/design";
 
 function systemColor(iosName: string, fallback: string): ColorValue {
   // PlatformColor follows the OS scheme, not an explicit app Light/Dark choice, and knows
@@ -74,7 +75,7 @@ export const native = {
 } as const;
 
 function appearanceSnapshot(): string {
-  return `${getCachedAppearancePreference()}:${resolveMobileAppearance()}:${getCachedColorTheme()}`;
+  return `${getCachedAppearancePreference()}:${resolveMobileAppearance()}:${getCachedColorTheme()}:${designPreference.get()}`;
 }
 
 export function useResolvedAppearance(): ResolvedAppearance {
