@@ -276,7 +276,10 @@ describe("email languages", () => {
     const english = await welcomeEmail(user, "https://example.test/u");
     expect(english.subject).toBe("Test subject");
     expect(english.text).toContain("Hi Ana,");
-    expect(english.text).toContain("Test apps Mac");
+    // privacychad has no download, community or repository of its own to point at.
+    expect(english.text).not.toContain("Test apps");
+    expect(english.text).not.toMatch(/rakazo|discord\.gg|elie222/i);
+    expect(english.html).not.toMatch(/rakazo\.com|discord\.gg|elie222/i);
   });
 
   it("names a Space invitation's Space, never an organization, in every language", async () => {
