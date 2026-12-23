@@ -22,7 +22,13 @@ export function useColorThemeLabels(): Record<ColorTheme, string> {
 function ThemeSwatch({ theme }: { theme: ColorTheme }) {
   const { light, dark } = colorThemeSwatches[theme];
   return (
-    <svg width={40} height={40} viewBox="0 0 40 40" aria-hidden="true" className="rounded-[22%]">
+    <svg
+      width={40}
+      height={40}
+      viewBox="0 0 40 40"
+      aria-hidden="true"
+      className="size-8 rounded-[22%]"
+    >
       <rect width={40} height={40} fill={light.page} />
       <path d="M40 0 L40 40 L0 40 Z" fill={dark.page} />
       <rect x={7} y={8} width={16} height={4} rx={2} fill={light.ink} />
@@ -64,7 +70,7 @@ export function ColorThemePicker() {
             if (isColorTheme(next)) uiColorThemePreference.set(next);
           }}
           spacing={1}
-          className="grid grid-cols-5"
+          className="grid grid-cols-6"
         >
           {COLOR_THEMES.map((theme) => (
             <ToggleGroupItem
@@ -73,7 +79,7 @@ export function ColorThemePicker() {
               aria-label={labels[theme]}
               title={labels[theme]}
               data-testid={`ui-color-theme-${theme}`}
-              className="h-auto rounded-xl p-0.5 aria-pressed:bg-transparent aria-pressed:ring-2 aria-pressed:ring-primary"
+              className="h-auto rounded-xl p-0.5 aria-pressed:bg-transparent aria-pressed:ring-2 aria-pressed:ring-foreground"
             >
               <ThemeSwatch theme={theme} />
             </ToggleGroupItem>

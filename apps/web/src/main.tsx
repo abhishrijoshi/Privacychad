@@ -24,6 +24,8 @@ import { queryClient } from "./lib/query/query";
 import { registerServiceWorker } from "./pwa/register";
 import { lockStandaloneZoom } from "./pwa/standalone";
 import "./styles.css";
+import "./home/home.css";
+import { useApplyHomeLook } from "./home/home-look";
 
 markOnce("rk:renderer:module-evaluated");
 installPreloadRecovery(window, undefined, voiceWorkInProgress);
@@ -65,6 +67,7 @@ function SignupAttributionOnNavigate() {
 
 function AppearanceSync() {
   useEffect(() => watchSystemAppearance(), []);
+  useApplyHomeLook();
   return null;
 }
 
