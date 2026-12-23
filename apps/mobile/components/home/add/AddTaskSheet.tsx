@@ -25,7 +25,7 @@ import {
 } from "../../../lib/home/use-start-task";
 import { queryClient, rpcQuery } from "../../../lib/query/query";
 import { NativeSymbol } from "../../native/native-symbol";
-import { HomeButton, HomeIconButton, HomeSheet, HomeText, Segmented } from "../ui";
+import { HomeButton, HomeIconButton, HomeSheet, HomeText, Segmented, useGlassEdge } from "../ui";
 import { AgentPicker } from "./AgentPicker";
 import { useTaskDictation } from "./use-task-dictation";
 
@@ -42,6 +42,7 @@ export function AddTaskSheet({
   const { t } = useLingui();
   const router = useRouter();
   const palette = useHomePalette();
+  const edge = useGlassEdge();
   const { height, fontScale } = useWindowDimensions();
   const { text, botId, priority, starting, error } = useStartTask(openedWith);
   const dictation = useTaskDictation();
@@ -204,6 +205,7 @@ export function AddTaskSheet({
                 style={({ pressed }) => [
                   styles.mic,
                   { backgroundColor: palette.strong },
+                  edge,
                   pressed && styles.pressed,
                 ]}
               >

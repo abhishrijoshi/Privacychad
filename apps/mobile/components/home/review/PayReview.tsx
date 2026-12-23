@@ -22,7 +22,7 @@ export function PayReview({ block, payment }: { block: AskBlock; payment: Paymen
       <ReadableBox>
         <View accessible>
           <HomeText variant="small" color={palette.soft}>
-            {total && totalFrom === "button" ? t`On the button` : t`Total`}
+            {total && totalFrom === "button" ? t`You pay` : t`Total`}
           </HomeText>
           {total ? (
             <HomeText variant="title" style={styles.total}>

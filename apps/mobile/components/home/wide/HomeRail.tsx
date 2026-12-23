@@ -9,6 +9,7 @@ import { useHomeNav } from "../../../lib/home/home-nav";
 import { useGlass, useHomePalette } from "../../../lib/home/use-home-look";
 import { useSplitView } from "../../../lib/layout/split-view";
 import { NativeSymbol } from "../../native/native-symbol";
+import { useGlassEdge } from "../ui";
 
 type Symbol = Pick<ComponentProps<typeof NativeSymbol>, "ios" | "android">;
 type RailPlace = HomeTab | "browsers";
@@ -31,6 +32,7 @@ export function HomeRail({
   const router = useRouter();
   const palette = useHomePalette();
   const glass = useGlass();
+  const edge = useGlassEdge();
   const insets = useSafeAreaInsets();
   const { railWidth } = useSplitView();
   // The rail covers a cutout on its side; its buttons stay clear of it.
@@ -88,6 +90,7 @@ export function HomeRail({
           style={({ pressed }) => [
             styles.add,
             { width: itemWidth, backgroundColor: palette.strong },
+            edge,
             pressed && styles.pressed,
           ]}
         >

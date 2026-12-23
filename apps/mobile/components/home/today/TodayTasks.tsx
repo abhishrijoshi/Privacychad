@@ -2,14 +2,13 @@ import { useLingui } from "@lingui/react/macro";
 import type { Bot } from "@rakazo/contracts";
 import type { HomeTask } from "@rakazo/core";
 import { memo } from "react";
-import type { StyleProp, ViewStyle } from "react-native";
 import { Pressable, StyleSheet, View } from "react-native";
 import { useHomeNav } from "../../../lib/home/home-nav";
-import { useGlass, useHomePalette } from "../../../lib/home/use-home-look";
+import { useHomePalette } from "../../../lib/home/use-home-look";
 import { useWaitingAsk } from "../../../lib/home/use-waiting-ask";
 import { BotAvatar } from "../../bots/bot-avatar";
 import { NativeSymbol } from "../../native/native-symbol";
-import { HOME_CARD_INSET, HOME_GUTTER, HomeButton, HomeCard, HomeText } from "../ui";
+import { HOME_CARD_INSET, HOME_GUTTER, HomeButton, HomeCard, HomeText, useGlassEdge } from "../ui";
 import { taskStatus, waitingWords } from "./today-words";
 
 type TaskProps = { task: HomeTask; bot: Bot | undefined };
@@ -19,7 +18,7 @@ export const HeroTask = memo(function HeroTask({ task, bot }: TaskProps) {
   const { t } = useLingui();
   const nav = useHomeNav();
   const palette = useHomePalette();
-  const edge = useCardEdge();
+  const edge = useGlassEdge();
   const words = waitingWords(task, useWaitingAsk(task).review);
   return (
     <View style={[styles.hero, { backgroundColor: palette.hero }, edge]}>
@@ -81,18 +80,18 @@ export const AskTask = memo(function AskTask({ task, bot }: TaskProps) {
   const { t } = useLingui();
   const nav = useHomeNav();
   const palette = useHomePalette();
-  const edge = useCardEdge();
+  const edge = useGlassEdge();
   const { title, detail, amount } = waitingWords(task, useWaitingAsk(task).review);
   const small = detail && amount ? t`${detail}, ${amount}` : (detail ?? amount ?? task.botName);
   return (
     <HomeCard style={[styles.ask, edge]}>
       <Face bot={bot} size={36} />
       <View style={styles.grow}>
-        <HomeText numberOfLines={3} style={styles.askTitle}>
+        <HomeText numberOfLines={2} style={styles.askTitle}>
           {title}
         </HomeText>
         {small ? (
-          <HomeText variant="small" color={palette.soft} numberOfLines={2}>
+          <HomeText variant="small" color={palette.soft} numberOfLines={1}>
             {small}
           </HomeText>
         ) : null}
@@ -170,13 +169,6 @@ function Face({ bot, size }: { bot: Bot | undefined; size: number }) {
       />
     );
   return <BotAvatar color={bot.color} avatarSet={bot.avatarSet} identity={bot.id} size={size} />;
-}
-
-/** With glass on, cards get the thin light line that glass has. */
-function useCardEdge(): StyleProp<ViewStyle> {
-  const palette = useHomePalette();
-  const glass = useGlass();
-  return glass && palette.dark ? { borderWidth: 1, borderColor: palette.glass.edge } : null;
 }
 
 const styles = StyleSheet.create({

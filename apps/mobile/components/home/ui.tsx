@@ -93,6 +93,13 @@ function Glows({ palette }: { palette: HomePalette }) {
   );
 }
 
+/**
+ * Android blurs by intensity / reduction, and paints a grey tint that grows with the intensity
+ * alone. So little intensity and a small reduction: a wide blur that keeps the colours behind it.
+ */
+const BLUR_INTENSITY = 24;
+const BLUR_REDUCTION = 0.8;
+
 /** A floating surface: blurred when glass is on and there is something to blur, else solid. */
 export function Glass({
   surface,
@@ -113,11 +120,19 @@ export function Glass({
     <View style={[styles.clip, style]}>
       <BlurView
         style={StyleSheet.absoluteFill}
-        intensity={surface === "bar" ? 55 : 70}
+        intensity={BLUR_INTENSITY}
+        blurReductionFactor={BLUR_REDUCTION}
         tint={palette.dark ? "dark" : "light"}
         blurMethod="dimezisBlurViewSdk31Plus"
         blurTarget={target}
       />
+      {/* The blur reads the page itself, not the shade over it, so a sheet brings that along. */}
+      {surface === "sheet" ? (
+        <View
+          pointerEvents="none"
+          style={[StyleSheet.absoluteFill, { backgroundColor: palette.glass.scrim }]}
+        />
+      ) : null}
       <View
         pointerEvents="none"
         style={[
@@ -134,6 +149,13 @@ export function Glass({
       {children}
     </View>
   );
+}
+
+/** On dark glass, filled buttons and cards catch the same thin light as the glass itself. */
+export function useGlassEdge(): ViewStyle | null {
+  const palette = useHomePalette();
+  const glass = useGlass();
+  return glass && palette.dark ? { borderWidth: 1, borderColor: palette.glass.edge } : null;
 }
 
 function radiusOf(style: StyleProp<ViewStyle>): ViewStyle {
@@ -179,9 +201,12 @@ export function HomeSheet({
   const keyboard = useReanimatedKeyboardAnimation();
   // The keyboard's own height already includes the home bar's room. It lifts a sheet's content
   // and moves a panel's middle.
-  const lift = useAnimatedStyle(() => ({
-    paddingBottom: panel ? 24 : Math.max(insets.bottom, -keyboard.height.value) + 14,
-  }));
+  // Without a footer the content itself runs down to the edge, and ends clear of it.
+  const runsOut = scroll && !footer;
+  const lift = useAnimatedStyle(() => {
+    const room = panel ? 24 : Math.max(insets.bottom, -keyboard.height.value) + 14;
+    return { paddingBottom: runsOut ? Math.max(0, -keyboard.height.value) : room };
+  });
   const place = useAnimatedStyle(() => ({
     paddingBottom: panel ? Math.max(insets.bottom, -keyboard.height.value) + 24 : 0,
   }));
@@ -235,10 +260,20 @@ export function HomeSheet({
             accessibilityLabel={label}
             style={[styles.sheetBody, panel && styles.panelBody, lift]}
           >
-            {panel ? null : <View style={[styles.handle, { backgroundColor: palette.quiet }]} />}
+            {panel ? null : (
+              <View
+                style={[
+                  styles.handle,
+                  { backgroundColor: glass ? palette.glass.shine : palette.quiet },
+                ]}
+              />
+            )}
             {scroll ? (
               <ScrollView
                 style={styles.sheetScroll}
+                contentContainerStyle={
+                  runsOut && { paddingBottom: panel ? 24 : insets.bottom + 14 }
+                }
                 keyboardShouldPersistTaps="handled"
                 showsVerticalScrollIndicator={false}
               >
@@ -303,6 +338,7 @@ export function HomeButton({
 }) {
   const palette = useHomePalette();
   const glass = useGlass();
+  const edge = useGlassEdge();
   const off = disabled || busy;
   const [background, ink] =
     tone === "hero"
@@ -322,6 +358,7 @@ export function HomeButton({
         styles.button,
         size === "small" && styles.buttonSmall,
         { backgroundColor: background },
+        tone === "strong" && edge,
         disabled && !busy && { backgroundColor: palette.quiet },
         pressed && styles.pressed,
         style,
@@ -398,7 +435,7 @@ export function Segmented<T extends string>({
     <View
       accessibilityRole="radiogroup"
       accessibilityLabel={label}
-      style={[styles.segmented, { backgroundColor: glass ? palette.glass.quiet : palette.quiet }]}
+      style={[styles.segmented, { backgroundColor: glass ? palette.glass.solid : palette.quiet }]}
     >
       {options.map((option) => {
         const chosen = option.value === value;
@@ -445,6 +482,7 @@ export function HomeTopBar({
   children?: ReactNode;
 }) {
   const palette = useHomePalette();
+  const glass = useGlass();
   const insets = useSafeAreaInsets();
   const { t } = useLingui();
   return (
@@ -456,7 +494,7 @@ export function HomeTopBar({
         onPress={onSettings}
         style={({ pressed }) => [
           styles.letter,
-          { backgroundColor: palette.card },
+          { backgroundColor: glass ? palette.glass.quiet : palette.quiet },
           pressed && styles.pressed,
         ]}
       >

@@ -13,6 +13,9 @@ import { queryClient, rpcQuery } from "../../../lib/query/query";
 import { NativeSymbol } from "../../native/native-symbol";
 import { HomeText } from "../ui";
 
+/** The shape of an agent's browser, until its first picture tells. */
+const PAGE_RATIO = 1.38;
+
 type Still = { tabId: string; image: string };
 
 /**
@@ -95,6 +98,7 @@ export function ScreenPicture({
   const tokens = useMobileTokens();
   const { image, live } = useStill({ agent, screen, visible });
   const [shown, setShown] = useState<string | null>(null);
+  const [pageRatio, setPageRatio] = useState(PAGE_RATIO);
   useEffect(() => onLive?.(live), [live, onLive]);
   // The new picture loads on top of the one on screen, which goes once it is drawn.
   const layers = image ? [...new Set([shown, image])].filter((uri) => uri !== null) : [];
@@ -126,8 +130,16 @@ export function ScreenPicture({
           // Android keeps decoded pictures only in memory for data addresses.
           fadeDuration={0}
           resizeMode="cover"
-          style={[styles.image, screen.state === "idle" && styles.faded]}
-          onLoad={() => setShown(uri)}
+          style={[
+            styles.image,
+            // A page wider than the frame would leave a gap under it.
+            { aspectRatio: Math.min(pageRatio, aspectRatio) },
+            screen.state === "idle" && styles.faded,
+          ]}
+          onLoad={({ nativeEvent: { source } }) => {
+            if (source?.width && source.height) setPageRatio(source.width / source.height);
+            setShown(uri);
+          }}
           accessibilityIgnoresInvertColors
         />
       ))}
@@ -148,7 +160,7 @@ const styles = StyleSheet.create({
   faded: { opacity: 0.45 },
   empty: { flex: 1, alignItems: "center", justifyContent: "center", gap: 6, paddingHorizontal: 12 },
   // The top of the page at full width, as All browsers shows it.
-  image: { position: "absolute", top: 0, start: 0, end: 0, aspectRatio: 1.38 },
+  image: { position: "absolute", top: 0, start: 0, end: 0 },
   live: {
     position: "absolute",
     end: 8,

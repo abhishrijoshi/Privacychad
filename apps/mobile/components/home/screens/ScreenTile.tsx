@@ -139,7 +139,7 @@ export function ScreenTile({
             <Face agent={agent} size={30} />
           </View>
           <View style={styles.words}>
-            <HomeText variant="section" color={idle ? palette.done : palette.ink} numberOfLines={1}>
+            <HomeText variant="section" color={idle ? palette.done : palette.ink} numberOfLines={2}>
               {homeScreenTitle(screen)}
             </HomeText>
             <HomeText
