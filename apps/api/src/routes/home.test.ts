@@ -12,7 +12,11 @@ const actor: Actor = {
   isDeploymentOwner: false,
 };
 
-async function askNews(about: HomeNews["about"] | undefined, as: Actor | null = actor) {
+async function askNews(
+  about: HomeNews["about"] | undefined,
+  as: Actor | null = actor,
+  labs: string[] = ["news"],
+) {
   const response = await handle(
     appHandler({ prisma: {}, ...(about ? { homeNews: { about } } : {}) } as unknown as RouterDeps),
     new Request("http://localhost/rpc/home/news", {
@@ -20,7 +24,7 @@ async function askNews(about: HomeNews["about"] | undefined, as: Actor | null = 
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ json: { place: " Lisbon " } }),
     }),
-    { prefix: "/rpc", context: { actor: as } },
+    { prefix: "/rpc", context: { actor: as, userLabs: labs } },
   );
   return { status: response.status, body: await response.json() };
 }
@@ -35,6 +39,12 @@ describe("home/news", () => {
   it("looks nothing up for someone signed out", async () => {
     const about = vi.fn<HomeNews["about"]>(async () => []);
     expect((await askNews(about, null)).status).toBe(401);
+    expect(about).not.toHaveBeenCalled();
+  });
+
+  it("looks nothing up until the person turns news on in Labs", async () => {
+    const about = vi.fn<HomeNews["about"]>(async () => []);
+    expect((await askNews(about, actor, [])).status).toBe(404);
     expect(about).not.toHaveBeenCalled();
   });
 

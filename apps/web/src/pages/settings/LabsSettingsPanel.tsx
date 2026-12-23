@@ -1,5 +1,16 @@
-import { useLingui } from "@lingui/react/macro";
+import { Trans, useLingui } from "@lingui/react/macro";
 import type { LabFeature } from "@rakazo/contracts";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@rakazo/ui-web";
+import { useState } from "react";
 import { SettingsGroup, SettingsSwitchRow } from "../../components/settings/SettingsRows";
 import { useSave } from "../../lib/query/query";
 import type { RpcClient } from "../../lib/query/rpc";
@@ -21,21 +32,71 @@ export function LabsSettingsPanel({
     failed: t`Couldn't update Labs`,
   });
   const copy = useLabCopy();
+  const warnings = useLabWarnings();
+  const [confirming, setConfirming] = useState<LabFeature | null>(null);
+  // Kept while the dialog closes, so it does not empty first.
+  const [warned, setWarned] = useState<LabFeature | null>(null);
+  const warning = warned ? warnings[warned] : undefined;
+  const ask = (feature: LabFeature) => {
+    setWarned(feature);
+    setConfirming(feature);
+  };
   return (
-    <SettingsGroup data-testid="settings-labs">
-      {available.map((feature) => (
-        <SettingsSwitchRow
-          key={feature}
-          label={copy[feature].title}
-          description={copy[feature].description}
-          data-testid={`lab-${feature}-toggle`}
-          checked={labs.includes(feature)}
-          disabled={save.pending}
-          onCheckedChange={(checked) => save.run({ feature, enabled: checked })}
-        />
-      ))}
-    </SettingsGroup>
+    <>
+      <SettingsGroup data-testid="settings-labs">
+        {available.map((feature) => (
+          <SettingsSwitchRow
+            key={feature}
+            label={copy[feature].title}
+            description={copy[feature].description}
+            data-testid={`lab-${feature}-toggle`}
+            checked={labs.includes(feature)}
+            disabled={save.pending}
+            onCheckedChange={(checked) =>
+              checked && warnings[feature] ? ask(feature) : save.run({ feature, enabled: checked })
+            }
+          />
+        ))}
+      </SettingsGroup>
+      <AlertDialog
+        open={confirming !== null}
+        onOpenChange={(open) => {
+          if (!open) setConfirming(null);
+        }}
+      >
+        <AlertDialogContent data-testid="lab-warning">
+          <AlertDialogHeader>
+            <AlertDialogTitle>{warning?.title}</AlertDialogTitle>
+            <AlertDialogDescription>{warning?.text}</AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>
+              <Trans>Cancel</Trans>
+            </AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => {
+                if (confirming) save.run({ feature: confirming, enabled: true });
+                setConfirming(null);
+              }}
+            >
+              <Trans>Turn on</Trans>
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </>
   );
+}
+
+/** What a person should know before turning a feature on; most need no warning. */
+function useLabWarnings(): Partial<Record<LabFeature, { title: string; text: string }>> {
+  const { t } = useLingui();
+  return {
+    news: {
+      title: t`Show local news?`,
+      text: t`The town you type is sent from this server to an outside news service, such as Google News. Your AI provider then sees the headlines to shorten them, which uses a little of your AI credit. Shortened headlines can be wrong, so open the story before relying on one.`,
+    },
+  };
 }
 
 export function useLabCopy() {
@@ -76,6 +137,10 @@ export function useLabCopy() {
     recommendations: {
       title: t`Recommendations`,
       description: t`For tasks a bot repeats in the browser, it may suggest connecting an app that does the same work with fewer steps. It always asks before connecting anything.`,
+    },
+    news: {
+      title: t`Local news`,
+      description: t`Shows short headlines about a town you type on Today`,
     },
   };
 

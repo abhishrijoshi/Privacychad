@@ -23,13 +23,17 @@ const items = Array.from({ length: 6 }, (_, index) => ({
   id: `n${index}`,
   title: `Line ${index}`,
 }));
+let labs: string[];
 let container: HTMLDivElement;
 let root: Root;
 
 beforeEach(() => {
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
   vi.resetModules();
-  state.rpc.mockReset().mockResolvedValue({ items });
+  labs = ["news"];
+  state.rpc
+    .mockReset()
+    .mockImplementation(async (procedure: string) => (procedure === "me" ? { labs } : { items }));
   container = document.createElement("div");
   root = createRoot(container);
 });
@@ -48,17 +52,22 @@ async function open() {
   await act(flush);
 }
 
-it("asks the server nothing until a town is typed", async () => {
+const newsCalls = () => state.rpc.mock.calls.filter(([procedure]) => procedure === "home/news");
+
+it("asks for no news while it is off in Labs", async () => {
+  labs = [];
+  await SecureStore.setItemAsync("rakazo.homeNewsPlace", "Springfield");
   await open();
-  expect(state.rpc).not.toHaveBeenCalled();
+  expect(newsCalls()).toEqual([]);
+});
+
+it("asks for no news until a town is typed", async () => {
+  await open();
+  expect(newsCalls()).toEqual([]);
   const { newsPlacePreference } = await import("./news-place");
   await act(async () => void (await newsPlacePreference.set("Springfield")));
   await act(flush);
-  expect(state.rpc).toHaveBeenCalledExactlyOnceWith(
-    "home/news",
-    { place: "Springfield" },
-    expect.anything(),
-  );
+  expect(newsCalls()).toEqual([["home/news", { place: "Springfield" }, expect.anything()]]);
 });
 
 it("shows the next three lines on the next opening", async () => {
@@ -75,7 +84,10 @@ it("shows the next three lines on the next opening", async () => {
 
 it("reports a server without news as failed, with no lines", async () => {
   await SecureStore.setItemAsync("rakazo.homeNewsPlace", "Springfield");
-  state.rpc.mockReset().mockRejectedValue(new Error("Not found"));
+  state.rpc.mockReset().mockImplementation(async (procedure: string) => {
+    if (procedure === "me") return { labs };
+    throw new Error("Not found");
+  });
   await open();
   expect(container.textContent).toBe("failed");
 });

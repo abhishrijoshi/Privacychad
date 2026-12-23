@@ -777,6 +777,12 @@ export function createRouterContext(deps: RouterDeps) {
     }
     return next();
   });
+  // Off until the person turns it on: it sends their town out and uses their model.
+  const newsEnabled = authed.use(async ({ context, next }) => {
+    if (!hasLab(await readUserLabs(context.actor, context.userLabs), "news"))
+      throw new ORPCError("NOT_FOUND");
+    return next();
+  });
   const ticketDeps = {
     prisma: deps.prisma,
     onTicketChange: deps.ticketChanges,
@@ -798,6 +804,7 @@ export function createRouterContext(deps: RouterDeps) {
     refreshExpiredCredential,
     botModelValidation,
     removeBot,
+    newsEnabled,
     agentImportServices,
     chatCatalog,
     withServingConnections,

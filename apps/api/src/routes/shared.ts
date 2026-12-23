@@ -11,7 +11,7 @@ import {
   sandboxKindCapabilities,
   selectConfiguredModel,
 } from "@rakazo/adapters";
-import type { Actor, Me } from "@rakazo/contracts";
+import type { Actor, LabFeature, Me } from "@rakazo/contracts";
 import {
   AccountChatPreferencesSchema,
   attachmentMaxBytes,
@@ -67,10 +67,13 @@ export async function meDto(deps: RouterDeps, actor: Actor): Promise<Me> {
   // Where the deployment runs computers once an admin's choice in Settings applies.
   const sandboxProvider = effectiveSandboxProvider(setup.settings, deps.env.sandboxProvider);
   const deploymentLabs = deps.env.deploymentLabs ?? [];
-  const labs = resolveLabs(user.labs, deploymentLabs);
+  const offered = (feature: LabFeature) => feature !== "news" || Boolean(deps.homeNews);
+  const labs = resolveLabs(user.labs, deploymentLabs).filter(offered);
   return {
     labs,
-    labsAvailable: LAB_FEATURES.filter((feature) => !deploymentLabs.includes(feature)),
+    labsAvailable: LAB_FEATURES.filter(
+      (feature) => !deploymentLabs.includes(feature) && offered(feature),
+    ),
     ticketBoardEnabled: labs.includes("board"),
     meetingsEnabled,
     inboundOrigin: deps.env.publishedInboundOrigin,

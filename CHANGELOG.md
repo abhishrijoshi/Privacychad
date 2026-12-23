@@ -14,6 +14,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Changed
 
 - Answering what an agent asked on Today no longer closes the question. It stays open while the agent works and shows its next question in the same place, until nothing else needs you.
+- Local news on Today is off until you turn on **Local news** in Settings → Labs.
 - A task whose agent stopped working on it moves to "needs you" instead of staying on "working".
 
 ## [0.38.0] - 2026-12-20

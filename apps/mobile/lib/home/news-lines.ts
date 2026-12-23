@@ -1,4 +1,5 @@
 import type { HomeNewsItem } from "@rakazo/contracts";
+import { hasLab } from "@rakazo/contracts";
 import { homeNewsLines } from "@rakazo/core";
 import { useQuery } from "@tanstack/react-query";
 import { useIsFocused } from "expo-router";
@@ -11,6 +12,8 @@ import { newsPlacePreference } from "./news-place";
 const NEWS_STALE_MS = 30 * 60_000;
 
 export type HomeNews = {
+  /** The person turned news on in Labs; otherwise Today shows nothing about it. */
+  on: boolean;
   /** Undefined until the saved town has been read. */
   place: string | null | undefined;
   /** This opening's lines. */
@@ -41,9 +44,10 @@ function useNewsPlace(): string | null | undefined {
 /** Headlines for the town the person typed. Without a town nothing is asked of the server. */
 export function useHomeNews(): HomeNews {
   const focused = useIsFocused();
+  const on = hasLab(useQuery(rpcQuery("me"), queryClient).data?.labs, "news");
   const opening = useNewsOpening();
   const place = useNewsPlace();
-  const enabled = focused && Boolean(place);
+  const enabled = focused && on && Boolean(place);
   const news = useQuery(
     { ...rpcQuery("home/news", { place: place ?? "" }), enabled, staleTime: NEWS_STALE_MS },
     queryClient,
@@ -60,6 +64,7 @@ export function useHomeNews(): HomeNews {
     [news.data, opening],
   );
   return {
+    on,
     place,
     lines,
     state: news.data && opening !== null ? "ready" : news.isError ? "failed" : "loading",

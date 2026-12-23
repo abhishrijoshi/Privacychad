@@ -18,9 +18,9 @@ export function TodayNews({ news }: { news: HomeNews }) {
   const { t } = useLingui();
   const [editing, setEditing] = useState(false);
   const [justTyped, setJustTyped] = useState(false);
-  const { place, lines, state } = news;
+  const { on, place, lines, state } = news;
   const edit = () => setEditing(true);
-  if (place === undefined) return null;
+  if (!on || place === undefined) return null;
   if (editing)
     return (
       <PlaceEditor

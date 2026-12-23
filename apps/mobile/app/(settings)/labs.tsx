@@ -48,6 +48,10 @@ export default function Labs() {
       title: t`Recommendations`,
       detail: t`For tasks a bot repeats in the browser, it may suggest connecting an app that does the same work with fewer steps. It always asks before connecting anything.`,
     },
+    news: {
+      title: t`Local news`,
+      detail: t`Shows short headlines about a town you type on Today`,
+    },
   };
   const meRead = accountRpcQuery("me");
   const me = useScreenQuery(meRead).data;
@@ -76,6 +80,26 @@ export default function Labs() {
     if (labs) change.run({ feature, enabled, optimistic: withLab(labs, feature, enabled) });
   }
 
+  /** What a person should know before turning a feature on; most need no warning. */
+  const warnings: Partial<Record<LabFeature, { title: string; text: string }>> = {
+    news: {
+      title: t`Show local news?`,
+      text: t`The town you type is sent from this server to an outside news service, such as Google News. Your AI provider then sees the headlines to shorten them, which uses a little of your AI credit. Shortened headlines can be wrong, so open the story before relying on one.`,
+    },
+  };
+
+  function choose(feature: LabFeature, enabled: boolean) {
+    const warning = enabled ? warnings[feature] : undefined;
+    if (!warning) {
+      toggle(feature, enabled);
+      return;
+    }
+    Alert.alert(warning.title, warning.text, [
+      { text: t`Cancel`, style: "cancel" },
+      { text: t`Turn on`, onPress: () => toggle(feature, true) },
+    ]);
+  }
+
   return (
     <SettingsScreen>
       {labs && available.length > 0 ? (
@@ -87,7 +111,7 @@ export default function Labs() {
               detail={copy[feature].detail}
               value={labs.includes(feature)}
               disabled={change.pending}
-              onChange={(enabled) => toggle(feature, enabled)}
+              onChange={(enabled) => choose(feature, enabled)}
             />
           ))}
         </SettingsGroup>

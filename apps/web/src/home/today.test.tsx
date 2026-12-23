@@ -12,6 +12,7 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 const mocks = vi.hoisted(() => ({
   messages: vi.fn(async (_input: unknown): Promise<{ messages: unknown[] }> => ({ messages: [] })),
   news: vi.fn(),
+  newsOn: true,
   refresh: vi.fn(async () => {}),
   data: {} as Record<string, unknown>,
   organizations: [] as { id: string; name: string; hasUnread: boolean }[],
@@ -51,7 +52,10 @@ vi.mock("../lib/query/query", () => ({
 vi.mock("../lib/auth/auth", () => ({
   authClient: { useSession: () => ({ data: { user: { name: "Test Person" } } }) },
 }));
-vi.mock("../lib/use-lab", () => ({ useWorkspaceApps: () => [] }));
+vi.mock("../lib/use-lab", () => ({
+  useWorkspaceApps: () => [],
+  useLab: () => mocks.newsOn,
+}));
 vi.mock("../lib/spaces/organizations", () => ({
   useOrganizations: () => ({ organizations: mocks.organizations, activeOrganizationId: "org-1" }),
   switchOrganization: mocks.switchOrganization,
@@ -93,6 +97,7 @@ beforeEach(() => {
   wide = true;
   homeNewsPlace.set("");
   mocks.news.mockReset();
+  mocks.newsOn = true;
   mocks.refresh.mockClear();
   mocks.organizations = [];
   show(NONE);
@@ -314,6 +319,15 @@ it("asks for no news without a town, then shows three lines that open on their o
   expect(links).toHaveLength(3);
   expect(links[0]?.rel).toContain("noopener");
   expect(links[0]?.textContent).toContain("news.example");
+});
+
+it("shows and asks nothing about news while it is off in Labs", async () => {
+  mocks.newsOn = false;
+  homeNewsPlace.set("Exampletown");
+  await render();
+  await act(async () => void (await flush()));
+  expect(mocks.news).not.toHaveBeenCalled();
+  expect(host.textContent).not.toContain("town");
 });
 
 it("shows nothing at all when the news cannot be fetched", async () => {

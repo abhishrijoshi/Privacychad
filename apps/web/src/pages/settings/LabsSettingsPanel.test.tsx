@@ -1,13 +1,15 @@
 // @vitest-environment jsdom
 
 import { deferred } from "@rakazo/core/test-async";
+import type * as UiWeb from "@rakazo/ui-web";
 import type { ReactNode } from "react";
 import { act } from "react";
 import { afterEach, expect, it, vi } from "vitest";
 import { createQueryRoot as createRoot } from "../../lib/query/query-root.test-support";
 
 const toastError = vi.hoisted(() => vi.fn());
-vi.mock("@rakazo/ui-web", () => ({
+vi.mock("@rakazo/ui-web", async (importOriginal) => ({
+  ...(await importOriginal<typeof UiWeb>()),
   cn: (...classes: unknown[]) => classes.filter(Boolean).join(" "),
   SectionHeading: ({ children }: { children?: ReactNode }) => <h3>{children}</h3>,
   toast: { error: toastError },
@@ -105,3 +107,28 @@ it("holds the switch while the save is in flight and sends one save for a double
   await act(async () => pending.resolve());
   expect(toggle?.disabled).toBe(false);
 });
+
+it.each(["news"] as const)(
+  "warns before turning %s on, and turns it off at once",
+  async (feature) => {
+    const onLabToggle = vi.fn(async () => undefined);
+    const toggleIn = (container: HTMLElement) =>
+      container.querySelector<HTMLButtonElement>(`[data-testid="lab-${feature}-toggle"]`);
+    const container = await render({ labs: [], available: [feature], onLabToggle });
+    await act(async () => toggleIn(container)?.click());
+    expect(onLabToggle).not.toHaveBeenCalled();
+    const warning = document.querySelector('[data-testid="lab-warning"]');
+    expect(warning).not.toBeNull();
+    const accept = [...warning!.querySelectorAll("button")].find(
+      (button) => button.textContent === "Turn on",
+    );
+    await act(async () => accept?.click());
+    expect(onLabToggle).toHaveBeenCalledExactlyOnceWith(feature, true, client);
+
+    act(() => root?.unmount());
+    onLabToggle.mockClear();
+    const on = await render({ labs: [feature], available: [feature], onLabToggle });
+    await act(async () => toggleIn(on)?.click());
+    expect(onLabToggle).toHaveBeenCalledExactlyOnceWith(feature, false, client);
+  },
+);

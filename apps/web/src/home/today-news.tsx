@@ -7,6 +7,7 @@ import { MapPin, Newspaper } from "lucide-react";
 import type { FormEvent } from "react";
 import { useState } from "react";
 import { useSpaceQueries } from "../lib/query/query";
+import { useLab } from "../lib/use-lab";
 import { homeNewsPlace, newsOpening } from "./today-news-place";
 
 const NEWS_STALE_MS = 15 * 60_000;
@@ -15,18 +16,20 @@ const PLACE_MIN_LENGTH = 2;
 /** Three small headlines about a town the person typed, or one quiet line that offers to add one. */
 export function TodayNews() {
   const { t } = useLingui();
+  const labOn = useLab("news");
   const place = homeNewsPlace.use();
   const queries = useSpaceQueries();
   const [editing, setEditing] = useState(false);
   const [opening] = useState(newsOpening);
   const news = useQuery({
     ...queries.home.news.queryOptions({ input: { place } }),
-    enabled: place.length >= PLACE_MIN_LENGTH,
+    enabled: labOn && place.length >= PLACE_MIN_LENGTH,
     staleTime: NEWS_STALE_MS,
     refetchOnMount: true,
     retry: false,
   });
 
+  if (!labOn) return null;
   if (editing) return <PlaceForm place={place} onClose={() => setEditing(false)} />;
   if (!place)
     return (

@@ -41,7 +41,7 @@ export function TodayTab({ data, initial }: { data: HomeData; initial: string })
   const botsById = useMemo(() => new Map(bots.map((bot) => [bot.id, bot])), [bots]);
   const refresh = () => {
     setPulled(true);
-    void Promise.all([data.refresh(), news.place ? news.refresh() : null]).finally(() =>
+    void Promise.all([data.refresh(), news.on && news.place ? news.refresh() : null]).finally(() =>
       setPulled(false),
     );
   };
