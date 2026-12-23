@@ -3,11 +3,10 @@ import type { AppearancePreference, ResolvedAppearance } from "@rakazo/ui-tokens
 import {
   normalizeAppearancePreference,
   resolveAppearance,
-  tokensForAppearance,
   UI_APPEARANCE_STORAGE_KEY,
 } from "@rakazo/ui-tokens";
 import type { ColorTheme } from "@rakazo/ui-tokens/themes";
-import { normalizeColorTheme, UI_COLOR_THEME_STORAGE_KEY } from "@rakazo/ui-tokens/themes";
+import { isColorTheme, UI_COLOR_THEME_STORAGE_KEY } from "@rakazo/ui-tokens/themes";
 import * as SecureStore from "expo-secure-store";
 import type { ColorSchemeName } from "react-native";
 import { Appearance } from "react-native";
@@ -18,14 +17,25 @@ import {
   tokensForTheme,
 } from "./color-theme";
 import type { AppDesign } from "./design";
-import { DEFAULT_LOOK, designPreference, designStorageKey, glassPreference } from "./design";
+import {
+  DEFAULT_LOOK,
+  designPreference,
+  designStorageKey,
+  glassPreference,
+  HOME_DESIGN_AVAILABLE,
+} from "./design";
 
 export type { AppearancePreference, ColorTheme, ResolvedAppearance };
 export { getCachedColorTheme, tokensForTheme };
 
-let memoryPreference: AppearancePreference | null = null;
-let themeWriteGeneration = 0;
-let writeGeneration = 0;
+type Look = { theme: ColorTheme; appearance: AppearancePreference };
+
+/** The look on screen; null until one is read or picked. */
+let current: Look | null = null;
+/** How each design was left, so a switch back needs no read and survives storage that won't save. */
+const left = new Map<AppDesign, Look>();
+let designSwitch = 0;
+let writes: Promise<unknown> = Promise.resolve();
 const listeners = new Set<() => void>();
 
 function systemAppearance(scheme?: ColorSchemeName | null): ResolvedAppearance {
@@ -33,47 +43,101 @@ function systemAppearance(scheme?: ColorSchemeName | null): ResolvedAppearance {
 }
 
 export function getCachedAppearancePreference(): AppearancePreference {
-  return memoryPreference ?? "system";
+  return current?.appearance ?? "system";
 }
 
 export async function loadAppearancePreference(): Promise<AppearancePreference> {
   await Promise.all([designPreference.load(), glassPreference.load()]);
-  return loadDesignLook();
+  const before = current;
+  const saved = await readLook(designPreference.get(), before);
+  // Something picked while this read was in flight is newer than what it found.
+  if (current === before) show(saved);
+  return getCachedAppearancePreference();
 }
 
-/** The theme and light or dark choice saved for the design in use. */
-async function loadDesignLook(): Promise<AppearancePreference> {
-  const fallback = designPreference.get() === "home" ? DEFAULT_LOOK.appearance : "system";
-  await loadColorTheme();
+function defaultLook(design: AppDesign): Look {
+  return design === "home"
+    ? { theme: DEFAULT_LOOK.theme, appearance: DEFAULT_LOOK.appearance }
+    : { theme: "default", appearance: "system" };
+}
+
+/** The theme and light or dark choice saved for a design. What can't be read keeps `fallback`. */
+async function readLook(design: AppDesign, fallback: Look | null): Promise<Look> {
+  const unset = defaultLook(design);
+  const [theme, appearance] = await Promise.all([
+    readSaved(designStorageKey(UI_COLOR_THEME_STORAGE_KEY, design)),
+    readSaved(designStorageKey(UI_APPEARANCE_STORAGE_KEY, design)),
+  ]);
+  return {
+    theme: theme === undefined ? (fallback ?? unset).theme : readTheme(theme, unset),
+    appearance:
+      appearance === undefined ? (fallback ?? unset).appearance : readAppearance(appearance, unset),
+  };
+}
+
+/** The saved text, null when nothing is saved, or undefined when storage can't be read. */
+async function readSaved(key: string): Promise<string | null | undefined> {
   try {
-    const stored = await SecureStore.getItemAsync(designStorageKey(UI_APPEARANCE_STORAGE_KEY));
-    memoryPreference = stored === null ? fallback : normalizeAppearancePreference(stored);
+    return await SecureStore.getItemAsync(key);
   } catch {
-    memoryPreference = memoryPreference ?? fallback;
+    return undefined;
   }
-  applyNativeColorScheme(memoryPreference);
-  notify();
-  return memoryPreference;
+}
+
+function readTheme(raw: string | null, unset: Look): ColorTheme {
+  return isColorTheme(raw) ? raw : unset.theme;
+}
+
+function readAppearance(raw: string | null, unset: Look): AppearancePreference {
+  return raw === null ? unset.appearance : normalizeAppearancePreference(raw);
+}
+
+function show(look: Look): void {
+  const changed = look.appearance !== getCachedAppearancePreference();
+  current = look;
+  applyNativeColorScheme(look.appearance);
+  setCachedColorTheme(look.theme);
+  if (changed) notify();
+}
+
+/** One write at a time, so the last pick is the one that stays saved. */
+function save(key: string, value: string): Promise<unknown> {
+  const saving = writes.then(() =>
+    // A write that fails still leaves the pick in place until the app closes.
+    bestEffort(`save ${key}`, SecureStore.setItemAsync(key, value)),
+  );
+  writes = saving;
+  return saving;
 }
 
 /** Switches between the new design and the old one; each comes back looking as it was left. */
 export async function setDesign(design: AppDesign): Promise<void> {
+  if (!HOME_DESIGN_AVAILABLE) return;
+  const attempt = ++designSwitch;
   if (design === designPreference.get()) return;
-  // The look is read before the design changes on screen, so neither shows in the other's colours.
-  const saving = designPreference.set(design);
-  memoryPreference = null;
-  await loadDesignLook();
-  await saving;
+  // Read before anything changes on screen, so neither design shows in the other's colours.
+  const next = left.get(design) ?? (await readLook(design, null));
+  if (attempt !== designSwitch) return;
+  if (current) left.set(designPreference.get(), current);
+  show(next);
+  await designPreference.set(design);
+}
+
+/** Sets theme, light or dark and glass together, as one of the ready-made looks. */
+export async function setLook({ theme, appearance, glass }: Look & { glass: boolean }) {
+  show({ theme, appearance });
+  await Promise.all([
+    save(designStorageKey(UI_COLOR_THEME_STORAGE_KEY), theme),
+    save(designStorageKey(UI_APPEARANCE_STORAGE_KEY), appearance),
+    glassPreference.set(glass),
+  ]);
 }
 
 export async function setAppearancePreference(
   preference: AppearancePreference,
 ): Promise<AppearancePreference> {
-  memoryPreference = preference;
-  const generation = ++writeGeneration;
-  applyNativeColorScheme(preference);
-  notify();
-  await persistAppearancePreference(preference, generation);
+  show({ theme: getCachedColorTheme(), appearance: preference });
+  await save(designStorageKey(UI_APPEARANCE_STORAGE_KEY), preference);
   return preference;
 }
 
@@ -91,35 +155,9 @@ export function mobileTokens(
   return tokensForTheme(resolveMobileAppearance(preference, scheme));
 }
 
-/** Reads the colour theme saved on this device; nothing about it leaves the phone. */
-export async function loadColorTheme(): Promise<ColorTheme> {
-  const fallback = designPreference.get() === "home" ? DEFAULT_LOOK.theme : "default";
-  try {
-    const stored = await SecureStore.getItemAsync(designStorageKey(UI_COLOR_THEME_STORAGE_KEY));
-    setCachedColorTheme(stored === null ? fallback : normalizeColorTheme(stored));
-  } catch {
-    // SecureStore is unavailable: show the design's own theme.
-    setCachedColorTheme(fallback);
-  }
-  return getCachedColorTheme();
-}
-
 export async function setColorTheme(theme: ColorTheme): Promise<ColorTheme> {
-  setCachedColorTheme(theme);
-  const generation = ++themeWriteGeneration;
-  const key = designStorageKey(UI_COLOR_THEME_STORAGE_KEY);
-  try {
-    await SecureStore.setItemAsync(key, theme);
-  } catch {
-    return theme;
-  }
-  // A later pick saved while this write was in flight wins.
-  if (generation !== themeWriteGeneration && key === designStorageKey(UI_COLOR_THEME_STORAGE_KEY)) {
-    await bestEffort(
-      "save the newer colour theme",
-      SecureStore.setItemAsync(key, getCachedColorTheme()),
-    );
-  }
+  show({ theme, appearance: getCachedAppearancePreference() });
+  await save(designStorageKey(UI_COLOR_THEME_STORAGE_KEY), theme);
   return theme;
 }
 
@@ -135,23 +173,6 @@ export function subscribeAppearance(listener: () => void): () => void {
 
 function notify() {
   for (const listener of listeners) listener();
-}
-
-async function persistAppearancePreference(
-  preference: AppearancePreference,
-  generation: number,
-): Promise<void> {
-  const key = designStorageKey(UI_APPEARANCE_STORAGE_KEY);
-  try {
-    await SecureStore.setItemAsync(key, preference);
-  } catch {
-    // Keep the in-memory preference when SecureStore is unavailable.
-    return;
-  }
-  if (generation === writeGeneration || key !== designStorageKey(UI_APPEARANCE_STORAGE_KEY)) return;
-  const latest = memoryPreference;
-  if (latest === null) return;
-  await persistAppearancePreference(latest, writeGeneration);
 }
 
 // Native surfaces (alerts, action sheets, the keyboard, iOS platform colors) follow the

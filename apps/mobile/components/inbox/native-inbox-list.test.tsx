@@ -94,6 +94,7 @@ vi.mock("@expo/ui/swift-ui/modifiers", () => {
   };
 });
 vi.mock("react-native", () => ({
+  Platform: { OS: "ios" },
   Appearance: {
     getColorScheme: () => swift.scheme,
     addChangeListener: (listener: () => void) => {

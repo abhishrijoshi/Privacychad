@@ -20,6 +20,7 @@ vi.mock("expo-router", () => ({ useIsFocused: () => state.focused }));
 
 vi.mock("react-native", () => ({
   Alert: { alert: state.alert },
+  Platform: { OS: "ios" },
   Pressable: ({
     onPress,
     accessibilityLabel,
