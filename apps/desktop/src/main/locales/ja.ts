@@ -50,8 +50,7 @@ export const JA_MESSAGES: Record<string, string> = {
   "Restart to Update…": "再起動してアップデート…",
   "Installing Update…": "アップデートをインストール中…",
   "Downloading privacychad {version}…": "privacychad {version}をダウンロード中…",
-  "privacychad {version} is ready to install.":
-    "privacychad {version}をインストールする準備ができました。",
+  "privacychad {version} is ready to install.": "privacychad {version}をインストールする準備ができました。",
   Restart: "再起動",
   Later: "あとで",
   "Could not install the update.": "アップデートをインストールできませんでした。",
@@ -115,8 +114,7 @@ export const JA_MESSAGES: Record<string, string> = {
     "ブラウザでのサインインを開けませんでした。ほかのサインインを閉じてからもう一度お試しください。",
   "Sign-in callback rejected. Return to privacychad to retry.":
     "サインインの応答が拒否されました。privacychadに戻ってもう一度お試しください。",
-  "You can close this tab and return to privacychad.":
-    "このタブを閉じてprivacychadに戻ってください。",
+  "You can close this tab and return to privacychad.": "このタブを閉じてprivacychadに戻ってください。",
   "Set up privacychad": "privacychadを設定",
   "Quit privacychad": "privacychadを終了",
   "Welcome to privacychad": "privacychadへようこそ",

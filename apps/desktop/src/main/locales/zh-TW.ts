@@ -106,8 +106,7 @@ export const ZH_TW_MESSAGES: Record<string, string> = {
     "已有登入正在進行。請取消後再試一次。",
   "Could not open browser sign-in. Close other sign-in attempts and retry.":
     "無法開啟瀏覽器登入。請關閉其他登入嘗試後再試一次。",
-  "Sign-in callback rejected. Return to privacychad to retry.":
-    "登入回應遭拒。請返回 privacychad 再試一次。",
+  "Sign-in callback rejected. Return to privacychad to retry.": "登入回應遭拒。請返回 privacychad 再試一次。",
   "You can close this tab and return to privacychad.": "你可以關閉此分頁並返回 privacychad。",
   "Set up privacychad": "設定 privacychad",
   "Quit privacychad": "結束 privacychad",
@@ -141,8 +140,7 @@ export const ZH_TW_MESSAGES: Record<string, string> = {
   "Could not start the local stack. Try again.": "無法啟動本機服務堆疊。請再試一次。",
   "Could not run the connection check. Try again.": "無法檢查連線。請再試一次。",
   "Setup bridge unavailable.": "無法使用設定橋接。",
-  "Setup could not start. Quit privacychad and try again.":
-    "無法開始設定。請結束 privacychad 後再試一次。",
+  "Setup could not start. Quit privacychad and try again.": "無法開始設定。請結束 privacychad 後再試一次。",
   "Enter a server address.": "請輸入伺服器位址。",
   "Enter a valid http:// or https:// address.": "請輸入有效的 http:// 或 https:// 位址。",
   "Enter a valid server address. Public servers require HTTPS; a new local instance must use localhost.":
@@ -150,8 +148,7 @@ export const ZH_TW_MESSAGES: Record<string, string> = {
   "Invalid custom headers": "自訂標頭無效",
   "That address redirects elsewhere. Enter the final privacychad server address.":
     "該位址會重新導向到其他位置。請輸入 privacychad 伺服器的最終位址。",
-  "That address did not respond like a privacychad server.":
-    "該位址的回應不像 privacychad 伺服器。",
+  "That address did not respond like a privacychad server.": "該位址的回應不像 privacychad 伺服器。",
   "The server answered with HTTP {status}.": "伺服器回應了 HTTP {status}。",
   "Timed out reaching that address.": "連線到該位址逾時。",
   "Nothing is listening at that address yet.": "該位址目前沒有任何服務在監聽。",
@@ -240,8 +237,7 @@ export const ZH_TW_MESSAGES: Record<string, string> = {
   "Connect to a server you or your team already run.": "連線到你或你的團隊已在執行的伺服器。",
   "privacychad needs Docker Desktop to run on this computer.":
     "privacychad 需要 Docker Desktop 才能在這台電腦上執行。",
-  "privacychad needs Docker to run on this computer.":
-    "privacychad 需要 Docker 才能在這台電腦上執行。",
+  "privacychad needs Docker to run on this computer.": "privacychad 需要 Docker 才能在這台電腦上執行。",
   "Docker Desktop is a free app that runs privacychad in the background. Install it and open it once.":
     "Docker Desktop 是一款免費應用程式，可在背景執行 privacychad。安裝並開啟一次即可。",
   "Install Docker Engine and start it.": "安裝並啟動 Docker Engine。",

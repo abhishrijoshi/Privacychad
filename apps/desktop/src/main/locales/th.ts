@@ -150,8 +150,7 @@ export const TH_MESSAGES: Record<string, string> = {
   "Invalid custom headers": "ส่วนหัวแบบกำหนดเองไม่ถูกต้อง",
   "That address redirects elsewhere. Enter the final privacychad server address.":
     "ที่อยู่นี้เปลี่ยนเส้นทางไปที่อื่น ให้กรอกที่อยู่เซิร์ฟเวอร์ privacychad ปลายทาง",
-  "That address did not respond like a privacychad server.":
-    "ที่อยู่นี้ไม่ตอบกลับเหมือนเซิร์ฟเวอร์ privacychad",
+  "That address did not respond like a privacychad server.": "ที่อยู่นี้ไม่ตอบกลับเหมือนเซิร์ฟเวอร์ privacychad",
   "The server answered with HTTP {status}.": "เซิร์ฟเวอร์ตอบกลับด้วย HTTP {status}",
   "Timed out reaching that address.": "หมดเวลาการเชื่อมต่อไปยังที่อยู่นั้น",
   "Nothing is listening at that address yet.": "ยังไม่มีบริการรอการเชื่อมต่อที่ที่อยู่นั้น",
@@ -239,8 +238,7 @@ export const TH_MESSAGES: Record<string, string> = {
   "Connect to a server you or your team already run.": "เชื่อมต่อกับเซิร์ฟเวอร์ที่คุณหรือทีมของคุณเปิดใช้อยู่แล้ว",
   "privacychad needs Docker Desktop to run on this computer.":
     "privacychad ต้องมี Docker Desktop จึงจะทำงานบนคอมพิวเตอร์เครื่องนี้ได้",
-  "privacychad needs Docker to run on this computer.":
-    "privacychad ต้องมี Docker จึงจะทำงานบนคอมพิวเตอร์เครื่องนี้ได้",
+  "privacychad needs Docker to run on this computer.": "privacychad ต้องมี Docker จึงจะทำงานบนคอมพิวเตอร์เครื่องนี้ได้",
   "Docker Desktop is a free app that runs privacychad in the background. Install it and open it once.":
     "Docker Desktop เป็นแอปฟรีที่รัน privacychad อยู่เบื้องหลัง ให้ติดตั้งแล้วเปิดสักครั้ง",
   "Install Docker Engine and start it.": "ติดตั้ง Docker Engine แล้วเริ่มทำงาน",

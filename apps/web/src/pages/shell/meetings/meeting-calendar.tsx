@@ -320,8 +320,8 @@ function CalendarAccountForm({
     >
       <p className="text-body text-muted-foreground">
         <Trans>
-          Connect {calendarLabel} with an app password made for privacychad. privacychad reads your
-          upcoming meetings, and you choose which ones your bot joins.
+          Connect {calendarLabel} with an app password made for privacychad. privacychad reads your upcoming
+          meetings, and you choose which ones your bot joins.
         </Trans>
       </p>
       <FieldGroup className="mt-3">

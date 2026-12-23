@@ -50,8 +50,7 @@ export const PT_BR_MESSAGES: Record<string, string> = {
   "Restart to Update…": "Reiniciar para Atualizar…",
   "Installing Update…": "Instalando Atualização…",
   "Downloading privacychad {version}…": "Baixando o privacychad {version}…",
-  "privacychad {version} is ready to install.":
-    "O privacychad {version} está pronto para ser instalado.",
+  "privacychad {version} is ready to install.": "O privacychad {version} está pronto para ser instalado.",
   Restart: "Reiniciar",
   Later: "Mais tarde",
   "Could not install the update.": "Não foi possível instalar a atualização.",
@@ -116,8 +115,7 @@ export const PT_BR_MESSAGES: Record<string, string> = {
     "Não foi possível abrir o login no navegador. Feche as outras tentativas de login e tente novamente.",
   "Sign-in callback rejected. Return to privacychad to retry.":
     "A resposta do login foi recusada. Volte ao privacychad para tentar novamente.",
-  "You can close this tab and return to privacychad.":
-    "Você pode fechar esta aba e voltar ao privacychad.",
+  "You can close this tab and return to privacychad.": "Você pode fechar esta aba e voltar ao privacychad.",
   "Set up privacychad": "Configurar o privacychad",
   "Quit privacychad": "Encerrar o privacychad",
   "Welcome to privacychad": "Boas-vindas ao privacychad",

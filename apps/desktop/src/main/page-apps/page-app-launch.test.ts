@@ -18,9 +18,9 @@ describe("launchedPageAppId", () => {
 
 describe("launcherExecutable", () => {
   it("runs the AppImage when there is one, otherwise privacychad's own executable", () => {
-    expect(
-      launcherExecutable({ APPIMAGE: "/home/a/privacychad.AppImage" }, "/tmp/.mount/rakazo"),
-    ).toBe("/home/a/privacychad.AppImage");
+    expect(launcherExecutable({ APPIMAGE: "/home/a/privacychad.AppImage" }, "/tmp/.mount/rakazo")).toBe(
+      "/home/a/privacychad.AppImage",
+    );
     expect(launcherExecutable({}, "/opt/rakazo/rakazo")).toBe("/opt/rakazo/rakazo");
   });
 });

@@ -50,8 +50,7 @@ export const KO_MESSAGES: Record<string, string> = {
   "Restart to Update…": "재시작하여 업데이트…",
   "Installing Update…": "업데이트 설치 중…",
   "Downloading privacychad {version}…": "privacychad {version} 다운로드 중…",
-  "privacychad {version} is ready to install.":
-    "privacychad {version}을(를) 설치할 준비가 되었습니다.",
+  "privacychad {version} is ready to install.": "privacychad {version}을(를) 설치할 준비가 되었습니다.",
   Restart: "재시동",
   Later: "나중에",
   "Could not install the update.": "업데이트를 설치할 수 없습니다.",

@@ -276,8 +276,7 @@ export const NL_MESSAGES: Record<string, string> = {
   "Open System Settings": "Systeeminstellingen openen",
   "Restart privacychad": "privacychad opnieuw starten",
   "Not Now": "Niet nu",
-  "Restart privacychad to finish setup":
-    "Start privacychad opnieuw om de configuratie te voltooien",
+  "Restart privacychad to finish setup": "Start privacychad opnieuw om de configuratie te voltooien",
   // Page apps
   "Keep on Top": "Altijd bovenop",
   "Open in privacychad": "Open in privacychad",

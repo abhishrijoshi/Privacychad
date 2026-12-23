@@ -516,10 +516,7 @@ describe("setup", () => {
     const ui = await boot(null, ENGLISH, "darwin");
     selectMode("new");
     submitForm();
-    const missing = {
-      ...stackState("docker-missing"),
-      message: "privacychad needs Docker Desktop.",
-    };
+    const missing = { ...stackState("docker-missing"), message: "privacychad needs Docker Desktop." };
     ui.startResult.resolve(missing);
     await flush();
     ui.resolveStackState(missing);
@@ -550,10 +547,7 @@ describe("setup", () => {
     const ui = await boot(null, ENGLISH, "darwin");
     selectMode("new");
     submitForm();
-    const missing = {
-      ...stackState("docker-missing"),
-      message: "privacychad needs Docker Desktop.",
-    };
+    const missing = { ...stackState("docker-missing"), message: "privacychad needs Docker Desktop." };
     ui.startResult.resolve(missing);
     await flush();
     ui.resolveStackState(missing);

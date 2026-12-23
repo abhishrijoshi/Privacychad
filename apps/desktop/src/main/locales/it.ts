@@ -53,8 +53,7 @@ export const IT_MESSAGES: Record<string, string> = {
   "Restart to Update…": "Riavvia per aggiornare…",
   "Installing Update…": "Installazione dell’aggiornamento…",
   "Downloading privacychad {version}…": "Download di privacychad {version}…",
-  "privacychad {version} is ready to install.":
-    "privacychad {version} è pronto per l'installazione.",
+  "privacychad {version} is ready to install.": "privacychad {version} è pronto per l'installazione.",
   Restart: "Riavvia",
   Later: "Più tardi",
   "Could not install the update.": "Impossibile installare l'aggiornamento.",

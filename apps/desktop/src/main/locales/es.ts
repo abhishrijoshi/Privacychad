@@ -123,8 +123,7 @@ export const ES_MESSAGES: Record<string, string> = {
     "No se pudo abrir el inicio de sesión en el navegador. Cierra los otros intentos de inicio de sesión y vuelve a intentarlo.",
   "Sign-in callback rejected. Return to privacychad to retry.":
     "Se rechazó la respuesta del inicio de sesión. Vuelve a privacychad para intentarlo de nuevo.",
-  "You can close this tab and return to privacychad.":
-    "Puedes cerrar esta pestaña y volver a privacychad.",
+  "You can close this tab and return to privacychad.": "Puedes cerrar esta pestaña y volver a privacychad.",
 
   // Setup window
   "Set up privacychad": "Configurar privacychad",
