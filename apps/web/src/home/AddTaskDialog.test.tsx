@@ -146,6 +146,8 @@ it("turns tasks on for the account first and keeps its other labs", async () => 
 
 it("puts the words in the agent's chat where the server refuses tasks", async () => {
   api.tickets.create.mockRejectedValue({ code: "NOT_FOUND", status: 404 });
+  // The start first makes sure tasks are really on, then falls back.
+  api.preferences.update.mockResolvedValue({ labs: ["mail", "board"] });
   api.threads.send.mockResolvedValue({});
   await open("Book a train");
   await click(radio("bot-2"));

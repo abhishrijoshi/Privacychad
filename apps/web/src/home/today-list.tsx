@@ -6,9 +6,12 @@ import { ArrowUp, ListTodo } from "lucide-react";
 import type { ReactNode } from "react";
 import { useId, useState } from "react";
 import { Link } from "react-router-dom";
+import { useAskSummary } from "./today-ask";
 
 /** A day can finish dozens of small things; the rest waits behind one button. */
 const LINES_SHOWN = 5;
+/** Cards that say who a message goes to or what a payment comes to; Review has it for all. */
+const ASKS_READ = 5;
 
 type BotsById = ReadonlyMap<string, Bot>;
 
@@ -100,57 +103,104 @@ export function NeedsYouCards({
   onReview: (task: HomeTask) => void;
 }) {
   const { t } = useLingui();
-  const titleOf = useTaskTitle();
   return (
     <ul aria-label={t`Needs you`} className="grid gap-2.5">
-      {tasks.map((task, index) => {
-        const title = titleOf(task);
-        const review = (
-          <button
-            type="button"
-            onClick={() => onReview(task)}
-            aria-label={t`Review: ${title}`}
-            aria-pressed={reviewingKey === task.key}
-            className={`h-button text-body-lg font-semibold ${index === 0 ? "w-full" : "h-button-strong shrink-0"}`}
-          >
-            <Trans>Review</Trans>
-          </button>
-        );
-        if (index === 0)
-          return (
-            <li key={task.key} className="h-hero grid gap-1 px-4.5 pt-4 pb-4">
-              <div className="flex min-w-0 items-center gap-2.5 pb-1">
-                <TaskFace task={task} bots={bots} size={28} />
-                <span className="min-w-0 flex-1 truncate text-body-lg font-medium">
-                  {task.botName}
-                </span>
-                <UrgentMark task={task} />
-                <span className="h-hero-chip shrink-0 px-2.5 py-0.5 text-body-sm font-semibold">
-                  <Trans>Needs you</Trans>
-                </span>
-              </div>
-              <TaskTitle className="line-clamp-3">{title}</TaskTitle>
-              <div className="pt-2.5">{review}</div>
-            </li>
-          );
-        return (
-          <li
-            key={task.key}
-            className="h-card flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2 py-3 ps-4.5 pe-3"
-          >
-            <TaskFace task={task} bots={bots} size={36} />
-            <div className="min-w-0 flex-1 basis-36">
-              <TaskTitle className="line-clamp-2">{title}</TaskTitle>
-              {task.botName && task.title ? (
-                <p className="h-soft truncate text-body">{task.botName}</p>
-              ) : null}
-            </div>
-            <UrgentMark task={task} />
-            {review}
-          </li>
-        );
-      })}
+      {tasks.map((task, index) => (
+        <NeedsYouCard
+          key={task.key}
+          task={task}
+          bots={bots}
+          first={index === 0}
+          detailed={index < ASKS_READ}
+          reviewing={reviewingKey === task.key}
+          onReview={() => onReview(task)}
+        />
+      ))}
     </ul>
+  );
+}
+
+function NeedsYouCard({
+  task,
+  bots,
+  first,
+  detailed,
+  reviewing,
+  onReview,
+}: {
+  task: HomeTask;
+  bots: BotsById;
+  first: boolean;
+  detailed: boolean;
+  reviewing: boolean;
+  onReview: () => void;
+}) {
+  const { t } = useLingui();
+  const title = useTaskTitle()(task);
+  const ask = useAskSummary(task, detailed);
+  const amount = ask.amount ? (
+    <span className="shrink-0 text-body-lg font-semibold tabular-nums" dir="auto">
+      {ask.amount}
+    </span>
+  ) : null;
+  const review = (
+    <button
+      type="button"
+      onClick={onReview}
+      aria-label={t`Review: ${title}`}
+      aria-pressed={reviewing}
+      className={`h-button text-body-lg font-semibold ${first ? "w-full" : "h-button-strong shrink-0"}`}
+    >
+      <Trans>Review</Trans>
+    </button>
+  );
+  if (first)
+    return (
+      <li className="h-hero grid gap-1 px-4.5 pt-4 pb-4">
+        <div className="flex min-w-0 items-center gap-2.5 pb-1">
+          <TaskFace task={task} bots={bots} size={28} />
+          <span className="min-w-0 flex-1 truncate text-body-lg font-medium">{task.botName}</span>
+          <UrgentMark task={task} />
+          <span className="h-hero-chip shrink-0 px-2.5 py-0.5 text-body-sm font-semibold">
+            <Trans>Needs you</Trans>
+          </span>
+        </div>
+        <div className="flex min-w-0 items-baseline justify-between gap-4">
+          <TaskTitle className="line-clamp-3 min-w-0">{title}</TaskTitle>
+          {amount}
+        </div>
+        {ask.loading || ask.detail ? (
+          // Its line is kept while it loads, so the button never moves under a press.
+          <div className="min-h-5 truncate text-body text-(--h-hero-soft)" dir="auto">
+            {ask.detail}
+          </div>
+        ) : null}
+        <div className="pt-2.5">{review}</div>
+      </li>
+    );
+  return (
+    <li className="h-card flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2 py-3 ps-4.5 pe-3">
+      <TaskFace task={task} bots={bots} size={36} />
+      <div className="min-w-0 flex-1 basis-36">
+        <TaskTitle className="line-clamp-2">{title}</TaskTitle>
+        {task.title && (task.botName || ask.detail) ? (
+          <div className="h-soft flex min-w-0 gap-1.5 text-body">
+            <span className="max-w-full shrink-0 truncate">{task.botName}</span>
+            {ask.detail ? (
+              <>
+                <span aria-hidden="true">·</span>
+                <span className="min-w-0 truncate" dir="auto">
+                  {ask.detail}
+                </span>
+              </>
+            ) : null}
+          </div>
+        ) : null}
+      </div>
+      <UrgentMark task={task} />
+      {amount}
+      {review}
+    </li>
   );
 }
 

@@ -96,7 +96,7 @@ function DayRow({
     <>
       <span
         aria-hidden="true"
-        className={`grid w-9 shrink-0 place-items-center ${done ? "opacity-55" : ""}`}
+        className={`grid w-9 shrink-0 place-items-center ${done ? "opacity-55 grayscale" : ""}`}
       >
         {bot ? (
           <BotAvatar identity={bot.id} color={bot.color} avatarSet={bot.avatarSet} size={34} />
@@ -105,7 +105,7 @@ function DayRow({
         )}
       </span>
       <span className="min-w-0 flex-1 text-start">
-        <span dir="auto" className="line-clamp-2 font-medium break-words rtl:text-right">
+        <span dir="auto" className="line-clamp-2 font-medium break-words">
           {title}
         </span>
         {detail ? (

@@ -57,7 +57,9 @@ export function ReviewPay({
         {total ? (
           <p className="wrap-anywhere">
             <span className="h-soft block text-body-lg">
-              {receipt.amountSource === "button" ? t`On the button` : t`Total`}
+              {receipt.amountSource === "button" && receipt.total !== total
+                ? t`On the button`
+                : t`Total`}
             </span>
             <span className="block text-display font-semibold tabular-nums" dir="auto">
               {total}

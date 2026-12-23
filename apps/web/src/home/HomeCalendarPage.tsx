@@ -81,11 +81,11 @@ export function HomeCalendarPage() {
           </div>
           <div aria-hidden="true" className="h-cal-legend h-soft">
             <span>
-              <i className="bg-(--h-warn)" />
+              <i className="bg-[color-mix(in_srgb,var(--h-warn)_42%,var(--h-warn-fill))]" />
               {t`Needs you`}
             </span>
             <span>
-              <i className="bg-(--h-strong)" />
+              <i className="bg-[color-mix(in_srgb,var(--h-pick)_45%,var(--h-quiet))]" />
               {t`Task`}
             </span>
             <span>

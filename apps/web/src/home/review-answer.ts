@@ -22,6 +22,12 @@ export function chatPath(chat: ReviewChat, messageId?: string | null): string {
   return messageId ? `${path}?m=${encodeURIComponent(messageId)}` : path;
 }
 
+/** The page of the chat that holds a waiting card, asked for the same way everywhere. */
+export const waitingPage = (chat: ReviewChat, messageId: string) => ({
+  ...chat,
+  around: { messageId },
+});
+
 /** Runs one act for this review: a second press joins the first, and success is never repeated. */
 export function useOnce(onDone: () => void) {
   const queries = useSpaceQueries();
