@@ -66,6 +66,7 @@ describe("screenshots for the model", () => {
   it.each([
     ["another window", { ok: false, reason: "other_window" }, "window other than the browser"],
     ["an open menu", { ok: false, reason: "menu" }, "dropdown or menu"],
+    ["a computer out of memory", { ok: false, reason: "out_of_memory" }, "out of memory"],
     ["a computer without the step", new Error("page browser failed: 400"), "could not be covered"],
   ])("are never captured with %s", async (_, reply, message) => {
     const { ctx, observe } = setup(`cover-${message}`, [reply, reply, reply, reply]);

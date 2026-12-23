@@ -4,6 +4,15 @@ import { canReleaseScreenLease, canTakeScreenLease } from "@rakazo/core/node/scr
 /** How the page browser helper's own failures begin, which the failure log reads. */
 export const PAGE_BROWSER_TIMED_OUT = "Page browser timed out";
 export const PAGE_BROWSER_INTERRUPTED = "Page browser unavailable or interrupted";
+/** The supervisor's reason when the computer is at its memory limit and its browser has stalled. */
+export const OUT_OF_MEMORY_REASON = "out_of_memory";
+
+/** What the model is told when the computer is out of memory, wherever the stall is noticed. */
+export const OUT_OF_MEMORY_ADVICE =
+  "Do not retry right away: wait about a minute, stop any command you started that may still be running, and close tabs you opened and no longer need. Tell the user this computer ran out of memory; if it keeps happening, it needs a higher memory limit.";
+
+/** A page command found the computer out of memory; the message is the supervisor's, which names no page. */
+export class ComputerOutOfMemoryError extends Error {}
 
 export const COMPUTER_SCREEN_UNAVAILABLE =
   "The computer screen is temporarily busy. Retry in a moment. File and shell tools still work.";

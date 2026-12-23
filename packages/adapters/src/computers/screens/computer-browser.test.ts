@@ -8,6 +8,7 @@ import {
 import { FakeBrowserProvider } from "../../browser/fake-browser.js";
 import { pageBrowserSessionKey } from "../../browser/page-browser-session.js";
 import { ComputerBrowserProvider } from "./computer-browser.js";
+import { ComputerOutOfMemoryError } from "./computer-screens.js";
 
 const baseContext: AdapterContext = {
   operationId: "1",
@@ -732,6 +733,17 @@ describe("page browser safety", () => {
           { ...baseContext, signal: controller.signal },
         ),
       ).rejects.toThrow();
+      expect(liveDriver).toHaveBeenCalledTimes(1);
+    });
+
+    it("names a computer out of memory and does not probe it again", async () => {
+      const error =
+        "This computer is out of memory (2.0 of 2.0 GB in use), so its browser has stalled.";
+      const liveDriver = vi.fn().mockResolvedValue({ ok: false, reason: "out_of_memory", error });
+      const provider = new ComputerBrowserProvider({ liveDriver });
+      await expect(provider.purchaseCheck(computer, { actions }, baseContext)).rejects.toThrow(
+        ComputerOutOfMemoryError,
+      );
       expect(liveDriver).toHaveBeenCalledTimes(1);
     });
 

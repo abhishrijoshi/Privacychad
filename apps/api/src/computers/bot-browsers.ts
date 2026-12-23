@@ -78,7 +78,10 @@ async function look(
       getLogger().warn("computer.browser_look_failed", {
         "computer.id": computer.id,
         command: request.command,
-        reason: result.reason === "old_image" ? "old_image" : "refused",
+        reason:
+          result.reason === "old_image" || result.reason === "out_of_memory"
+            ? result.reason
+            : "refused",
       });
     return { unread: result.reason === "old_image" ? "old_computer" : "busy" };
   } catch (error) {

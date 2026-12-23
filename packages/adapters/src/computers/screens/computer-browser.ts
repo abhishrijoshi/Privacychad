@@ -20,7 +20,11 @@ import { SandboxRequestRejectedError } from "@rakazo/adapter-kit";
 import { getLogger } from "@rakazo/logging";
 import type { FakeBrowserProviderOptions } from "../../browser/fake-browser.js";
 import { FakeBrowserProvider } from "../../browser/fake-browser.js";
-import { PAGE_BROWSER_TIMED_OUT } from "./computer-screens.js";
+import {
+  ComputerOutOfMemoryError,
+  OUT_OF_MEMORY_REASON,
+  PAGE_BROWSER_TIMED_OUT,
+} from "./computer-screens.js";
 import {
   logBrowserCrash,
   logPageBrowserFailure,
@@ -265,6 +269,8 @@ export class ComputerBrowserProvider implements BrowserProvider {
     // A busy page often answers the next probe; the probe presses nothing, so one retry is safe.
     if (live?.ok !== true && live?.error?.startsWith(`${PAGE_BROWSER_TIMED_OUT};`))
       live = await this.runLive(computer, probe, context);
+    if (live?.ok !== true && live?.reason === OUT_OF_MEMORY_REASON)
+      throw new ComputerOutOfMemoryError(live.error);
     if (live?.ok !== true) {
       // The check started and failed (timed out, killed, a page it could not read).
       if (!cannotCheck(live?.error)) unreadable(live?.error);

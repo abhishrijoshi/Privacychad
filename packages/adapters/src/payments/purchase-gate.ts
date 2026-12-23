@@ -1,5 +1,6 @@
 import { getLogger } from "@rakazo/logging";
 import type { FleetCardSummary } from "../approvals/approval-ask.js";
+import { ComputerOutOfMemoryError } from "../computers/screens/computer-screens.js";
 import { redactConnectorPayload } from "../integrations/connector-safety.js";
 import type { RunContext } from "../runs/assembly/run-context.js";
 import { cardName } from "../tools/fleet/fleet-fields.js";
@@ -221,7 +222,7 @@ function purchaseProbe(name: string, args: Record<string, unknown>) {
  * on a page the same call opens, a dialog open on the page could confirm a payment, or the call has more
  * presses than the open dialog can take. Never asked about: a card could only say "maybe a payment".
  */
-export type UncheckedPress = "unreadable" | "opened" | "dialog" | "dialog-batch";
+export type UncheckedPress = "unreadable" | "out_of_memory" | "opened" | "dialog" | "dialog-batch";
 
 // Dialogs whose answer confirms nothing: an alert's OK only informs, and "Leave site?" leaves. A confirm or
 // prompt hands its answer to the page's script, which can place an order on OK.
@@ -262,6 +263,7 @@ export async function detectPurchase(
     ));
   } catch (error) {
     ctx.context.signal.throwIfAborted();
+    if (error instanceof ComputerOutOfMemoryError) return "out_of_memory";
     getLogger().warn("purchase check failed, refusing the press", {
       errorName: error instanceof Error ? error.name : typeof error,
     });

@@ -29,6 +29,12 @@ import {
   resolveComputerLocale,
 } from "./computer-locale.js";
 import {
+  memoryNearLimit,
+  outOfMemoryAnswer,
+  readMemoryFull,
+  stillFull,
+} from "./computer-memory.js";
+import {
   assertComputerMountSources,
   COMPUTER_GID,
   COMPUTER_IMAGE,
@@ -735,8 +741,13 @@ app.post("/computers/:id/browser", async (c) => {
         stdin: `${JSON.stringify(body)}\n`,
       },
     );
+  let started: Docker.Container | undefined;
   try {
     const reusable = await screen(true);
+    // A computer just found out of memory gets no new process until it has room again.
+    const full = await stillFull(reusable.container);
+    if (full) return c.json(outOfMemoryAnswer(full, body.command, false));
+    started = reusable.container;
     let result = await runHelper(reusable);
     // A reused screen skipped setup, so a browser that has since exited gets it before one retry. A
     // purchase check presses nothing and never starts the browser again: no browser has nothing to buy.
@@ -770,6 +781,9 @@ app.post("/computers/:id/browser", async (c) => {
   } catch (error) {
     const detail = error instanceof Error ? error.message : String(error);
     logRequestFailure(error);
+    // A timeout at the memory limit is not a busy page: say what it is.
+    const full = started && (await readMemoryFull(started));
+    if (full) return c.json(outOfMemoryAnswer(full, body.command, true));
     return c.json({
       ok: false,
       fallback: "computer_act",
@@ -796,6 +810,10 @@ async function lookAtBrowsers(
   try {
     const { container, info } = await managedContainer(id, headers.botId, headers.spaceId);
     if (!info.State?.Running) return { ok: false, reason: "asleep" };
+    if (await stillFull(container)) return { ok: false, reason: "out_of_memory" };
+    // A thumbnail is optional; near the limit, drawing one could freeze the bot's browser.
+    if (request.command === "tab_image" && (await memoryNearLimit(container)))
+      return { ok: false, reason: "not_drawn" };
     const result = await runContainerCommand(
       container,
       ["/usr/local/bin/rakazo-page-browser", request.command],

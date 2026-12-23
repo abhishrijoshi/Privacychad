@@ -31,6 +31,7 @@ import {
   dropUnchangedOwnBotArgs,
 } from "../../bots/update-bot-patch.js";
 import { validCloudAgentArgs } from "../../cloud-agents/cloud-agent-tools.js";
+import { OUT_OF_MEMORY_ADVICE } from "../../computers/screens/computer-screens.js";
 import { externalLoginUseRefusal } from "../../credential-providers/external-login-use.js";
 import { resolvePhoneTarget } from "../../devices/tools/phone-app-usage.js";
 import {
@@ -834,6 +835,11 @@ function uncheckedPress(why: UncheckedPress): { error: string } {
       return refusal(
         "purchase_dialog_batch",
         "A dialog is open on the page, so nothing was pressed. Answer it with a single press in its own call, then continue.",
+      );
+    case "out_of_memory":
+      return refusal(
+        "computer_out_of_memory",
+        `This computer is out of memory, so its browser has stalled and nothing was pressed. ${OUT_OF_MEMORY_ADVICE}`,
       );
     case "unreadable":
       return refusal(

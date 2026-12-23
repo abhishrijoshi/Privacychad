@@ -3,7 +3,12 @@ import { resolveSupervisorToken } from "@rakazo/core/node/secrets-guard";
 import { deferred } from "@rakazo/core/test-async";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-const mock = vi.hoisted(() => ({ exec: vi.fn(), inspect: vi.fn(), stdin: [] as string[] }));
+const mock = vi.hoisted(() => ({
+  exec: vi.fn(),
+  inspect: vi.fn(),
+  stats: vi.fn(),
+  stdin: [] as string[],
+}));
 vi.mock("dockerode", () => ({
   default: class {
     getContainer() {
@@ -18,6 +23,8 @@ import { SCREEN_REUSE_MS } from "./supervisor-logic.js";
 beforeEach(() => {
   mock.exec.mockReset();
   mock.inspect.mockReset();
+  mock.stats.mockReset();
+  mock.stats.mockResolvedValue({ memory_stats: { usage: 100, limit: 1000, stats: {} } });
   mock.stdin.length = 0;
   mock.inspect.mockResolvedValue({
     Config: {
@@ -350,6 +357,63 @@ it.each([
   });
   expect(result.error).toContain(advice);
   expect(result.uncertain).toBe(body.command === "act");
+});
+
+describe("a computer at its memory limit", () => {
+  const GiB = 1024 ** 3;
+  const full = { memory_stats: { usage: 2 * GiB - 44 * 1024, limit: 2 * GiB, stats: {} } };
+  const timingOut = () => {
+    const defaultExec = mock.exec.getMockImplementation()!;
+    mock.exec.mockImplementation(async (options: { Cmd: string[] }) => {
+      if (options.Cmd.includes("/usr/local/bin/rakazo-page-browser")) {
+        return {
+          start: async () =>
+            Duplex.from({ readable: Readable.from([]), writable: new PassThrough() }),
+          inspect: async () => ({ ExitCode: 124 }),
+        };
+      }
+      if (options.Cmd[0] === "sh") {
+        return { start: async () => Readable.from([]), inspect: async () => ({ ExitCode: 1 }) };
+      }
+      return defaultExec(options);
+    });
+  };
+  type Answer = { error: string; fallback?: string; reason?: string };
+  const helperRuns = () =>
+    mock.exec.mock.calls.filter(([options]) =>
+      options.Cmd.includes("/usr/local/bin/rakazo-page-browser"),
+    ).length;
+
+  it("says the computer is out of memory, not that the page is busy", async () => {
+    timingOut();
+    mock.stats.mockResolvedValue(full);
+    const result = (await (await snapshot("computer-full", "first", "run:1")).json()) as Answer;
+    expect(result).toMatchObject({ ok: false, reason: "out_of_memory", uncertain: false });
+    expect(result.error).toContain("out of memory (2.0 of 2.0 GB in use)");
+    expect(result.error).toContain("Tell the user");
+    expect(result.fallback).toBeUndefined();
+    // The next command is answered without starting the page browser in the full computer.
+    const before = helperRuns();
+    const next = (await (await snapshot("computer-full", "first", "run:1")).json()) as Answer;
+    expect(next).toMatchObject({ reason: "out_of_memory" });
+    expect(next.error).toContain("nothing was done");
+    expect(helperRuns()).toBe(before);
+    // Once it has room again, commands run as before.
+    mock.stats.mockResolvedValue({ memory_stats: { usage: GiB, limit: 2 * GiB, stats: {} } });
+    await snapshot("computer-full", "first", "run:1");
+    expect(helperRuns()).toBe(before + 1);
+  });
+
+  it("leaves a timeout with room to spare as a timeout", async () => {
+    timingOut();
+    mock.stats.mockResolvedValue({
+      // Idle file cache is freed before anything stalls.
+      memory_stats: { usage: 2 * GiB, limit: 2 * GiB, stats: { inactive_file: GiB } },
+    });
+    const result = (await (await snapshot("computer-room", "first", "run:1")).json()) as Answer;
+    expect(result).toMatchObject({ ok: false, fallback: "computer_act" });
+    expect(result.error).toContain("timed out");
+  });
 });
 
 it("passes a settled step error through with the page, without a desktop fallback", async () => {
@@ -714,6 +778,18 @@ describe("a look at the bots' browsers", () => {
       expect.stringMatching(/^\/home\/rakazo\/\.browser-profiles\/chromium-bot-[0-9a-f]{32}$/),
     ]);
     expect(profiles[0]).not.toBe(profiles[1]);
+  });
+
+  it("draws no tab picture on a computer near its memory limit", async () => {
+    mock.inspect.mockResolvedValue({ State: { Running: true }, Config: { Labels: labels } });
+    mock.stats.mockResolvedValue({ memory_stats: { usage: 930, limit: 1000, stats: {} } });
+    const response = await look({ command: "tab_image", screen: "first", tab: "ABCDEF12" });
+    expect(await response.json()).toEqual({ ok: false, reason: "not_drawn" });
+    expect(mock.exec).not.toHaveBeenCalled();
+    // The list of tabs costs no drawing, so it is still read.
+    expect(await (await look({ command: "tabs", screens: ["first"] })).json()).toMatchObject({
+      ok: true,
+    });
   });
 
   it("leaves a stopped computer asleep", async () => {
