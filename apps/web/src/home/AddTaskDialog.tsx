@@ -119,7 +119,8 @@ export function AddTaskDialog({ text, onClose }: { text?: string; onClose: () =>
                 ref={field}
                 hidden={talk.recording !== null}
                 rows={3}
-                dir="auto"
+                // An empty box follows the page, so the hint starts on the right side of it.
+                dir={words ? "auto" : undefined}
                 aria-label={t`What do you need done?`}
                 placeholder={t`What do you need done?`}
                 value={words}
@@ -228,7 +229,7 @@ function AgentPicker({
   return (
     <fieldset className="mt-2 min-w-0" disabled={disabled} aria-busy={loading}>
       <legend className="px-1 pb-2 text-heading3 font-semibold">{t`Who should do it?`}</legend>
-      <div className="grid grid-cols-[repeat(auto-fill,minmax(5rem,1fr))] gap-1">
+      <div className="grid grid-cols-[repeat(auto-fill,minmax(min(6.75rem,30%),1fr))] gap-1">
         {loading
           ? [0, 1, 2, 3].map((index) => <span key={index} className="hp-blank m-1 h-24" />)
           : bots.map((bot) => {
@@ -261,7 +262,7 @@ function AgentPicker({
                     {bot.name}
                   </span>
                   {about ? (
-                    <span className="h-soft line-clamp-1 max-w-full wrap-anywhere text-body leading-snug">
+                    <span className="h-soft mt-0.5 line-clamp-2 max-w-full text-body-sm leading-snug break-words">
                       {about}
                     </span>
                   ) : null}

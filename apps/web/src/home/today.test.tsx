@@ -10,6 +10,7 @@ import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
+  messages: vi.fn(async (_input: unknown): Promise<{ messages: unknown[] }> => ({ messages: [] })),
   news: vi.fn(),
   refresh: vi.fn(async () => {}),
   data: {} as Record<string, unknown>,
@@ -28,6 +29,15 @@ vi.mock("./ReviewPanel", () => ({
 vi.mock("../lib/query/query", () => ({
   useQueryUserId: () => "user-1",
   useSpaceQueries: () => ({
+    threads: {
+      messages: {
+        queryOptions: ({ input }: { input: unknown }) => ({
+          queryKey: ["messages", typeof input === "symbol" ? null : input],
+          queryFn: () => mocks.messages(input),
+          enabled: typeof input !== "symbol",
+        }),
+      },
+    },
     home: {
       news: {
         queryOptions: ({ input }: { input: { place: string } }) => ({
@@ -141,6 +151,53 @@ it("counts what needs the person and shows the first one's review beside the lis
   expect(host.querySelector("aside")?.textContent).toContain("1 of 2");
   await press("Review: Second ask");
   expect(nav.openReview).toHaveBeenCalledWith(second);
+});
+
+it("says who a message goes to and what a payment comes to before Review is open", async () => {
+  const ask = {
+    kind: "ask",
+    status: "pending",
+    approvalEffectId: "effect-1",
+    text: "Pay on shop.example?",
+  };
+  mocks.messages.mockImplementation(async (input) =>
+    JSON.stringify(input).includes("message-1")
+      ? {
+          messages: [
+            {
+              id: "message-1",
+              blocks: [
+                {
+                  ...ask,
+                  outgoingDraft: {
+                    source: "Mail",
+                    values: { kind: "email", to: "hello@studio.example", subject: "", body: "Hi" },
+                    keys: { body: "body" },
+                  },
+                },
+              ],
+            },
+          ],
+        }
+      : {
+          messages: [
+            {
+              id: "message-2",
+              blocks: [
+                { ...ask, receipt: { items: [], amount: "$12.00", amountSource: "button" } },
+              ],
+            },
+          ],
+        },
+  );
+  queryClient.clear();
+  show({ needsYou: [first, second] });
+  await render();
+  await act(async () => flush());
+  const [send, pay] = [...host.querySelectorAll("main li")].map((item) => item.textContent);
+  expect(send).toContain("hello@studio.example");
+  expect(pay).toContain("shop.example");
+  expect(pay).toContain("$12.00");
 });
 
 it("moves on after an answer, and stays closed once closed", async () => {

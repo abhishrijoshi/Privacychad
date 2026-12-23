@@ -10,7 +10,7 @@ import { formatRelativeTime } from "../lib/locale/relative-time";
 import { useSave, useSpaceQueries } from "../lib/query/query";
 import type { RpcClient } from "../lib/query/rpc";
 import { errorText } from "../lib/query/user-error";
-import { useOnce } from "./review-answer";
+import { useOnce, useReadFirst } from "./review-answer";
 
 type Sent = { note: string; steps: number };
 
@@ -39,6 +39,7 @@ export function ReviewTask({
   const ticket = ticketQuery.data;
   const comments = commentsQuery.data ?? [];
   const once = useOnce(onDone);
+  const readFirst = useReadFirst();
   const noteId = useId();
   const [writing, setWriting] = useState(false);
   const [note, setNote] = useState("");
@@ -178,7 +179,7 @@ export function ReviewTask({
               className="hp-button flex-[1.3_1_9rem] text-heading3"
               data-tone="strong"
               disabled={act.pending}
-              onClick={() => act.run("done")}
+              onClick={readFirst(() => act.run("done"))}
             >
               {act.pending ? t`Saving…` : t`Mark as done`}
             </button>

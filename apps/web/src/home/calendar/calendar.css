@@ -214,11 +214,11 @@
     min-height: 26px;
     min-width: 0;
     align-items: center;
-    gap: 5px;
-    padding-inline: 7px;
+    gap: 4px;
+    padding-inline: 6px;
     border-radius: 9px;
     background: var(--h-quiet);
-    font-size: 0.875rem;
+    font-size: 0.8125rem;
     font-weight: 500;
     text-align: start;
   }
@@ -265,5 +265,31 @@
   }
   [data-glass="on"] .h-cal-day[aria-pressed="true"] {
     box-shadow: 0 0 0 2.5px var(--h-pick);
+  }
+}
+
+/* Days too narrow for words show who and what kind; the list beside them has the words. */
+@container h-cal (min-width: 900px) and (max-width: 1019px) {
+  .h-cal-side {
+    width: 356px;
+  }
+  .h-cal-chips {
+    flex-flow: row wrap;
+  }
+  .h-cal-chip {
+    min-width: 24px;
+    min-height: 24px;
+    justify-content: center;
+    padding-inline: 3px;
+  }
+  .h-cal-chip > :last-child:not(:first-child) {
+    display: none;
+  }
+  .h-cal-chip[data-kind="calendar"] > * {
+    display: none;
+  }
+  .h-cal-more {
+    width: 100%;
+    padding-inline: 2px;
   }
 }

@@ -20,7 +20,7 @@ import { useSpaceQueries } from "../lib/query/query";
 import { useSpaceRpc } from "../lib/query/space-rpc";
 import { errorText } from "../lib/query/user-error";
 import type { ReviewChat } from "./review-answer";
-import { chatPath, reviewChat, useAnswer, useOnce } from "./review-answer";
+import { chatPath, reviewChat, useAnswer, useOnce, waitingPage } from "./review-answer";
 import { ReviewPay } from "./review-pay";
 import { ReviewSend } from "./review-send";
 import { ReviewTask } from "./review-task";
@@ -133,7 +133,7 @@ function WaitingCard({
   const { t } = useLingui();
   const queries = useSpaceQueries();
   const page = useQuery({
-    ...queries.threads.messages.queryOptions({ input: { ...chat, around: { messageId } } }),
+    ...queries.threads.messages.queryOptions({ input: waitingPage(chat, messageId) }),
     refetchOnWindowFocus: "always",
   });
   const { refetch } = page;

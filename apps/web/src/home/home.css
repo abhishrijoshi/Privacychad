@@ -51,8 +51,14 @@
 [data-glass="on"] .h-letter {
   background: var(--h-glass-solid);
 }
-[data-glass="on"] :is(.h-bar, .h-sheet) .h-quiet {
+[data-glass="on"] :is(.h-bar, .h-sheet) .h-quiet,
+[data-glass="on"] .h-sheet .h-button:not(.h-button-strong) {
   background: var(--h-glass-quiet);
+}
+/* A panel that fills one side of the window has an edge only where the page begins. */
+[data-glass="on"] aside.h-sheet {
+  border-color: var(--h-glass-edge);
+  box-shadow: none;
 }
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
   [data-glass="on"] .h-bar,
@@ -61,6 +67,41 @@
     backdrop-filter: none;
     background: var(--h-card);
   }
+}
+
+/* A title in another direction than the page still lines up with the rest of its card. */
+:is(.h-page .h-page, .h-sheet) [dir="auto"]:not(input, textarea, p, li) {
+  text-align: left;
+}
+html[dir="rtl"] :is(.h-page .h-page, .h-sheet) [dir="auto"]:not(input, textarea, p, li) {
+  text-align: right;
+}
+
+/* Dialogs from anywhere in the app dim the page the way this design's own do. */
+[data-design="home"]
+  :is(
+    [data-slot="dialog-overlay"],
+    [data-slot="alert-dialog-overlay"],
+    [data-slot="sheet-overlay"]
+  ) {
+  background: var(--h-scrim);
+}
+
+/* Short messages stay clear of Review's buttons, and of the bar on phones. */
+@media (min-width: 48rem) {
+  html[data-design="home"]:not([dir="rtl"]):has(aside.h-sheet) [data-sonner-toaster] {
+    right: calc(clamp(380px, 34vw, 500px) + 24px);
+  }
+}
+@media (max-width: 47.99rem) {
+  [data-design="home"] [data-sonner-toaster] {
+    bottom: calc(92px + env(safe-area-inset-bottom));
+  }
+}
+
+/* On pale sage the switch's knob would be nearly the colour of its track. */
+[data-design="home"][data-theme="light"] [data-slot="switch-thumb"] {
+  background: var(--h-chosen);
 }
 
 /* The frame: one page behind everything, so the soft lights run across the menu and the page. */

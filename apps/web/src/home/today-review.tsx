@@ -59,6 +59,7 @@ export function ReviewDialog({ task, onClose }: { task: HomeTask; onClose: () =>
     <Dialog open onOpenChange={(open) => (open ? undefined : onClose())}>
       <DialogContent
         showCloseButton={false}
+        overlayClassName="hp-scrim supports-backdrop-filter:backdrop-blur-none"
         className="h-sheet flex max-h-[calc(100dvh-1.5rem)] w-full max-w-[calc(100%-1.5rem)] flex-col gap-0 overflow-hidden rounded-[30px] p-0 text-(--h-ink) sm:h-[720px] sm:max-w-[520px]"
       >
         <DialogTitle className="sr-only">
