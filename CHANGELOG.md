@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- Long headlines on Today are shortened to fit, by your own model.
 - **Self-hosting:** `RAKAZO_HOME_NEWS=google` searches Google News for Today's headlines instead of GDELT.
 
 ### Changed

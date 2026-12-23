@@ -12,7 +12,9 @@ export function homeRoutes(ctx: RouterContext) {
       })),
       news: authed.home.news.handler(async ({ context, input }) => {
         if (!deps.homeNews) throw new ORPCError("NOT_FOUND");
-        return { items: await deps.homeNews.about(context.actor.userId, input.place) };
+        const startedAt = Date.now();
+        const items = await deps.homeNews.about(context.actor.userId, input.place);
+        return { items: (await deps.shortHeadlines?.(context.actor, items, startedAt)) ?? items };
       }),
     },
   };

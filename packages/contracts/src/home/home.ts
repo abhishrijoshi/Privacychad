@@ -15,6 +15,8 @@ export type HomeNewsInput = z.infer<typeof HomeNewsInput>;
 export const HomeNewsItem = z.object({
   id: z.string().min(1).max(200),
   title: z.string().min(1).max(300),
+  /** The publisher's own words, when `title` is a shorter rewrite of them. */
+  fullTitle: z.string().min(1).max(300).optional(),
   /** Who published it, such as a newspaper's site name. */
   source: z.string().min(1).max(120),
   url: z.url({ protocol: /^https$/ }).max(2048),

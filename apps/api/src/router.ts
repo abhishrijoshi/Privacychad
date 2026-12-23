@@ -63,6 +63,7 @@ import type { CreditCode } from "./billing/credit-codes.js";
 import { apiKeysRoutes } from "./bot-access/api-key-routes.js";
 import type { VoiceDeps } from "./calls/voice.js";
 import type { AppEnv } from "./env.js";
+import type { ShortHeadlines } from "./home/short-headlines.js";
 import { meetingCalendarRoutes } from "./meetings/calendar/calendar-routes.js";
 import type { createMeetingAnswers } from "./meetings/meeting-answers.js";
 import { meetingRoutes } from "./meetings/meeting-routes.js";
@@ -164,6 +165,8 @@ export interface RouterDeps {
   chatImages?: ChatImageProxy;
   /** Headlines for Today; absent when this server turned them off. */
   homeNews?: HomeNews;
+  /** Rewrites headlines to fit one line; absent leaves them as published. */
+  shortHeadlines?: ShortHeadlines;
   /** Detached refresh for an expired bearer, so the live catalog never refreshes inline. */
   refreshExpiredModelCredential?: (
     scope: { userId: string; spaceId: string },

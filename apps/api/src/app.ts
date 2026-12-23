@@ -137,6 +137,7 @@ import { marketingEmailRoutes, sendWelcomeEmail } from "./email/marketing-email.
 import { sendReferralEmails } from "./email/referral-email.js";
 import type { AppEnv } from "./env.js";
 import { loadEnv, withEnvOverrides } from "./env.js";
+import { createShortHeadlines } from "./home/short-headlines.js";
 import { mountAppAssociation } from "./http/app-association.js";
 import type { AppLifecycle } from "./http/app-lifecycle.js";
 import { clientSurfaceLogging } from "./http/client-build.js";
@@ -716,6 +717,7 @@ async function buildApp(overrides: CreateAppOverrides): Promise<AppHandles> {
     pluginMarketplaceRead,
     cloudAgent,
     ...(env.homeNewsSource ? { homeNews: homeNewsFrom(env.homeNewsSource) } : {}),
+    shortHeadlines: createShortHeadlines({ prisma, runtime, resolveModel: executor.resolveModel }),
     userCloudAgents,
     paymentWallet,
     codexCatalog,

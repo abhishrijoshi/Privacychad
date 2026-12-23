@@ -52,7 +52,7 @@ export function TodayNews() {
                 href={item.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                title={item.title}
+                title={item.fullTitle ?? item.title}
                 className="group flex min-h-7 min-w-0 items-center gap-2.5 rounded-lg text-body-lg max-sm:py-1 pointer-coarse:min-h-11"
               >
                 <Newspaper
@@ -65,7 +65,7 @@ export function TodayNews() {
                 <span className="flex min-w-0 flex-col sm:flex-row sm:items-center sm:gap-2.5">
                   <span
                     dir="auto"
-                    className="truncate group-hover:text-(--h-ink) group-hover:underline group-hover:underline-offset-3"
+                    className="line-clamp-2 group-hover:text-(--h-ink) group-hover:underline group-hover:underline-offset-3"
                   >
                     {item.title}
                   </span>
