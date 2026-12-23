@@ -60,11 +60,18 @@ export function HomeBackdrop({ children, over }: { children: ReactNode; over?: R
 function Glows({ palette }: { palette: HomePalette }) {
   const { width, height } = useWindowDimensions();
   const [top, middle, bottom] = palette.glows;
-  const spots = [
-    { color: top, cx: width * 1.02, cy: height * 0.14, rx: 240, ry: 200 },
-    { color: middle, cx: width * -0.06, cy: height * 0.73, rx: 300, ry: 220 },
-    { color: bottom, cx: width * 0.74, cy: height * 0.99, rx: 280, ry: 170 },
-  ];
+  const spots =
+    width >= PANEL_WINDOW
+      ? [
+          { color: top, cx: width * 1.01, cy: height * 0.1, rx: 560, ry: 420 },
+          { color: middle, cx: width * 0.03, cy: height * 0.88, rx: 420, ry: 380 },
+          { color: bottom, cx: width * 0.92, cy: height, rx: 520, ry: 360 },
+        ]
+      : [
+          { color: top, cx: width * 1.02, cy: height * 0.14, rx: 240, ry: 200 },
+          { color: middle, cx: width * -0.06, cy: height * 0.73, rx: 300, ry: 220 },
+          { color: bottom, cx: width * 0.74, cy: height * 0.99, rx: 280, ry: 170 },
+        ];
   return (
     <Svg
       width={width}
@@ -103,10 +110,13 @@ const BLUR_REDUCTION = 0.8;
 /** A floating surface: blurred when glass is on and there is something to blur, else solid. */
 export function Glass({
   surface,
+  overPictures = false,
   style,
   children,
 }: {
   surface: "bar" | "sheet";
+  /** Web pages of any colour pass under this one, so its words need more to sit on. */
+  overPictures?: boolean;
   style?: StyleProp<ViewStyle>;
   children?: ReactNode;
 }) {
@@ -126,13 +136,20 @@ export function Glass({
         blurMethod="dimezisBlurViewSdk31Plus"
         blurTarget={target}
       />
-      {/* The blur reads the page itself, not the shade over it, so a sheet brings that along. */}
-      {surface === "sheet" ? (
-        <View
-          pointerEvents="none"
-          style={[StyleSheet.absoluteFill, { backgroundColor: palette.glass.scrim }]}
-        />
-      ) : null}
+      {/* The blur reads the page itself, not the shade over it, so a sheet brings that along. Light
+          cards that pass under a dark bar would drown its words, so it holds some of them back. */}
+      <View
+        pointerEvents="none"
+        style={[
+          StyleSheet.absoluteFill,
+          surface === "sheet"
+            ? { backgroundColor: palette.glass.scrim }
+            : {
+                backgroundColor: palette.card,
+                opacity: overPictures ? 0.82 : palette.dark ? 0.4 : 0,
+              },
+        ]}
+      />
       <View
         pointerEvents="none"
         style={[
@@ -170,7 +187,7 @@ function radiusOf(style: StyleProp<ViewStyle>): ViewStyle {
 }
 
 /** A window this wide shows a sheet as a panel in its middle. */
-const PANEL_WINDOW = 600;
+export const PANEL_WINDOW = 600;
 
 /**
  * A sheet inside the app's own window, so glass can blur what is behind it (a native modal is its
@@ -435,7 +452,16 @@ export function Segmented<T extends string>({
     <View
       accessibilityRole="radiogroup"
       accessibilityLabel={label}
-      style={[styles.segmented, { backgroundColor: glass ? palette.glass.solid : palette.quiet }]}
+      style={[
+        styles.segmented,
+        {
+          backgroundColor: glass
+            ? palette.dark
+              ? palette.glass.solid
+              : palette.glass.quiet
+            : palette.quiet,
+        },
+      ]}
     >
       {options.map((option) => {
         const chosen = option.value === value;

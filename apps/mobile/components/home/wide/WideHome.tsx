@@ -1,4 +1,5 @@
 import { useLingui } from "@lingui/react/macro";
+import type { HomeTask } from "@rakazo/core";
 import type { ReactNode } from "react";
 import { useEffect, useEffectEvent, useState, useSyncExternalStore } from "react";
 import { StyleSheet, View } from "react-native";
@@ -14,6 +15,8 @@ import { subscribeHomeRequest, takeHomeRequest, waitingHomeRequest } from "./hom
 import { InsetsBesideRail } from "./InsetsBesideRail";
 import { ReviewBeside } from "./ReviewBeside";
 import { chooseReview, closeReview, NO_REVIEW } from "./review-choice";
+
+const NONE_YET: readonly HomeTask[] = [];
 
 /**
  * The tabs, with the rail and a second column where the window has room for them. A phone goes
@@ -34,7 +37,8 @@ export function WideHome({
   const columns = useTodayColumns();
   const opened = nav.sheet?.kind === "review" ? nav.sheet.task.key : null;
   const [choice, setChoice] = useState(NO_REVIEW);
-  const review = chooseReview(choice, data.tasks.needsYou, opened);
+  // Until every list is in, the first task may not be the first; offering one would pin it.
+  const review = chooseReview(choice, data.loading ? NONE_YET : data.tasks.needsYou, opened);
   if (review !== choice) setChoice(review);
   useHomeRequests();
   const covered = nav.sheet !== null && !(opened && nav.tab === "today" && columns.review);

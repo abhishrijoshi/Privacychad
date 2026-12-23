@@ -43,7 +43,16 @@ function useScreenLabel(screen: HomeScreen, words: string, live: boolean) {
 }
 
 /** The screen of the first task that waits for the person, large, with the way to answer it. */
-export function HeroScreen({ agent, screen, visible, onOpen }: ScreenProps) {
+export function HeroScreen({
+  agent,
+  screen,
+  visible,
+  onOpen,
+  beside,
+}: ScreenProps & {
+  /** Room for the words next to the picture, so a tablet still shows the other screens. */
+  beside: boolean;
+}) {
   const { t } = useLingui();
   const nav = useHomeNav();
   const palette = useHomePalette();
@@ -55,6 +64,7 @@ export function HeroScreen({ agent, screen, visible, onOpen }: ScreenProps) {
     <View
       style={[
         styles.hero,
+        beside && styles.heroBeside,
         { backgroundColor: palette.hero, borderColor: glass ? palette.glass.edge : palette.hero },
       ]}
     >
@@ -63,26 +73,30 @@ export function HeroScreen({ agent, screen, visible, onOpen }: ScreenProps) {
         accessibilityLabel={label}
         accessibilityHint={t`Opens this screen`}
         onPress={onOpen}
-        style={({ pressed }) => pressed && styles.pressed}
+        style={({ pressed }) => [beside && styles.heroPicture, pressed && styles.pressed]}
       >
         <ScreenPicture
           agent={agent}
           screen={screen}
           visible={visible}
-          aspectRatio={1.87}
+          aspectRatio={beside ? 1.6 : 1.87}
           radius={20}
         />
       </Pressable>
-      <View style={styles.heroRow}>
+      <View style={beside ? styles.heroColumn : styles.heroRow}>
         {/* The picture above already says these words to a screen reader. */}
         <View
-          style={styles.heroWords}
+          style={beside ? styles.heroStack : styles.heroWords}
           accessibilityElementsHidden
           importantForAccessibility="no-hide-descendants"
         >
-          <Face agent={agent} size={36} />
-          <View style={styles.words}>
-            <HomeText variant="heading" color={palette.heroInk} numberOfLines={2}>
+          <Face agent={agent} size={beside ? 44 : 36} />
+          <View style={beside ? styles.stackWords : styles.words}>
+            <HomeText
+              variant={beside ? "ask" : "heading"}
+              color={palette.heroInk}
+              numberOfLines={beside ? 4 : 2}
+            >
               {homeScreenTitle(screen)}
             </HomeText>
             <HomeText variant="small" color={palette.heroSoft} numberOfLines={1}>
@@ -191,6 +205,11 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
   },
   heroWords: { flex: 1, minWidth: 0, flexDirection: "row", alignItems: "center", gap: 12 },
+  heroBeside: { flexDirection: "row", paddingBottom: 6 },
+  heroPicture: { flex: 1.8 },
+  heroColumn: { flex: 1, minWidth: 0, justifyContent: "space-between", gap: 16, padding: 18 },
+  heroStack: { flexShrink: 1, gap: 14 },
+  stackWords: { gap: 4 },
   tile: {
     flexGrow: 1,
     marginHorizontal: 0,

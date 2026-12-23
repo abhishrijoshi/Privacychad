@@ -41,7 +41,11 @@ export function HomeBar({ needsYou }: { needsYou: number }) {
     screens: t`Screens`,
   };
   return (
-    <Glass surface="bar" style={[styles.bar, { bottom: homeBarBottom(insets.bottom) }]}>
+    <Glass
+      surface="bar"
+      overPictures={nav.tab === "screens"}
+      style={[styles.bar, { bottom: homeBarBottom(insets.bottom) }]}
+    >
       <View accessibilityRole="tablist" style={styles.tabs}>
         {(["today", "chats", "screens"] as const).map((tab) => {
           const chosen = nav.tab === tab;

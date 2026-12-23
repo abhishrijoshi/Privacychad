@@ -37,6 +37,7 @@ import { HeroScreen, ScreenTile } from "./ScreenTile";
 
 const GAP = 9;
 const TILE_MIN_WIDTH = 210;
+const HERO_BESIDE_ROOM = 640;
 
 /** What each agent's browser shows right now, the ones that need the person first. */
 export function ScreensTab({ data, initial }: { data: HomeData; initial: string }) {
@@ -148,7 +149,7 @@ export function ScreensTab({ data, initial }: { data: HomeData; initial: string 
         </View>
         {nav.wide ? allBrowsers : null}
       </View>
-      {heroProps ? <HeroScreen {...heroProps} /> : null}
+      {heroProps ? <HeroScreen {...heroProps} beside={room >= HERO_BESIDE_ROOM} /> : null}
     </>
   );
   const nothing = loading ? (
