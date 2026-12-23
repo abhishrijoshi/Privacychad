@@ -24,7 +24,8 @@ export const uiAppearancePreference = createDesignPreference<AppearancePreferenc
 uiAppearancePreference.subscribe(() => applyUiAppearance());
 
 export function readSystemAppearance(
-  media: Pick<MediaQueryList, "matches"> | null = typeof window !== "undefined"
+  media: Pick<MediaQueryList, "matches"> | null = typeof window !== "undefined" &&
+  typeof window.matchMedia === "function"
     ? window.matchMedia("(prefers-color-scheme: light)")
     : null,
 ): ResolvedAppearance {
