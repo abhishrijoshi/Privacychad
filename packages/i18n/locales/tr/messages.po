@@ -88,6 +88,7 @@ msgstr "Yazıya dökme duraklatıldı"
 msgid "The original chat could not be verified. Your recording is saved here and cannot be sent."
 msgstr "Asıl sohbet doğrulanamadı. Kaydın burada saklanıyor ve gönderilemez."
 
+#: apps/web/src/home/menu.tsx
 #: apps/web/src/pages/shell/app-rail.tsx
 #: apps/web/src/pages/shell/sidebar/sidebar-roster.tsx
 msgid " (unread)"
@@ -179,6 +180,17 @@ msgstr "{0, plural, one {# beceri} other {# beceri}}"
 #: apps/web/src/components/integrations/space-availability.tsx
 msgid "{0, plural, one {# space} other {# spaces}}"
 msgstr "{0, plural, one {# alan} other {# alan}}"
+
+#. placeholder {0}: items.length
+#: apps/mobile/components/home/calendar/CalendarContent.tsx
+#: apps/web/src/home/HomeCalendarPage.tsx
+msgid "{0, plural, one {# thing that day} other {# things that day}}"
+msgstr ""
+
+#. placeholder {0}: items.length
+#: apps/mobile/components/home/calendar/CalendarContent.tsx
+msgid "{0, plural, one {# thing today} other {# things today}}"
+msgstr ""
 
 #. placeholder {0}: selectedShown.length
 #: apps/web/src/pages/space/Artifacts.tsx
@@ -296,6 +308,11 @@ msgstr "{0} kaldı"
 msgid "{0} MB"
 msgstr "{0} MB"
 
+#. placeholder {0}: bot.name
+#: apps/web/src/home/ScreensPage.tsx
+msgid "{0} needs you: {title}"
+msgstr ""
+
 #. placeholder {0}: recurrence.count
 #: apps/mobile/lib/personal-calendar/device-calendar.ts
 msgid "{0} occurrences"
@@ -334,6 +351,11 @@ msgstr "{0} seçildi"
 #: apps/web/src/components/messages/ArtifactFileCard.tsx
 msgid "{0} TB"
 msgstr "{0} TB"
+
+#. placeholder {0}: labels[tab]
+#: apps/mobile/components/home/HomeBar.tsx
+msgid "{0}, {count} waiting for you"
+msgstr ""
 
 #. placeholder {0}: schedule(routine.crons)
 #: apps/web/src/components/bot-templates/bot-templates-dialog.tsx
@@ -378,6 +400,22 @@ msgstr "{agent}, {group} grubuna davet edildi"
 #: apps/web/src/pages/settings/MessagingSettingsPanel.tsx
 msgid "{agent} was invited to a group"
 msgstr "{agent} bir gruba davet edildi"
+
+#: apps/web/src/home/review-task.tsx
+msgid "{agentName} has your note."
+msgstr ""
+
+#: apps/web/src/home/ReviewPanel.tsx
+msgid "{agentName} is asking"
+msgstr ""
+
+#: apps/web/src/home/ReviewPanel.tsx
+msgid "{agentName} is waiting for you in the chat."
+msgstr ""
+
+#: apps/web/src/home/ReviewPanel.tsx
+msgid "{agentName} needs you"
+msgstr ""
 
 #: packages/i18n/src/browser-tabs.ts
 msgid "{agents}, {tabs}"
@@ -502,6 +540,10 @@ msgstr "{count, plural, one {# botun kendi modeli var: {names}} other {# botun k
 msgid "{count, plural, one {# message with {peer}} other {# messages with {peer}}}"
 msgstr "{count, plural, one {{peer} ile # mesaj} other {{peer} ile # mesaj}}"
 
+#: apps/mobile/components/home/screens/ScreensTab.tsx
+msgid "{count, plural, one {# screen open} other {# screens open}}"
+msgstr ""
+
 #: apps/mobile/components/thread/selection-bar.tsx
 msgid "{count, plural, one {# selected} other {# selected}}"
 msgstr "{count, plural, one {# seçili} other {# seçili}}"
@@ -513,6 +555,14 @@ msgstr "{count, plural, one {# beceri} other {# beceri}}"
 #: packages/i18n/src/browser-tabs.ts
 msgid "{count, plural, one {# tab} other {# tabs}}"
 msgstr "{count, plural, one {# sekme} other {# sekme}}"
+
+#: apps/web/src/home/TodayPage.tsx
+msgid "{count, plural, one {# thing needs you} other {# things need you}}"
+msgstr ""
+
+#: apps/web/src/home/calendar/MonthGrid.tsx
+msgid "{count, plural, one {# thing} other {# things}}"
+msgstr ""
 
 #: packages/i18n/src/browser-tabs.ts
 msgid "{count, plural, one {Asleep: last tab} other {Asleep: last # tabs}}"
@@ -550,7 +600,9 @@ msgstr "{count} ay"
 
 #: apps/mobile/app/(settings)/plugin.tsx
 #: apps/mobile/components/cards/ask-receipt.tsx
+#: apps/mobile/components/home/review/PayReview.tsx
 #: apps/web/src/components/messages/AskCard.tsx
+#: apps/web/src/home/review-pay.tsx
 msgid "{count} more"
 msgstr "{count} tane daha"
 
@@ -602,6 +654,10 @@ msgstr "{days} gün ücretsiz, sonra yılda {price}. İstediğin zaman iptal et.
 msgid "{daysBehind, plural, one {This server is # day behind {latestRelease}.} other {This server is # days behind {latestRelease}.}}"
 msgstr "{daysBehind, plural, one {Bu sunucu {latestRelease} sürümünün # gün gerisinde.} other {Bu sunucu {latestRelease} sürümünün # gün gerisinde.}}"
 
+#: apps/mobile/components/home/today/TodayTasks.tsx
+msgid "{detail}, {amount}"
+msgstr ""
+
 #. js-lingui-explicit-id
 #: packages/i18n/src/meeting.ts
 msgid "{duration} saved on this device"
@@ -651,6 +707,10 @@ msgstr "{hours} saat"
 msgid "{hours} hours of bot computer time a month"
 msgstr "Ayda {hours} saat bot bilgisayar süresi"
 
+#: apps/mobile/components/home/review/ReviewFrame.tsx
+msgid "{index} of {total}"
+msgstr ""
+
 #: apps/web/src/pages/auth/Invite.tsx
 #: apps/web/src/pages/auth/JoinOrganization.tsx
 msgid "{inviterName} invited you"
@@ -673,6 +733,10 @@ msgstr "{label}: {accepted}"
 msgid "{label} with {words}"
 msgstr "{label} ({words})"
 
+#: apps/web/src/home/menu.tsx
+msgid "{label}, {count} waiting for you"
+msgstr ""
+
 #: apps/mobile/components/inbox/unread-jump-overlay.tsx
 msgid "{label}, above"
 msgstr "{label}, yukarıda"
@@ -688,6 +752,10 @@ msgstr "{label}, boş"
 #: apps/mobile/app/(settings)/menu/plan.tsx
 msgid "{left} of {limit} left"
 msgstr "{left} / {limit} kaldı"
+
+#: apps/web/src/home/calendar/MonthGrid.tsx
+msgid "{more} more"
+msgstr ""
 
 #: apps/web/src/components/teach/SkillDraftCard.tsx
 msgid "{moreSteps, plural, one {and # more} other {and # more}}"
@@ -771,6 +839,14 @@ msgstr "{name} başarısız oldu"
 msgid "{name} finished"
 msgstr "{name} çalışmasını tamamladı"
 
+#: apps/web/src/home/AddTaskDialog.tsx
+msgid "{name} has your task."
+msgstr ""
+
+#: apps/mobile/components/home/review/ReviewFrame.tsx
+msgid "{name} is asking"
+msgstr ""
+
 #: apps/mobile/lib/computers/computer.ts
 msgid "{name} is using it"
 msgstr "{name} kullanıyor"
@@ -778,6 +854,19 @@ msgstr "{name} kullanıyor"
 #: apps/mobile/components/thread/thread-list-controls.tsx
 msgid "{name} is working"
 msgstr "{name} çalışıyor"
+
+#: apps/mobile/components/home/today/today-words.ts
+msgid "{name} is working on it"
+msgstr ""
+
+#: apps/mobile/components/home/review/ReviewFrame.tsx
+msgid "{name} needs you"
+msgstr ""
+
+#: apps/mobile/components/home/today/today-words.ts
+#: apps/web/src/home/today-list.tsx
+msgid "{name} needs your answer"
+msgstr ""
 
 #: apps/mobile/components/models/model-role-settings.tsx
 #: apps/web/src/pages/model-settings/ModelRoleSettings.tsx
@@ -833,6 +922,14 @@ msgstr "{names} ve {more} tane daha, yeniden bağlanana kadar durabilir."
 msgid "{names} may stop until you reconnect."
 msgstr "{names}, yeniden bağlanana kadar durabilir."
 
+#: apps/mobile/components/home/today/today-words.ts
+msgid "{needsYou, plural, one {# thing needs you} other {# things need you}}"
+msgstr ""
+
+#: apps/web/src/home/ScreensPage.tsx
+msgid "{open, plural, one {# screen open} other {# screens open}}"
+msgstr ""
+
 #: packages/i18n/src/browser-tabs.ts
 msgid "{open, plural, one {# tab open} other {# tabs open}}"
 msgstr "{open, plural, one {# sekme açık} other {# sekme açık}}"
@@ -859,6 +956,10 @@ msgstr "{owner} kişisinin {peer} botu, botunla bağlanmak istiyor"
 msgid "{percent}%"
 msgstr "%{percent}"
 
+#: apps/mobile/components/home/screens/ScreenTile.tsx
+msgid "{percent}% done"
+msgstr ""
+
 #: apps/mobile/app/(settings)/menu/plan.tsx
 msgid "{percent}% used"
 msgstr "%{percent} kullanıldı"
@@ -866,6 +967,10 @@ msgstr "%{percent} kullanıldı"
 #: apps/web/src/pages/shell/bots/agent-import-plan.tsx
 msgid "{picked} of {total}"
 msgstr "{picked} / {total}"
+
+#: apps/web/src/home/today-review.tsx
+msgid "{position} of {total}"
+msgstr ""
 
 #: apps/mobile/app/(settings)/billing.tsx
 #: apps/mobile/app/paywall.tsx
@@ -900,6 +1005,14 @@ msgstr "Yılda {price}. İstediğin zaman iptal et."
 #: apps/mobile/app/(settings)/billing.tsx
 msgid "{price}, {usage}"
 msgstr "{price}, {usage}"
+
+#: apps/mobile/components/home/calendar/CalendarContent.tsx
+#: apps/mobile/components/home/today/today-words.ts
+#: apps/web/src/home/calendar/DayList.tsx
+#: apps/web/src/home/ScreensPage.tsx
+#: apps/web/src/home/today-list.tsx
+msgid "{progress}% done"
+msgstr ""
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/run-error.ts
@@ -1106,6 +1219,10 @@ msgstr "{tabs}, şu an çalışıyor"
 msgid "{text}; {part}"
 msgstr "{text}; {part}"
 
+#: apps/mobile/components/home/calendar/MonthGrid.tsx
+msgid "{things, plural, one {# thing} other {# things}}"
+msgstr ""
+
 #: apps/mobile/components/thread/thread-cart.ts
 msgid "{title} ({variant})"
 msgstr "{title} ({variant})"
@@ -1118,9 +1235,17 @@ msgstr "{title}, {label}"
 msgid "{title}, {status}"
 msgstr "{title}, {status}"
 
+#: apps/mobile/components/home/wide/ReviewBeside.tsx
+msgid "{title}, open beside your list"
+msgstr ""
+
 #: apps/web/src/pages/shell/bots/agent-import-plan.tsx
 msgid "{title}, saved as {savedAs}"
 msgstr "{title}, {savedAs} olarak kaydedilir"
+
+#: apps/mobile/components/home/wide/HomeRail.tsx
+msgid "{today}, {needsYou} waiting for you"
+msgstr ""
 
 #: apps/web/src/components/messages/ToolActivityDisclosure.tsx
 #: apps/web/src/pages/integrations/McpServersOverlay.tsx
@@ -1326,6 +1451,10 @@ msgstr "Bir komutun çıktısı"
 msgid "A link from a bot can lead somewhere other than it shows."
 msgstr "Bir bottan gelen bağlantı, göründüğünden farklı bir yere götürebilir."
 
+#: apps/mobile/components/home/today/today-words.ts
+msgid "A message on {via}"
+msgstr ""
+
 #: apps/mobile/components/settings/approval-settings-rows.tsx
 #: apps/web/src/components/settings/ApprovalRulesSettings.tsx
 msgid "A model approves routine actions and asks you about the rest."
@@ -1334,6 +1463,10 @@ msgstr "Bir model rutin işlemleri onaylar, geri kalanını sana sorar."
 #: apps/mobile/app/(settings)/labs.tsx
 msgid "A page in Settings on web and desktop showing what each model request hid from its provider"
 msgstr "Web ve masaüstünde Ayarlar'da, her model isteğinin sağlayıcısından neyi gizlediğini gösteren bir sayfa"
+
+#: apps/mobile/components/home/today/today-words.ts
+msgid "A post on {via}"
+msgstr ""
 
 #: apps/web/src/pages/routines/routine-editor/trigger-cards.tsx
 msgid "A product restock"
@@ -1400,6 +1533,10 @@ msgstr "Bilgisayar saatleri hakkında"
 #: apps/web/src/pages/shell/bots/agent-import-plan.tsx
 msgid "About you"
 msgstr "Senin hakkında"
+
+#: apps/mobile/components/home/review/ReviewFrame.tsx
+msgid "About your task"
+msgstr ""
 
 #: apps/mobile/components/cards/ToolQuestionCard.tsx
 #: apps/web/src/components/messages/ToolQuestionCard.tsx
@@ -1851,6 +1988,17 @@ msgstr "Sunucu ekle…"
 msgid "Add skills"
 msgstr "Beceri ekle"
 
+#: apps/mobile/components/home/add/AddTaskSheet.tsx
+#: apps/mobile/components/home/HomeBar.tsx
+#: apps/mobile/components/home/today/TodayTab.tsx
+#: apps/mobile/components/home/wide/HomeRail.tsx
+#: apps/web/src/home/AddTaskDialog.tsx
+#: apps/web/src/home/menu.tsx
+#: apps/web/src/home/today-search.tsx
+#: apps/web/src/home/TodayPage.tsx
+msgid "Add task"
+msgstr ""
+
 #: apps/web/src/pages/integrations/McpServersOverlay.tsx
 msgid "Add the OAuth client's authorization server."
 msgstr "OAuth istemcisinin yetkilendirme sunucusunu ekle."
@@ -1858,6 +2006,10 @@ msgstr "OAuth istemcisinin yetkilendirme sunucusunu ekle."
 #: apps/web/src/pages/settings/messaging/PersonalLinqDialog.tsx
 msgid "Add this URL in Linq webhooks to get your signing secret."
 msgstr "İmzalama sırrını almak için bu URL'yi Linq webhook'larına ekle."
+
+#: apps/web/src/home/HomeCalendarPage.tsx
+msgid "Add to calendar"
+msgstr ""
 
 #: apps/mobile/components/thread/products-block.tsx
 #: apps/web/src/pages/shell/chat/products-block.tsx
@@ -1882,10 +2034,23 @@ msgstr "Alana ekle"
 msgid "Add trigger"
 msgstr "Tetikleyici ekle"
 
+#: apps/web/src/home/review-send.tsx
+msgid "Add who it goes to before you send it."
+msgstr ""
+
+#: apps/mobile/components/home/review/SendReview.tsx
+msgid "Add who it goes to."
+msgstr ""
+
 #: apps/mobile/app/(settings)/messaging.tsx
 #: apps/web/src/pages/settings/MessagingSettingsPanel.tsx
 msgid "Add workspace"
 msgstr "Çalışma alanı ekle"
+
+#: apps/mobile/components/home/today/TodayNews.tsx
+#: apps/web/src/home/today-news.tsx
+msgid "Add your town for local news"
+msgstr ""
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/vault.ts
@@ -2037,15 +2202,22 @@ msgid "All bots"
 msgstr "Tüm botlar"
 
 #: apps/mobile/app/_layout.tsx
+#: apps/mobile/components/home/screens/ScreensTab.tsx
+#: apps/mobile/components/home/wide/HomeRail.tsx
 #: apps/mobile/components/inbox/all-browsers-row.tsx
+#: apps/web/src/home/menu.tsx
+#: apps/web/src/home/ScreensPage.tsx
+#: apps/web/src/home/today-search.tsx
 #: apps/web/src/pages/shell/sidebar/sidebar-browsers-row.tsx
 #: apps/web/src/pages/space/AllBrowsers.tsx
 msgid "All browsers"
 msgstr "Tüm tarayıcılar"
 
 #: apps/mobile/app/calendar/index.tsx
+#: apps/mobile/components/home/calendar/CalendarContent.tsx
 #: apps/mobile/lib/calendar/new-event-sheet.tsx
 #: apps/mobile/lib/personal-calendar/device-calendar.ts
+#: apps/web/src/home/calendar/DayList.tsx
 #: apps/web/src/pages/space/Calendar.tsx
 msgid "All day"
 msgstr "Tüm gün"
@@ -2281,6 +2453,10 @@ msgstr "Bir kez izin verildi"
 msgid "Allowed sites"
 msgstr "İzin verilen siteler"
 
+#: apps/web/src/home/ReviewPanel.tsx
+msgid "Already answered"
+msgstr ""
+
 #: packages/i18n/src/import-need.ts
 msgid "Already connected"
 msgstr "Zaten bağlı"
@@ -2367,6 +2543,10 @@ msgstr "Tutar"
 msgid "An admin can set up chat apps and the default model for everyone."
 msgstr "Bir yönetici, herkes için sohbet uygulamalarını ve varsayılan modeli ayarlayabilir."
 
+#: apps/mobile/components/home/today/today-words.ts
+msgid "An email"
+msgstr ""
+
 #: apps/web/src/pages/settings/MemorySettingsOverlay.tsx
 msgid "An external memory service for storing and recalling context across chats."
 msgstr "Sohbetler arasında bağlamı saklamak ve hatırlamak için harici bir hafıza hizmeti."
@@ -2428,6 +2608,10 @@ msgstr "Yanıtla"
 msgctxt "incoming call"
 msgid "Answer"
 msgstr "Yanıtla"
+
+#: apps/mobile/components/home/review/ReviewSheet.tsx
+msgid "Answer sent."
+msgstr ""
 
 #: apps/mobile/components/cards/SettledApprovalRow.tsx
 #: apps/mobile/components/cards/ToolQuestionCard.tsx
@@ -2549,8 +2733,9 @@ msgid "App password"
 msgstr "Uygulama şifresi"
 
 #: apps/mobile/app/(settings)/general.tsx
-#: apps/web/src/pages/settings/AccountSettingsOverlay.tsx
+#: apps/mobile/app/(settings)/theme.tsx
 #: apps/web/src/pages/settings/AppearancePicker.tsx
+#: apps/web/src/pages/settings/LookSettings.tsx
 #: apps/web/src/pages/settings/settings-search.ts
 msgid "Appearance"
 msgstr "Görünüm"
@@ -2632,6 +2817,31 @@ msgstr "Ekranda onayla veya reddet."
 msgid "Approved"
 msgstr "Onaylandı"
 
+#: apps/mobile/components/home/review/ReviewSheet.tsx
+msgid "Approved."
+msgstr ""
+
+#: apps/web/src/home/review-pay.tsx
+msgid "Approved. {agentName} is paying now."
+msgstr ""
+
+#: apps/web/src/home/review-send.tsx
+msgid "Approved. {agentName} is sending it now."
+msgstr ""
+
+#: apps/mobile/components/home/review/ReviewSheet.tsx
+msgid "Approved. {name} will finish the payment."
+msgstr ""
+
+#: apps/mobile/components/home/review/ReviewSheet.tsx
+msgid "Approved. {name} will post it."
+msgstr ""
+
+#: apps/mobile/components/home/review/ReviewSheet.tsx
+msgid "Approved. {name} will send it."
+msgstr ""
+
+#: apps/web/src/home/review-pay.tsx
 #: apps/web/src/pages/bot-templates/SharedBotsPanel.tsx
 #: apps/web/src/pages/plugins/PluginSubmissionsPanel.tsx
 msgid "Approving…"
@@ -2769,6 +2979,7 @@ msgid "Asks only before purchases and the first use of your computer. Only Block
 msgstr "Yalnızca satın almalardan ve bilgisayarının ilk kullanımından önce sorar. Yalnızca Engelle kuralları geçerlidir."
 
 #: apps/mobile/app/bot-profile.tsx
+#: apps/mobile/components/home/screens/ScreenTile.tsx
 #: apps/mobile/lib/computers/computer.ts
 #: apps/web/src/pages/shell/computers/computer-panel.tsx
 msgid "Asleep"
@@ -3104,6 +3315,11 @@ msgstr "Masaüstü ortamında ata"
 msgid "Birds"
 msgstr "Kuşlar"
 
+#: apps/mobile/app/(settings)/theme.tsx
+#: apps/web/src/pages/settings/LookSettings.tsx
+msgid "Black glass green"
+msgstr ""
+
 #. js-lingui-explicit-id
 #: packages/i18n/src/vault.ts
 msgid "Block"
@@ -3391,6 +3607,14 @@ msgstr "Hata raporu gönderildi"
 msgid "Built-in"
 msgstr "Yerleşik"
 
+#: apps/mobile/components/home/review/PayReview.tsx
+msgid "Button"
+msgstr ""
+
+#: apps/web/src/home/review-pay.tsx
+msgid "Button “{button}”"
+msgstr ""
+
 #: apps/mobile/components/cards/ask-receipt.tsx
 #: apps/web/src/components/messages/AskCard.tsx
 msgid "Button “{button}” · read from the page, not checked"
@@ -3418,6 +3642,11 @@ msgstr "Takvim"
 #: apps/mobile/app/_layout.tsx
 #: apps/mobile/app/(settings)/labs.tsx
 #: apps/mobile/app/calendar/index.tsx
+#: apps/mobile/components/home/calendar/CalendarSheet.tsx
+#: apps/mobile/components/home/calendar/use-home-calendar.ts
+#: apps/mobile/components/home/calendar/use-open-entry.ts
+#: apps/mobile/components/home/wide/HomeRail.tsx
+#: apps/web/src/home/menu.tsx
 #: apps/web/src/pages/settings/LabsSettingsPanel.tsx
 #: apps/web/src/pages/space/Calendar.tsx
 #: apps/web/src/pages/space/Collections.tsx
@@ -3599,6 +3828,8 @@ msgstr "Görselleri okuyamaz"
 #: apps/mobile/components/computers/computer-home-versions.tsx
 #: apps/mobile/components/computers/computer-maintenance-actions.tsx
 #: apps/mobile/components/computers/computer-size-row.tsx
+#: apps/mobile/components/home/review/ReviewSheet.tsx
+#: apps/mobile/components/home/today/TodayNews.tsx
 #: apps/mobile/components/inbox/bot-organize-modal.tsx
 #: apps/mobile/components/inbox/pinned-pages-section.tsx
 #: apps/mobile/components/integrations/add-custom-integration.tsx
@@ -3652,6 +3883,8 @@ msgstr "Görselleri okuyamaz"
 #: apps/web/src/components/spaces/OrganizationMembersSettings.tsx
 #: apps/web/src/components/teach/TeachComputerOverlay.tsx
 #: apps/web/src/components/vault/VaultItemDetail.tsx
+#: apps/web/src/home/review-task.tsx
+#: apps/web/src/home/today-news.tsx
 #: apps/web/src/pages/auth/Auth.tsx
 #: apps/web/src/pages/bot-templates/SharedBotsPanel.tsx
 #: apps/web/src/pages/integrations/McpServersOverlay.tsx
@@ -3838,6 +4071,14 @@ msgstr "Planı değiştir"
 msgid "Change server"
 msgstr "Sunucuyu değiştir"
 
+#: apps/mobile/components/home/today/TodayNews.tsx
+msgid "Change the town for news, now {place}"
+msgstr ""
+
+#: apps/web/src/home/today-news.tsx
+msgid "Change your town, now {place}"
+msgstr ""
+
 #: apps/mobile/app/(settings)/account.tsx
 #: apps/web/src/components/DesktopUpdates.tsx
 #: apps/web/src/pages/shell/sidebar/sidebar-footer.tsx
@@ -3924,6 +4165,9 @@ msgstr "Botlarınla diğer uygulamalardan sohbet et."
 msgid "ChatGPT subscription"
 msgstr "ChatGPT aboneliği"
 
+#: apps/mobile/components/home/HomeBar.tsx
+#: apps/mobile/components/home/wide/HomeRail.tsx
+#: apps/web/src/home/menu.tsx
 #: apps/web/src/pages/shell/app-rail.tsx
 #: packages/i18n/src/identity-display.ts
 msgid "Chats"
@@ -3964,6 +4208,14 @@ msgstr "Durum bildir."
 #: apps/web/src/pages/shell/point-ask/point-ask-layout.tsx
 msgid "Check that live calls are ready in Voice settings."
 msgstr "Ses ayarlarında canlı aramaların hazır olduğunu kontrol et."
+
+#: apps/mobile/components/home/review/SendReview.tsx
+msgid "Check the address it goes to."
+msgstr ""
+
+#: apps/web/src/home/review-send.tsx
+msgid "Check the email address."
+msgstr ""
 
 #: apps/web/src/lib/routines/routine-draft.ts
 msgid "Check the MCP event arguments"
@@ -4140,6 +4392,10 @@ msgstr "privacychad'yu nasıl kullanacağını seç"
 msgid "Choose provider"
 msgstr "Sağlayıcı seç"
 
+#: apps/mobile/components/home/wide/ReviewBeside.tsx
+msgid "Choose Review on a task to read it here."
+msgstr ""
+
 #: apps/web/src/components/computers/PhonePairingSettings.tsx
 msgid "Choose Same network to pair a phone on trusted Wi-Fi over plain HTTP."
 msgstr "Güvenilir Wi-Fi üzerinden düz HTTP ile telefon eşleştirmek için Aynı ağ seçeneğini seç."
@@ -4287,6 +4543,12 @@ msgstr "İstemci gizli anahtarı (isteğe bağlı)"
 #: apps/mobile/app/search.tsx
 #: apps/mobile/app/share.tsx
 #: apps/mobile/app/space-members.tsx
+#: apps/mobile/components/home/add/AddTaskSheet.tsx
+#: apps/mobile/components/home/calendar/CalendarContent.tsx
+#: apps/mobile/components/home/calendar/use-open-entry.ts
+#: apps/mobile/components/home/review/ReviewFrame.tsx
+#: apps/mobile/components/home/review/ReviewSheet.tsx
+#: apps/mobile/components/home/ui.tsx
 #: apps/mobile/components/integrations/mcp-oauth-client-setup.tsx
 #: apps/mobile/components/native/sheet-close-button.ios.tsx
 #: apps/mobile/components/native/sheet-close-button.tsx
@@ -4295,6 +4557,7 @@ msgstr "İstemci gizli anahtarı (isteğe bağlı)"
 #: apps/web/src/components/integrations/McpOAuthClientSetup.tsx
 #: apps/web/src/components/OverlayDialog.tsx
 #: apps/web/src/components/WindowChrome.tsx
+#: apps/web/src/home/AddTaskDialog.tsx
 #: apps/web/src/pages/model-settings/ModelSettingsOverlay.tsx
 #: apps/web/src/pages/routines/RoutineEditor.tsx
 #: apps/web/src/pages/settings/MessagingSettingsPanel.tsx
@@ -4368,6 +4631,10 @@ msgstr "Paneli kapat"
 #: apps/web/src/components/messages/ArtifactFileCard.tsx
 msgid "Close preview"
 msgstr "Önizlemeyi kapat"
+
+#: apps/web/src/home/today-review.tsx
+msgid "Close review"
+msgstr ""
 
 #: apps/web/src/pages/shell/side-chat/side-chat-panel.tsx
 msgid "Close side chat"
@@ -4503,6 +4770,7 @@ msgstr "Komut menüsü"
 
 #: apps/mobile/app/page-review.tsx
 #: apps/mobile/app/page.tsx
+#: apps/mobile/components/home/review/TicketReview.tsx
 #: apps/mobile/lib/pages/page-review-comments.tsx
 #: apps/web/src/components/pages/PageReviewComments.tsx
 #: apps/web/src/lib/pages/pages.ts
@@ -5427,6 +5695,7 @@ msgstr "Bağlanılamadı. MCP istemcinden yeniden başlat."
 #: apps/mobile/app/sign-in.tsx
 #: apps/mobile/app/thread.tsx
 #: apps/mobile/components/cards/ComputerCard.tsx
+#: apps/mobile/components/home/review/ReviewSheet.tsx
 #: apps/mobile/components/settings/account-deletion.tsx
 #: apps/mobile/components/vault/confirm-identity.tsx
 #: apps/mobile/lib/api/user-error.ts
@@ -5850,11 +6119,14 @@ msgstr "Botlar yüklenemedi. Tekrar denemek için sayfayı yenile."
 
 #: apps/mobile/app/meeting-calendar.tsx
 #: apps/mobile/app/meetings.tsx
+#: apps/mobile/components/home/calendar/CalendarContent.tsx
 #: apps/web/src/pages/shell/meetings/meeting-calendar.tsx
 msgid "Could not load calendar"
 msgstr "Takvim yüklenemedi"
 
 #: apps/mobile/app/calendar/index.tsx
+#: apps/mobile/components/home/calendar/CalendarContent.tsx
+#: apps/web/src/home/HomeCalendarPage.tsx
 msgid "Could not load calendar."
 msgstr "Takvim yüklenemedi."
 
@@ -6046,6 +6318,10 @@ msgstr "Şablonlar yüklenemedi"
 msgid "Could not load the browsers."
 msgstr "Tarayıcılar yüklenemedi."
 
+#: apps/mobile/components/home/review/TicketReview.tsx
+msgid "Could not load the comments"
+msgstr ""
+
 #: apps/mobile/app/computer.tsx
 msgid "Could not load the desktop. This device cannot reach the screen URL."
 msgstr "Masaüstü yüklenemedi. Bu cihaz ekran URL'sine erişemiyor."
@@ -6053,6 +6329,19 @@ msgstr "Masaüstü yüklenemedi. Bu cihaz ekran URL'sine erişemiyor."
 #: apps/web/src/components/audit/AuditLog.tsx
 msgid "Could not load the log."
 msgstr "Günlük yüklenemedi."
+
+#: apps/web/src/home/review-task.tsx
+msgid "Could not load the notes."
+msgstr ""
+
+#: apps/mobile/components/home/screens/ScreensTab.tsx
+#: apps/web/src/home/ScreensPage.tsx
+msgid "Could not load the screens."
+msgstr ""
+
+#: apps/mobile/components/home/review/ReviewSheet.tsx
+msgid "Could not load this"
+msgstr ""
 
 #: apps/mobile/app/artifact.tsx
 #: apps/web/src/pages/space/Artifacts.tsx
@@ -6083,6 +6372,10 @@ msgstr "Bu dosya yüklenemedi."
 msgid "Could not load this page."
 msgstr "Bu sayfa yüklenemedi."
 
+#: apps/web/src/home/review-task.tsx
+msgid "Could not load this task."
+msgstr ""
+
 #: apps/mobile/components/cards/PhoneCallCard.tsx
 #: apps/web/src/components/phone-calls/PhoneCallCard.tsx
 #: apps/web/src/pages/shell/meetings/meeting-transcript.tsx
@@ -6106,13 +6399,27 @@ msgstr "Sesler yüklenemedi"
 msgid "Could not load wallet"
 msgstr "Cüzdan yüklenemedi"
 
+#: apps/web/src/home/ReviewPanel.tsx
+msgid "Could not load what it asked."
+msgstr ""
+
 #: apps/mobile/components/swipe/swipe-agents-feed.tsx
 msgid "Could not load what was hidden"
 msgstr "Gizlenenler yüklenemedi"
 
+#: apps/mobile/components/home/add/AddTaskSheet.tsx
+#: apps/web/src/home/AddTaskDialog.tsx
+msgid "Could not load your agents."
+msgstr ""
+
 #: apps/mobile/app/(settings)/skills.tsx
 msgid "Could not load your skills"
 msgstr "Becerilerin yüklenemedi"
+
+#: apps/mobile/components/home/today/TodayTab.tsx
+#: apps/web/src/home/TodayPage.tsx
+msgid "Could not load your tasks."
+msgstr ""
 
 #: apps/web/src/lib/auth/sign-out.ts
 msgid "Could not log out. Try again."
@@ -6421,6 +6728,7 @@ msgstr "Rutin çalıştırılamadı"
 #: apps/mobile/app/(settings)/network-access.tsx
 #: apps/mobile/app/(settings)/team-conversation.tsx
 #: apps/mobile/app/(settings)/this-phone.tsx
+#: apps/mobile/components/home/calendar/use-home-calendar.ts
 #: apps/mobile/components/thread/thread-pins.ts
 #: apps/mobile/components/vault/credential-provider-sheets.tsx
 #: apps/mobile/components/vault/vault-item-editor.tsx
@@ -6581,6 +6889,10 @@ msgstr "Sunucu URL'si kaydedilemedi"
 msgid "Could not save this choice"
 msgstr "Bu seçim kaydedilemedi"
 
+#: apps/mobile/components/home/review/ReviewSheet.tsx
+msgid "Could not save this. Nothing you typed is lost."
+msgstr ""
+
 #: apps/mobile/app/(settings)/mcp-server.tsx
 #: apps/web/src/pages/integrations/McpServersOverlay.tsx
 msgid "Could not save tool access"
@@ -6642,6 +6954,10 @@ msgstr "Mesaj gönderilemedi"
 #: apps/web/src/pages/shell/meetings/in-person-meeting.tsx
 msgid "Could not send transcript"
 msgstr "Döküm gönderilemedi"
+
+#: apps/mobile/components/home/review/ReviewSheet.tsx
+msgid "Could not send your answer. Nothing you typed is lost."
+msgstr ""
 
 #: apps/mobile/components/media/audio-attachment.tsx
 #: apps/mobile/components/media/video-attachment.tsx
@@ -6760,6 +7076,10 @@ msgstr "Betik başlatılamadı"
 msgid "Could not start the server update"
 msgstr "Sunucu güncellemesi başlatılamadı"
 
+#: apps/mobile/lib/home/use-start-task.ts
+msgid "Could not start the task. Try again."
+msgstr ""
+
 #: apps/mobile/components/thread/special-message-card.tsx
 msgid "Could not stop"
 msgstr "Durdurulamadı"
@@ -6801,6 +7121,7 @@ msgstr "Sunucu değiştirilemedi"
 #: apps/mobile/app/new-section.tsx
 #: apps/mobile/app/search.tsx
 #: apps/mobile/app/thread.tsx
+#: apps/mobile/components/home/screens/ScreensTab.tsx
 #: apps/mobile/components/inbox/organization-menu.tsx
 #: apps/mobile/lib/spaces/organizations.ts
 msgid "Could not switch spaces"
@@ -7108,6 +7429,10 @@ msgstr "Yan sohbet başlatılamadı."
 msgid "Couldn’t submit the draft"
 msgstr "Taslak gönderilemedi"
 
+#: apps/web/src/home/calendar/use-home-calendar.ts
+msgid "Couldn't turn on calendar"
+msgstr ""
+
 #: apps/mobile/app/(settings)/general.tsx
 #: apps/web/src/pages/settings/AccountSettingsOverlay.tsx
 msgid "Couldn't update bot style"
@@ -7254,6 +7579,10 @@ msgstr "Görevler panosunda şunun için bir görev oluştur: "
 msgid "Create account"
 msgstr "Hesap oluştur"
 
+#: apps/mobile/components/home/add/AddTaskSheet.tsx
+msgid "Create an agent"
+msgstr ""
+
 #: apps/mobile/app/(settings)/bot-template.tsx
 #: apps/web/src/components/bot-templates/bot-templates-dialog.tsx
 msgid "Create bot"
@@ -7306,6 +7635,10 @@ msgstr "Adsız oluştur"
 #: apps/web/src/pages/auth/Auth.tsx
 msgid "Create your account"
 msgstr "Hesabını oluştur"
+
+#: apps/mobile/components/home/add/AddTaskSheet.tsx
+msgid "Create your first agent, then give it a task."
+msgstr ""
 
 #: apps/mobile/components/cards/SettledApprovalRow.tsx
 #: apps/web/src/components/messages/AskCard.tsx
@@ -7398,6 +7731,7 @@ msgstr "Cron ifadesi"
 msgid "Currency"
 msgstr "Para birimi"
 
+#: apps/web/src/home/menu.tsx
 #: apps/web/src/pages/settings/MessagingSettingsPanel.tsx
 msgid "Current"
 msgstr "Geçerli"
@@ -7474,6 +7808,7 @@ msgid "Daily check-ins on unfinished work"
 msgstr "Tamamlanmamış işler için günlük takip"
 
 #: apps/mobile/app/(settings)/general.tsx
+#: apps/mobile/app/(settings)/theme.tsx
 #: apps/web/src/pages/settings/AppearancePicker.tsx
 #: apps/web/src/pages/shell/use-palette-actions.ts
 msgid "Dark"
@@ -7605,6 +7940,7 @@ msgstr "Varsayılan kapsam"
 #: apps/mobile/app/routine.tsx
 #: apps/mobile/app/routines.tsx
 #: apps/mobile/components/bots/bot-profile-menu.tsx
+#: apps/mobile/components/home/calendar/use-open-entry.ts
 #: apps/mobile/components/inbox/archived-bot-list.ios.tsx
 #: apps/mobile/components/inbox/archived-bot-list.tsx
 #: apps/mobile/components/meetings/in-person-meeting.tsx
@@ -7987,6 +8323,7 @@ msgstr "Vazgeç"
 msgid "Discard changes?"
 msgstr "Değişiklikler silinsin mi?"
 
+#: apps/web/src/home/add-talk.tsx
 #: apps/web/src/pages/shell/composer/hold-to-talk.tsx
 msgid "Discard recording"
 msgstr "Kaydı at"
@@ -8099,6 +8436,7 @@ msgstr "Bağlantı kesiliyor…"
 #: apps/mobile/components/cards/AskActions.tsx
 #: apps/mobile/components/cards/ChoiceCard.tsx
 #: apps/mobile/components/computers/computer-update-progress.tsx
+#: apps/mobile/components/home/review/ReviewSheet.tsx
 #: apps/mobile/components/inbox/onboarding-checklist.tsx
 #: apps/mobile/components/thread/ask-block.tsx
 #: apps/web/src/components/account/OnboardingChecklist.tsx
@@ -8168,6 +8506,21 @@ msgstr "Okuyor"
 msgid "Don’t have an account?"
 msgstr "Hesabın yok mu?"
 
+#: apps/mobile/components/home/review/ReviewSheet.tsx
+#: apps/web/src/home/review-pay.tsx
+msgid "Don’t pay"
+msgstr ""
+
+#: apps/mobile/components/home/review/ReviewSheet.tsx
+#: apps/web/src/home/review-send.tsx
+msgid "Don’t post"
+msgstr ""
+
+#: apps/mobile/components/home/review/ReviewSheet.tsx
+#: apps/web/src/home/review-send.tsx
+msgid "Don’t send"
+msgstr ""
+
 #. js-lingui-explicit-id
 #: packages/i18n/src/run-status.ts
 msgid "Done"
@@ -8178,6 +8531,9 @@ msgstr "Bitti"
 #: apps/mobile/app/bot-settings.tsx
 #: apps/mobile/components/cards/ComputerCard.tsx
 #: apps/mobile/components/cards/ImportSetupCard.tsx
+#: apps/mobile/components/home/calendar/CalendarContent.tsx
+#: apps/mobile/components/home/today/today-words.ts
+#: apps/mobile/components/home/today/TodayTab.tsx
 #: apps/mobile/components/inbox/inbox-header.tsx
 #: apps/mobile/components/messages/select-text-sheet.tsx
 #: apps/mobile/components/swipe/swipe-agents-feed.tsx
@@ -8195,6 +8551,9 @@ msgstr "Bitti"
 #: apps/web/src/components/models/SubscriptionSignInSteps.tsx
 #: apps/web/src/components/teach/SkillDraftCard.tsx
 #: apps/web/src/components/vault/VaultImport.tsx
+#: apps/web/src/home/calendar/DayList.tsx
+#: apps/web/src/home/HomeCalendarPage.tsx
+#: apps/web/src/home/TodayPage.tsx
 #: apps/web/src/pages/shell/bots/avatar-studio-popover.tsx
 #: apps/web/src/pages/shell/bots/bot-export-picker.tsx
 #: apps/web/src/pages/shell/bots/import-setup-card.tsx
@@ -8310,6 +8669,7 @@ msgstr "Önceki revizyon"
 #: apps/mobile/app/bot-profile.tsx
 #: apps/mobile/components/bots/memory-suggestions.tsx
 #: apps/mobile/components/cards/AskActions.tsx
+#: apps/mobile/components/home/review/SendReview.tsx
 #: apps/mobile/components/vault/vault-item-sheet.tsx
 #: apps/web/src/components/billing/SpendingLimitSettings.tsx
 #: apps/web/src/components/credential-providers/ProviderLogins.tsx
@@ -9156,6 +9516,11 @@ msgstr "Zamanlanmış bir görev için · {0} kez çalıştı"
 msgid "For tasks a bot repeats in the browser, it may suggest connecting an app that does the same work with fewer steps. It always asks before connecting anything."
 msgstr "Bir botun tarayıcıda tekrarladığı görevlerde, aynı işi daha az adımda yapan bir uygulamayı bağlamayı önerebilir. Bir şey bağlamadan önce her zaman sorar."
 
+#: apps/mobile/components/home/review/ReviewFrame.tsx
+#: apps/web/src/home/ReviewPanel.tsx
+msgid "For your task, {title}"
+msgstr ""
+
 #: apps/web/src/components/computers/ComputerRestartButton.tsx
 msgid "Force restart"
 msgstr "Zorla yeniden başlat"
@@ -9240,6 +9605,18 @@ msgstr "Başlangıç: {0}"
 #: apps/web/src/pages/plugins/github-import.tsx
 msgid "From GitHub"
 msgstr "GitHub'dan"
+
+#: apps/mobile/components/home/calendar/CalendarContent.tsx
+msgid "From your calendar"
+msgstr ""
+
+#: apps/mobile/components/home/review/ReviewFrame.tsx
+msgid "From your chat"
+msgstr ""
+
+#: apps/web/src/home/ReviewPanel.tsx
+msgid "From your chat, {title}"
+msgstr ""
 
 #: apps/mobile/app/(settings)/network-access.tsx
 #: apps/web/src/components/network/NetworkAccessPanel.tsx
@@ -9365,10 +9742,20 @@ msgstr "Bir bota e-posta adresi ver"
 msgid "Give a friend {weeks} weeks free"
 msgstr "Bir arkadaşına {weeks} hafta ücretsiz hediye et"
 
+#: apps/mobile/app/(settings)/theme.tsx
+#: apps/web/src/pages/settings/LookSettings.tsx
+msgid "Glass"
+msgstr ""
+
 #. js-lingui-explicit-id
 #: packages/i18n/src/avatar-messages.ts
 msgid "Globe"
 msgstr "Küre"
+
+#: apps/mobile/app/(settings)/theme.tsx
+#: apps/web/src/pages/settings/LookSettings.tsx
+msgid "Go back to how the app was"
+msgstr ""
 
 #: apps/web/src/pages/NotFound.tsx
 msgid "Go home"
@@ -9398,6 +9785,13 @@ msgstr "Grafiksel"
 #: apps/mobile/components/integrations/add-custom-integration.tsx
 msgid "GraphQL endpoint"
 msgstr "GraphQL uç noktası"
+
+#: apps/mobile/app/(settings)/theme.tsx
+#: apps/mobile/lib/appearance/theme-labels.ts
+#: apps/web/src/pages/settings/ColorThemePicker.tsx
+#: apps/web/src/pages/settings/LookSettings.tsx
+msgid "Green"
+msgstr ""
 
 #: apps/mobile/app/(settings)/agent-import.tsx
 msgid "Grok Bot"
@@ -9578,6 +9972,10 @@ msgstr "Listelenen ürünleri satın almama yardım et. Satıcının verilerinde
 #: apps/web/src/pages/shell/shell-overlays.tsx
 msgid "Help me create a new skill for "
 msgstr "Şunun için yeni bir beceri oluşturmama yardım et: "
+
+#: apps/mobile/components/home/review/ReviewSheet.tsx
+msgid "Help on the agent's screen"
+msgstr ""
 
 #: apps/mobile/app/bot-settings.tsx
 msgid "Hi, I'm {name}."
@@ -9783,6 +10181,7 @@ msgstr "https://example.com/openapi.json"
 
 #: apps/mobile/app/computer.tsx
 #: apps/mobile/components/cards/ComputerCard.tsx
+#: apps/mobile/components/home/review/ReviewSheet.tsx
 #: apps/web/src/components/computers/ComputerCard.tsx
 #: apps/web/src/pages/shell/computers/computer-release-actions.tsx
 msgid "I’m done"
@@ -10206,6 +10605,14 @@ msgstr "Açılamadı. Kenar çubuğundan tekrar dene."
 msgid "It may have been deleted, or it belongs to someone else."
 msgstr "Silinmiş veya başka birine ait olabilir."
 
+#: apps/web/src/home/review-pay.tsx
+msgid "It will not be paid."
+msgstr ""
+
+#: apps/web/src/home/review-send.tsx
+msgid "It will not be sent."
+msgstr ""
+
 #: apps/mobile/components/swipe/swipe-agents-feed.tsx
 msgid "It's waiting for you"
 msgstr "Sizi bekliyor"
@@ -10551,6 +10958,7 @@ msgid "Let privacychad include a picture when you select an area. You can still 
 msgstr "Bir alan seçtiğinde privacychad'nun bir görüntü eklemesine izin ver. Bu izin olmadan da metin seçebilirsin."
 
 #: apps/mobile/app/(settings)/general.tsx
+#: apps/mobile/app/(settings)/theme.tsx
 #: apps/web/src/pages/settings/AppearancePicker.tsx
 #: apps/web/src/pages/shell/use-palette-actions.ts
 msgid "Light"
@@ -10640,10 +11048,13 @@ msgstr "Bot şablonlarında listeleniyor."
 msgid "Listening"
 msgstr "Dinliyor"
 
+#: apps/mobile/components/home/add/AddTaskSheet.tsx
 #: apps/web/src/pages/shell/composer/hold-to-talk.tsx
 msgid "Listening…"
 msgstr "Dinliyor…"
 
+#: apps/mobile/components/home/screens/ScreenPicture.tsx
+#: apps/mobile/components/home/screens/ScreenTile.tsx
 #: apps/web/src/pages/shell/point-ask/point-live.tsx
 msgid "Live"
 msgstr "Canlı"
@@ -10656,6 +11067,11 @@ msgstr "Bu cihazdaki Live onayı"
 #: apps/web/src/pages/settings/settings-nav.ts
 msgid "Live control"
 msgstr "Canlı kontrol"
+
+#: apps/mobile/components/home/screens/ScreensTab.tsx
+#: apps/web/src/home/ScreensPage.tsx
+msgid "Live now"
+msgstr ""
 
 #: apps/web/src/pages/space/Board.tsx
 msgid "Live task updates are unavailable."
@@ -10704,8 +11120,13 @@ msgstr "Web görsellerini otomatik yükle"
 msgid "Load web images without asking?"
 msgstr "Web resimleri sormadan yüklensin mi?"
 
+#: apps/mobile/components/home/calendar/CalendarContent.tsx
+#: apps/mobile/components/home/review/ReviewSheet.tsx
+#: apps/mobile/components/home/today/TodayTab.tsx
 #: apps/mobile/components/ui/loading-indicator.tsx
 #: apps/web/src/components/I18nBootstrap.tsx
+#: apps/web/src/home/ReviewPanel.tsx
+#: apps/web/src/home/ScreensPage.tsx
 msgid "Loading"
 msgstr "Yükleniyor"
 
@@ -10791,6 +11212,14 @@ msgstr "Kullanım yükleniyor…"
 #: apps/web/src/pages/settings/VoiceSettingsOverlay.tsx
 msgid "Loading voice providers…"
 msgstr "Ses sağlayıcıları yükleniyor…"
+
+#: apps/mobile/components/home/add/AddTaskSheet.tsx
+msgid "Loading your agents"
+msgstr ""
+
+#: apps/web/src/home/TodayPage.tsx
+msgid "Loading your tasks"
+msgstr ""
 
 #: apps/mobile/app/(settings)/agent-import.tsx
 #: apps/mobile/app/(settings)/bot-template.tsx
@@ -10897,13 +11326,24 @@ msgstr "Sabitlemek, taşımak veya bildirimleri sessize almak için uzun bas"
 msgid "Look and chat"
 msgstr "Görünüm ve sohbet"
 
+#: apps/mobile/components/home/today/TodayNews.tsx
+msgid "Looking for news near {place}"
+msgstr ""
+
+#: apps/mobile/app/(settings)/theme.tsx
+#: apps/web/src/pages/settings/LookSettings.tsx
+msgid "Looks"
+msgstr ""
+
 #: apps/mobile/app/(settings)/agent-import.tsx
 #: packages/i18n/src/import-need.ts
 msgid "Looks like it contains a key"
 msgstr "Bir anahtar içeriyor gibi görünüyor"
 
+#: apps/mobile/components/home/add/AddTaskSheet.tsx
 #: apps/mobile/lib/board/new-ticket-sheet.tsx
 #: apps/web/src/components/models/ProviderSettingsForm.tsx
+#: apps/web/src/home/AddTaskDialog.tsx
 #: apps/web/src/pages/space/ticket-priority.ts
 #: packages/i18n/src/thinking-level.ts
 msgid "Low"
@@ -10941,6 +11381,10 @@ msgstr "Posta kutusu"
 msgid "Main memory"
 msgstr "Ana hafıza"
 
+#: apps/web/src/home/menu.tsx
+msgid "Main menu"
+msgstr ""
+
 #: apps/mobile/app/(settings)/models.tsx
 #: apps/web/src/pages/model-settings/ModelSettingsOverlay.tsx
 msgid "Main model"
@@ -10959,6 +11403,10 @@ msgstr "Bu alandaki diğer her bot için birbiriyle uyumlu bir profil fotoğraf�
 #: apps/web/src/components/spaces/OrganizationMembersSettings.tsx
 msgid "Make admin"
 msgstr "Yönetici yap"
+
+#: apps/web/src/home/AddTaskDialog.tsx
+msgid "Make an agent"
+msgstr ""
 
 #: apps/mobile/app/bot-settings.tsx
 #: apps/web/src/pages/shell/bots/bot-settings-sections.tsx
@@ -11049,6 +11497,11 @@ msgstr "İşaretle"
 msgid "Mark a spot"
 msgstr "Bir nokta işaretle"
 
+#: apps/mobile/components/home/review/ReviewSheet.tsx
+#: apps/web/src/home/review-task.tsx
+msgid "Mark as done"
+msgstr ""
+
 #: apps/web/src/pages/space/mail/MailThreadList.tsx
 #: apps/web/src/pages/space/mail/MailViewers.tsx
 msgid "Mark as read"
@@ -11072,6 +11525,7 @@ msgid "Mark as Unread"
 msgstr "Okunmadı olarak işaretle"
 
 #: apps/mobile/app/calendar/index.tsx
+#: apps/mobile/components/home/calendar/use-open-entry.ts
 msgid "Mark done"
 msgstr "Tamamlandı olarak işaretle"
 
@@ -11083,6 +11537,11 @@ msgstr "Üzerinde işaretle"
 #: apps/web/src/components/messages/markdown-copy.tsx
 msgid "Markdown table"
 msgstr "Markdown tablosu"
+
+#: apps/mobile/components/home/review/ReviewSheet.tsx
+#: apps/web/src/home/review-task.tsx
+msgid "Marked as done."
+msgstr ""
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/plugin-category-messages.ts
@@ -11169,6 +11628,8 @@ msgstr "Orta"
 msgid "Meet your AI team"
 msgstr "Yapay zekâ ekibinle tanış"
 
+#: apps/mobile/components/home/calendar/CalendarContent.tsx
+#: apps/web/src/home/calendar/DayList.tsx
 #: apps/web/src/pages/space/Calendar.tsx
 msgid "Meeting"
 msgstr "Toplantı"
@@ -11293,10 +11754,12 @@ msgstr "Menü çubuğu"
 
 #: apps/mobile/app/(settings)/feedback/index.tsx
 #: apps/mobile/components/cards/OutgoingDraftCard.tsx
+#: apps/mobile/components/home/review/SendReview.tsx
 #: apps/mobile/components/thread/thread-pins.ts
 #: apps/mobile/lib/thread/thread-message-text.ts
 #: apps/web/src/components/account/FeedbackDialog.tsx
 #: apps/web/src/components/messages/OutgoingDraftCard.tsx
+#: apps/web/src/home/review-send.tsx
 #: apps/web/src/pages/shell/chat/chat-shared.ts
 #: apps/web/src/pages/shell/chat/message-pins.tsx
 #: apps/web/src/pages/shell/composer/composer.tsx
@@ -11617,6 +12080,10 @@ msgstr "Daha fazla model"
 msgid "More providers"
 msgstr "Daha fazla sağlayıcı"
 
+#: apps/web/src/home/menu.tsx
+msgid "More, and settings"
+msgstr ""
+
 #: packages/i18n/src/bot-template-copy.ts
 msgid "Morning briefing"
 msgstr "Sabah özeti"
@@ -11747,6 +12214,10 @@ msgstr "Botuna isim ver"
 msgid "Names and terms (optional)"
 msgstr "Adlar ve terimler (isteğe bağlı)"
 
+#: apps/mobile/components/home/today/today-words.ts
+msgid "Needs a login or a code from you"
+msgstr ""
+
 #: apps/web/src/lib/chat/roster-status.ts
 msgid "Needs an answer"
 msgstr "Yanıt bekliyor"
@@ -11764,6 +12235,10 @@ msgstr "OAuth istemci kimliği gerekli"
 #: packages/i18n/src/user-error.ts
 msgid "Needs an OAuth client ID"
 msgstr "OAuth istemci kimliği gerekli"
+
+#: apps/mobile/app/(settings)/theme.tsx
+msgid "Needs Android 12 or newer"
+msgstr ""
 
 #: apps/mobile/app/(settings)/agent-import.tsx
 #: apps/mobile/lib/bots/grok-bot-import.ts
@@ -11807,8 +12282,15 @@ msgid "Needs takeover"
 msgstr "Devralma bekliyor"
 
 #: apps/mobile/components/cards/ComputerCard.tsx
+#: apps/mobile/components/home/calendar/CalendarContent.tsx
+#: apps/mobile/components/home/screens/ScreenTile.tsx
+#: apps/mobile/components/home/today/TodayTasks.tsx
 #: apps/mobile/components/swipe/swipe-agents-feed.tsx
 #: apps/web/src/components/computers/ComputerCard.tsx
+#: apps/web/src/home/calendar/DayList.tsx
+#: apps/web/src/home/HomeCalendarPage.tsx
+#: apps/web/src/home/ScreensPage.tsx
+#: apps/web/src/home/today-list.tsx
 #: apps/web/src/lib/chat/roster-status.ts
 msgid "Needs you"
 msgstr "Seni bekliyor"
@@ -12010,6 +12492,10 @@ msgstr "Daha yeni olaylar"
 msgid "Newest comments"
 msgstr "En yeni yorumlar"
 
+#: apps/web/src/home/today-news.tsx
+msgid "News for {place}"
+msgstr ""
+
 #: apps/mobile/app/(settings)/signup-survey.tsx
 #: apps/mobile/app/new-group.tsx
 #: apps/web/src/components/account/SignupSurvey.tsx
@@ -12025,7 +12511,9 @@ msgstr "Sonraki görsel"
 msgid "Next match"
 msgstr "Sonraki eşleşme"
 
+#: apps/mobile/components/home/calendar/MonthGrid.tsx
 #: apps/web/src/components/views/calendar-view.tsx
+#: apps/web/src/home/HomeCalendarPage.tsx
 msgid "Next month"
 msgstr "Sonraki ay"
 
@@ -12072,6 +12560,10 @@ msgstr "Hayır"
 #: packages/i18n/src/avatar-messages.ts
 msgid "No accessory"
 msgstr "Aksesuar yok"
+
+#: apps/web/src/home/today-list.tsx
+msgid "No agent picked yet"
+msgstr ""
 
 #: apps/mobile/components/swipe/swipe-agents-feed.tsx
 msgid "No agents yet. Start a chat to see it here."
@@ -12202,6 +12694,10 @@ msgstr "Yerel ağ IP adresi bulunamadı. Bu bilgisayarı Wi-Fi veya Ethernet üz
 msgid "No longer active"
 msgstr "Artık etkin değil"
 
+#: apps/web/src/home/ReviewPanel.tsx
+msgid "No longer waiting"
+msgstr ""
+
 #: apps/mobile/app/(settings)/approval-rule-add.tsx
 #: apps/mobile/app/(settings)/organization/members.tsx
 #: apps/web/src/components/settings/ApprovalRulesSettings.tsx
@@ -12257,6 +12753,10 @@ msgstr "Eşleşen görev yok"
 msgid "No members yet"
 msgstr "Henüz üye yok"
 
+#: apps/mobile/components/home/review/SendReview.tsx
+msgid "No message text"
+msgstr ""
+
 #: apps/web/src/pages/settings/PeerMessagesOverlay.tsx
 msgid "No messages with {peerBotName} yet."
 msgstr "{peerBotName} ile henüz mesaj yok."
@@ -12279,6 +12779,10 @@ msgstr "Kullanılabilir model kataloğu yok."
 #: apps/web/src/components/privacy/PrivacyActivityLog.tsx
 msgid "No model requests since you turned this on."
 msgstr "Bunu açtığınızdan beri model isteği olmadı."
+
+#: apps/mobile/components/home/today/TodayNews.tsx
+msgid "No news for {place} right now"
+msgstr ""
 
 #: apps/web/src/pages/shell/bots/use-agent-import-source.ts
 msgid "No OpenClaw, Hermes or agent document found."
@@ -12361,6 +12865,14 @@ msgstr "Bu filtrelerle eşleşen çalıştırma yok."
 #: apps/web/src/pages/space/ActivityList.tsx
 msgid "No runs yet"
 msgstr "Henüz çalıştırma yok"
+
+#: apps/web/src/home/ScreensPage.tsx
+msgid "No screens open"
+msgstr ""
+
+#: apps/mobile/components/home/screens/ScreensTab.tsx
+msgid "No screens open right now"
+msgstr ""
 
 #: apps/web/src/components/views/board-view.tsx
 msgid "No select field for board view"
@@ -12451,6 +12963,10 @@ msgstr "Bu seçim için kullanım yok."
 msgid "No website and password columns found."
 msgstr "Web sitesi ve parola sütunları bulunamadı."
 
+#: apps/web/src/home/ReviewPanel.tsx
+msgid "Nobody answered in time, so it was not done. Ask again in the chat if you still want it."
+msgstr ""
+
 #. js-lingui-explicit-id
 #: packages/i18n/src/avatar-messages.ts
 msgid "None"
@@ -12473,7 +12989,9 @@ msgstr "Yok"
 msgid "None"
 msgstr "Yok"
 
+#: apps/mobile/components/home/add/AddTaskSheet.tsx
 #: apps/mobile/lib/board/new-ticket-sheet.tsx
+#: apps/web/src/home/AddTaskDialog.tsx
 #: apps/web/src/pages/space/ticket-priority.ts
 msgid "Normal"
 msgstr "Normal"
@@ -12543,6 +13061,10 @@ msgstr "privacychad kataloğunda yok"
 msgid "Not in the plugin catalog"
 msgstr "Eklenti kataloğunda yok"
 
+#: apps/mobile/components/home/review/PayReview.tsx
+msgid "Not known. Open the chat to check it."
+msgstr ""
+
 #: apps/mobile/components/cards/McpApprovalCard.tsx
 #: apps/mobile/lib/auth/passkey.ts
 #: apps/mobile/lib/billing/self-hosted-support.ts
@@ -12562,6 +13084,10 @@ msgstr "Şimdi değil"
 #: packages/i18n/src/vault.ts
 msgid "Not on an HTTPS site"
 msgstr "HTTPS sitesinde değil"
+
+#: apps/mobile/components/home/review/ReviewSheet.tsx
+msgid "Not posted."
+msgstr ""
 
 #: apps/web/src/pages/settings/AccountSettingsOverlay.tsx
 msgid "Not recommended. An image in a reply can carry what you told your bot to whoever wrote its address, with no tap from you. Keep this off and tap an image to see it."
@@ -12594,6 +13120,10 @@ msgstr "Kaydedilmedi. Göndermek için uygulamayı açık tut."
 msgid "Not sent"
 msgstr "Gönderilmedi"
 
+#: apps/mobile/components/home/review/ReviewSheet.tsx
+msgid "Not sent."
+msgstr ""
+
 #: apps/mobile/components/thread/failed-send-bubble.tsx
 msgid "Not sent. No model"
 msgstr "Gönderilmedi. Model yok"
@@ -12605,6 +13135,11 @@ msgstr "Gönderilmedi. Seçenekler için dokun"
 #: apps/mobile/components/thread/failed-send-bubble.tsx
 msgid "Not sent. Tap to retry"
 msgstr "Gönderilmedi. Tekrar denemek için dokun"
+
+#: apps/mobile/components/home/today/today-words.ts
+#: apps/web/src/home/TodayPage.tsx
+msgid "Not started yet"
+msgstr ""
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/import-need.ts
@@ -12629,6 +13164,10 @@ msgstr "Çalışmıyor"
 msgid "Not working"
 msgstr "Çalışmıyor"
 
+#: apps/web/src/home/ScreensPage.tsx
+msgid "Not working now"
+msgstr ""
+
 #. placeholder {0}: index + 1
 #: apps/mobile/components/media/image-markup.tsx
 #: apps/web/src/pages/shell/chat/image-markup.tsx
@@ -12637,6 +13176,7 @@ msgstr "Not {0}"
 
 #: apps/mobile/lib/calendar/new-event-sheet.tsx
 #: apps/mobile/lib/collections/crm-sheets.tsx
+#: apps/web/src/home/review-task.tsx
 #: apps/web/src/pages/space/Calendar.tsx
 #: apps/web/src/pages/space/collection-dialogs.tsx
 msgid "Notes"
@@ -12650,9 +13190,37 @@ msgstr "Notlar (isteğe bağlı)"
 msgid "Nothing hidden"
 msgstr "Gizlenen bir şey yok"
 
+#: apps/web/src/home/review-pay.tsx
+msgid "Nothing is paid until you press the button."
+msgstr ""
+
+#: apps/web/src/home/review-send.tsx
+msgid "Nothing is posted until you press Post it."
+msgstr ""
+
+#: apps/web/src/home/review-send.tsx
+msgid "Nothing is sent until you press Send it."
+msgstr ""
+
 #: apps/web/src/pages/ConversationAsksPage.tsx
 msgid "Nothing is waiting on you here."
 msgstr "Burada yanıtınızı bekleyen bir şey yok."
+
+#: apps/mobile/components/home/today/today-words.ts
+#: apps/web/src/home/TodayPage.tsx
+msgid "Nothing needs you"
+msgstr ""
+
+#: apps/mobile/components/home/wide/ReviewBeside.tsx
+msgid "Nothing needs you right now."
+msgstr ""
+
+#: apps/mobile/components/home/calendar/CalendarContent.tsx
+#: apps/mobile/components/home/calendar/MonthGrid.tsx
+#: apps/web/src/home/calendar/MonthGrid.tsx
+#: apps/web/src/home/HomeCalendarPage.tsx
+msgid "Nothing planned"
+msgstr ""
 
 #: apps/mobile/app/(settings)/memory.tsx
 #: apps/web/src/pages/settings/SharedNotesSettings.tsx
@@ -12750,9 +13318,14 @@ msgid "Off"
 msgstr "Kapalı"
 
 #: apps/mobile/app/(settings)/computers.tsx
+#: apps/mobile/components/home/screens/ScreensTab.tsx
 #: apps/web/src/components/computers/ComputerDeviceSettings.tsx
 msgid "Offline"
 msgstr "Çevrimdışı"
+
+#: apps/mobile/components/home/screens/ScreensTab.tsx
+msgid "Offline. This is what was last seen."
+msgstr ""
 
 #: apps/mobile/lib/calls/call-session.ts
 msgid "OK, switching to {name}."
@@ -12794,7 +13367,9 @@ msgid "on the 1st at {time}"
 msgstr "ayın 1'inde saat {time}"
 
 #: apps/mobile/components/cards/ask-receipt.tsx
+#: apps/mobile/components/home/review/PayReview.tsx
 #: apps/web/src/components/messages/AskCard.tsx
+#: apps/web/src/home/review-pay.tsx
 msgid "On the button"
 msgstr "Düğmede"
 
@@ -12813,6 +13388,10 @@ msgstr "Ana Ekranında basılı tut, ardından Düzenle → Widget Ekle → priv
 #: apps/web/src/lib/calls/live-voice-client.ts
 msgid "On-device transcription is unavailable. Check your Mac’s speech language or turn off local transcription in Live control."
 msgstr "Cihaz üzerinde yazıya dökme kullanılamıyor. Mac'inin konuşma dilini kontrol et veya Canlı kontrol'de yerel yazıya dökmeyi kapat."
+
+#: apps/web/src/home/review-send.tsx
+msgid "One moment…"
+msgstr ""
 
 #: apps/web/src/components/billing/CreditChoice.tsx
 msgid "One month to try privacychad, once per account. It doesn't renew."
@@ -12978,7 +13557,10 @@ msgstr "Botu aç"
 msgid "Open call"
 msgstr "Aramayı aç"
 
+#: apps/mobile/components/home/calendar/use-open-entry.ts
+#: apps/mobile/components/home/review/ReviewSheet.tsx
 #: apps/mobile/components/swipe/swipe-agents-feed.tsx
+#: apps/web/src/home/ReviewPanel.tsx
 msgid "Open chat"
 msgstr "Sohbeti aç"
 
@@ -13010,6 +13592,10 @@ msgstr "Masaüstü uygulamasını aç"
 msgid "Open external link?"
 msgstr "Harici bağlantı açılsın mı?"
 
+#: apps/mobile/components/home/calendar/CalendarContent.tsx
+msgid "Open full calendar"
+msgstr ""
+
 #: apps/mobile/components/media/inline-image-attachment.tsx
 msgid "Open image {name}"
 msgstr "{name} görselini aç"
@@ -13019,6 +13605,7 @@ msgid "Open in browser"
 msgstr "Tarayıcıda aç"
 
 #: apps/mobile/app/calendar/index.tsx
+#: apps/mobile/components/home/calendar/use-open-entry.ts
 #: apps/web/src/pages/space/Calendar.tsx
 msgid "Open in CRM"
 msgstr "CRM'de aç"
@@ -13085,6 +13672,10 @@ msgstr "Sistem Ayarları'nı aç"
 msgid "Open tasks"
 msgstr "Açık görevler"
 
+#: apps/web/src/home/TodayPage.tsx
+msgid "Open the calendar"
+msgstr ""
+
 #: packages/i18n/src/products/cart-checkout.ts
 msgid "Open the chat composer before checking out."
 msgstr "Ödemeye geçmeden önce sohbet yazma alanını aç."
@@ -13093,10 +13684,22 @@ msgstr "Ödemeye geçmeden önce sohbet yazma alanını aç."
 msgid "Open the chat to answer or approve."
 msgstr "Yanıtlamak veya onaylamak için sohbeti açın."
 
+#: apps/mobile/components/home/review/ReviewSheet.tsx
+msgid "Open the chat to answer this."
+msgstr ""
+
 #: apps/mobile/lib/thread/send/thread-send.ts
 #: apps/web/src/pages/shell/composer/use-composer-actions.ts
 msgid "Open the main chat to send to a group or run a routine."
 msgstr "Bir gruba göndermek veya rutin çalıştırmak için ana sohbeti aç."
+
+#: apps/mobile/components/home/review/ReviewSheet.tsx
+msgid "Open the screen"
+msgstr ""
+
+#: apps/web/src/home/ReviewPanel.tsx
+msgid "Open the secure card"
+msgstr ""
 
 #: apps/web/src/pages/auth/Auth.tsx
 msgid "Open the setup link from your server."
@@ -13130,6 +13733,22 @@ msgstr "OpenAPI JSON"
 #: packages/i18n/src/meeting.ts
 msgid "Opening recording…"
 msgstr "Kayıt açılıyor…"
+
+#: apps/web/src/home/today-news.tsx
+msgid "Opens in a new tab"
+msgstr ""
+
+#: apps/mobile/components/home/today/TodayTab.tsx
+msgid "Opens the calendar"
+msgstr ""
+
+#: apps/mobile/components/home/today/TodayTasks.tsx
+msgid "Opens the chat"
+msgstr ""
+
+#: apps/mobile/components/home/screens/ScreenTile.tsx
+msgid "Opens this screen"
+msgstr ""
 
 #: apps/web/src/components/pages/DownloadPdfButton.tsx
 msgid "Opens your browser's print dialog. Choose Save as PDF as the destination."
@@ -13532,6 +14151,11 @@ msgstr "Bu sunucuda parolayla oturum açma devre dışı"
 msgid "Password updated"
 msgstr "Parola güncellendi"
 
+#: apps/mobile/components/home/review/AskReview.tsx
+#: apps/web/src/home/ReviewPanel.tsx
+msgid "Passwords and codes are only typed on the secure card in the chat."
+msgstr ""
+
 #: apps/mobile/app/(settings)/change-password.tsx
 #: apps/web/src/pages/auth/Auth.tsx
 #: apps/web/src/pages/settings/AccountSettingsOverlay.tsx
@@ -13604,10 +14228,28 @@ msgstr "Duraklatıldı"
 msgid "Paused until you turn it on"
 msgstr "Siz açana kadar duraklatıldı"
 
+#: apps/mobile/components/home/review/ReviewSheet.tsx
+#: apps/web/src/home/review-pay.tsx
+msgid "Pay"
+msgstr ""
+
+#: apps/mobile/components/home/review/ReviewSheet.tsx
+#: apps/web/src/home/review-pay.tsx
+msgid "Pay {total}"
+msgstr ""
+
+#: apps/web/src/home/review-pay.tsx
+msgid "Pay for this?"
+msgstr ""
+
 #: apps/mobile/app/paywall.tsx
 #: apps/web/src/pages/auth/Paywall.tsx
 msgid "Payment failed"
 msgstr "Ödeme başarısız"
+
+#: apps/mobile/components/home/review/ReviewSheet.tsx
+msgid "Payment turned down."
+msgstr ""
 
 #: apps/mobile/app/(settings)/messaging.tsx
 #: apps/web/src/pages/auth/AdminAccessPage.tsx
@@ -13703,6 +14345,7 @@ msgstr "{GROUP_MEMBER_MIN}–{GROUP_MEMBER_MAX} seç"
 msgid "Pick {min}–{max}"
 msgstr "{min}–{max} seç"
 
+#: apps/mobile/components/home/wide/WideHome.tsx
 #: apps/mobile/components/inbox/pick-chat-pane.tsx
 msgid "Pick a chat"
 msgstr "Bir sohbet seç"
@@ -13718,6 +14361,10 @@ msgstr "Bir MCP olayı seç"
 #: apps/web/src/lib/routines/routine-draft.ts
 msgid "Pick an MCP server"
 msgstr "Bir MCP sunucusu seç"
+
+#: apps/mobile/components/home/add/AddTaskSheet.tsx
+msgid "Pick who should do it first"
+msgstr ""
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/avatar-messages.ts
@@ -13889,6 +14536,21 @@ msgstr "Bir kontrol değişiklik bulmadığında sohbete mesaj gönder. Rutin ç
 msgid "Post comment"
 msgstr "Yorumu gönder"
 
+#: apps/mobile/components/home/review/ReviewSheet.tsx
+#: apps/web/src/home/review-send.tsx
+msgid "Post it"
+msgstr ""
+
+#: apps/mobile/components/home/review/SendReview.tsx
+#: apps/web/src/home/review-send.tsx
+msgid "Post this reply?"
+msgstr ""
+
+#: apps/mobile/components/home/review/SendReview.tsx
+#: apps/web/src/home/review-send.tsx
+msgid "Post this?"
+msgstr ""
+
 #: packages/i18n/src/bot-template-copy.ts
 msgid "PR reviewer"
 msgstr "PR inceleyici"
@@ -13960,7 +14622,9 @@ msgstr "Önceki talimatlar"
 msgid "Previous match"
 msgstr "Önceki eşleşme"
 
+#: apps/mobile/components/home/calendar/MonthGrid.tsx
 #: apps/web/src/components/views/calendar-view.tsx
+#: apps/web/src/home/HomeCalendarPage.tsx
 msgid "Previous month"
 msgstr "Önceki ay"
 
@@ -13980,7 +14644,9 @@ msgstr "Önceki güncelleme"
 msgid "Previously: {value}"
 msgstr "Önceki: {value}"
 
+#: apps/mobile/components/home/add/AddTaskSheet.tsx
 #: apps/mobile/lib/board/new-ticket-sheet.tsx
+#: apps/web/src/home/AddTaskDialog.tsx
 #: apps/web/src/pages/space/board-views.tsx
 #: apps/web/src/pages/space/Board.tsx
 msgid "Priority"
@@ -14141,10 +14807,19 @@ msgstr "plugin.json (Agent Plugins, Claude veya Cursor) ya da SKILL.md dosyalar�
 msgid "Public MCP directory"
 msgstr "Herkese açık MCP dizini"
 
+#. placeholder {0}: draft.source
+#: apps/web/src/home/review-send.tsx
+msgid "Public on {0}. Anyone can see it."
+msgstr ""
+
 #: apps/mobile/app/pair.tsx
 #: apps/mobile/lib/api/endpoint.ts
 msgid "Public servers need https://. HTTP only works on your local network."
 msgstr "Herkese açık sunucular https:// gerektirir. HTTP yalnızca yerel ağında çalışır."
+
+#: apps/mobile/components/home/review/SendReview.tsx
+msgid "Public. Anyone can see it."
+msgstr ""
 
 #: apps/mobile/app/page-review.tsx
 #: apps/web/src/components/pages/PageReviewHost.tsx
@@ -14249,7 +14924,9 @@ msgid "Read calendar events?"
 msgstr "Takvim etkinlikleri okunsun mu?"
 
 #: apps/mobile/components/cards/ask-receipt.tsx
+#: apps/mobile/components/home/review/PayReview.tsx
 #: apps/web/src/components/messages/AskCard.tsx
+#: apps/web/src/home/review-pay.tsx
 msgid "Read from the page, not checked"
 msgstr "Sayfadan okundu, kontrol edilmedi"
 
@@ -14279,6 +14956,10 @@ msgstr "Okuma"
 #: apps/web/src/pages/shell/bots/import-status.ts
 msgid "Ready"
 msgstr "Hazır"
+
+#: apps/mobile/components/home/review/TicketReview.tsx
+msgid "Ready for you to check"
+msgstr ""
 
 #: apps/web/src/pages/settings/PointAskSettings.tsx
 msgid "Realtime voice"
@@ -14833,6 +15514,10 @@ msgstr "{condition} koşulunu kaldır"
 msgid "Remove this saved session?"
 msgstr "Bu kayıtlı oturum kaldırılsın mı?"
 
+#: apps/mobile/components/home/today/TodayNews.tsx
+msgid "Remove town"
+msgstr ""
+
 #: apps/web/src/pages/routines/routine-editor/trigger-cards.tsx
 msgid "Remove webhook"
 msgstr "Webhook'u kaldır"
@@ -15298,6 +15983,17 @@ msgstr "Gelen kutusuna dön"
 msgid "Return to privacychad"
 msgstr "privacychad'ya dön"
 
+#: apps/mobile/components/home/review/ReviewFrame.tsx
+#: apps/mobile/components/home/screens/ScreenTile.tsx
+#: apps/mobile/components/home/today/TodayTasks.tsx
+#: apps/web/src/home/calendar/DayList.tsx
+#: apps/web/src/home/ScreensPage.tsx
+#: apps/web/src/home/today-list.tsx
+#: apps/web/src/home/today-review.tsx
+#: apps/web/src/home/TodayPage.tsx
+msgid "Review"
+msgstr ""
+
 #. placeholder {0}: bot.name
 #. placeholder {0}: row.name
 #: apps/mobile/app/(settings)/agent-import.tsx
@@ -15305,9 +16001,17 @@ msgstr "privacychad'ya dön"
 msgid "Review {0}"
 msgstr "{0} gözden geçir"
 
+#: apps/web/src/home/calendar/DayList.tsx
+msgid "Review {title}"
+msgstr ""
+
 #: apps/mobile/app/page.tsx
 msgid "Review page"
 msgstr "Sayfayı incele"
+
+#: apps/web/src/home/today-list.tsx
+msgid "Review: {title}"
+msgstr ""
 
 #: apps/web/src/pages/plugins/PluginSubmissionsPanel.tsx
 msgid "Reviewer notes"
@@ -15371,6 +16075,7 @@ msgstr "Bir HTTPS adresini 127.0.0.1:{0} adresine yönlendirin. Örneğin <0>tai
 
 #: apps/mobile/app/_layout.tsx
 #: apps/mobile/app/routine.tsx
+#: apps/mobile/components/home/calendar/CalendarContent.tsx
 #: apps/web/src/lib/routines/routine-draft.ts
 #: apps/web/src/pages/routines/RoutineEditor.tsx
 #: apps/web/src/pages/settings/UsageSettingsPanel.tsx
@@ -15395,9 +16100,14 @@ msgstr "Rutin bağlantısı eksik"
 msgid "Routine started"
 msgstr "Rutin başladı"
 
+#: apps/mobile/components/home/calendar/CalendarContent.tsx
+msgid "Routine, {name}"
+msgstr ""
+
 #: apps/mobile/app/_layout.tsx
 #: apps/mobile/app/(settings)/agent-import.tsx
 #: apps/mobile/app/bot-profile.tsx
+#: apps/web/src/home/calendar/DayList.tsx
 #: apps/web/src/pages/shell/bots/agent-import-plan.tsx
 #: apps/web/src/pages/shell/bots/bot-panel.tsx
 msgid "Routines"
@@ -15563,6 +16273,7 @@ msgstr "Cumartesi"
 #: apps/mobile/app/server.tsx
 #: apps/mobile/components/bots/profile-edit-dialog.tsx
 #: apps/mobile/components/cards/secret-ask-sheet.tsx
+#: apps/mobile/components/home/today/TodayNews.tsx
 #: apps/mobile/components/inbox/bot-organize-modal.tsx
 #: apps/mobile/components/models/cli-connection-section.tsx
 #: apps/mobile/components/models/model-providers.tsx
@@ -15584,6 +16295,7 @@ msgstr "Cumartesi"
 #: apps/web/src/components/messages/SecretAskCard.tsx
 #: apps/web/src/components/models/ProviderSettingsForm.tsx
 #: apps/web/src/components/vault/VaultItemEditor.tsx
+#: apps/web/src/home/today-news.tsx
 #: apps/web/src/pages/integrations/McpServerForm.tsx
 #: apps/web/src/pages/model-settings/connection-controls.tsx
 #: apps/web/src/pages/model-settings/deployment-model-settings.tsx
@@ -15762,6 +16474,7 @@ msgstr "Kaydediliyor…"
 #: apps/web/src/components/models/ProviderSettingsForm.tsx
 #: apps/web/src/components/teach/SkillDraftCard.tsx
 #: apps/web/src/components/vault/VaultItemEditor.tsx
+#: apps/web/src/home/review-task.tsx
 #: apps/web/src/pages/integrations/McpServerForm.tsx
 #: apps/web/src/pages/model-settings/connection-controls.tsx
 #: apps/web/src/pages/model-settings/model-settings-panel.tsx
@@ -15844,7 +16557,16 @@ msgstr "Ekran bağlı değil"
 msgid "Screen Recording"
 msgstr "Ekran Kaydı"
 
+#: apps/mobile/components/home/HomeBar.tsx
+#: apps/mobile/components/home/screens/ScreensTab.tsx
+#: apps/mobile/components/home/wide/HomeRail.tsx
+#: apps/web/src/home/menu.tsx
+#: apps/web/src/home/ScreensPage.tsx
+msgid "Screens"
+msgstr ""
+
 #: apps/mobile/app/search.tsx
+#: apps/mobile/components/home/today/TodayTab.tsx
 #: apps/mobile/components/inbox/inbox-header.tsx
 #: apps/mobile/components/models/model-picker-list.tsx
 #: apps/mobile/components/ui/list-search-input.tsx
@@ -15852,6 +16574,7 @@ msgstr "Ekran Kaydı"
 #: apps/web/src/components/models/FoundModelPicker.tsx
 #: apps/web/src/components/settings/ApprovalRulesSettings.tsx
 #: apps/web/src/components/vault/VaultSettings.tsx
+#: apps/web/src/home/today-search.tsx
 #: apps/web/src/pages/model-settings/compatible-model-fields.tsx
 #: apps/web/src/pages/model-settings/provider-page.tsx
 #: apps/web/src/pages/model-settings/providers-section.tsx
@@ -16008,6 +16731,11 @@ msgstr "Güvenlik ve Operasyon"
 msgid "Security code"
 msgstr "Güvenlik kodu"
 
+#: apps/mobile/app/(settings)/theme.tsx
+#: apps/web/src/pages/settings/LookSettings.tsx
+msgid "See-through bars and panels"
+msgstr ""
+
 #: apps/mobile/lib/collections/crm-sheets.tsx
 #: apps/web/src/pages/space/Artifacts.tsx
 #: apps/web/src/pages/space/collection-dialogs.tsx
@@ -16108,6 +16836,7 @@ msgstr "Yan sohbet başlatmadan önce bir mesaj gönder."
 msgid "Send a new code"
 msgstr "Yeni kod gönder"
 
+#: apps/mobile/components/home/review/ReviewSheet.tsx
 #: apps/mobile/components/thread/ask-block.tsx
 msgid "Send answer"
 msgstr "Yanıtı gönder"
@@ -16138,6 +16867,16 @@ msgstr "Geri bildirim gönder"
 msgid "Send for review"
 msgstr "İncelemeye gönder"
 
+#: apps/mobile/components/home/review/ReviewSheet.tsx
+#: apps/web/src/home/review-send.tsx
+msgid "Send it"
+msgstr ""
+
+#: apps/mobile/components/home/review/ReviewSheet.tsx
+#: apps/web/src/home/review-task.tsx
+msgid "Send it back"
+msgstr ""
+
 #: apps/web/src/pages/shell/composer/hold-to-talk.tsx
 msgid "Send recording"
 msgstr "Kaydı gönder"
@@ -16154,6 +16893,16 @@ msgstr "Yanıt gönder"
 #: apps/web/src/pages/auth/Auth.tsx
 msgid "Send reset link"
 msgstr "Sıfırlama bağlantısı gönder"
+
+#: apps/mobile/components/home/review/SendReview.tsx
+#: apps/web/src/home/review-send.tsx
+msgid "Send this email?"
+msgstr ""
+
+#: apps/mobile/components/home/review/SendReview.tsx
+#: apps/web/src/home/review-send.tsx
+msgid "Send this message?"
+msgstr ""
 
 #: apps/web/src/pages/shell/bots/agent-import.tsx
 msgid "Send this prompt to {assistantName}"
@@ -16194,6 +16943,8 @@ msgstr "Yazıya dökme bitince gönderilecek…"
 #: apps/web/src/components/messages/AskCard.tsx
 #: apps/web/src/components/messages/SecretAskCard.tsx
 #: apps/web/src/components/vault/VaultItemEditor.tsx
+#: apps/web/src/home/review-send.tsx
+#: apps/web/src/home/review-task.tsx
 #: apps/web/src/pages/shell/meetings/in-person-meeting.tsx
 msgid "Sending…"
 msgstr "Gönderiliyor…"
@@ -16339,9 +17090,13 @@ msgstr "Sunucu sohbet uygulamalarını web veya masaüstü uygulamasında ayarla
 #: apps/mobile/app/(settings)/_layout.tsx
 #: apps/mobile/components/calls/CallCard.tsx
 #: apps/mobile/components/calls/floating-call.ios.tsx
+#: apps/mobile/components/home/ui.tsx
+#: apps/mobile/components/home/wide/HomeRail.tsx
 #: apps/mobile/components/inbox/inbox-footer.tsx
 #: apps/mobile/components/inbox/inbox-render-item.tsx
 #: apps/web/src/components/call/CallCard.tsx
+#: apps/web/src/home/menu.tsx
+#: apps/web/src/home/today-search.tsx
 #: apps/web/src/pages/settings/MessagingSettingsPanel.tsx
 #: apps/web/src/pages/settings/SettingsOverlay.tsx
 #: apps/web/src/pages/shell/bots/bot-panel.tsx
@@ -16369,6 +17124,10 @@ msgstr "Bu Alanın ayarları"
 #: apps/web/src/components/messages/AskCard.tsx
 msgid "Settings updated"
 msgstr "Ayarlar güncellendi"
+
+#: apps/web/src/home/menu.tsx
+msgid "Settings, {name}"
+msgstr ""
 
 #: apps/web/src/pages/shell/use-palette-actions.ts
 msgid "Settings: {label}"
@@ -16580,7 +17339,12 @@ msgstr "{field} göster"
 msgid "Show {label}"
 msgstr "{label} göster"
 
+#: apps/web/src/home/today-list.tsx
+msgid "Show {more} more"
+msgstr ""
+
 #: apps/mobile/components/bots/bot-member-picker.tsx
+#: apps/mobile/components/home/today/TodayTab.tsx
 #: apps/web/src/components/billing/SpendingLimitSettings.tsx
 #: apps/web/src/pages/space/GroupPanel.tsx
 msgid "Show all"
@@ -16598,6 +17362,10 @@ msgstr "Botları göster"
 #: apps/mobile/components/thread/header/chat-route-header.tsx
 msgid "Show chats"
 msgstr "Sohbetleri göster"
+
+#: apps/mobile/components/home/review/TicketReview.tsx
+msgid "Show earlier comments"
+msgstr ""
 
 #: apps/web/src/pages/settings/PointAskSettings.tsx
 msgid "Show in the menu bar"
@@ -16872,12 +17640,14 @@ msgstr "İmzalama sırrı"
 msgid "Silence notifications"
 msgstr "Bildirimleri sessize al"
 
+#: apps/mobile/components/home/review/PayReview.tsx
 #: apps/mobile/components/vault/credential-provider-sheets.tsx
 #: apps/mobile/components/vault/vault-item-editor.tsx
 #: apps/mobile/components/vault/vault-item-sheet.tsx
 #: apps/web/src/components/credential-providers/ProviderLogins.tsx
 #: apps/web/src/components/vault/VaultItemDetail.tsx
 #: apps/web/src/components/vault/VaultItemEditor.tsx
+#: apps/web/src/home/review-pay.tsx
 msgid "Site"
 msgstr "Site"
 
@@ -16933,6 +17703,7 @@ msgstr "Beceriler"
 #: apps/mobile/app/(settings)/signup-survey.tsx
 #: apps/mobile/app/computer.tsx
 #: apps/mobile/components/cards/ComputerCard.tsx
+#: apps/mobile/components/home/review/ReviewSheet.tsx
 #: apps/web/src/components/account/SignupSurvey.tsx
 #: apps/web/src/components/computers/ComputerCard.tsx
 #: apps/web/src/pages/shell/computers/computer-release-actions.tsx
@@ -16979,6 +17750,10 @@ msgstr "{0} atlandı"
 msgid "Skipped {items}"
 msgstr "Atlandı: {items}"
 
+#: apps/mobile/components/home/review/ReviewSheet.tsx
+msgid "Skipped."
+msgstr ""
+
 #: apps/web/src/pages/shell/composer/hold-to-talk.tsx
 msgid "Slide up to lock"
 msgstr "Kilitlemek için yukarı kaydır"
@@ -17010,10 +17785,22 @@ msgstr "Bazı eklentiler yüklenemedi."
 msgid "Some settings are not imported"
 msgstr "Bazı ayarlar içe aktarılmaz"
 
+#: apps/web/src/home/review-task.tsx
+msgid "Someone"
+msgstr ""
+
 #: apps/mobile/components/cards/AskActions.tsx
 #: apps/web/src/components/messages/AskCard.tsx
 msgid "Something else"
 msgstr "Başka bir şey"
+
+#: apps/web/src/home/today-list.tsx
+msgid "Something needs your answer"
+msgstr ""
+
+#: apps/web/src/home/ReviewPanel.tsx
+msgid "Something private is needed"
+msgstr ""
 
 #: apps/mobile/app/computer.tsx
 msgid "Something went wrong while it was starting. Try again in a moment."
@@ -17205,6 +17992,8 @@ msgstr "Bilgisayara göre Standart saatler"
 msgid "Star on GitHub"
 msgstr "GitHub'da yıldızla"
 
+#: apps/mobile/components/home/add/AddTaskSheet.tsx
+#: apps/web/src/home/AddTaskDialog.tsx
 #: apps/web/src/pages/shell/computers/computer-overlay.tsx
 msgid "Start"
 msgstr "Başlat"
@@ -17287,6 +18076,7 @@ msgstr "Mikrofon başlatılıyor…"
 #: apps/mobile/app/(settings)/model-connection.tsx
 #: apps/web/src/components/models/SubscriptionSignInSteps.tsx
 #: apps/web/src/components/teach/TeachComputerOverlay.tsx
+#: apps/web/src/home/AddTaskDialog.tsx
 #: apps/web/src/lib/chat/roster-status.ts
 msgid "Starting…"
 msgstr "Başlatılıyor…"
@@ -17321,8 +18111,10 @@ msgid "Stock unknown"
 msgstr "Stok bilinmiyor"
 
 #: apps/mobile/components/calls/voice-player-bar.tsx
+#: apps/mobile/components/home/add/AddTaskSheet.tsx
 #: apps/mobile/components/thread/special-message-card.tsx
 #: apps/web/src/components/messages/SubagentCard.tsx
+#: apps/web/src/home/add-talk.tsx
 #: apps/web/src/pages/routines/RoutineList.tsx
 #: apps/web/src/pages/shell/composer/composer-parts.tsx
 #: apps/web/src/pages/shell/computers/computer-overlay.tsx
@@ -17349,6 +18141,7 @@ msgid "Stop and send"
 msgstr "Durdur ve gönder"
 
 #: apps/mobile/components/composer/dictation-bar.tsx
+#: apps/mobile/components/home/add/AddTaskSheet.tsx
 msgid "Stop dictating"
 msgstr "Dikteyi durdur"
 
@@ -17406,6 +18199,10 @@ msgstr "Şifreli saklanıyor"
 msgid "Stream replies"
 msgstr "Yanıtları akışla göster"
 
+#: apps/mobile/components/home/review/TicketReview.tsx
+msgid "Stuck until you help"
+msgstr ""
+
 #: apps/mobile/components/thread/special-message-card.tsx
 #: packages/i18n/src/identity-display.ts
 msgid "subagent"
@@ -17416,7 +18213,9 @@ msgid "subject"
 msgstr "konu"
 
 #: apps/mobile/components/cards/OutgoingDraftCard.tsx
+#: apps/mobile/components/home/review/SendReview.tsx
 #: apps/web/src/components/messages/OutgoingDraftCard.tsx
+#: apps/web/src/home/review-send.tsx
 #: apps/web/src/pages/space/mail/MailViewers.tsx
 msgid "Subject"
 msgstr "Konu"
@@ -17547,6 +18346,14 @@ msgstr "Yine de geç"
 msgid "Switch model"
 msgstr "Modeli değiştir"
 
+#: apps/web/src/home/menu.tsx
+msgid "Switch organization, now {activeName}"
+msgstr ""
+
+#: apps/web/src/home/menu.tsx
+msgid "Switch organization, now {activeName}. Another one has unread chats."
+msgstr ""
+
 #. placeholder {0}: email ?? name
 #: apps/web/src/pages/shell/sidebar/sidebar-footer.tsx
 msgid "Switch servers, signed in as {0}"
@@ -17603,6 +18410,7 @@ msgid "Switching…"
 msgstr "Geçiliyor…"
 
 #: apps/mobile/app/(settings)/general.tsx
+#: apps/mobile/app/(settings)/theme.tsx
 #: apps/web/src/pages/settings/AppearancePicker.tsx
 #: apps/web/src/pages/shell/use-palette-actions.ts
 msgid "System"
@@ -17632,6 +18440,11 @@ msgstr "sekmeler okunamadı"
 msgid "Take control"
 msgstr "Kontrolü al"
 
+#: apps/mobile/components/home/add/AddTaskSheet.tsx
+#: apps/web/src/home/add-talk.tsx
+msgid "Talk"
+msgstr ""
+
 #: apps/web/src/pages/shell/composer/composer-parts.tsx
 msgid "Talk hands-free"
 msgstr "Eller serbest konuş"
@@ -17657,6 +18470,9 @@ msgstr "Açmak için dokun"
 msgid "Target"
 msgstr "Hedef"
 
+#: apps/mobile/components/home/calendar/CalendarContent.tsx
+#: apps/web/src/home/calendar/DayList.tsx
+#: apps/web/src/home/HomeCalendarPage.tsx
 #: apps/web/src/pages/space/board-views.tsx
 msgid "Task"
 msgstr "Görev"
@@ -17673,6 +18489,10 @@ msgstr "Görev işlemleri"
 #: packages/i18n/src/workspace-apps.ts
 msgid "Tasks"
 msgstr "Görevler"
+
+#: apps/web/src/home/AddTaskDialog.tsx
+msgid "Tasks are off here, so {name} got it in chat."
+msgstr ""
 
 #: apps/web/src/pages/space/Board.tsx
 msgid "Tasks view"
@@ -17735,6 +18555,12 @@ msgstr "Bu adres kullanılamıyor"
 msgid "That covers too much. Use a site like *.example.com."
 msgstr "Bu çok geniş. *.example.com gibi bir site kullanın."
 
+#: apps/web/src/home/review-pay.tsx
+#: apps/web/src/home/review-send.tsx
+#: apps/web/src/home/review-task.tsx
+msgid "That did not go through. Try again."
+msgstr ""
+
 #: apps/mobile/app/pair.tsx
 msgid "That doesn’t look like a privacychad pairing link."
 msgstr "Bu, privacychad eşleştirme bağlantısına benzemiyor."
@@ -17746,6 +18572,10 @@ msgstr "Bu bir URL'ye benzemiyor"
 #: apps/web/src/pages/shell/composer/use-composer-actions.ts
 msgid "That group is busy. Try again in a moment."
 msgstr "Bu grup meşgul. Kısa bir süre sonra tekrar deneyin."
+
+#: apps/web/src/home/AddTaskDialog.tsx
+msgid "That is too long for one task. Shorten it a little."
+msgstr ""
 
 #: apps/web/src/lib/bots/agent-import-errors.ts
 msgid "That isn't a bot export from privacychad."
@@ -17892,6 +18722,14 @@ msgstr "Sahibi bağlantıyı kapatmış veya sayfayı silmiş olabilir."
 msgid "The page and selected comment are sent to draft a revision."
 msgstr "Revizyon taslağı hazırlamak için sayfa ve seçilen yorum gönderilir."
 
+#: apps/web/src/home/review-pay.tsx
+msgid "The page did not show a total. Look at the screen before you pay."
+msgstr ""
+
+#: apps/mobile/components/home/review/PayReview.tsx
+msgid "The page doesn't show a total"
+msgstr ""
+
 #: apps/mobile/lib/cards/run-error-presentation.ts
 msgid "The provider couldn't serve the model selected for this bot."
 msgstr "Sağlayıcı bu bot için seçilen modeli sunamadı."
@@ -17967,6 +18805,10 @@ msgstr "Paylaşılan bağlantı çalışmayı durdurur"
 msgid "The sign-in token expired or was revoked. Connect that model provider again."
 msgstr "Oturum açma belirtecinin süresi doldu veya iptal edildi. Bu model sağlayıcısını yeniden bağla."
 
+#: apps/web/src/home/AddTaskDialog.tsx
+msgid "The task did not start. Your words are still here."
+msgstr ""
+
 #: apps/mobile/app/meeting-transcript.tsx
 #: apps/web/src/pages/shell/meetings/meeting-transcript.tsx
 msgid "The transcript will be removed from privacychad."
@@ -17997,6 +18839,10 @@ msgstr "Tema"
 #: apps/web/src/pages/shell/use-palette-actions.ts
 msgid "Theme: {0}"
 msgstr "Tema: {0}"
+
+#: apps/web/src/home/ReviewPanel.tsx
+msgid "There is nothing left for you to do here."
+msgstr ""
 
 #: apps/mobile/lib/bots/grok-bot-import.ts
 #: apps/web/src/pages/shell/bots/use-agent-import-source.ts
@@ -18202,6 +19048,10 @@ msgstr "Bu masaüstü ortamı kısayolu kabul etmedi. Sistem ayarlarından ekle.
 msgid "This device"
 msgstr "Bu cihaz"
 
+#: apps/web/src/home/ReviewPanel.tsx
+msgid "This does not need you any more. The chat has the rest."
+msgstr ""
+
 #: apps/web/src/components/pages/PageReviewHost.tsx
 msgid "This draft isn't available"
 msgstr "Bu taslak kullanılamıyor"
@@ -18301,6 +19151,10 @@ msgstr "Bu ay"
 msgid "This month's computer hours are used up."
 msgstr "Bu ayın bilgisayar saatleri tükendi."
 
+#: apps/mobile/components/home/review/ReviewSheet.tsx
+msgid "This no longer needs you."
+msgstr ""
+
 #: apps/mobile/app/(settings)/memory-note.tsx
 msgid "This note changed"
 msgstr "Bu not değişti"
@@ -18374,6 +19228,10 @@ msgstr "Bu, tüm mesajları kalıcı olarak siler ve mevcut çalışmayı durdur
 msgid "This phone"
 msgstr "Bu telefon"
 
+#: apps/mobile/components/home/review/ReviewSheet.tsx
+msgid "This ran out of time, so it was not done."
+msgstr ""
+
 #. js-lingui-explicit-id
 #: packages/i18n/src/meeting.ts
 msgid "This recording is already open. Close it there first."
@@ -18409,6 +19267,10 @@ msgstr "Bu işlem kaydı bu listeden kaldırır."
 #: apps/mobile/app/index.tsx
 msgid "This removes the space for everyone."
 msgstr "Bu, alanı herkes için kaldırır."
+
+#: apps/web/src/home/ReviewPanel.tsx
+msgid "This request expired"
+msgstr ""
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/run-error.ts
@@ -18499,6 +19361,22 @@ msgstr "Bu şablon az önce güncellendi. Tekrar göz at."
 msgid "This transcript will be sent in multiple messages."
 msgstr "Bu döküm birden fazla mesajla gönderilecek."
 
+#: apps/web/src/home/review-answer.ts
+msgid "This was already answered, or it expired. Your press changed nothing."
+msgstr ""
+
+#: apps/mobile/components/home/review/ReviewSheet.tsx
+msgid "This was already answered."
+msgstr ""
+
+#: apps/mobile/components/home/review/ReviewSheet.tsx
+msgid "This was already approved."
+msgstr ""
+
+#: apps/mobile/components/home/review/ReviewSheet.tsx
+msgid "This was already turned down."
+msgstr ""
+
 #: apps/web/src/pages/space/Artifacts.tsx
 msgid "This week"
 msgstr "Bu hafta"
@@ -18566,7 +19444,9 @@ msgid "Title"
 msgstr "Başlık"
 
 #: apps/mobile/components/cards/OutgoingDraftCard.tsx
+#: apps/mobile/components/home/review/SendReview.tsx
 #: apps/web/src/components/messages/OutgoingDraftCard.tsx
+#: apps/web/src/home/review-send.tsx
 #: apps/web/src/pages/space/ActivityList.tsx
 #: apps/web/src/pages/space/mail/MailViewers.tsx
 msgid "To"
@@ -18576,6 +19456,14 @@ msgstr "Bitiş"
 #: apps/web/src/pages/space/ActivityList.tsx
 msgid "To {0}"
 msgstr "Bitiş: {0}"
+
+#: apps/mobile/components/home/today/today-words.ts
+msgid "To {to}, by email"
+msgstr ""
+
+#: apps/mobile/components/home/today/today-words.ts
+msgid "To {to}, on {via}"
+msgstr ""
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/vault.ts
@@ -18598,9 +19486,16 @@ msgid "To:"
 msgstr "Kime:"
 
 #: apps/mobile/app/paywall.tsx
+#: apps/mobile/components/home/calendar/MonthGrid.tsx
+#: apps/mobile/components/home/HomeBar.tsx
+#: apps/mobile/components/home/today/TodayTab.tsx
+#: apps/mobile/components/home/wide/HomeRail.tsx
 #: apps/mobile/components/swipe/swipe-agents-feed.tsx
 #: apps/mobile/components/thread/time-separator.tsx
 #: apps/web/src/components/views/calendar-view.tsx
+#: apps/web/src/home/HomeCalendarPage.tsx
+#: apps/web/src/home/menu.tsx
+#: apps/web/src/home/TodayPage.tsx
 #: apps/web/src/pages/settings/UsageSettingsPanel.tsx
 #: apps/web/src/pages/shell/chat/chat-context.tsx
 #: apps/web/src/pages/shell/chat/message-hover-actions.tsx
@@ -18608,6 +19503,10 @@ msgstr "Kime:"
 #: apps/web/src/pages/space/Calendar.tsx
 msgid "Today"
 msgstr "Bugün"
+
+#: apps/mobile/components/home/calendar/MonthGrid.tsx
+msgid "Today, {full}, {held}"
+msgstr ""
 
 #: apps/web/src/pages/shell/keyboard-shortcuts-dialog.tsx
 msgid "Toggle sidebar"
@@ -18684,9 +19583,24 @@ msgid "Topic watch"
 msgstr "Konu takibi"
 
 #: apps/mobile/components/cards/ask-receipt.tsx
+#: apps/mobile/components/home/review/PayReview.tsx
 #: apps/web/src/components/messages/AskCard.tsx
+#: apps/web/src/home/review-pay.tsx
 msgid "Total"
 msgstr "Toplam"
+
+#: apps/mobile/components/home/review/PayReview.tsx
+#: apps/web/src/home/review-pay.tsx
+msgid "Total on the page"
+msgstr ""
+
+#: apps/mobile/components/home/today/TodayNews.tsx
+msgid "Town for local news"
+msgstr ""
+
+#: apps/mobile/components/home/today/TodayNews.tsx
+msgid "Town or city"
+msgstr ""
 
 #: apps/mobile/app/(settings)/labs.tsx
 #: apps/web/src/pages/settings/LabsSettingsPanel.tsx
@@ -18801,6 +19715,11 @@ msgstr "Güvenilen siteler"
 #: apps/mobile/app/routines.tsx
 #: apps/mobile/app/search.tsx
 #: apps/mobile/components/cards/run-error-actions.tsx
+#: apps/mobile/components/home/add/AddTaskSheet.tsx
+#: apps/mobile/components/home/calendar/CalendarContent.tsx
+#: apps/mobile/components/home/review/ReviewSheet.tsx
+#: apps/mobile/components/home/screens/ScreensTab.tsx
+#: apps/mobile/components/home/today/TodayTab.tsx
 #: apps/mobile/components/inbox/inbox-error-state.tsx
 #: apps/mobile/components/models/compatible-endpoint-form.tsx
 #: apps/mobile/components/routines/routine-run-history.tsx
@@ -18814,6 +19733,11 @@ msgstr "Güvenilen siteler"
 #: apps/web/src/components/pages/PageReviewHost.tsx
 #: apps/web/src/components/pages/PagesList.tsx
 #: apps/web/src/components/pages/use-page-routine-action.tsx
+#: apps/web/src/home/AddTaskDialog.tsx
+#: apps/web/src/home/HomeCalendarPage.tsx
+#: apps/web/src/home/ReviewPanel.tsx
+#: apps/web/src/home/ScreensPage.tsx
+#: apps/web/src/home/TodayPage.tsx
 #: apps/web/src/pages/model-settings/compatible-model-fields.tsx
 #: apps/web/src/pages/onboarding/first-bot.tsx
 #: apps/web/src/pages/onboarding/model-step.tsx
@@ -18847,6 +19771,9 @@ msgstr "Tekrar dene"
 #: apps/mobile/app/search.tsx
 #: apps/mobile/app/space-members.tsx
 #: apps/mobile/components/bots/bot-profile-menu.tsx
+#: apps/mobile/components/home/calendar/use-open-entry.ts
+#: apps/mobile/components/home/review/ReviewSheet.tsx
+#: apps/mobile/components/home/screens/ScreensTab.tsx
 #: apps/mobile/components/inbox/account-switching.ts
 #: apps/mobile/components/inbox/organization-menu.tsx
 #: apps/mobile/components/inbox/pinned-pages-section.tsx
@@ -18880,6 +19807,11 @@ msgstr "Tekrar dene."
 msgid "Try it"
 msgstr "Dene"
 
+#: apps/mobile/app/(settings)/theme.tsx
+#: apps/web/src/pages/settings/LookSettings.tsx
+msgid "Try the new look"
+msgstr ""
+
 #: apps/mobile/app/(settings)/model-connection.tsx
 #: apps/mobile/app/paywall.tsx
 #: apps/web/src/components/models/StarterCreditRecoveryButton.tsx
@@ -18908,9 +19840,18 @@ msgstr "Aç"
 msgid "Turn on anyway"
 msgstr "Yine de aç"
 
+#: apps/mobile/components/home/calendar/CalendarContent.tsx
+#: apps/web/src/home/HomeCalendarPage.tsx
+msgid "Turn on calendar"
+msgstr ""
+
 #: apps/mobile/components/swipe/swipe-agents-feed.tsx
 msgid "Turn on Privacy activity in Labs to see what was hidden from the AI here."
 msgstr "Yapay zekâdan neyin gizlendiğini burada görmek için Labs'te Gizlilik etkinliği'ni açın."
+
+#: apps/mobile/components/home/review/ReviewSheet.tsx
+msgid "Turned down."
+msgstr ""
 
 #: apps/web/src/pages/shell/bots/saved-scripts-section.tsx
 msgid "Turned off after failing three times in a row"
@@ -18948,6 +19889,7 @@ msgstr "Yalnızca siteyi yazın, www.example.com gibi, sayfa veya bağlantı nok
 msgid "Type without recording"
 msgstr "Kayıt yapmadan yaz"
 
+#: apps/mobile/components/home/review/AskReview.tsx
 #: apps/mobile/components/thread/ask-block.tsx
 msgid "Type your answer"
 msgstr "Yanıtını yaz"
@@ -19075,6 +20017,11 @@ msgstr "Desteklenmeyen dosya türü: {0}"
 msgid "until {end}"
 msgstr "{end} tarihine kadar"
 
+#: apps/mobile/components/home/calendar/CalendarContent.tsx
+#: apps/web/src/home/calendar/DayList.tsx
+msgid "Until {hour}"
+msgstr ""
+
 #: packages/i18n/src/computer-usage.ts
 msgid "Until {time}"
 msgstr "{time} saatine kadar"
@@ -19104,6 +20051,10 @@ msgstr "Doğrulanmamış"
 #: apps/mobile/components/computers/computer-keyboard-bar.tsx
 msgid "Up"
 msgstr "Yukarı"
+
+#: apps/mobile/components/home/today/TodayTab.tsx
+msgid "Up next"
+msgstr ""
 
 #: apps/mobile/components/vault/vault-item-editor.tsx
 #: apps/web/src/components/vault/VaultItemEditor.tsx
@@ -19149,6 +20100,7 @@ msgid "Update from {name}: {text}"
 msgstr "{name} tarafından güncelleme: {text}"
 
 #: apps/mobile/components/cards/AskTitle.tsx
+#: apps/mobile/components/home/review/AskReview.tsx
 #: apps/web/src/components/messages/AskCard.tsx
 msgid "Update instructions?"
 msgstr "Talimatlar güncellensin mi?"
@@ -19233,7 +20185,12 @@ msgstr "Şimdi yükselt"
 msgid "Upload"
 msgstr "Yükle"
 
+#: apps/mobile/components/home/add/AddTaskSheet.tsx
+#: apps/mobile/components/home/today/TodayTasks.tsx
 #: apps/mobile/lib/board/new-ticket-sheet.tsx
+#: apps/web/src/home/AddTaskDialog.tsx
+#: apps/web/src/home/calendar/DayList.tsx
+#: apps/web/src/home/today-list.tsx
 #: apps/web/src/pages/space/ticket-priority.ts
 msgid "Urgent"
 msgstr "Acil"
@@ -19390,6 +20347,11 @@ msgstr "Parolalar için Korumalı giriş'i kullan."
 msgid "Use space default"
 msgstr "Alan varsayılanını kullan"
 
+#: apps/mobile/app/(settings)/theme.tsx
+#: apps/web/src/pages/settings/LookSettings.tsx
+msgid "Use the old look"
+msgstr ""
+
 #: apps/web/src/lib/routines/routine-draft.ts
 msgid "Use up to {ROUTINE_EVENT_CONTAINS_MAX} words or phrases of at most {ROUTINE_EVENT_PHRASE_MAX_LENGTH} characters each."
 msgstr "Her biri en fazla {ROUTINE_EVENT_PHRASE_MAX_LENGTH} karakter olan en çok {ROUTINE_EVENT_CONTAINS_MAX} kelime veya ifade kullan."
@@ -19486,6 +20448,10 @@ msgstr "{selectedProviderName} erişimi için bu sunucunun kendi {hostCredential
 #: apps/mobile/app/(settings)/model-connection.tsx
 msgid "Uses this server's own {source} credentials to access {provider}."
 msgstr "{provider} erişimi için bu sunucunun kendi {source} kimlik bilgilerini kullanır."
+
+#: apps/web/src/home/review-send.tsx
+msgid "Using"
+msgstr ""
 
 #: apps/web/src/components/billing/ModelCredits.tsx
 msgid "Using your API key"
@@ -19611,6 +20577,7 @@ msgid "View page"
 msgstr "Sayfayı görüntüle"
 
 #: apps/mobile/components/cards/OutgoingDraftCard.tsx
+#: apps/mobile/components/home/review/SendReview.tsx
 #: apps/web/src/components/messages/OutgoingDraftCard.tsx
 msgid "View post"
 msgstr "Gönderiyi görüntüle"
@@ -19623,6 +20590,10 @@ msgstr "Profili görüntüle"
 #: apps/web/src/components/integrations/plugin-marketplace.tsx
 msgid "View source"
 msgstr "Kaynağı görüntüle"
+
+#: apps/web/src/home/review-send.tsx
+msgid "View the post"
+msgstr ""
 
 #: apps/mobile/app/meetings.tsx
 #: apps/web/src/pages/shell/meetings/meetings-dialog.tsx
@@ -19712,6 +20683,10 @@ msgstr "Oturum açman bekleniyor"
 msgid "Waiting for you to sign in. The code expires in about {minutes} minutes."
 msgstr "Oturum açman bekleniyor. Kodun süresi yaklaşık {minutes} dakika içinde dolacak."
 
+#: apps/mobile/components/home/review/TicketReview.tsx
+msgid "Waiting for your answer in the chat"
+msgstr ""
+
 #: apps/mobile/lib/vault/credential-providers.ts
 #: apps/web/src/components/credential-providers/CredentialProvidersSection.tsx
 msgid "Waiting for your provider"
@@ -19739,6 +20714,20 @@ msgstr "Uyandır"
 #: apps/web/src/pages/settings/settings-nav.ts
 msgid "Wallet"
 msgstr "Cüzdan"
+
+#. placeholder {0}: bot.name
+#: apps/web/src/home/ScreensPage.tsx
+msgid "Watch {0}’s screen"
+msgstr ""
+
+#. placeholder {0}: bot.name
+#: apps/web/src/home/ScreensPage.tsx
+msgid "Watch {0}’s screen: {title}, {status}"
+msgstr ""
+
+#: apps/web/src/home/review-pay.tsx
+msgid "We could not tell which site this is. Look at the screen before you pay."
+msgstr ""
 
 #: packages/i18n/src/chat/working-label.ts
 msgid "Web searches · {count}"
@@ -19817,6 +20806,12 @@ msgstr "Bu alan neleri kullanabilir?"
 msgid "What do you most want privacychad to help with?"
 msgstr "privacychad'nun en çok neye yardım etmesini istiyorsun?"
 
+#: apps/mobile/components/home/add/AddTaskSheet.tsx
+#: apps/web/src/home/AddTaskDialog.tsx
+#: apps/web/src/home/TodayPage.tsx
+msgid "What do you need done?"
+msgstr ""
+
 #: apps/web/src/pages/shell/chat/message-cards.tsx
 msgid "What do you want me on first?"
 msgstr "İlk olarak neyle ilgilenmemi istiyorsun?"
@@ -19850,7 +20845,9 @@ msgstr "Neleri hatırladığı"
 msgid "What result will you demonstrate?"
 msgstr "Hangi sonucu göstereceksin?"
 
+#: apps/mobile/components/home/review/ReviewSheet.tsx
 #: apps/mobile/components/media/image-markup.tsx
+#: apps/web/src/home/review-task.tsx
 #: apps/web/src/pages/shell/chat/image-markup.tsx
 msgid "What should change?"
 msgstr "Ne değişmeli?"
@@ -19906,6 +20903,11 @@ msgstr "Webhook tetiklendiğinde"
 #: apps/web/src/pages/space/AllBrowsers.tsx
 msgid "When an agent opens a website, its tabs show here."
 msgstr "Bir ajan bir web sitesi açtığında sekmeleri burada görünür."
+
+#: apps/mobile/components/home/screens/ScreensTab.tsx
+#: apps/web/src/home/ScreensPage.tsx
+msgid "When an agent opens a website, you can watch it here."
+msgstr ""
 
 #: apps/mobile/components/routines/routine-email-trigger.tsx
 #: apps/mobile/lib/routines/routine.ts
@@ -19988,6 +20990,15 @@ msgstr "Kimler kullanabilir"
 msgid "Who can view"
 msgstr "Kimler görebilir"
 
+#: apps/mobile/components/home/add/AgentPicker.tsx
+#: apps/web/src/home/AddTaskDialog.tsx
+msgid "Who should do it?"
+msgstr ""
+
+#: apps/mobile/components/home/review/SendReview.tsx
+msgid "With"
+msgstr ""
+
 #: apps/mobile/app/(settings)/ai-data-sharing.tsx
 msgid "Withdraw"
 msgstr "Geri çek"
@@ -20041,6 +21052,16 @@ msgstr "{0} üzerinde çalışıyor"
 msgid "Working instructions"
 msgstr "Çalışma talimatları"
 
+#: apps/mobile/components/home/calendar/CalendarContent.tsx
+#: apps/mobile/components/home/screens/ScreenTile.tsx
+#: apps/mobile/components/home/today/today-words.ts
+#: apps/mobile/components/home/today/TodayTab.tsx
+#: apps/web/src/home/calendar/DayList.tsx
+#: apps/web/src/home/ScreensPage.tsx
+#: apps/web/src/home/TodayPage.tsx
+msgid "Working on it"
+msgstr ""
+
 #: apps/web/src/pages/shell/point-ask/point-working.tsx
 msgid "Working on your computer"
 msgstr "Bilgisayarında çalışıyor"
@@ -20092,9 +21113,25 @@ msgstr "Bir mesaj yaz"
 msgid "Write manually"
 msgstr "Elle yaz"
 
+#: apps/web/src/home/review-send.tsx
+msgid "Write something before you send it."
+msgstr ""
+
+#: apps/mobile/components/home/review/SendReview.tsx
+msgid "Write something to send."
+msgstr ""
+
 #: apps/mobile/app/routine.tsx
 msgid "Write what this routine should do."
 msgstr "Bu rutinin ne yapması gerektiğini yaz."
+
+#: apps/mobile/components/home/add/AddTaskSheet.tsx
+msgid "Writing down what you said…"
+msgstr ""
+
+#: apps/web/src/home/add-talk.tsx
+msgid "Writing it down…"
+msgstr ""
 
 #: apps/mobile/app/(settings)/network-access.tsx
 msgid "www.example.com, or *.example.com for every subdomain."
@@ -20179,6 +21216,10 @@ msgstr "Aramayı sen sonlandırdın"
 msgid "You get a free month when they start their trial with a new card."
 msgstr "Yeni bir kartla deneme sürümünü başlattıklarında sen bir ay ücretsiz kazanırsın."
 
+#: apps/web/src/home/AddTaskDialog.tsx
+msgid "You have no agents yet."
+msgstr ""
+
 #: apps/web/src/components/network/NetworkAccessPanel.tsx
 msgid "You haven't added any sites yet."
 msgstr "Henüz site eklemediniz."
@@ -20216,9 +21257,30 @@ msgstr "Hesap sesin kaydedildi. Bu telefon hâlâ kendi sesini kullanıyor."
 msgid "Your account was created."
 msgstr "Hesabın oluşturuldu."
 
+#: apps/mobile/components/home/review/ReviewSheet.tsx
+#: apps/web/src/home/ReviewPanel.tsx
+msgid "Your agent"
+msgstr ""
+
+#: apps/mobile/components/home/review/ReviewSheet.tsx
+msgid "Your agent can carry on."
+msgstr ""
+
+#: apps/mobile/components/home/review/ReviewFrame.tsx
+msgid "Your agent is asking"
+msgstr ""
+
+#: apps/mobile/components/home/review/ReviewFrame.tsx
+msgid "Your agent needs you"
+msgstr ""
+
 #: apps/web/src/components/messages/AskCard.tsx
 msgid "Your answer"
 msgstr "Yanıtın"
+
+#: apps/mobile/components/home/today/today-words.ts
+msgid "Your answer is needed"
+msgstr ""
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/run-error.ts
@@ -20238,6 +21300,11 @@ msgstr "Botun"
 #: apps/web/src/pages/shell/meetings/meeting-calendar.tsx
 msgid "Your bot will be removed from upcoming meetings on this calendar."
 msgstr "Botun bu takvimdeki yaklaşan toplantılardan çıkarılacak."
+
+#: apps/web/src/home/calendar/DayList.tsx
+#: apps/web/src/home/HomeCalendarPage.tsx
+msgid "Your calendar"
+msgstr ""
 
 #: apps/web/src/components/billing/ModelCredits.tsx
 msgid "Your card is charged {annualPrice} today, less the unused part of this month."
@@ -20304,6 +21371,10 @@ msgstr "Model sağlayıcınız"
 #: apps/web/src/pages/auth/Auth.tsx
 msgid "Your name"
 msgstr "Adın"
+
+#: apps/mobile/components/home/review/ReviewSheet.tsx
+msgid "Your note is saved. The task is back on the list."
+msgstr ""
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/run-error.ts
@@ -20386,9 +21457,21 @@ msgstr "Becerilerin"
 msgid "Your subscription or API key"
 msgstr "Aboneliğin veya API anahtarın"
 
+#: apps/mobile/components/home/add/AddTaskSheet.tsx
+msgid "Your task did not start"
+msgstr ""
+
+#: apps/mobile/components/home/today/TodayTab.tsx
+msgid "Your tasks show here while your agents work on them."
+msgstr ""
+
 #: apps/mobile/app/sign-in.tsx
 msgid "Your team of AI bots"
 msgstr "Yapay zekâ botlarından oluşan ekibin"
+
+#: apps/web/src/home/today-news.tsx
+msgid "Your town"
+msgstr ""
 
 #: apps/mobile/app/(settings)/billing.tsx
 #: apps/web/src/components/billing/ModelCredits.tsx
