@@ -197,6 +197,20 @@ describe("locked-device declines", () => {
 });
 
 describe("incoming-call account stream", () => {
+  it("refuses before the stream opens when calls are off", async () => {
+    const client = createRouterClient(
+      createRouter({
+        env: { phoneCallsEnabled: false },
+        prisma: { space: unpausedSpace },
+        events: { followIncomingCalls: vi.fn() },
+      } as unknown as RouterDeps),
+      { context: { actor } },
+    );
+    await expect(client.notifications.subscribeCalls()).rejects.toMatchObject({
+      code: "NOT_FOUND",
+    });
+  });
+
   it.each([false, true])(
     "follows account calls even when the landing Space is paused (paused: %s)",
     async (spacePaused) => {
