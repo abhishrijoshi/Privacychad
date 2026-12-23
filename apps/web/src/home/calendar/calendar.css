@@ -271,7 +271,7 @@
 /* Days too narrow for words show who and what kind; the list beside them has the words. */
 @container h-cal (min-width: 900px) and (max-width: 1019px) {
   .h-cal-side {
-    width: 340px;
+    width: 356px;
   }
   .h-cal-chips {
     flex-flow: row wrap;

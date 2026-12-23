@@ -3,7 +3,7 @@ import type { ThreadMessage } from "@rakazo/contracts";
 import type { AskBlock, HomeTask } from "@rakazo/core";
 import { errorCode, isApprovalAskBlock } from "@rakazo/core";
 import { useQueryClient } from "@tanstack/react-query";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useSpaceQueries } from "../lib/query/query";
 import { useSpaceRpc } from "../lib/query/space-rpc";
 
@@ -27,6 +27,20 @@ export const waitingPage = (chat: ReviewChat, messageId: string) => ({
   ...chat,
   around: { messageId },
 });
+
+/** Nobody reads a request in less, but a second press meant for the last one can land by then. */
+const READ_FIRST_MS = 800;
+
+/**
+ * The next review takes the place of the answered one, with its buttons in the same spot. A press
+ * that comes right after it appears was meant for the last one, so it does nothing.
+ */
+export function useReadFirst() {
+  const [shownAt] = useState(() => performance.now());
+  return (act: () => void) => () => {
+    if (performance.now() - shownAt >= READ_FIRST_MS) act();
+  };
+}
 
 /** Runs one act for this review: a second press joins the first, and success is never repeated. */
 export function useOnce(onDone: () => void) {

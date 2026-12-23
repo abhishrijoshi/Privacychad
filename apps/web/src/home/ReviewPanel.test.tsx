@@ -97,6 +97,7 @@ afterEach(async () => {
   await act(async () => root.unmount());
   document.body.replaceChildren();
   vi.unstubAllGlobals();
+  vi.restoreAllMocks();
 });
 
 async function settle() {
@@ -126,6 +127,9 @@ async function show(blocks: MessageBlock[], shown: HomeTask = task) {
     ),
   );
   await settle();
+  // The person has had time to read it.
+  const now = performance.now() + 1_000;
+  vi.spyOn(performance, "now").mockReturnValue(now);
 }
 
 const button = (name: string) =>
@@ -203,6 +207,14 @@ it("shows a payment's site and total and pays only that card", async () => {
     answer: "allow",
     approvalEffectId: "effect-1",
   });
+});
+
+it("ignores a press that lands as the card appears, meant for the one before it", async () => {
+  await show([payment]);
+  vi.mocked(performance.now).mockRestore();
+  await act(async () => button("Pay ₹11,840").click());
+  await settle();
+  expect(api.threads.answer).not.toHaveBeenCalled();
 });
 
 it("says so when a payment names no total and no site", async () => {

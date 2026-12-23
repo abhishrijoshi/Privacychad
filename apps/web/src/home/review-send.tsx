@@ -10,6 +10,7 @@ import { Notice } from "../components/Notice";
 import { useSave } from "../lib/query/query";
 import { errorText } from "../lib/query/user-error";
 import type { useAnswer } from "./review-answer";
+import { useReadFirst } from "./review-answer";
 
 const PLAIN_FIELD =
   "hp-field rounded-sm border-transparent bg-transparent px-0 py-0 shadow-none dark:bg-transparent";
@@ -190,6 +191,7 @@ export function ReviewButtons({
 }) {
   const { t } = useLingui();
   const hintId = useId();
+  const readFirst = useReadFirst();
   const denying = pending === "deny";
   return (
     <div className="mt-auto pt-6">
@@ -203,7 +205,7 @@ export function ReviewButtons({
           type="button"
           className="hp-button flex-[1_1_8rem] text-heading3"
           disabled={pending !== null}
-          onClick={onNo}
+          onClick={readFirst(onNo)}
         >
           {denying ? t`One moment…` : no}
         </button>
@@ -213,7 +215,7 @@ export function ReviewButtons({
           data-tone="strong"
           aria-describedby={hintId}
           disabled={pending !== null || disabled}
-          onClick={onYes}
+          onClick={readFirst(onYes)}
         >
           {pending !== null && !denying ? busy : yes}
         </button>
