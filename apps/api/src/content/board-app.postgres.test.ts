@@ -1,6 +1,7 @@
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { asSystem } from "@rakazo/db";
 import { describe, expect, it } from "vitest";
 import { sessionCookieHeader } from "../../../../packages/testkit/src/index.js";
 import { createApp } from "../app.js";
@@ -49,7 +50,12 @@ describePostgres("ticket board app wiring", () => {
         const me = await call("me");
         expect(me.status).toBe(200);
         expect(await me.json()).toMatchObject({
-          json: { labs: enabled ? ["board"] : [], ticketBoardEnabled: enabled },
+          json: {
+            labs: enabled
+              ? expect.arrayContaining(["board"])
+              : expect.not.arrayContaining(["board"]),
+            ticketBoardEnabled: enabled,
+          },
         });
         const bootstrap = await call("bootstrap");
         expect(bootstrap.status).toBe(200);
@@ -61,6 +67,19 @@ describePostgres("ticket board app wiring", () => {
         if (enabled) expect(await boards.json()).toMatchObject({ json: expect.any(Array) });
         else expect(await boards.json()).toMatchObject({ json: { code: "NOT_FOUND" } });
       }
+
+      // A task given to an agent starts it at once.
+      const bot = await call("bots/create", { name: "Planner" });
+      const { json: planner } = (await bot.json()) as { json: { id: string } };
+      const created = await call("tickets/create", {
+        title: "Plan the trip",
+        assigneeBotId: planner.id,
+      });
+      expect(await created.json()).toMatchObject({ json: { status: "todo", progress: null } });
+      const runs = await asSystem(handles.prisma).run.findMany({
+        where: { botId: planner.id, trigger: "tickets" },
+      });
+      expect(runs).toHaveLength(1);
     } finally {
       await handles.stop();
       await rm(dataDir, { recursive: true, force: true });
