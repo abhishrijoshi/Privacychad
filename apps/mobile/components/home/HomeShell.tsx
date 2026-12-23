@@ -55,6 +55,7 @@ export function HomeShell({ chats, wide = false }: { chats: ReactNode; wide?: bo
             params: { botId, ...(botName && { name: botName }) },
           });
       },
+      openBoard: () => router.push("/board"),
       wide,
       bottomRoom: wide ? insets.bottom + 24 : homeBarRoom(insets.bottom),
     }),

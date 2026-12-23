@@ -15,7 +15,7 @@ import {
   redactSecrets,
   withoutLastToolStepNotes,
 } from "@rakazo/core";
-import { getLogger } from "@rakazo/logging";
+import { bestEffort, getLogger } from "@rakazo/logging";
 import { resolveBotWorkspacePath } from "../../computers/screens/computer-support.js";
 import {
   answeredSteeringMessageIds,
@@ -36,6 +36,7 @@ import {
   shouldEnqueueCompaction,
 } from "../../runtime/context/history-compaction.js";
 import { returnHelperOutcome } from "../../tasks/background-helpers.js";
+import { settleTicketsOfEndedRuns } from "../../tasks/ticket-settle.js";
 import type { RunContext } from "../assembly/run-context.js";
 import { redactBlocks } from "../assembly/run-messages.js";
 import {
@@ -210,6 +211,8 @@ export async function completeRun(ctx: RunContext) {
   });
   if (!completed) return;
   ctx.stopHeartbeatAfterCompletion();
+  if (isBackgroundRunTrigger(run.trigger))
+    await bestEffort("settle the ended task", settleTicketsOfEndedRuns(deps, { id: run.id }));
   if (run.trigger === "routine" && run.routineId) {
     await clearRoutineBackoff(deps, { routineId: run.routineId, userId: run.userId });
     await deleteSpentRoutine(deps, {

@@ -560,6 +560,11 @@ export async function destroyBot(
       // Under the bot's lock, so a member's computer being made now waits and then is refused.
       const memberComputers = await retireMemberComputers(tx, deps.jobs, { memberBotId: bot.id });
       await queueBotDevSandboxCleanup(tx, deps.jobs, bot.id);
+      // Its tickets stay, without an owner; the ones it was working on are not being worked on now.
+      await tx.ticket.updateMany({
+        where: { assigneeBotId: bot.id, status: "doing" },
+        data: { status: "todo", progress: null },
+      });
       await tx.bot.delete({ where: { id: bot.id } });
       if (webhookSecretId) {
         await tx.secret.deleteMany({

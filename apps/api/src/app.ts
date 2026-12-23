@@ -620,6 +620,7 @@ async function buildApp(overrides: CreateAppOverrides): Promise<AppHandles> {
           notifications,
           cloudAgent,
           userCloudAgents,
+          onTicketChange: ticketChanges,
           paymentWallet,
           mediaGeneration,
           billingEnabled: modelCreditsEnabled,

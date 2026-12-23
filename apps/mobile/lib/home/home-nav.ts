@@ -23,6 +23,8 @@ export type HomeNav = {
   openSearch: () => void;
   /** The chat a task belongs to. */
   openChat: (task: Pick<HomeTask, "botId" | "botName" | "groupId">) => void;
+  /** Where a task without an agent is given one. */
+  openBoard: () => void;
   /** A tablet or unfolded window: rail on the side, Review beside the list instead of a sheet. */
   wide: boolean;
   /** Room to leave under scrolling content so the floating bar never covers it. */

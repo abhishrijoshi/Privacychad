@@ -94,6 +94,7 @@ import type { SecretCleanupDeps } from "../../secrets/secret-cleanup.js";
 import { webOriginFromEnv } from "../../server/server-foundation.js";
 import { workspaceSaveLimits } from "../../storage/workspace-save-policy.js";
 import { taskCallbackRootKey } from "../../tasks/task-callbacks.js";
+import { sweepEndedTicketRuns } from "../../tasks/ticket-settle.js";
 import { createWebProvider } from "../../web/web-provider-factory.js";
 import { auditLogConfig, createAuditLogReconciler } from "../../webhooks/audit-forwarding.js";
 import { createRunExecutor } from "../executor/executor.js";
@@ -491,6 +492,7 @@ export function createRunReconciler(
     | "billingEnabled"
     | "mediaGeneration"
     | "secretStore"
+    | "onTicketChange"
   > & {
     cloudAgent: NonNullable<ExecutorDeps["cloudAgent"]> | null;
     userCloudAgents?: ExecutorDeps["userCloudAgents"];
@@ -567,5 +569,7 @@ export function createRunReconciler(
     ),
     reconcileIdleComputers: createIdleComputerSweeper({ prisma, jobs }),
     reconcileEndedRoutines: () => deleteStrandedEndedRoutines({ prisma, events: deps.events }),
+    reconcileEndedTicketRuns: () =>
+      sweepEndedTicketRuns({ prisma, onTicketChange: deps.onTicketChange }),
   });
 }

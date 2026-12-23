@@ -300,6 +300,7 @@ async function main() {
       notifications,
       cloudAgent,
       userCloudAgents: connectors.userCloudAgents,
+      onTicketChange: ticketChanges,
       paymentWallet,
       mediaGeneration,
     },

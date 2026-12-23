@@ -11,6 +11,7 @@ import {
   BACKGROUND_HELPER_TRIGGER,
   containsSecret,
   displayName,
+  isBackgroundRunTrigger,
   MISSING_TOOL_FINAL_RESPONSE_ERROR,
   normalizeRunError,
   parseModelFallbackFailure,
@@ -18,7 +19,7 @@ import {
   userRunError,
 } from "@rakazo/core";
 import { isDatabaseUnavailable, retryWhileDatabaseUnavailable } from "@rakazo/db";
-import { getLogger } from "@rakazo/logging";
+import { bestEffort, getLogger } from "@rakazo/logging";
 import { sanitizedError } from "@rakazo/logging/monitoring";
 import { returnBotMessageOutcome } from "../../messaging/bot-messages.js";
 import {
@@ -30,6 +31,7 @@ import { pauseRoutineAfterRepeatedFailures } from "../../routines/routine-failur
 import { isStrategicInitiativeRun } from "../../routines/strategic-initiative.js";
 import { rejectedRequestsOf } from "../../runtime/provider-request-shape.js";
 import { returnHelperOutcome } from "../../tasks/background-helpers.js";
+import { settleTicketsOfEndedRuns } from "../../tasks/ticket-settle.js";
 import { BrowserEgressUnavailableError } from "../assembly/run-browser-routing.js";
 import {
   computerNeedsRecovery,
@@ -167,6 +169,8 @@ export async function failRun(
     ...(partialReply.length > 0 ? { partialReply } : {}),
   });
   if (!failed) return;
+  if (isBackgroundRunTrigger(run.trigger))
+    await bestEffort("settle the ended task", settleTicketsOfEndedRuns(deps, { id: run.id }));
   const active = model.active;
   const fallback = parseModelFallbackFailure(message);
   const activeFailure = fallback?.backups.findLast(

@@ -3,6 +3,7 @@ import { deleteRetiredMemberComputers, destroyBot } from "@rakazo/adapters";
 import type { Actor } from "@rakazo/contracts";
 import type { createRepos, Prisma } from "@rakazo/db";
 import { requireSpaceOwner, retireMemberComputers } from "@rakazo/db";
+import { bestEffort } from "@rakazo/logging";
 import type { RouterDeps } from "../router.js";
 
 /** A bot this actor may remove: theirs or the owner's, in this space, archived included. */
@@ -25,7 +26,7 @@ export function createBotRemoval(deps: RouterDeps, repos: ReturnType<typeof crea
     options: Parameters<typeof destroyBot>[3],
   ) => {
     const bot = await loadBotForRemoval(deps.prisma, repos, actor, botId);
-    return destroyBot(
+    const removed = await destroyBot(
       {
         prisma: deps.prisma,
         sandbox: deps.sandbox,
@@ -50,6 +51,15 @@ export function createBotRemoval(deps: RouterDeps, repos: ReturnType<typeof crea
       },
       options,
     );
+    // Its tickets lost their owner and its runs are gone; open lists still show both.
+    await bestEffort(
+      "publish the deleted bot's work",
+      Promise.all([
+        deps.boardEvents?.notify(actor.spaceId),
+        deps.events?.publishSpaceChange?.(actor.spaceId, "runs"),
+      ]),
+    );
+    return removed;
   };
   return removeBot;
 }

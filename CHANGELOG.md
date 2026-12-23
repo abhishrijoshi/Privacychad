@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed
+
+- A task whose agent stopped working on it moves to "needs you" instead of staying on "working".
+
 ## [0.38.0] - 2026-12-20
 
 ### Added

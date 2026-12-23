@@ -49,6 +49,7 @@ export function RailBesideChat({ onSheet }: { onSheet: (open: boolean) => void }
       openAddTask: (text) => setSheet({ kind: "add", ...(text ? { text } : {}) }),
       openReview: (review: HomeTask) => goHome({ tab: "today", review }),
       openCalendar: () => setSheet({ kind: "calendar" }),
+      openBoard: () => router.push("/board"),
       closeSheet: () => setSheet(null),
       openSettings: () => router.push("/account"),
       openSearch: () => router.push("/search"),

@@ -115,7 +115,7 @@ export const TaskLine = memo(function TaskLine({ task, bot }: TaskProps) {
   const urgent = task.priority === "urgent" && !done;
   const status = taskStatus(task);
   const urgentWord = t`Urgent`;
-  const opens = Boolean(task.botId || task.groupId);
+  const chat = Boolean(task.botId || task.groupId);
   const spoken = [
     task.title,
     status,
@@ -125,11 +125,11 @@ export const TaskLine = memo(function TaskLine({ task, bot }: TaskProps) {
   return (
     <Pressable
       accessible
-      accessibilityRole={opens ? "button" : "text"}
+      accessibilityRole="button"
       accessibilityLabel={spoken.filter(Boolean).join(", ")}
-      accessibilityHint={opens ? t`Opens the chat` : undefined}
-      onPress={opens ? () => nav.openChat(task) : undefined}
-      style={({ pressed }) => [styles.line, pressed && opens && styles.pressed]}
+      accessibilityHint={chat ? t`Opens the chat` : undefined}
+      onPress={chat ? () => nav.openChat(task) : nav.openBoard}
+      style={({ pressed }) => [styles.line, pressed && styles.pressed]}
     >
       <View style={done && styles.doneFace}>
         <Face bot={bot} size={36} />

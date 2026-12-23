@@ -52,7 +52,7 @@ export function runPromotesMidTurnNarration(trigger: string): boolean {
 }
 
 export const TICKET_SILENT_REPLY_GUIDANCE =
-  "Ticket work is reported on the board, not in chat. Put updates and results in ticket_comment and keep the ticket status current with ticket_update. Use the existing ask or approval mechanism when user input is needed. Leave the final reply empty.";
+  "Ticket work is reported on the board, not in chat. Put updates and results in ticket_comment and keep the ticket status current with ticket_update. Before you finish, set it to review when the user should check or choose, blocked when you cannot go on, or done. Use the existing ask or approval mechanism when user input is needed. Leave the final reply empty.";
 
 /**
  * Messages mode only where a person waits on the reply and the bot can message them; every

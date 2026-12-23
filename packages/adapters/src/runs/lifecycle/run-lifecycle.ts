@@ -9,6 +9,7 @@ import {
   assertTransition,
   BACKGROUND_HELPER_TRIGGER,
   displayName,
+  isBackgroundRunTrigger,
   isConversationalRun,
   isTerminal,
   nextFence,
@@ -43,6 +44,7 @@ import { returnBotMessageOutcome } from "../../messaging/bot-messages.js";
 import { pauseRoutineAfterRepeatedFailures } from "../../routines/routine-failure-pause.js";
 import { VaultKeyUnavailableError } from "../../secrets/bot-secrets.js";
 import { returnHelperOutcome } from "../../tasks/background-helpers.js";
+import { settleTicketsOfEndedRuns } from "../../tasks/ticket-settle.js";
 import {
   computerNeedsRecovery,
   computerRunError,
@@ -168,6 +170,8 @@ export async function failRunBeforeTurn(
     error: message,
   });
   if (!failed) return false;
+  if (isBackgroundRunTrigger(run.trigger))
+    await bestEffort("settle the ended task", settleTicketsOfEndedRuns(deps, { id: run.id }));
   await enqueueSteeringContinuation(deps, failed.continuationRunId);
   if (options?.pauseRoutineOnRepeat && run.trigger === "routine" && run.routineId) {
     await pauseRoutineAfterRepeatedFailures(deps, {
