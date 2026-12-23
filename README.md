@@ -183,6 +183,8 @@ useful, go star Rakazo.
 
 Rakazo itself includes third-party code credited in [NOTICE](NOTICE).
 
+News search by [GDELT](https://www.gdeltproject.org/).
+
 ## License
 
 [Apache License 2.0](LICENSE), the same as Rakazo. The original copyright notices are kept, and

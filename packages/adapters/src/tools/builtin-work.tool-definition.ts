@@ -348,6 +348,10 @@ export const workTools: ConnectorTool[] = [
         description: { type: "string", maxLength: TICKET_DESCRIPTION_MAX_LENGTH },
         priority: { type: "string", enum: TICKET_PRIORITIES },
         status: { type: "string", enum: TICKET_STATUSES },
+        progress: {
+          type: "integer",
+          description: "Percent done (1-99), only when you can count it.",
+        },
         archived: {
           type: "boolean",
           description: "True to archive, false to restore. Keeps the ticket status and history.",

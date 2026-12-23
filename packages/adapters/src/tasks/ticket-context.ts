@@ -26,6 +26,33 @@ export function extractTicketRefs(text: string, prefix: string): string[] {
   return refs;
 }
 
+/** Which ticket each ticket wake works on, from the ref its product-written prompt names. */
+export async function ticketIdsOfWakes(
+  prisma: PrismaClient,
+  spaceId: string,
+  wakes: readonly { id: string; prompt: string }[],
+): Promise<Map<string, string>> {
+  const ids = new Map<string, string>();
+  const board = wakes.length ? await prisma.board.findUnique({ where: { spaceId } }) : null;
+  if (!board) return ids;
+  const numbers = new Map<string, number>();
+  for (const wake of wakes) {
+    const ref = extractTicketRefs(wake.prompt, board.ticketPrefix)[0];
+    const parsed = ref ? parseTicketRef(ref, board.ticketPrefix) : null;
+    if (parsed) numbers.set(wake.id, parsed.number);
+  }
+  const tickets = await prisma.ticket.findMany({
+    where: { spaceId, boardId: board.id, number: { in: [...new Set(numbers.values())] } },
+    select: { id: true, number: true },
+  });
+  const byNumber = new Map(tickets.map((ticket) => [ticket.number, ticket.id]));
+  for (const [id, number] of numbers) {
+    const ticketId = byNumber.get(number);
+    if (ticketId) ids.set(id, ticketId);
+  }
+  return ids;
+}
+
 export async function loadAgentTicketContext(
   deps: { prisma: PrismaClient },
   input: { spaceId: string; text: string },

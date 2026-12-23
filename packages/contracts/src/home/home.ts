@@ -1,5 +1,6 @@
 import { oc } from "@orpc/contract";
 import { z } from "zod";
+import { RunsListOutputSchema } from "../runs/runs.js";
 
 export const HOME_NEWS_PLACE_MAX_LENGTH = 80;
 /** More than Today shows at once, so each opening can show the next three. */
@@ -26,6 +27,11 @@ export type HomeNewsOutput = z.infer<typeof HomeNewsOutput>;
 
 export const homeRpc = {
   home: {
+    /**
+     * Every run under way for Today. Unlike `runs/list` it holds task work too, and a question
+     * stays until it is answered rather than until it was read. Older servers have no such call.
+     */
+    runs: oc.output(RunsListOutputSchema),
     /** Headlines about a typed place, fetched by this server. Older servers have no such call. */
     news: oc.input(HomeNewsInput).output(HomeNewsOutput),
   },

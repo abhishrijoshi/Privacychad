@@ -4,6 +4,7 @@ import {
   CreateTicketInput,
   isTicketCompletedStatus,
   TICKET_TITLE_MAX_LENGTH,
+  TicketSchema,
   TicketStatusSchema,
   UpdateTicketInput,
 } from "@rakazo/contracts";
@@ -40,6 +41,21 @@ function coerceInputStatus(value: string) {
   const parsed = TicketStatusSchema.safeParse(value);
   return parsed.success ? parsed.data : undefined;
 }
+/** Only agents report progress, so it is no part of the update a person's client sends. */
+const AgentTicketUpdateInput = UpdateTicketInput.extend({ progress: TicketSchema.shape.progress });
+
+/** What a ticket shows as progress after an update: never kept past the work it described. */
+function nextProgress(
+  current: { status: string; progress: number | null },
+  update: { status?: TicketStatus; progress?: number | null },
+  reassigned: boolean,
+): number | null {
+  const status = update.status ?? coerceInputStatus(current.status);
+  if (reassigned || !status || isTicketCompletedStatus(status)) return null;
+  if (update.status === "todo") return null;
+  return update.progress === undefined ? current.progress : update.progress;
+}
+
 /**
  * An assignee must be one of the acting user's own bots, as the HTTP API
  * requires through `repos.getBot`. Assigning wakes the bot, which runs as its
@@ -269,11 +285,12 @@ export async function updateTicket(
     description?: string | null;
     priority?: string | null;
     status?: string;
+    progress?: number;
     archived?: boolean;
     ownerBotId?: string;
   },
 ) {
-  const parsed = UpdateTicketInput.safeParse({ ...input, assigneeBotId: input.ownerBotId });
+  const parsed = AgentTicketUpdateInput.safeParse({ ...input, assigneeBotId: input.ownerBotId });
   if (!parsed.success) return { error: ticketInputError(parsed.error) };
   const data = parsed.data;
   if (data.assigneeBotId && !(await ownBotInSpace(deps, input, data.assigneeBotId)))
@@ -285,6 +302,9 @@ export async function updateTicket(
       where: { id: data.id, spaceId: input.spaceId, boardId: board.id },
     });
     if (!current) return null;
+    const reassigned =
+      data.assigneeBotId !== undefined && data.assigneeBotId !== current.assigneeBotId;
+    const progress = nextProgress(current, data, reassigned);
     const row = await tx.ticket.update({
       where: { id: current.id },
       data: {
@@ -303,9 +323,9 @@ export async function updateTicket(
                 : null,
             }
           : {}),
+        ...(progress !== current.progress ? { progress } : {}),
       },
     });
-    const reassigned = row.assigneeBotId !== current.assigneeBotId;
     const restored = current.archivedAt !== null && row.archivedAt === null;
     return {
       row,

@@ -1,3 +1,4 @@
+import { ticketIdsOfWakes } from "@rakazo/adapters";
 import type {
   Actor,
   RunActivityChatFilter,
@@ -13,6 +14,7 @@ import {
   botMessageContext,
   displayName,
   HELPER_RESULT_TRIGGER,
+  isBackgroundRunTrigger,
   isRunWaitingOnUser,
   plainTextFromMarkdown,
   truncatePlainText,
@@ -28,17 +30,15 @@ import {
 } from "@rakazo/db";
 
 const RECENT_LIMIT = 20;
-// Background ticket work belongs on the board, not in the activity list. A background helper and
-// the turn passing on its result show in the chat, on the helper's card.
-const ACTIVITY_HIDDEN_TRIGGERS = [
-  ...BACKGROUND_RUN_TRIGGERS,
-  BACKGROUND_HELPER_TRIGGER,
-  HELPER_RESULT_TRIGGER,
-] as const;
+// A background helper and the turn passing on its result show in the chat, on the helper's card.
+const HELPER_TRIGGERS = [BACKGROUND_HELPER_TRIGGER, HELPER_RESULT_TRIGGER] as const;
+// Background ticket work belongs on the board, not in the activity list.
+const ACTIVITY_HIDDEN_TRIGGERS = [...BACKGROUND_RUN_TRIGGERS, ...HELPER_TRIGGERS] as const;
 // The prompt of these runs is written by the product, not the user, so it is no preview.
 const SYSTEM_PROMPT_TRIGGERS: readonly string[] = [
   "created",
   "call_end",
+  "tickets",
 ] as const satisfies readonly RunTrigger[];
 const TERMINAL_STATUSES = ["completed", "failed", "cancelled"] as const;
 
@@ -95,6 +95,8 @@ export async function listSpaceRuns(
   filter: "active" | "recent",
   status?: RunStatus,
   chats?: RunActivityChatFilter,
+  /** Today lists task work as well, and keeps a question until it is answered. */
+  forToday = false,
 ): Promise<RunActivityRow[]> {
   const sectionStatuses: readonly RunStatus[] =
     filter === "active" ? ACTIVE_RUN_STATUSES : TERMINAL_STATUSES;
@@ -117,7 +119,7 @@ export async function listSpaceRuns(
           ],
         },
       ],
-      trigger: { notIn: [...ACTIVITY_HIDDEN_TRIGGERS] },
+      trigger: { notIn: [...(forToday ? HELPER_TRIGGERS : ACTIVITY_HIDDEN_TRIGGERS)] },
       status: { in: statuses },
       ...(filter === "recent"
         ? { id: { in: await latestFinishedRunPerChat(prisma, actor, statuses, spaceOwner, chats) } }
@@ -151,17 +153,29 @@ export async function listSpaceRuns(
 
   const cards = await waitingCardMessages(
     prisma,
-    rows.filter((row) => !row.thread.externalConversationId && row.thread.reads[0]?.unread),
+    rows.filter(
+      (row) =>
+        !row.thread.externalConversationId && (forToday || Boolean(row.thread.reads[0]?.unread)),
+    ),
   );
   // Later unread replies must not bring a question the member already read back to the top.
   const actionable = rows.filter((row) => {
     if (!isRunWaitingOnUser(row.status)) return true;
     const card = cards.get(row.id);
+    if (forToday) return Boolean(card);
     const read = row.thread.reads[0];
     return card && read && card.seq > read.lastReadSeq;
   });
+  const ticketIds = await ticketIdsOfWakes(
+    prisma,
+    actor.spaceId,
+    actionable
+      .filter((row) => isBackgroundRunTrigger(row.trigger))
+      .map((row) => ({ id: row.id, prompt: row.task.prompt })),
+  );
   return actionable.map((row) => ({
     waitingMessageId: cards.get(row.id)?.id,
+    ticketId: ticketIds.get(row.id) ?? null,
     runId: row.id,
     botId: row.botId,
     botName: row.bot.name,
