@@ -125,7 +125,7 @@ const green: Record<ResolvedAppearance, HomePalette> = {
     ink: "#EDF1EC",
     soft: "#A6B0A9",
     done: "#8B958E",
-    strong: "#375946",
+    strong: "#3C604C",
     onStrong: "#F4F7EF",
     pick: "#8FB59E",
     hero: "#2C4537",

@@ -60,10 +60,10 @@ export function SendReview({
         </View>
       ) : null}
       {values.kind !== "post" ? (
-        <ReviewField label={t`To`}>
+        <ReviewField label={t({ message: "To", context: "recipient" })}>
           {editing ? (
             <Field
-              label={t`To`}
+              label={t({ message: "To", context: "recipient" })}
               value={values.to}
               editable={!locked}
               keyboardType={values.kind === "email" ? "email-address" : "default"}

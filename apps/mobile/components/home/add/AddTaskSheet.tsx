@@ -145,7 +145,7 @@ export function AddTaskSheet({
                 onChange={(value) => changeTaskDraft({ priority: value })}
               />
               <HomeButton
-                label={error ? t`Try again` : t`Start`}
+                label={error ? t`Try again` : t({ message: "Start", context: "task" })}
                 accessibilityHint={picked ? undefined : t`Pick who should do it first`}
                 disabled={!picked}
                 busy={starting || transcribing}

@@ -185,12 +185,12 @@ msgstr "{0, plural, one {# przestrzeń} few {# przestrzenie} many {# przestrzeni
 #: apps/mobile/components/home/calendar/CalendarContent.tsx
 #: apps/web/src/home/HomeCalendarPage.tsx
 msgid "{0, plural, one {# thing that day} other {# things that day}}"
-msgstr ""
+msgstr "{0, plural, one {# sprawa tego dnia} few {# sprawy tego dnia} many {# spraw tego dnia} other {# sprawy tego dnia}}"
 
 #. placeholder {0}: items.length
 #: apps/mobile/components/home/calendar/CalendarContent.tsx
 msgid "{0, plural, one {# thing today} other {# things today}}"
-msgstr ""
+msgstr "{0, plural, one {# sprawa na dziś} few {# sprawy na dziś} many {# spraw na dziś} other {# sprawy na dziś}}"
 
 #. placeholder {0}: selectedShown.length
 #: apps/web/src/pages/space/Artifacts.tsx
@@ -311,7 +311,7 @@ msgstr "{0} MB"
 #. placeholder {0}: bot.name
 #: apps/web/src/home/ScreensPage.tsx
 msgid "{0} needs you: {title}"
-msgstr ""
+msgstr "{0} potrzebuje Cię: {title}"
 
 #. placeholder {0}: recurrence.count
 #: apps/mobile/lib/personal-calendar/device-calendar.ts
@@ -355,7 +355,7 @@ msgstr "{0} TB"
 #. placeholder {0}: labels[tab]
 #: apps/mobile/components/home/HomeBar.tsx
 msgid "{0}, {count} waiting for you"
-msgstr ""
+msgstr "{0}, czeka na Ciebie: {count}"
 
 #. placeholder {0}: schedule(routine.crons)
 #: apps/web/src/components/bot-templates/bot-templates-dialog.tsx
@@ -403,19 +403,19 @@ msgstr "{agent} otrzymał zaproszenie do grupy"
 
 #: apps/web/src/home/review-task.tsx
 msgid "{agentName} has your note."
-msgstr ""
+msgstr "{agentName} ma Twoją notatkę."
 
 #: apps/web/src/home/ReviewPanel.tsx
 msgid "{agentName} is asking"
-msgstr ""
+msgstr "{agentName} pyta"
 
 #: apps/web/src/home/ReviewPanel.tsx
 msgid "{agentName} is waiting for you in the chat."
-msgstr ""
+msgstr "{agentName} czeka na Ciebie na czacie."
 
 #: apps/web/src/home/ReviewPanel.tsx
 msgid "{agentName} needs you"
-msgstr ""
+msgstr "{agentName} potrzebuje Cię"
 
 #: packages/i18n/src/browser-tabs.ts
 msgid "{agents}, {tabs}"
@@ -542,7 +542,7 @@ msgstr "{count, plural, one {# wiadomość z {peer}} few {# wiadomości z {peer}
 
 #: apps/mobile/components/home/screens/ScreensTab.tsx
 msgid "{count, plural, one {# screen open} other {# screens open}}"
-msgstr ""
+msgstr "{count, plural, one {# otwarty ekran} few {# otwarte ekrany} many {# otwartych ekranów} other {# otwartego ekranu}}"
 
 #: apps/mobile/components/thread/selection-bar.tsx
 msgid "{count, plural, one {# selected} other {# selected}}"
@@ -558,11 +558,11 @@ msgstr "{count, plural, one {# karta} few {# karty} many {# kart} other {# karty
 
 #: apps/web/src/home/TodayPage.tsx
 msgid "{count, plural, one {# thing needs you} other {# things need you}}"
-msgstr ""
+msgstr "{count, plural, one {# sprawa czeka na Ciebie} few {# sprawy czekają na Ciebie} many {# spraw czeka na Ciebie} other {# sprawy czeka na Ciebie}}"
 
 #: apps/web/src/home/calendar/MonthGrid.tsx
 msgid "{count, plural, one {# thing} other {# things}}"
-msgstr ""
+msgstr "{count, plural, one {# sprawa} few {# sprawy} many {# spraw} other {# sprawy}}"
 
 #: packages/i18n/src/browser-tabs.ts
 msgid "{count, plural, one {Asleep: last tab} other {Asleep: last # tabs}}"
@@ -656,7 +656,7 @@ msgstr "{daysBehind, plural, one {Ten serwer ma # dzień opóźnienia względem 
 
 #: apps/mobile/components/home/today/TodayTasks.tsx
 msgid "{detail}, {amount}"
-msgstr ""
+msgstr "{detail}, {amount}"
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/meeting.ts
@@ -709,7 +709,7 @@ msgstr "{hours} godz. czasu komputera bota miesięcznie"
 
 #: apps/mobile/components/home/review/ReviewFrame.tsx
 msgid "{index} of {total}"
-msgstr ""
+msgstr "{index} z {total}"
 
 #: apps/web/src/pages/auth/Invite.tsx
 #: apps/web/src/pages/auth/JoinOrganization.tsx
@@ -735,7 +735,7 @@ msgstr "{label}: {words}"
 
 #: apps/web/src/home/menu.tsx
 msgid "{label}, {count} waiting for you"
-msgstr ""
+msgstr "{label}, czeka na Ciebie: {count}"
 
 #: apps/mobile/components/inbox/unread-jump-overlay.tsx
 msgid "{label}, above"
@@ -755,7 +755,7 @@ msgstr "Pozostało {left} z {limit}"
 
 #: apps/web/src/home/calendar/MonthGrid.tsx
 msgid "{more} more"
-msgstr ""
+msgstr "Jeszcze {more}"
 
 #: apps/web/src/components/teach/SkillDraftCard.tsx
 msgid "{moreSteps, plural, one {and # more} other {and # more}}"
@@ -841,11 +841,11 @@ msgstr "{name}: ukończono"
 
 #: apps/web/src/home/AddTaskDialog.tsx
 msgid "{name} has your task."
-msgstr ""
+msgstr "{name} ma Twoje zadanie."
 
 #: apps/mobile/components/home/review/ReviewFrame.tsx
 msgid "{name} is asking"
-msgstr ""
+msgstr "{name} pyta"
 
 #: apps/mobile/lib/computers/computer.ts
 msgid "{name} is using it"
@@ -857,16 +857,16 @@ msgstr "{name} pracuje"
 
 #: apps/mobile/components/home/today/today-words.ts
 msgid "{name} is working on it"
-msgstr ""
+msgstr "{name} już nad tym pracuje"
 
 #: apps/mobile/components/home/review/ReviewFrame.tsx
 msgid "{name} needs you"
-msgstr ""
+msgstr "{name} potrzebuje Cię"
 
 #: apps/mobile/components/home/today/today-words.ts
 #: apps/web/src/home/today-list.tsx
 msgid "{name} needs your answer"
-msgstr ""
+msgstr "{name} potrzebuje Twojej odpowiedzi"
 
 #: apps/mobile/components/models/model-role-settings.tsx
 #: apps/web/src/pages/model-settings/ModelRoleSettings.tsx
@@ -924,11 +924,11 @@ msgstr "{names} może przestać działać, dopóki nie połączysz ponownie."
 
 #: apps/mobile/components/home/today/today-words.ts
 msgid "{needsYou, plural, one {# thing needs you} other {# things need you}}"
-msgstr ""
+msgstr "{needsYou, plural, one {# sprawa czeka na Ciebie} few {# sprawy czekają na Ciebie} many {# spraw czeka na Ciebie} other {# sprawy czeka na Ciebie}}"
 
 #: apps/web/src/home/ScreensPage.tsx
 msgid "{open, plural, one {# screen open} other {# screens open}}"
-msgstr ""
+msgstr "{open, plural, one {# otwarty ekran} few {# otwarte ekrany} many {# otwartych ekranów} other {# otwartego ekranu}}"
 
 #: packages/i18n/src/browser-tabs.ts
 msgid "{open, plural, one {# tab open} other {# tabs open}}"
@@ -958,7 +958,7 @@ msgstr "{percent}%"
 
 #: apps/mobile/components/home/screens/ScreenTile.tsx
 msgid "{percent}% done"
-msgstr ""
+msgstr "Gotowe w {percent}%"
 
 #: apps/mobile/app/(settings)/menu/plan.tsx
 msgid "{percent}% used"
@@ -970,7 +970,7 @@ msgstr "{picked} z {total}"
 
 #: apps/web/src/home/today-review.tsx
 msgid "{position} of {total}"
-msgstr ""
+msgstr "{position} z {total}"
 
 #: apps/mobile/app/(settings)/billing.tsx
 #: apps/mobile/app/paywall.tsx
@@ -1012,7 +1012,7 @@ msgstr "{price}, {usage}"
 #: apps/web/src/home/ScreensPage.tsx
 #: apps/web/src/home/today-list.tsx
 msgid "{progress}% done"
-msgstr ""
+msgstr "Gotowe w {progress}%"
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/run-error.ts
@@ -1221,7 +1221,7 @@ msgstr "{text}; {part}"
 
 #: apps/mobile/components/home/calendar/MonthGrid.tsx
 msgid "{things, plural, one {# thing} other {# things}}"
-msgstr ""
+msgstr "{things, plural, one {# sprawa} few {# sprawy} many {# spraw} other {# sprawy}}"
 
 #: apps/mobile/components/thread/thread-cart.ts
 msgid "{title} ({variant})"
@@ -1237,7 +1237,7 @@ msgstr "{title}, {status}"
 
 #: apps/mobile/components/home/wide/ReviewBeside.tsx
 msgid "{title}, open beside your list"
-msgstr ""
+msgstr "{title}, otwarte obok Twojej listy"
 
 #: apps/web/src/pages/shell/bots/agent-import-plan.tsx
 msgid "{title}, saved as {savedAs}"
@@ -1245,7 +1245,7 @@ msgstr "{title}, zapisano jako {savedAs}"
 
 #: apps/mobile/components/home/wide/HomeRail.tsx
 msgid "{today}, {needsYou} waiting for you"
-msgstr ""
+msgstr "{today}, czeka na Ciebie: {needsYou}"
 
 #: apps/web/src/components/messages/ToolActivityDisclosure.tsx
 #: apps/web/src/pages/integrations/McpServersOverlay.tsx
@@ -1453,7 +1453,7 @@ msgstr "Link od bota może prowadzić gdzie indziej, niż się wydaje."
 
 #: apps/mobile/components/home/today/today-words.ts
 msgid "A message on {via}"
-msgstr ""
+msgstr "Wiadomość przez {via}"
 
 #: apps/mobile/components/settings/approval-settings-rows.tsx
 #: apps/web/src/components/settings/ApprovalRulesSettings.tsx
@@ -1466,7 +1466,7 @@ msgstr "Strona w Ustawieniach w sieci i na komputerze pokazująca, co każde zap
 
 #: apps/mobile/components/home/today/today-words.ts
 msgid "A post on {via}"
-msgstr ""
+msgstr "Post na {via}"
 
 #: apps/web/src/pages/routines/routine-editor/trigger-cards.tsx
 msgid "A product restock"
@@ -1536,7 +1536,7 @@ msgstr "O tobie"
 
 #: apps/mobile/components/home/review/ReviewFrame.tsx
 msgid "About your task"
-msgstr ""
+msgstr "O Twoim zadaniu"
 
 #: apps/mobile/components/cards/ToolQuestionCard.tsx
 #: apps/web/src/components/messages/ToolQuestionCard.tsx
@@ -1997,7 +1997,7 @@ msgstr "Dodaj umiejętności"
 #: apps/web/src/home/today-search.tsx
 #: apps/web/src/home/TodayPage.tsx
 msgid "Add task"
-msgstr ""
+msgstr "Dodaj zadanie"
 
 #: apps/web/src/pages/integrations/McpServersOverlay.tsx
 msgid "Add the OAuth client's authorization server."
@@ -2009,7 +2009,7 @@ msgstr "Dodaj ten URL w webhookach Linq, aby uzyskać sekret podpisywania."
 
 #: apps/web/src/home/HomeCalendarPage.tsx
 msgid "Add to calendar"
-msgstr ""
+msgstr "Dodaj do kalendarza"
 
 #: apps/mobile/components/thread/products-block.tsx
 #: apps/web/src/pages/shell/chat/products-block.tsx
@@ -2036,11 +2036,11 @@ msgstr "Dodaj wyzwalacz"
 
 #: apps/web/src/home/review-send.tsx
 msgid "Add who it goes to before you send it."
-msgstr ""
+msgstr "Zanim wyślesz, dodaj odbiorcę."
 
 #: apps/mobile/components/home/review/SendReview.tsx
 msgid "Add who it goes to."
-msgstr ""
+msgstr "Dodaj odbiorcę."
 
 #: apps/mobile/app/(settings)/messaging.tsx
 #: apps/web/src/pages/settings/MessagingSettingsPanel.tsx
@@ -2050,7 +2050,7 @@ msgstr "Dodaj obszar roboczy"
 #: apps/mobile/components/home/today/TodayNews.tsx
 #: apps/web/src/home/today-news.tsx
 msgid "Add your town for local news"
-msgstr ""
+msgstr "Dodaj swoją miejscowość, aby widzieć lokalne wiadomości"
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/vault.ts
@@ -2455,7 +2455,7 @@ msgstr "Dozwolone witryny"
 
 #: apps/web/src/home/ReviewPanel.tsx
 msgid "Already answered"
-msgstr ""
+msgstr "Już jest odpowiedź"
 
 #: packages/i18n/src/import-need.ts
 msgid "Already connected"
@@ -2545,7 +2545,7 @@ msgstr "Administrator może skonfigurować aplikacje czatu i model domyślny dla
 
 #: apps/mobile/components/home/today/today-words.ts
 msgid "An email"
-msgstr ""
+msgstr "E-mail"
 
 #: apps/web/src/pages/settings/MemorySettingsOverlay.tsx
 msgid "An external memory service for storing and recalling context across chats."
@@ -2611,7 +2611,7 @@ msgstr "Odbierz"
 
 #: apps/mobile/components/home/review/ReviewSheet.tsx
 msgid "Answer sent."
-msgstr ""
+msgstr "Odpowiedź wysłana."
 
 #: apps/mobile/components/cards/SettledApprovalRow.tsx
 #: apps/mobile/components/cards/ToolQuestionCard.tsx
@@ -2819,27 +2819,27 @@ msgstr "Zatwierdzono"
 
 #: apps/mobile/components/home/review/ReviewSheet.tsx
 msgid "Approved."
-msgstr ""
+msgstr "Zatwierdzono."
 
 #: apps/web/src/home/review-pay.tsx
 msgid "Approved. {agentName} is paying now."
-msgstr ""
+msgstr "Zatwierdzono. {agentName} teraz płaci."
 
 #: apps/web/src/home/review-send.tsx
 msgid "Approved. {agentName} is sending it now."
-msgstr ""
+msgstr "Zatwierdzono. {agentName} teraz to wysyła."
 
 #: apps/mobile/components/home/review/ReviewSheet.tsx
 msgid "Approved. {name} will finish the payment."
-msgstr ""
+msgstr "Zatwierdzono. {name} dokończy płatność."
 
 #: apps/mobile/components/home/review/ReviewSheet.tsx
 msgid "Approved. {name} will post it."
-msgstr ""
+msgstr "Zatwierdzono. {name} to opublikuje."
 
 #: apps/mobile/components/home/review/ReviewSheet.tsx
 msgid "Approved. {name} will send it."
-msgstr ""
+msgstr "Zatwierdzono. {name} to wyśle."
 
 #: apps/web/src/home/review-pay.tsx
 #: apps/web/src/pages/bot-templates/SharedBotsPanel.tsx
@@ -3318,7 +3318,7 @@ msgstr "Ptaki"
 #: apps/mobile/app/(settings)/theme.tsx
 #: apps/web/src/pages/settings/LookSettings.tsx
 msgid "Black glass green"
-msgstr ""
+msgstr "Czarne szkło z zielenią"
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/vault.ts
@@ -3609,11 +3609,11 @@ msgstr "Wbudowane"
 
 #: apps/mobile/components/home/review/PayReview.tsx
 msgid "Button"
-msgstr ""
+msgstr "Przycisk"
 
 #: apps/web/src/home/review-pay.tsx
 msgid "Button “{button}”"
-msgstr ""
+msgstr "Przycisk „{button}”"
 
 #: apps/mobile/components/cards/ask-receipt.tsx
 #: apps/web/src/components/messages/AskCard.tsx
@@ -4073,11 +4073,11 @@ msgstr "Zmień serwer"
 
 #: apps/mobile/components/home/today/TodayNews.tsx
 msgid "Change the town for news, now {place}"
-msgstr ""
+msgstr "Zmień miejscowość dla wiadomości, teraz {place}"
 
 #: apps/web/src/home/today-news.tsx
 msgid "Change your town, now {place}"
-msgstr ""
+msgstr "Zmień swoją miejscowość, teraz {place}"
 
 #: apps/mobile/app/(settings)/account.tsx
 #: apps/web/src/components/DesktopUpdates.tsx
@@ -4211,11 +4211,11 @@ msgstr "Sprawdź w ustawieniach głosu, czy rozmowy na żywo są gotowe."
 
 #: apps/mobile/components/home/review/SendReview.tsx
 msgid "Check the address it goes to."
-msgstr ""
+msgstr "Sprawdź adres, na który to trafi."
 
 #: apps/web/src/home/review-send.tsx
 msgid "Check the email address."
-msgstr ""
+msgstr "Sprawdź adres e-mail."
 
 #: apps/web/src/lib/routines/routine-draft.ts
 msgid "Check the MCP event arguments"
@@ -4394,7 +4394,7 @@ msgstr "Wybierz dostawcę"
 
 #: apps/mobile/components/home/wide/ReviewBeside.tsx
 msgid "Choose Review on a task to read it here."
-msgstr ""
+msgstr "Wybierz Przejrzyj przy zadaniu, aby przeczytać je tutaj."
 
 #: apps/web/src/components/computers/PhonePairingSettings.tsx
 msgid "Choose Same network to pair a phone on trusted Wi-Fi over plain HTTP."
@@ -4634,7 +4634,7 @@ msgstr "Zamknij podgląd"
 
 #: apps/web/src/home/today-review.tsx
 msgid "Close review"
-msgstr ""
+msgstr "Zamknij przegląd"
 
 #: apps/web/src/pages/shell/side-chat/side-chat-panel.tsx
 msgid "Close side chat"
@@ -6320,7 +6320,7 @@ msgstr "Nie udało się wczytać przeglądarek."
 
 #: apps/mobile/components/home/review/TicketReview.tsx
 msgid "Could not load the comments"
-msgstr ""
+msgstr "Nie udało się wczytać komentarzy"
 
 #: apps/mobile/app/computer.tsx
 msgid "Could not load the desktop. This device cannot reach the screen URL."
@@ -6332,16 +6332,16 @@ msgstr "Nie udało się wczytać dziennika."
 
 #: apps/web/src/home/review-task.tsx
 msgid "Could not load the notes."
-msgstr ""
+msgstr "Nie udało się wczytać notatek."
 
 #: apps/mobile/components/home/screens/ScreensTab.tsx
 #: apps/web/src/home/ScreensPage.tsx
 msgid "Could not load the screens."
-msgstr ""
+msgstr "Nie udało się wczytać ekranów."
 
 #: apps/mobile/components/home/review/ReviewSheet.tsx
 msgid "Could not load this"
-msgstr ""
+msgstr "Nie udało się tego wczytać"
 
 #: apps/mobile/app/artifact.tsx
 #: apps/web/src/pages/space/Artifacts.tsx
@@ -6374,7 +6374,7 @@ msgstr "Nie udało się wczytać tej strony."
 
 #: apps/web/src/home/review-task.tsx
 msgid "Could not load this task."
-msgstr ""
+msgstr "Nie udało się wczytać tego zadania."
 
 #: apps/mobile/components/cards/PhoneCallCard.tsx
 #: apps/web/src/components/phone-calls/PhoneCallCard.tsx
@@ -6401,7 +6401,7 @@ msgstr "Nie udało się wczytać portfela"
 
 #: apps/web/src/home/ReviewPanel.tsx
 msgid "Could not load what it asked."
-msgstr ""
+msgstr "Nie udało się wczytać pytania."
 
 #: apps/mobile/components/swipe/swipe-agents-feed.tsx
 msgid "Could not load what was hidden"
@@ -6410,7 +6410,7 @@ msgstr "Nie udało się wczytać tego, co ukryto"
 #: apps/mobile/components/home/add/AddTaskSheet.tsx
 #: apps/web/src/home/AddTaskDialog.tsx
 msgid "Could not load your agents."
-msgstr ""
+msgstr "Nie udało się wczytać Twoich agentów."
 
 #: apps/mobile/app/(settings)/skills.tsx
 msgid "Could not load your skills"
@@ -6419,7 +6419,7 @@ msgstr "Nie udało się wczytać Twoich umiejętności"
 #: apps/mobile/components/home/today/TodayTab.tsx
 #: apps/web/src/home/TodayPage.tsx
 msgid "Could not load your tasks."
-msgstr ""
+msgstr "Nie udało się wczytać Twoich zadań."
 
 #: apps/web/src/lib/auth/sign-out.ts
 msgid "Could not log out. Try again."
@@ -6891,7 +6891,7 @@ msgstr "Nie udało się zapisać tego wyboru"
 
 #: apps/mobile/components/home/review/ReviewSheet.tsx
 msgid "Could not save this. Nothing you typed is lost."
-msgstr ""
+msgstr "Nie udało się tego zapisać. Wpisany tekst nie zginął."
 
 #: apps/mobile/app/(settings)/mcp-server.tsx
 #: apps/web/src/pages/integrations/McpServersOverlay.tsx
@@ -6957,7 +6957,7 @@ msgstr "Nie udało się wysłać transkrypcji"
 
 #: apps/mobile/components/home/review/ReviewSheet.tsx
 msgid "Could not send your answer. Nothing you typed is lost."
-msgstr ""
+msgstr "Nie udało się wysłać odpowiedzi. Wpisany tekst nie zginął."
 
 #: apps/mobile/components/media/audio-attachment.tsx
 #: apps/mobile/components/media/video-attachment.tsx
@@ -7078,7 +7078,7 @@ msgstr "Nie udało się rozpocząć aktualizacji serwera"
 
 #: apps/mobile/lib/home/use-start-task.ts
 msgid "Could not start the task. Try again."
-msgstr ""
+msgstr "Nie udało się rozpocząć zadania. Spróbuj ponownie."
 
 #: apps/mobile/components/thread/special-message-card.tsx
 msgid "Could not stop"
@@ -7431,7 +7431,7 @@ msgstr "Nie udało się wysłać wersji roboczej"
 
 #: apps/web/src/home/calendar/use-home-calendar.ts
 msgid "Couldn't turn on calendar"
-msgstr ""
+msgstr "Nie udało się włączyć kalendarza"
 
 #: apps/mobile/app/(settings)/general.tsx
 #: apps/web/src/pages/settings/AccountSettingsOverlay.tsx
@@ -7581,7 +7581,7 @@ msgstr "Utwórz konto"
 
 #: apps/mobile/components/home/add/AddTaskSheet.tsx
 msgid "Create an agent"
-msgstr ""
+msgstr "Utwórz agenta"
 
 #: apps/mobile/app/(settings)/bot-template.tsx
 #: apps/web/src/components/bot-templates/bot-templates-dialog.tsx
@@ -7638,7 +7638,7 @@ msgstr "Utwórz konto"
 
 #: apps/mobile/components/home/add/AddTaskSheet.tsx
 msgid "Create your first agent, then give it a task."
-msgstr ""
+msgstr "Utwórz pierwszego agenta, a potem daj mu zadanie."
 
 #: apps/mobile/components/cards/SettledApprovalRow.tsx
 #: apps/web/src/components/messages/AskCard.tsx
@@ -8509,17 +8509,17 @@ msgstr "Nie masz konta?"
 #: apps/mobile/components/home/review/ReviewSheet.tsx
 #: apps/web/src/home/review-pay.tsx
 msgid "Don’t pay"
-msgstr ""
+msgstr "Nie płać"
 
 #: apps/mobile/components/home/review/ReviewSheet.tsx
 #: apps/web/src/home/review-send.tsx
 msgid "Don’t post"
-msgstr ""
+msgstr "Nie publikuj"
 
 #: apps/mobile/components/home/review/ReviewSheet.tsx
 #: apps/web/src/home/review-send.tsx
 msgid "Don’t send"
-msgstr ""
+msgstr "Nie wysyłaj"
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/run-status.ts
@@ -9519,7 +9519,7 @@ msgstr "Przy zadaniach, które bot powtarza w przeglądarce, może zaproponować
 #: apps/mobile/components/home/review/ReviewFrame.tsx
 #: apps/web/src/home/ReviewPanel.tsx
 msgid "For your task, {title}"
-msgstr ""
+msgstr "Do Twojego zadania, {title}"
 
 #: apps/web/src/components/computers/ComputerRestartButton.tsx
 msgid "Force restart"
@@ -9608,15 +9608,15 @@ msgstr "Z GitHub"
 
 #: apps/mobile/components/home/calendar/CalendarContent.tsx
 msgid "From your calendar"
-msgstr ""
+msgstr "Z Twojego kalendarza"
 
 #: apps/mobile/components/home/review/ReviewFrame.tsx
 msgid "From your chat"
-msgstr ""
+msgstr "Z Twojego czatu"
 
 #: apps/web/src/home/ReviewPanel.tsx
 msgid "From your chat, {title}"
-msgstr ""
+msgstr "Z Twojego czatu, {title}"
 
 #: apps/mobile/app/(settings)/network-access.tsx
 #: apps/web/src/components/network/NetworkAccessPanel.tsx
@@ -9745,7 +9745,7 @@ msgstr "Podaruj znajomemu {weeks} tyg. za darmo"
 #: apps/mobile/app/(settings)/theme.tsx
 #: apps/web/src/pages/settings/LookSettings.tsx
 msgid "Glass"
-msgstr ""
+msgstr "Szkło"
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/avatar-messages.ts
@@ -9755,7 +9755,7 @@ msgstr "Globus"
 #: apps/mobile/app/(settings)/theme.tsx
 #: apps/web/src/pages/settings/LookSettings.tsx
 msgid "Go back to how the app was"
-msgstr ""
+msgstr "Wróć do poprzedniego wyglądu aplikacji"
 
 #: apps/web/src/pages/NotFound.tsx
 msgid "Go home"
@@ -9791,7 +9791,7 @@ msgstr "Punkt końcowy GraphQL"
 #: apps/web/src/pages/settings/ColorThemePicker.tsx
 #: apps/web/src/pages/settings/LookSettings.tsx
 msgid "Green"
-msgstr ""
+msgstr "Zielony"
 
 #: apps/mobile/app/(settings)/agent-import.tsx
 msgid "Grok Bot"
@@ -9975,7 +9975,7 @@ msgstr "Pomóż mi stworzyć nową umiejętność dla "
 
 #: apps/mobile/components/home/review/ReviewSheet.tsx
 msgid "Help on the agent's screen"
-msgstr ""
+msgstr "Pomóż na ekranie agenta"
 
 #: apps/mobile/app/bot-settings.tsx
 msgid "Hi, I'm {name}."
@@ -10607,11 +10607,11 @@ msgstr "Mogła zostać usunięta lub należy do kogoś innego."
 
 #: apps/web/src/home/review-pay.tsx
 msgid "It will not be paid."
-msgstr ""
+msgstr "Płatności nie będzie."
 
 #: apps/web/src/home/review-send.tsx
 msgid "It will not be sent."
-msgstr ""
+msgstr "To nie zostanie wysłane."
 
 #: apps/mobile/components/swipe/swipe-agents-feed.tsx
 msgid "It's waiting for you"
@@ -11071,7 +11071,7 @@ msgstr "Sterowanie na żywo"
 #: apps/mobile/components/home/screens/ScreensTab.tsx
 #: apps/web/src/home/ScreensPage.tsx
 msgid "Live now"
-msgstr ""
+msgstr "Teraz na żywo"
 
 #: apps/web/src/pages/space/Board.tsx
 msgid "Live task updates are unavailable."
@@ -11215,11 +11215,11 @@ msgstr "Wczytywanie dostawców głosu…"
 
 #: apps/mobile/components/home/add/AddTaskSheet.tsx
 msgid "Loading your agents"
-msgstr ""
+msgstr "Wczytywanie Twoich agentów"
 
 #: apps/web/src/home/TodayPage.tsx
 msgid "Loading your tasks"
-msgstr ""
+msgstr "Wczytywanie Twoich zadań"
 
 #: apps/mobile/app/(settings)/agent-import.tsx
 #: apps/mobile/app/(settings)/bot-template.tsx
@@ -11328,12 +11328,12 @@ msgstr "Wygląd i czat"
 
 #: apps/mobile/components/home/today/TodayNews.tsx
 msgid "Looking for news near {place}"
-msgstr ""
+msgstr "Szukanie wiadomości z okolicy: {place}"
 
 #: apps/mobile/app/(settings)/theme.tsx
 #: apps/web/src/pages/settings/LookSettings.tsx
 msgid "Looks"
-msgstr ""
+msgstr "Style"
 
 #: apps/mobile/app/(settings)/agent-import.tsx
 #: packages/i18n/src/import-need.ts
@@ -11383,7 +11383,7 @@ msgstr "Pamięć główna"
 
 #: apps/web/src/home/menu.tsx
 msgid "Main menu"
-msgstr ""
+msgstr "Menu główne"
 
 #: apps/mobile/app/(settings)/models.tsx
 #: apps/web/src/pages/model-settings/ModelSettingsOverlay.tsx
@@ -11406,7 +11406,7 @@ msgstr "Ustaw jako administratora"
 
 #: apps/web/src/home/AddTaskDialog.tsx
 msgid "Make an agent"
-msgstr ""
+msgstr "Utwórz agenta"
 
 #: apps/mobile/app/bot-settings.tsx
 #: apps/web/src/pages/shell/bots/bot-settings-sections.tsx
@@ -11500,7 +11500,7 @@ msgstr "Oznacz miejsce"
 #: apps/mobile/components/home/review/ReviewSheet.tsx
 #: apps/web/src/home/review-task.tsx
 msgid "Mark as done"
-msgstr ""
+msgstr "Oznacz jako gotowe"
 
 #: apps/web/src/pages/space/mail/MailThreadList.tsx
 #: apps/web/src/pages/space/mail/MailViewers.tsx
@@ -11541,7 +11541,7 @@ msgstr "Tabela Markdown"
 #: apps/mobile/components/home/review/ReviewSheet.tsx
 #: apps/web/src/home/review-task.tsx
 msgid "Marked as done."
-msgstr ""
+msgstr "Oznaczono jako gotowe."
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/plugin-category-messages.ts
@@ -12082,7 +12082,7 @@ msgstr "Więcej dostawców"
 
 #: apps/web/src/home/menu.tsx
 msgid "More, and settings"
-msgstr ""
+msgstr "Więcej i ustawienia"
 
 #: packages/i18n/src/bot-template-copy.ts
 msgid "Morning briefing"
@@ -12216,7 +12216,7 @@ msgstr "Nazwy i terminy (opcjonalnie)"
 
 #: apps/mobile/components/home/today/today-words.ts
 msgid "Needs a login or a code from you"
-msgstr ""
+msgstr "Potrzebuje od Ciebie loginu lub kodu"
 
 #: apps/web/src/lib/chat/roster-status.ts
 msgid "Needs an answer"
@@ -12238,7 +12238,7 @@ msgstr "Wymaga identyfikatora klienta OAuth"
 
 #: apps/mobile/app/(settings)/theme.tsx
 msgid "Needs Android 12 or newer"
-msgstr ""
+msgstr "Wymaga Androida 12 lub nowszego"
 
 #: apps/mobile/app/(settings)/agent-import.tsx
 #: apps/mobile/lib/bots/grok-bot-import.ts
@@ -12494,7 +12494,7 @@ msgstr "Najnowsze komentarze"
 
 #: apps/web/src/home/today-news.tsx
 msgid "News for {place}"
-msgstr ""
+msgstr "Wiadomości z okolicy: {place}"
 
 #: apps/mobile/app/(settings)/signup-survey.tsx
 #: apps/mobile/app/new-group.tsx
@@ -12563,7 +12563,7 @@ msgstr "Bez dodatku"
 
 #: apps/web/src/home/today-list.tsx
 msgid "No agent picked yet"
-msgstr ""
+msgstr "Nie wybrano jeszcze agenta"
 
 #: apps/mobile/components/swipe/swipe-agents-feed.tsx
 msgid "No agents yet. Start a chat to see it here."
@@ -12696,7 +12696,7 @@ msgstr "Już nieaktywne"
 
 #: apps/web/src/home/ReviewPanel.tsx
 msgid "No longer waiting"
-msgstr ""
+msgstr "Już nie czeka"
 
 #: apps/mobile/app/(settings)/approval-rule-add.tsx
 #: apps/mobile/app/(settings)/organization/members.tsx
@@ -12755,7 +12755,7 @@ msgstr "Brak członków"
 
 #: apps/mobile/components/home/review/SendReview.tsx
 msgid "No message text"
-msgstr ""
+msgstr "Brak treści wiadomości"
 
 #: apps/web/src/pages/settings/PeerMessagesOverlay.tsx
 msgid "No messages with {peerBotName} yet."
@@ -12782,7 +12782,7 @@ msgstr "Brak zapytań do modelu od włączenia tej opcji."
 
 #: apps/mobile/components/home/today/TodayNews.tsx
 msgid "No news for {place} right now"
-msgstr ""
+msgstr "Teraz brak wiadomości z okolicy: {place}"
 
 #: apps/web/src/pages/shell/bots/use-agent-import-source.ts
 msgid "No OpenClaw, Hermes or agent document found."
@@ -12868,11 +12868,11 @@ msgstr "Brak uruchomień"
 
 #: apps/web/src/home/ScreensPage.tsx
 msgid "No screens open"
-msgstr ""
+msgstr "Brak otwartych ekranów"
 
 #: apps/mobile/components/home/screens/ScreensTab.tsx
 msgid "No screens open right now"
-msgstr ""
+msgstr "Teraz nie ma otwartych ekranów"
 
 #: apps/web/src/components/views/board-view.tsx
 msgid "No select field for board view"
@@ -12965,7 +12965,7 @@ msgstr "Nie znaleziono kolumn z witryną i hasłem."
 
 #: apps/web/src/home/ReviewPanel.tsx
 msgid "Nobody answered in time, so it was not done. Ask again in the chat if you still want it."
-msgstr ""
+msgstr "Nikt nie odpowiedział na czas, więc nie zostało to zrobione. Jeśli nadal tego chcesz, poproś ponownie na czacie."
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/avatar-messages.ts
@@ -13063,7 +13063,7 @@ msgstr "Poza katalogiem wtyczek"
 
 #: apps/mobile/components/home/review/PayReview.tsx
 msgid "Not known. Open the chat to check it."
-msgstr ""
+msgstr "Nie wiadomo. Otwórz czat, aby to sprawdzić."
 
 #: apps/mobile/components/cards/McpApprovalCard.tsx
 #: apps/mobile/lib/auth/passkey.ts
@@ -13087,7 +13087,7 @@ msgstr "Nie na witrynie HTTPS"
 
 #: apps/mobile/components/home/review/ReviewSheet.tsx
 msgid "Not posted."
-msgstr ""
+msgstr "Nie opublikowano."
 
 #: apps/web/src/pages/settings/AccountSettingsOverlay.tsx
 msgid "Not recommended. An image in a reply can carry what you told your bot to whoever wrote its address, with no tap from you. Keep this off and tap an image to see it."
@@ -13122,7 +13122,7 @@ msgstr "Nie wysłano"
 
 #: apps/mobile/components/home/review/ReviewSheet.tsx
 msgid "Not sent."
-msgstr ""
+msgstr "Nie wysłano."
 
 #: apps/mobile/components/thread/failed-send-bubble.tsx
 msgid "Not sent. No model"
@@ -13139,7 +13139,7 @@ msgstr "Nie wysłano. Dotknij, aby spróbować ponownie"
 #: apps/mobile/components/home/today/today-words.ts
 #: apps/web/src/home/TodayPage.tsx
 msgid "Not started yet"
-msgstr ""
+msgstr "Jeszcze nie rozpoczęto"
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/import-need.ts
@@ -13166,7 +13166,7 @@ msgstr "Nie działa"
 
 #: apps/web/src/home/ScreensPage.tsx
 msgid "Not working now"
-msgstr ""
+msgstr "Teraz nie pracuje"
 
 #. placeholder {0}: index + 1
 #: apps/mobile/components/media/image-markup.tsx
@@ -13192,15 +13192,15 @@ msgstr "Nic nie ukryto"
 
 #: apps/web/src/home/review-pay.tsx
 msgid "Nothing is paid until you press the button."
-msgstr ""
+msgstr "Nic nie zostanie zapłacone, dopóki nie naciśniesz przycisku."
 
 #: apps/web/src/home/review-send.tsx
 msgid "Nothing is posted until you press Post it."
-msgstr ""
+msgstr "Nic nie zostanie opublikowane, dopóki nie naciśniesz Opublikuj."
 
 #: apps/web/src/home/review-send.tsx
 msgid "Nothing is sent until you press Send it."
-msgstr ""
+msgstr "Nic nie zostanie wysłane, dopóki nie naciśniesz Wyślij."
 
 #: apps/web/src/pages/ConversationAsksPage.tsx
 msgid "Nothing is waiting on you here."
@@ -13209,18 +13209,18 @@ msgstr "Nic tu na Ciebie nie czeka."
 #: apps/mobile/components/home/today/today-words.ts
 #: apps/web/src/home/TodayPage.tsx
 msgid "Nothing needs you"
-msgstr ""
+msgstr "Nic na Ciebie nie czeka"
 
 #: apps/mobile/components/home/wide/ReviewBeside.tsx
 msgid "Nothing needs you right now."
-msgstr ""
+msgstr "Teraz nic na Ciebie nie czeka."
 
 #: apps/mobile/components/home/calendar/CalendarContent.tsx
 #: apps/mobile/components/home/calendar/MonthGrid.tsx
 #: apps/web/src/home/calendar/MonthGrid.tsx
 #: apps/web/src/home/HomeCalendarPage.tsx
 msgid "Nothing planned"
-msgstr ""
+msgstr "Nic w planach"
 
 #: apps/mobile/app/(settings)/memory.tsx
 #: apps/web/src/pages/settings/SharedNotesSettings.tsx
@@ -13325,7 +13325,7 @@ msgstr "Offline"
 
 #: apps/mobile/components/home/screens/ScreensTab.tsx
 msgid "Offline. This is what was last seen."
-msgstr ""
+msgstr "Offline. To ostatni zapisany widok."
 
 #: apps/mobile/lib/calls/call-session.ts
 msgid "OK, switching to {name}."
@@ -13391,7 +13391,7 @@ msgstr "Transkrypcja na urządzeniu jest niedostępna. Sprawdź język mowy na k
 
 #: apps/web/src/home/review-send.tsx
 msgid "One moment…"
-msgstr ""
+msgstr "Chwileczkę…"
 
 #: apps/web/src/components/billing/CreditChoice.tsx
 msgid "One month to try privacychad, once per account. It doesn't renew."
@@ -13594,7 +13594,7 @@ msgstr "Otworzyć link zewnętrzny?"
 
 #: apps/mobile/components/home/calendar/CalendarContent.tsx
 msgid "Open full calendar"
-msgstr ""
+msgstr "Otwórz pełny kalendarz"
 
 #: apps/mobile/components/media/inline-image-attachment.tsx
 msgid "Open image {name}"
@@ -13674,7 +13674,7 @@ msgstr "Otwarte zadania"
 
 #: apps/web/src/home/TodayPage.tsx
 msgid "Open the calendar"
-msgstr ""
+msgstr "Otwórz kalendarz"
 
 #: packages/i18n/src/products/cart-checkout.ts
 msgid "Open the chat composer before checking out."
@@ -13686,7 +13686,7 @@ msgstr "Otwórz czat, aby odpowiedzieć lub zatwierdzić."
 
 #: apps/mobile/components/home/review/ReviewSheet.tsx
 msgid "Open the chat to answer this."
-msgstr ""
+msgstr "Otwórz czat, aby odpowiedzieć."
 
 #: apps/mobile/lib/thread/send/thread-send.ts
 #: apps/web/src/pages/shell/composer/use-composer-actions.ts
@@ -13695,11 +13695,11 @@ msgstr "Otwórz główny czat, aby wysłać do grupy lub uruchomić rutynę."
 
 #: apps/mobile/components/home/review/ReviewSheet.tsx
 msgid "Open the screen"
-msgstr ""
+msgstr "Otwórz ekran"
 
 #: apps/web/src/home/ReviewPanel.tsx
 msgid "Open the secure card"
-msgstr ""
+msgstr "Otwórz bezpieczny formularz"
 
 #: apps/web/src/pages/auth/Auth.tsx
 msgid "Open the setup link from your server."
@@ -13736,19 +13736,19 @@ msgstr "Otwieranie nagrania…"
 
 #: apps/web/src/home/today-news.tsx
 msgid "Opens in a new tab"
-msgstr ""
+msgstr "Otwiera się w nowej karcie"
 
 #: apps/mobile/components/home/today/TodayTab.tsx
 msgid "Opens the calendar"
-msgstr ""
+msgstr "Otwiera kalendarz"
 
 #: apps/mobile/components/home/today/TodayTasks.tsx
 msgid "Opens the chat"
-msgstr ""
+msgstr "Otwiera czat"
 
 #: apps/mobile/components/home/screens/ScreenTile.tsx
 msgid "Opens this screen"
-msgstr ""
+msgstr "Otwiera ten ekran"
 
 #: apps/web/src/components/pages/DownloadPdfButton.tsx
 msgid "Opens your browser's print dialog. Choose Save as PDF as the destination."
@@ -14154,7 +14154,7 @@ msgstr "Zaktualizowano hasło"
 #: apps/mobile/components/home/review/AskReview.tsx
 #: apps/web/src/home/ReviewPanel.tsx
 msgid "Passwords and codes are only typed on the secure card in the chat."
-msgstr ""
+msgstr "Hasła i kody wpisuje się tylko w bezpiecznym formularzu na czacie."
 
 #: apps/mobile/app/(settings)/change-password.tsx
 #: apps/web/src/pages/auth/Auth.tsx
@@ -14231,16 +14231,16 @@ msgstr "Wstrzymano do czasu włączenia"
 #: apps/mobile/components/home/review/ReviewSheet.tsx
 #: apps/web/src/home/review-pay.tsx
 msgid "Pay"
-msgstr ""
+msgstr "Zapłać"
 
 #: apps/mobile/components/home/review/ReviewSheet.tsx
 #: apps/web/src/home/review-pay.tsx
 msgid "Pay {total}"
-msgstr ""
+msgstr "Zapłać {total}"
 
 #: apps/web/src/home/review-pay.tsx
 msgid "Pay for this?"
-msgstr ""
+msgstr "Zapłacić za to?"
 
 #: apps/mobile/app/paywall.tsx
 #: apps/web/src/pages/auth/Paywall.tsx
@@ -14249,7 +14249,7 @@ msgstr "Płatność nie powiodła się"
 
 #: apps/mobile/components/home/review/ReviewSheet.tsx
 msgid "Payment turned down."
-msgstr ""
+msgstr "Płatność odrzucona."
 
 #: apps/mobile/app/(settings)/messaging.tsx
 #: apps/web/src/pages/auth/AdminAccessPage.tsx
@@ -14364,7 +14364,7 @@ msgstr "Wybierz serwer MCP"
 
 #: apps/mobile/components/home/add/AddTaskSheet.tsx
 msgid "Pick who should do it first"
-msgstr ""
+msgstr "Najpierw wybierz, kto ma to zrobić"
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/avatar-messages.ts
@@ -14539,17 +14539,17 @@ msgstr "Opublikuj komentarz"
 #: apps/mobile/components/home/review/ReviewSheet.tsx
 #: apps/web/src/home/review-send.tsx
 msgid "Post it"
-msgstr ""
+msgstr "Opublikuj"
 
 #: apps/mobile/components/home/review/SendReview.tsx
 #: apps/web/src/home/review-send.tsx
 msgid "Post this reply?"
-msgstr ""
+msgstr "Opublikować tę odpowiedź?"
 
 #: apps/mobile/components/home/review/SendReview.tsx
 #: apps/web/src/home/review-send.tsx
 msgid "Post this?"
-msgstr ""
+msgstr "Opublikować to?"
 
 #: packages/i18n/src/bot-template-copy.ts
 msgid "PR reviewer"
@@ -14810,7 +14810,7 @@ msgstr "Publiczny katalog MCP"
 #. placeholder {0}: draft.source
 #: apps/web/src/home/review-send.tsx
 msgid "Public on {0}. Anyone can see it."
-msgstr ""
+msgstr "Publiczne na {0}. Każdy może to zobaczyć."
 
 #: apps/mobile/app/pair.tsx
 #: apps/mobile/lib/api/endpoint.ts
@@ -14819,7 +14819,7 @@ msgstr "Publiczne serwery wymagają https://. HTTP działa tylko w sieci lokalne
 
 #: apps/mobile/components/home/review/SendReview.tsx
 msgid "Public. Anyone can see it."
-msgstr ""
+msgstr "Publiczne. Każdy może to zobaczyć."
 
 #: apps/mobile/app/page-review.tsx
 #: apps/web/src/components/pages/PageReviewHost.tsx
@@ -14959,7 +14959,7 @@ msgstr "Gotowe"
 
 #: apps/mobile/components/home/review/TicketReview.tsx
 msgid "Ready for you to check"
-msgstr ""
+msgstr "Gotowe do sprawdzenia przez Ciebie"
 
 #: apps/web/src/pages/settings/PointAskSettings.tsx
 msgid "Realtime voice"
@@ -15516,7 +15516,7 @@ msgstr "Usunąć tę zapisaną sesję?"
 
 #: apps/mobile/components/home/today/TodayNews.tsx
 msgid "Remove town"
-msgstr ""
+msgstr "Usuń miejscowość"
 
 #: apps/web/src/pages/routines/routine-editor/trigger-cards.tsx
 msgid "Remove webhook"
@@ -15992,7 +15992,7 @@ msgstr "Wróć do privacychad"
 #: apps/web/src/home/today-review.tsx
 #: apps/web/src/home/TodayPage.tsx
 msgid "Review"
-msgstr ""
+msgstr "Przejrzyj"
 
 #. placeholder {0}: bot.name
 #. placeholder {0}: row.name
@@ -16003,7 +16003,7 @@ msgstr "Przejrzyj {0}"
 
 #: apps/web/src/home/calendar/DayList.tsx
 msgid "Review {title}"
-msgstr ""
+msgstr "Przejrzyj {title}"
 
 #: apps/mobile/app/page.tsx
 msgid "Review page"
@@ -16011,7 +16011,7 @@ msgstr "Przejrzyj stronę"
 
 #: apps/web/src/home/today-list.tsx
 msgid "Review: {title}"
-msgstr ""
+msgstr "Przejrzyj: {title}"
 
 #: apps/web/src/pages/plugins/PluginSubmissionsPanel.tsx
 msgid "Reviewer notes"
@@ -16102,7 +16102,7 @@ msgstr "Rutyna uruchomiona"
 
 #: apps/mobile/components/home/calendar/CalendarContent.tsx
 msgid "Routine, {name}"
-msgstr ""
+msgstr "Rutyna, {name}"
 
 #: apps/mobile/app/_layout.tsx
 #: apps/mobile/app/(settings)/agent-import.tsx
@@ -16563,7 +16563,7 @@ msgstr "Nagrywanie ekranu"
 #: apps/web/src/home/menu.tsx
 #: apps/web/src/home/ScreensPage.tsx
 msgid "Screens"
-msgstr ""
+msgstr "Ekrany"
 
 #: apps/mobile/app/search.tsx
 #: apps/mobile/components/home/today/TodayTab.tsx
@@ -16734,7 +16734,7 @@ msgstr "Kod zabezpieczający"
 #: apps/mobile/app/(settings)/theme.tsx
 #: apps/web/src/pages/settings/LookSettings.tsx
 msgid "See-through bars and panels"
-msgstr ""
+msgstr "Przezroczyste paski i panele"
 
 #: apps/mobile/lib/collections/crm-sheets.tsx
 #: apps/web/src/pages/space/Artifacts.tsx
@@ -16870,12 +16870,12 @@ msgstr "Wyślij do weryfikacji"
 #: apps/mobile/components/home/review/ReviewSheet.tsx
 #: apps/web/src/home/review-send.tsx
 msgid "Send it"
-msgstr ""
+msgstr "Wyślij"
 
 #: apps/mobile/components/home/review/ReviewSheet.tsx
 #: apps/web/src/home/review-task.tsx
 msgid "Send it back"
-msgstr ""
+msgstr "Odeślij"
 
 #: apps/web/src/pages/shell/composer/hold-to-talk.tsx
 msgid "Send recording"
@@ -16897,12 +16897,12 @@ msgstr "Wyślij link do resetowania"
 #: apps/mobile/components/home/review/SendReview.tsx
 #: apps/web/src/home/review-send.tsx
 msgid "Send this email?"
-msgstr ""
+msgstr "Wysłać ten e-mail?"
 
 #: apps/mobile/components/home/review/SendReview.tsx
 #: apps/web/src/home/review-send.tsx
 msgid "Send this message?"
-msgstr ""
+msgstr "Wysłać tę wiadomość?"
 
 #: apps/web/src/pages/shell/bots/agent-import.tsx
 msgid "Send this prompt to {assistantName}"
@@ -17127,7 +17127,7 @@ msgstr "Zaktualizowano ustawienia"
 
 #: apps/web/src/home/menu.tsx
 msgid "Settings, {name}"
-msgstr ""
+msgstr "Ustawienia, {name}"
 
 #: apps/web/src/pages/shell/use-palette-actions.ts
 msgid "Settings: {label}"
@@ -17341,7 +17341,7 @@ msgstr "Pokaż {label}"
 
 #: apps/web/src/home/today-list.tsx
 msgid "Show {more} more"
-msgstr ""
+msgstr "Pokaż jeszcze {more}"
 
 #: apps/mobile/components/bots/bot-member-picker.tsx
 #: apps/mobile/components/home/today/TodayTab.tsx
@@ -17365,7 +17365,7 @@ msgstr "Pokaż czaty"
 
 #: apps/mobile/components/home/review/TicketReview.tsx
 msgid "Show earlier comments"
-msgstr ""
+msgstr "Pokaż wcześniejsze komentarze"
 
 #: apps/web/src/pages/settings/PointAskSettings.tsx
 msgid "Show in the menu bar"
@@ -17752,7 +17752,7 @@ msgstr "Pominięto: {items}"
 
 #: apps/mobile/components/home/review/ReviewSheet.tsx
 msgid "Skipped."
-msgstr ""
+msgstr "Pominięto."
 
 #: apps/web/src/pages/shell/composer/hold-to-talk.tsx
 msgid "Slide up to lock"
@@ -17787,7 +17787,7 @@ msgstr "Część ustawień nie jest importowana"
 
 #: apps/web/src/home/review-task.tsx
 msgid "Someone"
-msgstr ""
+msgstr "Ktoś"
 
 #: apps/mobile/components/cards/AskActions.tsx
 #: apps/web/src/components/messages/AskCard.tsx
@@ -17796,11 +17796,11 @@ msgstr "Coś innego"
 
 #: apps/web/src/home/today-list.tsx
 msgid "Something needs your answer"
-msgstr ""
+msgstr "Coś wymaga Twojej odpowiedzi"
 
 #: apps/web/src/home/ReviewPanel.tsx
 msgid "Something private is needed"
-msgstr ""
+msgstr "Potrzebne jest coś prywatnego"
 
 #: apps/mobile/app/computer.tsx
 msgid "Something went wrong while it was starting. Try again in a moment."
@@ -17992,11 +17992,15 @@ msgstr "Godziny standardowe według komputera"
 msgid "Star on GitHub"
 msgstr "Daj gwiazdkę na GitHub"
 
-#: apps/mobile/components/home/add/AddTaskSheet.tsx
-#: apps/web/src/home/AddTaskDialog.tsx
 #: apps/web/src/pages/shell/computers/computer-overlay.tsx
 msgid "Start"
 msgstr "Rozpocznij"
+
+#: apps/mobile/components/home/add/AddTaskSheet.tsx
+#: apps/web/src/home/AddTaskDialog.tsx
+msgctxt "task"
+msgid "Start"
+msgstr "Zacznij"
 
 #. placeholder {0}: offer.name
 #: apps/web/src/components/billing/CreditChoice.tsx
@@ -18201,7 +18205,7 @@ msgstr "Strumieniuj odpowiedzi"
 
 #: apps/mobile/components/home/review/TicketReview.tsx
 msgid "Stuck until you help"
-msgstr ""
+msgstr "Stoi, dopóki nie pomożesz"
 
 #: apps/mobile/components/thread/special-message-card.tsx
 #: packages/i18n/src/identity-display.ts
@@ -18348,11 +18352,11 @@ msgstr "Zmień model"
 
 #: apps/web/src/home/menu.tsx
 msgid "Switch organization, now {activeName}"
-msgstr ""
+msgstr "Zmień organizację, teraz {activeName}"
 
 #: apps/web/src/home/menu.tsx
 msgid "Switch organization, now {activeName}. Another one has unread chats."
-msgstr ""
+msgstr "Zmień organizację, teraz {activeName}. Inna ma nieprzeczytane czaty."
 
 #. placeholder {0}: email ?? name
 #: apps/web/src/pages/shell/sidebar/sidebar-footer.tsx
@@ -18443,7 +18447,7 @@ msgstr "Przejmij sterowanie"
 #: apps/mobile/components/home/add/AddTaskSheet.tsx
 #: apps/web/src/home/add-talk.tsx
 msgid "Talk"
-msgstr ""
+msgstr "Powiedz"
 
 #: apps/web/src/pages/shell/composer/composer-parts.tsx
 msgid "Talk hands-free"
@@ -18492,7 +18496,7 @@ msgstr "Zadania"
 
 #: apps/web/src/home/AddTaskDialog.tsx
 msgid "Tasks are off here, so {name} got it in chat."
-msgstr ""
+msgstr "Zadania są tu wyłączone, więc {name} ma to na czacie."
 
 #: apps/web/src/pages/space/Board.tsx
 msgid "Tasks view"
@@ -18559,7 +18563,7 @@ msgstr "To obejmuje za dużo. Użyj witryny w rodzaju *.example.com."
 #: apps/web/src/home/review-send.tsx
 #: apps/web/src/home/review-task.tsx
 msgid "That did not go through. Try again."
-msgstr ""
+msgstr "To się nie udało. Spróbuj ponownie."
 
 #: apps/mobile/app/pair.tsx
 msgid "That doesn’t look like a privacychad pairing link."
@@ -18575,7 +18579,7 @@ msgstr "Ta grupa jest zajęta. Spróbuj ponownie za chwilę."
 
 #: apps/web/src/home/AddTaskDialog.tsx
 msgid "That is too long for one task. Shorten it a little."
-msgstr ""
+msgstr "To za długie jak na jedno zadanie. Skróć je trochę."
 
 #: apps/web/src/lib/bots/agent-import-errors.ts
 msgid "That isn't a bot export from privacychad."
@@ -18724,11 +18728,11 @@ msgstr "Strona i wybrany komentarz są wysyłane, aby przygotować nową wersję
 
 #: apps/web/src/home/review-pay.tsx
 msgid "The page did not show a total. Look at the screen before you pay."
-msgstr ""
+msgstr "Strona nie pokazała łącznej kwoty. Zanim zapłacisz, spójrz na ekran."
 
 #: apps/mobile/components/home/review/PayReview.tsx
 msgid "The page doesn't show a total"
-msgstr ""
+msgstr "Strona nie pokazuje łącznej kwoty"
 
 #: apps/mobile/lib/cards/run-error-presentation.ts
 msgid "The provider couldn't serve the model selected for this bot."
@@ -18807,7 +18811,7 @@ msgstr "Token logowania wygasł lub został unieważniony. Połącz ponownie teg
 
 #: apps/web/src/home/AddTaskDialog.tsx
 msgid "The task did not start. Your words are still here."
-msgstr ""
+msgstr "Zadanie się nie rozpoczęło. Twój tekst nadal tu jest."
 
 #: apps/mobile/app/meeting-transcript.tsx
 #: apps/web/src/pages/shell/meetings/meeting-transcript.tsx
@@ -18842,7 +18846,7 @@ msgstr "Motyw: {0}"
 
 #: apps/web/src/home/ReviewPanel.tsx
 msgid "There is nothing left for you to do here."
-msgstr ""
+msgstr "Nie musisz tu już nic robić."
 
 #: apps/mobile/lib/bots/grok-bot-import.ts
 #: apps/web/src/pages/shell/bots/use-agent-import-source.ts
@@ -19050,7 +19054,7 @@ msgstr "To urządzenie"
 
 #: apps/web/src/home/ReviewPanel.tsx
 msgid "This does not need you any more. The chat has the rest."
-msgstr ""
+msgstr "To już nie wymaga Twojej uwagi. Reszta jest na czacie."
 
 #: apps/web/src/components/pages/PageReviewHost.tsx
 msgid "This draft isn't available"
@@ -19153,7 +19157,7 @@ msgstr "Godziny pracy komputera na ten miesiąc zostały wykorzystane."
 
 #: apps/mobile/components/home/review/ReviewSheet.tsx
 msgid "This no longer needs you."
-msgstr ""
+msgstr "To już nie wymaga Twojej uwagi."
 
 #: apps/mobile/app/(settings)/memory-note.tsx
 msgid "This note changed"
@@ -19230,7 +19234,7 @@ msgstr "Ten telefon"
 
 #: apps/mobile/components/home/review/ReviewSheet.tsx
 msgid "This ran out of time, so it was not done."
-msgstr ""
+msgstr "Czas minął, więc nie zostało to zrobione."
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/meeting.ts
@@ -19270,7 +19274,7 @@ msgstr "Przestrzeń zostanie usunięta dla wszystkich."
 
 #: apps/web/src/home/ReviewPanel.tsx
 msgid "This request expired"
-msgstr ""
+msgstr "Ta prośba wygasła"
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/run-error.ts
@@ -19363,19 +19367,19 @@ msgstr "Ta transkrypcja zostanie wysłana w kilku wiadomościach."
 
 #: apps/web/src/home/review-answer.ts
 msgid "This was already answered, or it expired. Your press changed nothing."
-msgstr ""
+msgstr "Na to już odpowiedziano albo prośba wygasła. Twoje naciśnięcie niczego nie zmieniło."
 
 #: apps/mobile/components/home/review/ReviewSheet.tsx
 msgid "This was already answered."
-msgstr ""
+msgstr "Na to już odpowiedziano."
 
 #: apps/mobile/components/home/review/ReviewSheet.tsx
 msgid "This was already approved."
-msgstr ""
+msgstr "To już zatwierdzono."
 
 #: apps/mobile/components/home/review/ReviewSheet.tsx
 msgid "This was already turned down."
-msgstr ""
+msgstr "To już odrzucono."
 
 #: apps/web/src/pages/space/Artifacts.tsx
 msgid "This week"
@@ -19444,11 +19448,15 @@ msgid "Title"
 msgstr "Tytuł"
 
 #: apps/mobile/components/cards/OutgoingDraftCard.tsx
-#: apps/mobile/components/home/review/SendReview.tsx
 #: apps/web/src/components/messages/OutgoingDraftCard.tsx
-#: apps/web/src/home/review-send.tsx
 #: apps/web/src/pages/space/ActivityList.tsx
 #: apps/web/src/pages/space/mail/MailViewers.tsx
+msgid "To"
+msgstr "Do"
+
+#: apps/mobile/components/home/review/SendReview.tsx
+#: apps/web/src/home/review-send.tsx
+msgctxt "recipient"
 msgid "To"
 msgstr "Do"
 
@@ -19459,11 +19467,11 @@ msgstr "Do {0}"
 
 #: apps/mobile/components/home/today/today-words.ts
 msgid "To {to}, by email"
-msgstr ""
+msgstr "Do: {to}, e-mailem"
 
 #: apps/mobile/components/home/today/today-words.ts
 msgid "To {to}, on {via}"
-msgstr ""
+msgstr "Do: {to}, przez {via}"
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/vault.ts
@@ -19506,7 +19514,7 @@ msgstr "Dzisiaj"
 
 #: apps/mobile/components/home/calendar/MonthGrid.tsx
 msgid "Today, {full}, {held}"
-msgstr ""
+msgstr "Dzisiaj, {full}, {held}"
 
 #: apps/web/src/pages/shell/keyboard-shortcuts-dialog.tsx
 msgid "Toggle sidebar"
@@ -19592,15 +19600,15 @@ msgstr "Razem"
 #: apps/mobile/components/home/review/PayReview.tsx
 #: apps/web/src/home/review-pay.tsx
 msgid "Total on the page"
-msgstr ""
+msgstr "Razem na stronie"
 
 #: apps/mobile/components/home/today/TodayNews.tsx
 msgid "Town for local news"
-msgstr ""
+msgstr "Miejscowość dla lokalnych wiadomości"
 
 #: apps/mobile/components/home/today/TodayNews.tsx
 msgid "Town or city"
-msgstr ""
+msgstr "Miasto lub wieś"
 
 #: apps/mobile/app/(settings)/labs.tsx
 #: apps/web/src/pages/settings/LabsSettingsPanel.tsx
@@ -19810,7 +19818,7 @@ msgstr "Wypróbuj"
 #: apps/mobile/app/(settings)/theme.tsx
 #: apps/web/src/pages/settings/LookSettings.tsx
 msgid "Try the new look"
-msgstr ""
+msgstr "Wypróbuj nowy wygląd"
 
 #: apps/mobile/app/(settings)/model-connection.tsx
 #: apps/mobile/app/paywall.tsx
@@ -19843,7 +19851,7 @@ msgstr "Włącz mimo to"
 #: apps/mobile/components/home/calendar/CalendarContent.tsx
 #: apps/web/src/home/HomeCalendarPage.tsx
 msgid "Turn on calendar"
-msgstr ""
+msgstr "Włącz kalendarz"
 
 #: apps/mobile/components/swipe/swipe-agents-feed.tsx
 msgid "Turn on Privacy activity in Labs to see what was hidden from the AI here."
@@ -19851,7 +19859,7 @@ msgstr "Włącz Aktywność prywatności w Laboratorium, aby zobaczyć tutaj, co
 
 #: apps/mobile/components/home/review/ReviewSheet.tsx
 msgid "Turned down."
-msgstr ""
+msgstr "Odrzucono."
 
 #: apps/web/src/pages/shell/bots/saved-scripts-section.tsx
 msgid "Turned off after failing three times in a row"
@@ -20020,7 +20028,7 @@ msgstr "do {end}"
 #: apps/mobile/components/home/calendar/CalendarContent.tsx
 #: apps/web/src/home/calendar/DayList.tsx
 msgid "Until {hour}"
-msgstr ""
+msgstr "Do {hour}"
 
 #: packages/i18n/src/computer-usage.ts
 msgid "Until {time}"
@@ -20054,7 +20062,7 @@ msgstr "W górę"
 
 #: apps/mobile/components/home/today/TodayTab.tsx
 msgid "Up next"
-msgstr ""
+msgstr "Następne"
 
 #: apps/mobile/components/vault/vault-item-editor.tsx
 #: apps/web/src/components/vault/VaultItemEditor.tsx
@@ -20350,7 +20358,7 @@ msgstr "Użyj domyślnych przestrzeni"
 #: apps/mobile/app/(settings)/theme.tsx
 #: apps/web/src/pages/settings/LookSettings.tsx
 msgid "Use the old look"
-msgstr ""
+msgstr "Użyj starego wyglądu"
 
 #: apps/web/src/lib/routines/routine-draft.ts
 msgid "Use up to {ROUTINE_EVENT_CONTAINS_MAX} words or phrases of at most {ROUTINE_EVENT_PHRASE_MAX_LENGTH} characters each."
@@ -20451,7 +20459,7 @@ msgstr "Korzysta z danych logowania {source} tego serwera, aby uzyskać dostęp 
 
 #: apps/web/src/home/review-send.tsx
 msgid "Using"
-msgstr ""
+msgstr "Przez"
 
 #: apps/web/src/components/billing/ModelCredits.tsx
 msgid "Using your API key"
@@ -20593,7 +20601,7 @@ msgstr "Zobacz źródło"
 
 #: apps/web/src/home/review-send.tsx
 msgid "View the post"
-msgstr ""
+msgstr "Zobacz post"
 
 #: apps/mobile/app/meetings.tsx
 #: apps/web/src/pages/shell/meetings/meetings-dialog.tsx
@@ -20685,7 +20693,7 @@ msgstr "Czekamy, aż się zalogujesz. Kod wygaśnie za około {minutes} min."
 
 #: apps/mobile/components/home/review/TicketReview.tsx
 msgid "Waiting for your answer in the chat"
-msgstr ""
+msgstr "Czeka na Twoją odpowiedź na czacie"
 
 #: apps/mobile/lib/vault/credential-providers.ts
 #: apps/web/src/components/credential-providers/CredentialProvidersSection.tsx
@@ -20718,16 +20726,16 @@ msgstr "Portfel"
 #. placeholder {0}: bot.name
 #: apps/web/src/home/ScreensPage.tsx
 msgid "Watch {0}’s screen"
-msgstr ""
+msgstr "Oglądaj ekran: {0}"
 
 #. placeholder {0}: bot.name
 #: apps/web/src/home/ScreensPage.tsx
 msgid "Watch {0}’s screen: {title}, {status}"
-msgstr ""
+msgstr "Oglądaj ekran: {0}. {title}, {status}"
 
 #: apps/web/src/home/review-pay.tsx
 msgid "We could not tell which site this is. Look at the screen before you pay."
-msgstr ""
+msgstr "Nie udało się ustalić, co to za strona. Zanim zapłacisz, spójrz na ekran."
 
 #: packages/i18n/src/chat/working-label.ts
 msgid "Web searches · {count}"
@@ -20810,7 +20818,7 @@ msgstr "W czym privacychad ma Ci najbardziej pomóc?"
 #: apps/web/src/home/AddTaskDialog.tsx
 #: apps/web/src/home/TodayPage.tsx
 msgid "What do you need done?"
-msgstr ""
+msgstr "Co trzeba zrobić?"
 
 #: apps/web/src/pages/shell/chat/message-cards.tsx
 msgid "What do you want me on first?"
@@ -20907,7 +20915,7 @@ msgstr "Gdy agent otworzy stronę internetową, jego karty pojawią się tutaj."
 #: apps/mobile/components/home/screens/ScreensTab.tsx
 #: apps/web/src/home/ScreensPage.tsx
 msgid "When an agent opens a website, you can watch it here."
-msgstr ""
+msgstr "Gdy agent otworzy stronę internetową, możesz to oglądać tutaj."
 
 #: apps/mobile/components/routines/routine-email-trigger.tsx
 #: apps/mobile/lib/routines/routine.ts
@@ -20993,11 +21001,11 @@ msgstr "Kto może wyświetlać"
 #: apps/mobile/components/home/add/AgentPicker.tsx
 #: apps/web/src/home/AddTaskDialog.tsx
 msgid "Who should do it?"
-msgstr ""
+msgstr "Kto ma to zrobić?"
 
 #: apps/mobile/components/home/review/SendReview.tsx
 msgid "With"
-msgstr ""
+msgstr "Przez"
 
 #: apps/mobile/app/(settings)/ai-data-sharing.tsx
 msgid "Withdraw"
@@ -21060,7 +21068,7 @@ msgstr "Instrukcje pracy"
 #: apps/web/src/home/ScreensPage.tsx
 #: apps/web/src/home/TodayPage.tsx
 msgid "Working on it"
-msgstr ""
+msgstr "W trakcie"
 
 #: apps/web/src/pages/shell/point-ask/point-working.tsx
 msgid "Working on your computer"
@@ -21115,11 +21123,11 @@ msgstr "Napisz ręcznie"
 
 #: apps/web/src/home/review-send.tsx
 msgid "Write something before you send it."
-msgstr ""
+msgstr "Napisz coś, zanim to wyślesz."
 
 #: apps/mobile/components/home/review/SendReview.tsx
 msgid "Write something to send."
-msgstr ""
+msgstr "Napisz coś do wysłania."
 
 #: apps/mobile/app/routine.tsx
 msgid "Write what this routine should do."
@@ -21127,11 +21135,11 @@ msgstr "Opisz, co ma robić ta rutyna."
 
 #: apps/mobile/components/home/add/AddTaskSheet.tsx
 msgid "Writing down what you said…"
-msgstr ""
+msgstr "Zapisywanie Twoich słów…"
 
 #: apps/web/src/home/add-talk.tsx
 msgid "Writing it down…"
-msgstr ""
+msgstr "Zapisywanie…"
 
 #: apps/mobile/app/(settings)/network-access.tsx
 msgid "www.example.com, or *.example.com for every subdomain."
@@ -21218,7 +21226,7 @@ msgstr "Otrzymasz bezpłatny miesiąc, gdy rozpoczną okres próbny z nową kart
 
 #: apps/web/src/home/AddTaskDialog.tsx
 msgid "You have no agents yet."
-msgstr ""
+msgstr "Nie masz jeszcze agentów."
 
 #: apps/web/src/components/network/NetworkAccessPanel.tsx
 msgid "You haven't added any sites yet."
@@ -21227,6 +21235,10 @@ msgstr "Nie dodano jeszcze żadnych witryn."
 #: packages/i18n/src/integration-summary.ts
 msgid "You need an active Space in this organization to view integrations."
 msgstr "Aby wyświetlać integracje, potrzebujesz aktywnej Przestrzeni w tej organizacji."
+
+#: apps/mobile/components/home/review/PayReview.tsx
+msgid "You pay"
+msgstr "Płacisz"
 
 #: packages/i18n/src/account/server-admin.ts
 msgid "You're a server admin"
@@ -21260,19 +21272,19 @@ msgstr "Konto zostało utworzone."
 #: apps/mobile/components/home/review/ReviewSheet.tsx
 #: apps/web/src/home/ReviewPanel.tsx
 msgid "Your agent"
-msgstr ""
+msgstr "Twój agent"
 
 #: apps/mobile/components/home/review/ReviewSheet.tsx
 msgid "Your agent can carry on."
-msgstr ""
+msgstr "Twój agent może działać dalej."
 
 #: apps/mobile/components/home/review/ReviewFrame.tsx
 msgid "Your agent is asking"
-msgstr ""
+msgstr "Twój agent pyta"
 
 #: apps/mobile/components/home/review/ReviewFrame.tsx
 msgid "Your agent needs you"
-msgstr ""
+msgstr "Twój agent potrzebuje Cię"
 
 #: apps/web/src/components/messages/AskCard.tsx
 msgid "Your answer"
@@ -21280,7 +21292,7 @@ msgstr "Twoja odpowiedź"
 
 #: apps/mobile/components/home/today/today-words.ts
 msgid "Your answer is needed"
-msgstr ""
+msgstr "Potrzebna jest Twoja odpowiedź"
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/run-error.ts
@@ -21304,7 +21316,7 @@ msgstr "Twój bot zostanie usunięty z nadchodzących spotkań w tym kalendarzu.
 #: apps/web/src/home/calendar/DayList.tsx
 #: apps/web/src/home/HomeCalendarPage.tsx
 msgid "Your calendar"
-msgstr ""
+msgstr "Twój kalendarz"
 
 #: apps/web/src/components/billing/ModelCredits.tsx
 msgid "Your card is charged {annualPrice} today, less the unused part of this month."
@@ -21374,7 +21386,7 @@ msgstr "Twoje imię"
 
 #: apps/mobile/components/home/review/ReviewSheet.tsx
 msgid "Your note is saved. The task is back on the list."
-msgstr ""
+msgstr "Twoja notatka jest zapisana. Zadanie wróciło na listę."
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/run-error.ts
@@ -21459,11 +21471,11 @@ msgstr "Twoja subskrypcja lub klucz API"
 
 #: apps/mobile/components/home/add/AddTaskSheet.tsx
 msgid "Your task did not start"
-msgstr ""
+msgstr "Twoje zadanie się nie rozpoczęło"
 
 #: apps/mobile/components/home/today/TodayTab.tsx
 msgid "Your tasks show here while your agents work on them."
-msgstr ""
+msgstr "Tu widać Twoje zadania, gdy pracują nad nimi agenci."
 
 #: apps/mobile/app/sign-in.tsx
 msgid "Your team of AI bots"
@@ -21471,7 +21483,7 @@ msgstr "Twój zespół botów AI"
 
 #: apps/web/src/home/today-news.tsx
 msgid "Your town"
-msgstr ""
+msgstr "Twoja miejscowość"
 
 #: apps/mobile/app/(settings)/billing.tsx
 #: apps/web/src/components/billing/ModelCredits.tsx

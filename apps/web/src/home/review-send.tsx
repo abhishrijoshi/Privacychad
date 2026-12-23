@@ -98,7 +98,7 @@ export function ReviewSend({
         ) : (
           <div className="mb-1 grid grid-cols-[auto_minmax(0,1fr)] items-baseline gap-x-5 gap-y-2 text-body-lg">
             <Label htmlFor={`${id}-to`} className="h-soft text-body-lg font-normal">
-              {t`To`}
+              {t({ message: "To", context: "recipient" })}
             </Label>
             <Textarea
               id={`${id}-to`}

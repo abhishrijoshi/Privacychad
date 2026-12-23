@@ -17992,9 +17992,13 @@ msgstr "Standard hours by computer"
 msgid "Star on GitHub"
 msgstr "Star on GitHub"
 
+#: apps/web/src/pages/shell/computers/computer-overlay.tsx
+msgid "Start"
+msgstr "Start"
+
 #: apps/mobile/components/home/add/AddTaskSheet.tsx
 #: apps/web/src/home/AddTaskDialog.tsx
-#: apps/web/src/pages/shell/computers/computer-overlay.tsx
+msgctxt "task"
 msgid "Start"
 msgstr "Start"
 
@@ -19444,11 +19448,15 @@ msgid "Title"
 msgstr "Title"
 
 #: apps/mobile/components/cards/OutgoingDraftCard.tsx
-#: apps/mobile/components/home/review/SendReview.tsx
 #: apps/web/src/components/messages/OutgoingDraftCard.tsx
-#: apps/web/src/home/review-send.tsx
 #: apps/web/src/pages/space/ActivityList.tsx
 #: apps/web/src/pages/space/mail/MailViewers.tsx
+msgid "To"
+msgstr "To"
+
+#: apps/mobile/components/home/review/SendReview.tsx
+#: apps/web/src/home/review-send.tsx
+msgctxt "recipient"
 msgid "To"
 msgstr "To"
 
@@ -21227,6 +21235,10 @@ msgstr "You haven't added any sites yet."
 #: packages/i18n/src/integration-summary.ts
 msgid "You need an active Space in this organization to view integrations."
 msgstr "You need an active Space in this organization to view integrations."
+
+#: apps/mobile/components/home/review/PayReview.tsx
+msgid "You pay"
+msgstr "You pay"
 
 #: packages/i18n/src/account/server-admin.ts
 msgid "You're a server admin"

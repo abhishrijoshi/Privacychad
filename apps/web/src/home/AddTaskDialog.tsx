@@ -176,7 +176,7 @@ export function AddTaskDialog({ text, onClose }: { text?: string; onClose: () =>
             disabled={!canStart}
             onClick={run}
           >
-            {start.pending ? t`Starting…` : t`Start`}
+            {start.pending ? t`Starting…` : t({ message: "Start", context: "task" })}
           </button>
         </div>
       </DialogContent>
