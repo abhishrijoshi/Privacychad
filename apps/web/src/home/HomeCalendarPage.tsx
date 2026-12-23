@@ -109,14 +109,14 @@ export function HomeCalendarPage() {
         </div>
         <aside className="h-sheet h-cal-side" aria-busy={calendar.loading}>
           <div aria-live="polite">
-            <p className="h-soft text-base font-medium">
+            <p className="h-soft text-body-lg font-medium">
               {isToday
                 ? t`Today`
                 : items.length
                   ? plural(items.length, { one: "# thing that day", other: "# things that day" })
                   : day.toLocaleDateString(locale, { year: "numeric" })}
             </p>
-            <SectionHeading className="text-inherit text-[1.625rem] leading-tight font-semibold tracking-tight">
+            <SectionHeading className="text-inherit text-heading1 font-semibold">
               {day.toLocaleDateString(locale, { weekday: "long", day: "numeric", month: "long" })}
             </SectionHeading>
           </div>

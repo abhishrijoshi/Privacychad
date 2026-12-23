@@ -32,7 +32,7 @@ export function DayList({
     const rows = items.filter((item) => kinds.some((kind) => kind === item.kind));
     return rows.length ? (
       <section key={title} aria-label={title} className="mt-6">
-        <SectionHeading as="h4" className="mb-1 text-[0.9375rem] font-semibold text-inherit">
+        <SectionHeading as="h4" className="mb-1 text-body-lg font-semibold text-inherit">
           {title}
         </SectionHeading>
         <ul>
@@ -109,21 +109,17 @@ function DayRow({
           {title}
         </span>
         {detail ? (
-          <span className={`block truncate text-[0.90625rem] ${done ? "" : "h-soft"}`}>
-            {detail}
-          </span>
+          <span className={`block truncate text-body ${done ? "" : "h-soft"}`}>{detail}</span>
         ) : null}
       </span>
       {task?.priority === "urgent" ? (
-        <span className="flex shrink-0 items-center gap-1 text-[0.90625rem] font-medium">
+        <span className="flex shrink-0 items-center gap-1 text-body font-medium">
           <ArrowUp aria-hidden="true" className="size-4" strokeWidth={2.4} />
           {t`Urgent`}
         </span>
       ) : null}
       {when ? (
-        <span className={`shrink-0 text-[0.90625rem] tabular-nums ${done ? "" : "h-soft"}`}>
-          {when}
-        </span>
+        <span className={`shrink-0 text-body tabular-nums ${done ? "" : "h-soft"}`}>{when}</span>
       ) : null}
     </>
   );
