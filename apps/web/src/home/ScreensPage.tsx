@@ -2,17 +2,15 @@ import { plural } from "@lingui/core/macro";
 import { useLingui } from "@lingui/react/macro";
 import type { Bot, BotBrowser } from "@rakazo/contracts";
 import type { HomeScreen } from "@rakazo/core";
-import { followStream, homeScreens } from "@rakazo/core";
+import { homeScreens } from "@rakazo/core";
 import { botBrowserStatus, browserTabName } from "@rakazo/i18n/browser-tabs";
-import { BotAvatar } from "@rakazo/ui-web";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { BotAvatar, SectionHeading } from "@rakazo/ui-web";
+import { useQuery } from "@tanstack/react-query";
 import { Globe } from "lucide-react";
-import { useEffect } from "react";
 import { Link } from "react-router-dom";
 import { Notice } from "../components/Notice";
 import { botComputerPath } from "../lib/computers/open-browser";
 import { useSpaceQueries } from "../lib/query/query";
-import { spaceChanged } from "../lib/query/space-changes";
 import { errorText } from "../lib/query/user-error";
 import { HOME_PATHS, useHomeNav } from "./home-nav";
 import { ScreenPicture } from "./screens-picture";
@@ -25,24 +23,12 @@ type Shown = { screen: HomeScreen; bot: Bot; browser: BotBrowser };
 export function ScreensPage() {
   const { t } = useLingui();
   const queries = useSpaceQueries();
-  const client = useQueryClient();
   const { tasks, bots, loading: tasksLoading } = useHomeData();
   const query = useQuery({
     ...queries.computer.browsers.queryOptions(),
     refetchOnMount: "always",
     refetchOnWindowFocus: "always",
   });
-  useEffect(
-    () =>
-      followStream(
-        (signal) => queries.notifications.subscribe.call(undefined, { signal }),
-        (frame) => {
-          if (frame.type === "runs") void spaceChanged("runs", client);
-        },
-      ),
-    [client, queries],
-  );
-
   const browsers = query.data ?? [];
   const shown = homeScreens({ browsers, bots, tasks }).flatMap((screen): Shown[] => {
     const bot = bots.find(({ id }) => id === screen.botId);
@@ -61,13 +47,15 @@ export function ScreensPage() {
         <header className="mb-5 flex flex-wrap items-end justify-between gap-x-4 gap-y-1">
           <div className="min-w-0">
             <p className="h-soft text-body-lg font-medium">{t`Live now`}</p>
-            <h1 className="text-display font-semibold">
-              {loading || (query.error && !query.data)
-                ? t`Screens`
-                : open
-                  ? plural(open, { one: "# screen open", other: "# screens open" })
-                  : t`No screens open`}
-            </h1>
+            <div className="hp-title">
+              <h1>
+                {loading || (query.error && !query.data)
+                  ? t`Screens`
+                  : open
+                    ? plural(open, { one: "# screen open", other: "# screens open" })
+                    : t`No screens open`}
+              </h1>
+            </div>
           </div>
           <Link to={HOME_PATHS.browsers} className="hp-link h-soft text-body-lg">
             <Globe size={18} aria-hidden="true" />
@@ -120,7 +108,7 @@ export function ScreensPage() {
 
 function Face({ bot, size }: { bot: Bot; size: number }) {
   return (
-    <span aria-hidden="true" className="shrink-0">
+    <span aria-hidden="true" className="hp-face shrink-0">
       <BotAvatar
         avatarSet={bot.avatarSet}
         color={bot.color}
@@ -140,7 +128,7 @@ function NeedsYou({ screen, bot, browser }: Shown) {
   return (
     <section
       aria-label={t`${bot.name} needs you: ${title}`}
-      className="hp-hero mb-3 grid gap-x-6 p-2 md:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]"
+      className="hp-hero mb-3 grid gap-x-6 p-2 md:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]"
     >
       <Link
         to={botComputerPath(bot.id)}
@@ -157,9 +145,13 @@ function NeedsYou({ screen, bot, browser }: Shown) {
           </span>
           <span className="hp-hero-chip px-2.5 py-1 text-body font-semibold">{t`Needs you`}</span>
         </div>
-        <h2 className="line-clamp-3 wrap-anywhere text-heading2 font-semibold" dir="auto">
+        <SectionHeading
+          as="h2"
+          className="line-clamp-3 wrap-anywhere text-heading2 font-semibold text-inherit"
+          dir="auto"
+        >
           {title}
-        </h2>
+        </SectionHeading>
         {task ? (
           <button
             type="button"

@@ -2,7 +2,7 @@ import { useLingui } from "@lingui/react/macro";
 import type { AskReceipt } from "@rakazo/contracts";
 import type { AskBlock, HomeReview } from "@rakazo/core";
 import { plainTextFromMarkdown, receiptItems } from "@rakazo/core";
-import { toast } from "@rakazo/ui-web";
+import { SectionHeading, toast } from "@rakazo/ui-web";
 import type { ReactNode } from "react";
 import { useSave } from "../lib/query/query";
 import { errorText } from "../lib/query/user-error";
@@ -47,9 +47,12 @@ export function ReviewPay({
   const siteUnknown = !review.site && block.text.trim() === UNKNOWN_SITE_TITLE;
   return (
     <>
-      <h2 className="mt-4 wrap-anywhere text-heading1 font-semibold">
+      <SectionHeading
+        as="h2"
+        className="mt-4 wrap-anywhere text-heading1 font-semibold text-inherit"
+      >
         {siteUnknown ? t`Pay for this?` : plainTextFromMarkdown(block.text)}
-      </h2>
+      </SectionHeading>
       <div className="mt-3">
         {total ? (
           <p className="wrap-anywhere">
@@ -82,9 +85,8 @@ export function ReviewPay({
         </dl>
         {more ? <p className="h-soft py-1">{t`${count} more`}</p> : null}
         <p className="h-soft pt-1 text-body">
-          {button
-            ? t`Button “${button}” · read from the page, not checked`
-            : t`Read from the page, not checked`}
+          {button ? <span className="block wrap-anywhere">{t`Button “${button}”`}</span> : null}
+          {t`Read from the page, not checked`}
         </p>
       </div>
       {children}

@@ -95,6 +95,12 @@
 }
 
 /* The words that go out, and who gets them. */
+.hp-title {
+  font-size: var(--text-display);
+  line-height: var(--text-display--line-height);
+  letter-spacing: var(--text-display--letter-spacing);
+  font-weight: 600;
+}
 .hp-review {
   color: var(--h-ink);
 }
@@ -162,7 +168,7 @@
   color: var(--h-done);
 }
 .hp-idle img,
-.hp-idle .rakazo-bot-avatar {
+.hp-idle .hp-face {
   filter: grayscale(1);
   opacity: 0.6;
 }

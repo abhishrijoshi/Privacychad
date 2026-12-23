@@ -2,7 +2,15 @@ import { useLingui } from "@lingui/react/macro";
 import type { Bot } from "@rakazo/contracts";
 import { TICKET_DESCRIPTION_MAX_LENGTH } from "@rakazo/contracts";
 import { HOME_PRIORITIES, newClientId } from "@rakazo/core";
-import { BotAvatar, Dialog, DialogClose, DialogContent, DialogTitle, toast } from "@rakazo/ui-web";
+import {
+  BotAvatar,
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogTitle,
+  Label,
+  toast,
+} from "@rakazo/ui-web";
 import { useQuery } from "@tanstack/react-query";
 import { X } from "lucide-react";
 import type { KeyboardEvent } from "react";
@@ -102,8 +110,8 @@ export function AddTaskDialog({ text, onClose }: { text?: string; onClose: () =>
       >
         <DialogTitle className="sr-only">{t`Add task`}</DialogTitle>
         <div className="rk-scroll -mx-2 min-h-0 flex-1 overflow-y-auto px-2">
-          <div className="flex flex-wrap-reverse items-start justify-end gap-3">
-            <div className="min-w-0 flex-[1_1_16rem]">
+          <div className="flex flex-col-reverse items-end gap-3 sm:flex-row sm:items-start">
+            <div className="w-full min-w-0 sm:flex-1">
               <HoldToTalkStrip talk={talk} />
               <textarea
                 ref={field}
@@ -218,17 +226,17 @@ function AgentPicker({
   return (
     <fieldset className="mt-2 min-w-0" disabled={disabled} aria-busy={loading}>
       <legend className="px-1 pb-2 text-heading3 font-semibold">{t`Who should do it?`}</legend>
-      <div className="grid grid-cols-[repeat(auto-fill,minmax(5.25rem,1fr))] gap-1">
+      <div className="grid grid-cols-[repeat(auto-fill,minmax(5rem,1fr))] gap-1">
         {loading
           ? [0, 1, 2, 3].map((index) => <span key={index} className="hp-blank m-1 h-24" />)
           : bots.map((bot) => {
               // Only what the person wrote about the agent themselves; never a made-up role.
               const about = bot.description.replace(/\s+/g, " ").trim();
               return (
-                <label
+                <Label
                   key={bot.id}
                   title={about || undefined}
-                  className="hp-agent hp-choice relative flex min-w-0 cursor-pointer flex-col items-center px-1.5 pt-2.5 pb-2 text-center"
+                  className="hp-agent hp-choice relative flex min-w-0 cursor-pointer flex-col items-center gap-0 px-1.5 pt-2.5 pb-2 text-center font-normal text-inherit"
                 >
                   <input
                     type="radio"
@@ -247,15 +255,15 @@ function AgentPicker({
                       activity="idle"
                     />
                   </span>
-                  <span className="line-clamp-2 max-w-full wrap-anywhere text-body-lg font-semibold">
+                  <span className="line-clamp-2 max-w-full wrap-anywhere text-body-lg leading-snug font-semibold">
                     {bot.name}
                   </span>
                   {about ? (
-                    <span className="h-soft line-clamp-1 max-w-full wrap-anywhere text-body">
+                    <span className="h-soft line-clamp-1 max-w-full wrap-anywhere text-body leading-snug">
                       {about}
                     </span>
                   ) : null}
-                </label>
+                </Label>
               );
             })}
       </div>
@@ -284,9 +292,9 @@ function PriorityPicker({
       <legend className="sr-only">{t`Priority`}</legend>
       <div className="hp-segments flex p-1">
         {HOME_PRIORITIES.map((priority) => (
-          <label
+          <Label
             key={priority}
-            className="hp-segment hp-choice relative flex min-h-11 flex-1 cursor-pointer items-center justify-center px-4 text-body-lg font-semibold"
+            className="hp-segment hp-choice relative flex min-h-11 flex-1 cursor-pointer items-center justify-center px-4 text-body-lg font-semibold text-inherit"
           >
             <input
               type="radio"
@@ -297,7 +305,7 @@ function PriorityPicker({
               className="absolute inset-0 cursor-pointer opacity-0"
             />
             {labels[priority]}
-          </label>
+          </Label>
         ))}
       </div>
     </fieldset>

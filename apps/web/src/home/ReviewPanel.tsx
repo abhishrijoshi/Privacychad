@@ -3,7 +3,7 @@ import { ChatMarkdown } from "@rakazo/chat-ui/web";
 import type { ThreadMessage } from "@rakazo/contracts";
 import type { AskBlock, HomeTask } from "@rakazo/core";
 import { homeReview, isPendingTakeoverComputer, pendingAsk } from "@rakazo/core";
-import { BotAvatar } from "@rakazo/ui-web";
+import { BotAvatar, SectionHeading } from "@rakazo/ui-web";
 import { useQuery } from "@tanstack/react-query";
 import { MessageCircle, ShieldCheck } from "lucide-react";
 import type { ReactNode } from "react";
@@ -49,7 +49,7 @@ function Review({ task, onDone }: Props) {
   return (
     <section
       aria-label={title || t`${agentName} needs you`}
-      className="hp-review flex min-h-full min-w-0 flex-col"
+      className="hp-review flex min-h-full min-w-0 shrink-0 flex-col"
     >
       <header className="flex items-center gap-3">
         {bot ? (
@@ -105,9 +105,13 @@ function Review({ task, onDone }: Props) {
 function Said({ title, children }: { title: string; children: ReactNode }) {
   return (
     <>
-      <h2 className="mt-4 mb-2 wrap-anywhere text-heading1 font-semibold" dir="auto">
+      <SectionHeading
+        as="h2"
+        className="mt-4 mb-2 wrap-anywhere text-heading1 font-semibold text-inherit"
+        dir="auto"
+      >
         {title}
-      </h2>
+      </SectionHeading>
       <p className="h-soft text-body-lg">{children}</p>
     </>
   );
@@ -252,7 +256,10 @@ function Ask({
   if (review.kind === "secret")
     return (
       <>
-        <h2 className="mt-4 mb-2 text-heading1 font-semibold">{t`Something private is needed`}</h2>
+        <SectionHeading
+          as="h2"
+          className="mt-4 mb-2 text-heading1 font-semibold text-inherit"
+        >{t`Something private is needed`}</SectionHeading>
         <div className="wrap-anywhere text-body-lg">
           <ChatMarkdown>{block.text}</ChatMarkdown>
         </div>
@@ -340,14 +347,15 @@ function Extras({
         </div>
       ) : null}
       {files.map((file) => (
-        <ArtifactFileCard
-          key={file.artifactId}
-          target={chat}
-          artifactId={file.artifactId}
-          name={file.name}
-          mimeType={file.mimeType}
-          size={file.size}
-        />
+        <div key={file.artifactId} className="hp-line min-w-0 overflow-hidden rounded-2xl border">
+          <ArtifactFileCard
+            target={chat}
+            artifactId={file.artifactId}
+            name={file.name}
+            mimeType={file.mimeType}
+            size={file.size}
+          />
+        </div>
       ))}
       {cards ? (
         <ErrorBoundary fallback={<SectionLoadFailed />}>

@@ -2,7 +2,7 @@ import { useLingui } from "@lingui/react/macro";
 import type { OutgoingDraftValues as DraftValues } from "@rakazo/contracts";
 import { OutgoingDraftValues, outgoingDraftAnswer } from "@rakazo/contracts";
 import type { AskBlock } from "@rakazo/core";
-import { Input, Label, Textarea, toast } from "@rakazo/ui-web";
+import { Input, Label, SectionHeading, Textarea, toast } from "@rakazo/ui-web";
 import { ArrowUpRight, Globe, MousePointerClick } from "lucide-react";
 import type { ReactNode } from "react";
 import { useId, useState } from "react";
@@ -67,7 +67,9 @@ export function ReviewSend({
 
   return (
     <>
-      <h2 className="mt-4 mb-3 text-heading1 font-semibold">{title}</h2>
+      <SectionHeading as="h2" className="mt-4 mb-3 text-heading1 font-semibold text-inherit">
+        {title}
+      </SectionHeading>
       {block.detail ? (
         <p className="hp-warn mb-3 whitespace-pre-wrap wrap-anywhere px-3.5 py-2.5 text-body-lg">
           {block.detail}
@@ -78,13 +80,13 @@ export function ReviewSend({
           <p className="mb-3 flex items-start gap-2.5 text-body-lg">
             <Globe size={18} aria-hidden="true" className="mt-0.5 shrink-0" />
             <span>
-              {t`Public on ${draft.source}. Anyone can see it.`}
+              {t`Public on ${draft.source}. Anyone can see it.`}{" "}
               {draft.replyLink ? (
                 <a
                   href={draft.replyLink}
                   target="_blank"
                   rel="noreferrer"
-                  className="hp-link ms-2 min-h-0 underline underline-offset-3"
+                  className="hp-link min-h-0 underline underline-offset-3"
                 >
                   {t`View the post`}
                   <ArrowUpRight size={15} aria-hidden="true" />

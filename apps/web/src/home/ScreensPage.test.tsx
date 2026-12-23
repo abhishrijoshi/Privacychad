@@ -27,7 +27,6 @@ const api = vi.hoisted(() => ({
   tickets: { list: vi.fn() },
   runs: { list: vi.fn(async () => ({ runs: [] })) },
   computer: { browsers: vi.fn(), browserTabImage: vi.fn(async () => ({ image: null })) },
-  notifications: { subscribe: vi.fn(() => new Promise(() => undefined)) },
 }));
 vi.mock("../lib/query/rpc", () => ({
   rpc: api,

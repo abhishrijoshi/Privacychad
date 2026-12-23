@@ -3,7 +3,7 @@ import { ChatMarkdown } from "@rakazo/chat-ui/web";
 import { TICKET_COMMENT_MAX_LENGTH } from "@rakazo/contracts";
 import type { HomeTask } from "@rakazo/core";
 import { newClientId } from "@rakazo/core";
-import { Textarea, toast } from "@rakazo/ui-web";
+import { Label, SectionHeading, Textarea, toast } from "@rakazo/ui-web";
 import { useQuery } from "@tanstack/react-query";
 import { useId, useRef, useState } from "react";
 import { Notice } from "../components/Notice";
@@ -81,9 +81,13 @@ export function ReviewTask({
 
   return (
     <>
-      <h2 className="mt-4 wrap-anywhere text-heading1 font-semibold" dir="auto">
+      <SectionHeading
+        as="h2"
+        className="mt-4 wrap-anywhere text-heading1 font-semibold text-inherit"
+        dir="auto"
+      >
         {ticket?.title ?? task.title}
-      </h2>
+      </SectionHeading>
       {ticketQuery.error && !ticket ? (
         <Notice tone="error" className="mt-3">
           {errorText(ticketQuery.error, t`Could not load this task.`)}
@@ -128,9 +132,9 @@ export function ReviewTask({
         ) : null}
         {writing ? (
           <>
-            <label htmlFor={noteId} className="mb-2 block text-body-lg font-semibold">
+            <Label htmlFor={noteId} className="mb-2 text-body-lg font-semibold text-inherit">
               {t`What should change?`}
-            </label>
+            </Label>
             <Textarea
               id={noteId}
               autoFocus
@@ -148,7 +152,7 @@ export function ReviewTask({
             <div className="flex flex-wrap gap-2.5">
               <button
                 type="button"
-                className="hp-button flex-[1_1_8rem] text-heading3"
+                className="hp-button flex-[1_1_9rem] text-heading3"
                 disabled={act.pending}
                 onClick={() => setWriting(false)}
               >
@@ -156,7 +160,7 @@ export function ReviewTask({
               </button>
               <button
                 type="button"
-                className="hp-button flex-[1.6_1_11rem] text-heading3"
+                className="hp-button flex-[1.3_1_9rem] text-heading3"
                 data-tone="strong"
                 disabled={act.pending || !text || !ticket}
                 onClick={() => act.run({ back: text })}
@@ -170,7 +174,7 @@ export function ReviewTask({
             {task.botId ? (
               <button
                 type="button"
-                className="hp-button flex-[1_1_8rem] text-heading3"
+                className="hp-button flex-[1_1_9rem] text-heading3"
                 disabled={act.pending}
                 onClick={() => setWriting(true)}
               >
@@ -179,7 +183,7 @@ export function ReviewTask({
             ) : null}
             <button
               type="button"
-              className="hp-button flex-[1.6_1_11rem] text-heading3"
+              className="hp-button flex-[1.3_1_9rem] text-heading3"
               data-tone="strong"
               disabled={act.pending}
               onClick={() => act.run("done")}
