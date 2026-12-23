@@ -187,12 +187,9 @@ function NeedsYouCard({
           <div className="h-soft flex min-w-0 gap-1.5 text-body">
             <span className="max-w-full shrink-0 truncate">{task.botName}</span>
             {ask.detail ? (
-              <>
-                <span aria-hidden="true">·</span>
-                <span className="min-w-0 truncate" dir="auto">
-                  {ask.detail}
-                </span>
-              </>
+              <span className="ms-1.5 min-w-0 truncate" dir="auto">
+                {ask.detail}
+              </span>
             ) : null}
           </div>
         ) : null}

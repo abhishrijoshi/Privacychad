@@ -22,8 +22,7 @@ export const HomeNewsItem = z.object({
 });
 export type HomeNewsItem = z.infer<typeof HomeNewsItem>;
 
-export const HomeNewsOutput = z.object({ items: z.array(HomeNewsItem).max(HOME_NEWS_MAX_ITEMS) });
-export type HomeNewsOutput = z.infer<typeof HomeNewsOutput>;
+const HomeNewsOutput = z.object({ items: z.array(HomeNewsItem).max(HOME_NEWS_MAX_ITEMS) });
 
 export const homeRpc = {
   home: {

@@ -2,7 +2,7 @@ import { useLingui } from "@lingui/react/macro";
 import type { HomePalette } from "@rakazo/ui-tokens/home-palette";
 import { BlurTargetView, BlurView } from "expo-blur";
 import type { ComponentProps, ComponentRef, ReactNode, RefObject } from "react";
-import { createContext, use, useEffect, useRef, useState } from "react";
+import { createContext, use, useEffect, useRef } from "react";
 import type { StyleProp, TextProps, TextStyle, ViewStyle } from "react-native";
 import {
   ActivityIndicator,
@@ -529,13 +529,6 @@ export function HomeTopBar({
       <View style={styles.topEnd}>{children}</View>
     </View>
   );
-}
-
-/** Keeps a value while its sheet animates away. */
-export function useLastValue<T>(value: T | null): T | null {
-  const [last, setLast] = useState(value);
-  if (value !== null && value !== last) setLast(value);
-  return value ?? last;
 }
 
 const styles = StyleSheet.create({

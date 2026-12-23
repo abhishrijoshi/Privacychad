@@ -127,9 +127,9 @@ function Headline({ data }: { data: Data }) {
           ? t`What do you need done?`
           : t`Nothing needs you`;
   return (
-    <h1 aria-live="polite" className="h-headline">
-      {text}
-    </h1>
+    <div aria-live="polite" className="h-headline">
+      <h1>{text}</h1>
+    </div>
   );
 }
 

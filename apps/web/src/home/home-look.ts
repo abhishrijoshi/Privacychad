@@ -4,24 +4,20 @@ import { homePalette, onGlass } from "@rakazo/ui-tokens/home-palette";
 import { themedTokens } from "@rakazo/ui-tokens/themes";
 import type { CSSProperties } from "react";
 import { useEffect, useMemo, useSyncExternalStore } from "react";
-import { readSystemAppearance, uiAppearancePreference } from "../lib/preferences/ui-appearance";
+import {
+  readSystemAppearance,
+  uiAppearancePreference,
+  watchSystemAppearance,
+} from "../lib/preferences/ui-appearance";
 import { uiColorThemePreference } from "../lib/preferences/ui-color-theme";
 import { uiDesignPreference, uiGlassPreference } from "../lib/preferences/ui-design";
-
-const systemScheme = "(prefers-color-scheme: light)";
-function subscribeSystem(listener: () => void) {
-  if (typeof window.matchMedia !== "function") return () => undefined;
-  const media = window.matchMedia(systemScheme);
-  media.addEventListener("change", listener);
-  return () => media.removeEventListener("change", listener);
-}
 
 /** Every colour the Today design draws with, for the chosen theme and light or dark. */
 export function useHomePalette(): HomePalette {
   const theme = uiColorThemePreference.use();
   const preference = uiAppearancePreference.use();
   const system = useSyncExternalStore(
-    subscribeSystem,
+    watchSystemAppearance,
     readSystemAppearance,
     () => "light" as const,
   );
@@ -35,7 +31,7 @@ export function useHomePalette(): HomePalette {
 }
 
 /** The palette as `--h-*` custom properties; `home.css` draws with nothing else. */
-export function homeStyle(palette: HomePalette): CSSProperties {
+function homeStyle(palette: HomePalette): CSSProperties {
   const entries: Record<string, string> = {};
   for (const [name, value] of Object.entries(palette)) {
     if (typeof value === "string") entries[`--h-${kebab(name)}`] = value;

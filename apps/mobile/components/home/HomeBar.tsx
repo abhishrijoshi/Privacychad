@@ -8,7 +8,7 @@ import { useHomePalette } from "../../lib/home/use-home-look";
 import { NativeSymbol } from "../native/native-symbol";
 import { Glass, useGlassEdge } from "./ui";
 
-export const HOME_BAR_HEIGHT = 64;
+const HOME_BAR_HEIGHT = 64;
 const HOME_BAR_GAP = 14;
 /** The strip for swiping home is thinner than this; the three buttons are taller. */
 const SWIPE_STRIP = 34;

@@ -4,7 +4,7 @@ import { isRunWaitingOnUser, isRunWorking } from "../runs/run-state.js";
 /** The three states a person sees. `waiting` is a task that no agent has started yet. */
 export type HomeTaskState = "needs_you" | "working" | "waiting" | "done";
 
-export type HomeTaskPriority = Ticket["priority"];
+type HomeTaskPriority = Ticket["priority"];
 
 export type HomeTask = {
   /** Stable across refreshes: `ticket:<id>` or `run:<id>`. */

@@ -1,5 +1,5 @@
 /** How many lines Today shows. */
-export const HOME_NEWS_LINES = 3;
+const HOME_NEWS_LINES = 3;
 
 /** The lines for this opening of the app: each opening moves on to the next three. */
 export function homeNewsLines<T>(items: readonly T[], opening: number): T[] {

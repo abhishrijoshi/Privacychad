@@ -1,6 +1,7 @@
+import { bestEffort } from "@rakazo/logging/best-effort";
 import type { HomePalette } from "@rakazo/ui-tokens/home-palette";
 import { homePalette, onGlass } from "@rakazo/ui-tokens/home-palette";
-import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { useMemo, useSyncExternalStore } from "react";
 import { AccessibilityInfo, Platform } from "react-native";
 import { getCachedColorTheme, tokensForTheme } from "../appearance/appearance";
 import type { AppDesign } from "../appearance/design";
@@ -27,6 +28,40 @@ export function useHomePalette(): HomePalette {
   }, [appearance, theme, glass]);
 }
 
+let wantsSolid = false;
+let watching = false;
+const solidListeners = new Set<() => void>();
+
+function setWantsSolid(value: boolean) {
+  if (value === wantsSolid) return;
+  wantsSolid = value;
+  for (const listener of solidListeners) listener();
+}
+
+/** The system's own wish for solid surfaces, read once and followed for as long as the app runs. */
+function subscribeWantsSolid(listener: () => void) {
+  solidListeners.add(listener);
+  if (!watching && GLASS_AVAILABLE) {
+    watching = true;
+    const android = Platform.OS === "android";
+    AccessibilityInfo.addEventListener(
+      android ? "highTextContrastChanged" : "reduceTransparencyChanged",
+      setWantsSolid,
+    );
+    void bestEffort(
+      "read whether the system wants solid surfaces",
+      Promise.resolve(
+        android
+          ? AccessibilityInfo.isHighTextContrastEnabled?.()
+          : AccessibilityInfo.isReduceTransparencyEnabled?.(),
+      ).then((value) => setWantsSolid(value ?? false)),
+    );
+  }
+  return () => {
+    solidListeners.delete(listener);
+  };
+}
+
 /** True when the person turned glass on and this phone can draw it readably. Else draw it solid. */
 export function useGlass(): boolean {
   const on = useSyncExternalStore(
@@ -34,27 +69,10 @@ export function useGlass(): boolean {
     glassPreference.get,
     glassPreference.get,
   );
-  const [wantsSolid, setWantsSolid] = useState(false);
-  useEffect(() => {
-    if (!on || !GLASS_AVAILABLE) return;
-    let gone = false;
-    const read =
-      Platform.OS === "android"
-        ? AccessibilityInfo.isHighTextContrastEnabled?.()
-        : AccessibilityInfo.isReduceTransparencyEnabled?.();
-    void read
-      ?.then((value) => {
-        if (!gone) setWantsSolid(value);
-      })
-      .catch(() => undefined);
-    const change = AccessibilityInfo.addEventListener(
-      Platform.OS === "android" ? "highTextContrastChanged" : "reduceTransparencyChanged",
-      setWantsSolid,
-    );
-    return () => {
-      gone = true;
-      change?.remove();
-    };
-  }, [on]);
-  return on && GLASS_AVAILABLE && !wantsSolid;
+  const solid = useSyncExternalStore(
+    subscribeWantsSolid,
+    () => wantsSolid,
+    () => wantsSolid,
+  );
+  return on && GLASS_AVAILABLE && !solid;
 }

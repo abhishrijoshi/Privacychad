@@ -78,7 +78,7 @@ export function homeScreenTitle(screen: HomeScreen): string {
 }
 
 /** What the line under the title says; each surface words it. */
-export type HomeScreenStatus =
+type HomeScreenStatus =
   | { kind: "needs_you" | "working" | "asleep" }
   | { kind: "progress"; percent: number }
   | { kind: "site"; site: string };

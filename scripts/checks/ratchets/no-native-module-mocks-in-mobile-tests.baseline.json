@@ -23,6 +23,8 @@
   "apps/mobile/components/computers/computer-keyboard-bar.test.tsx": 1,
   "apps/mobile/components/computers/computer-maintenance-rows.test.tsx": 1,
   "apps/mobile/components/computers/computer-update-progress.test.tsx": 2,
+  "apps/mobile/components/home/calendar/CalendarContent.test.tsx": 1,
+  "apps/mobile/components/home/review/review-sheet.test.tsx": 1,
   "apps/mobile/components/inbox/archived-bot-list-android.test.tsx": 1,
   "apps/mobile/components/inbox/archived-bot-list.test.tsx": 1,
   "apps/mobile/components/inbox/inbox-activity.test.tsx": 1,
