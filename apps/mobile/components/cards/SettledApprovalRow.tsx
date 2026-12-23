@@ -9,7 +9,7 @@ import {
 import { fontWeight, typeScale } from "@rakazo/ui-tokens";
 import { useState } from "react";
 import { Pressable, Text, View } from "react-native";
-import { allowsSpace } from "../../lib/cards/ask-action-label";
+import { allowsAgent, allowsSpace } from "../../lib/cards/ask-action-label";
 import type { withUserBubble } from "../../lib/messages/user-bubble";
 import { NativeSymbol } from "../native/native-symbol";
 import type { MessageActionProps } from "../thread/message-bubble";
@@ -28,6 +28,7 @@ export function formatApprovalAnswer(
   if (approval && outcome === "created") return t`Created`;
   if (approval && outcome === "cancelled") return t`Cancelled`;
   if (approval && answer === "allow" && selectedAction?.label === "Apply now") return t`Approved`;
+  if (approval && answer === "allow" && allowsAgent(actions)) return t`Allowed for this agent`;
   if (approval && answer === "allow")
     return allowsSpace(actions) ? t`Allowed in this space` : t`Allowed once`;
   if (approval && answer === "always") return t`Always allowed`;

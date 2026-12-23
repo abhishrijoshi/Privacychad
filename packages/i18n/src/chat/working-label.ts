@@ -29,6 +29,7 @@ export function workingFallback(
       return t`Last step · Files`;
     case "shell":
     case "user_computer_shell":
+    case "server_shell":
       return t`Last step · Command`;
     default:
       return t`Putting it together`;

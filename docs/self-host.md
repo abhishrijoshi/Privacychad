@@ -251,6 +251,8 @@ the deployment model switch to DigitalOcean only through the two settings above,
   forward or CC to it starts its routines.
 - [Webhooks on a private network](./self-host-webhooks.md): receive webhooks while the app stays
   on your tailnet, LAN or VPN.
+- [Server access](./self-host-server-access.md): let agents you choose run commands on the server
+  itself.
 - [Computer providers](./self-host-sandbox-providers.md) and
   [Docker computers](./self-host-docker-computers.md): where bot computers run and how they are
   limited.

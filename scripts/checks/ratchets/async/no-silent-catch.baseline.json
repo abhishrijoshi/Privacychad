@@ -218,7 +218,6 @@
   "packages/adapters/src/runs/lifecycle/thread-stop.ts": 1,
   "packages/adapters/src/runs/tools/run-tool-gate.ts": 1,
   "packages/adapters/src/runs/tools/run-tools-messaging.ts": 1,
-  "packages/adapters/src/runs/tools/run-tools-user-computer.ts": 1,
   "packages/adapters/src/runs/turn/run-model-turn.ts": 1,
   "packages/adapters/src/runs/turn/run-turn.ts": 1,
   "packages/adapters/src/runs/wakeups/job-reconciler.ts": 1,

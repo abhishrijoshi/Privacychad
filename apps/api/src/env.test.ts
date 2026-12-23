@@ -180,6 +180,17 @@ describe("loadEnv", () => {
     expect(loadEnv({ ...base, RAKAZO_HOME_NEWS: " Google " }).homeNewsSource).toBe("google");
   });
 
+  it("knows the server connector is installed but never takes its token", () => {
+    expect(loadEnv(base).serverAccessInstalled).toBe(false);
+    const env = loadEnv({
+      ...base,
+      SERVER_ACCESS_SOCKET: "/run/server-access/connector.sock",
+      SERVER_ACCESS_TOKEN: "ab".repeat(32),
+    });
+    expect(env.serverAccessInstalled).toBe(true);
+    expect(env.serverAccess).toBeUndefined();
+  });
+
   it("loads operator menu links and refuses to start on a bad value", () => {
     expect(loadEnv(base).navLinks).toEqual([]);
     expect(

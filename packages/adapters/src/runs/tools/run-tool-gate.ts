@@ -94,6 +94,7 @@ import { BUILTIN_AGENT_TOOL_NAMES, READ_ONLY_AGENT_TOOLS } from "./run-tool-sele
 import { SUGGEST_APPROVAL_RULE } from "./run-tools-approval-rules.js";
 import { callMediaTool } from "./run-tools-files.js";
 import { callPaidService } from "./run-tools-integrations.js";
+import { SERVER_SHELL_TOOL, serverShellGate } from "./run-tools-server.js";
 import {
   USER_COMPUTER_TOOLS,
   userComputerCallRefusal,
@@ -454,14 +455,17 @@ export async function gateToolCall(
           )
         : false));
   // Content this run read tried to instruct the bot, so its risky actions, and anything on the
-  // owner's own computer, wait for the owner.
+  // owner's own computer or server, wait for the owner.
+  const onOwnMachine = USER_COMPUTER_TOOLS.has(name) || name === SERVER_SHELL_TOOL;
   const injected =
-    Boolean(ctx.state.injectionSource) &&
-    (requiresApprovalByDefault || USER_COMPUTER_TOOLS.has(name));
-  const plan = USER_COMPUTER_TOOLS.has(name)
-    ? injected && approvalResolved.decision !== "deny"
+    Boolean(ctx.state.injectionSource) && (requiresApprovalByDefault || onOwnMachine);
+  const ruledOut = approvalResolved.decision === "deny";
+  const plan = onOwnMachine
+    ? injected && !ruledOut
       ? "ask"
-      : await userComputerGate(ctx, approvalResolved.decision === "deny", name, args, mode)
+      : name === SERVER_SHELL_TOOL
+        ? await serverShellGate(ctx, ruledOut, mode)
+        : await userComputerGate(ctx, ruledOut, name, args, mode)
     : planActionGate({
         resolved: approvalResolved,
         // A suggested rule changes what the owner approves, so it waits for them even in Never ask.

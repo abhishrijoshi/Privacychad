@@ -605,7 +605,11 @@ async function departSpace(
 
           await moveSections(tx, { spaceId, fromUserId: userId, toUserId: ownerId });
           const reassign = { where: { spaceId, userId }, data: { userId: ownerId } };
-          await tx.bot.updateMany(reassign);
+          // Use of the server was the old owner's to give, so the new one decides again.
+          await tx.bot.updateMany({
+            ...reassign,
+            data: { ...reassign.data, serverAccessAt: null, serverApprovedAt: null },
+          });
           // Their private chats stay theirs, unread by anyone, and are never handed over.
           await tx.thread.updateMany({
             ...reassign,

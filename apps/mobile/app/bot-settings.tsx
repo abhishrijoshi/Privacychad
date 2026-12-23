@@ -161,6 +161,9 @@ function BotSettings() {
   const fleet = useBotSetting(botId, "fleetManagement", bot?.fleetManagement ?? true, {
     onFailed: saveFailed,
   });
+  const serverAccess = useBotSetting(botId, "serverAccess", bot?.serverAccess ?? false, {
+    onFailed: saveFailed,
+  });
   const replyMode = useBotSetting(botId, "replyMode", bot?.replyMode ?? "chat", {
     onFailed: saveFailed,
   });
@@ -178,6 +181,7 @@ function BotSettings() {
     dailyCheckIns.pending ||
     crossSpace.pending ||
     fleet.pending ||
+    serverAccess.pending ||
     replyMode.pending ||
     conversationMode.pending;
 
@@ -810,6 +814,23 @@ function BotSettings() {
                   value={fleet.value}
                   disabled={saving.pending || !canEdit}
                 />
+                {hasLab(me?.labs, "server_access") ? (
+                  <SettingsSwitch
+                    label={t`Use my server`}
+                    detail={t`Lets this agent run commands on your server, outside its sandbox, in your own chats and tasks.`}
+                    value={serverAccess.value}
+                    disabled={
+                      saving.pending ||
+                      !canEdit ||
+                      (!serverAccess.value && bot.ownerId !== me?.userId)
+                    }
+                    onChange={(value) => {
+                      if (!botId) return;
+                      setError(null);
+                      serverAccess.set(value);
+                    }}
+                  />
+                ) : null}
               </SettingsGroup>
             ) : null}
             <View style={{ gap: 7 }}>

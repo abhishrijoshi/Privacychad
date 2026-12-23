@@ -607,7 +607,9 @@ async function buildApp(overrides: CreateAppOverrides): Promise<AppHandles> {
   if (inMemoryJobs) {
     await inMemoryJobs.start(jobHandlers);
   }
-  runs?.attach(jobHandlers);
+  // With server access installed the worker runs every agent, so the process that takes requests
+  // from outside never holds the way in to the server.
+  if (!env.serverAccessInstalled) runs?.attach(jobHandlers);
   const reconciler = inMemoryJobs
     ? createRunReconciler(
         {

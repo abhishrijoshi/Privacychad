@@ -3,10 +3,10 @@ import { describe, expect, it, vi } from "vitest";
 import type { HostComputerRequest } from "../../computers/host/host-computer-protocol.js";
 import type { UserDeviceGateway } from "../../computers/host/user-device-protocol.js";
 import type { RunContext } from "../assembly/run-context.js";
+import { hostShellCwd } from "./host-shell.js";
 import type { ToolCall } from "./run-tool-gate.js";
 import {
   userComputerAct,
-  userComputerCwd,
   userComputerGate,
   userComputerList,
   userComputerObserve,
@@ -132,18 +132,18 @@ describe("userComputerOwner", () => {
   });
 });
 
-describe("userComputerCwd", () => {
+describe("hostShellCwd", () => {
   it("defaults to home and resolves relative and ~ paths against it", () => {
-    expect(userComputerCwd(environment, undefined)).toBe("/Users/fake");
-    expect(userComputerCwd(environment, "~")).toBe("/Users/fake");
-    expect(userComputerCwd(environment, "~/code")).toBe("/Users/fake/code");
-    expect(userComputerCwd(environment, "code")).toBe("/Users/fake/code");
-    expect(userComputerCwd(environment, "/Users/fake/code")).toBe("/Users/fake/code");
-    expect(userComputerCwd(environment, "..cache")).toBe("/Users/fake/..cache");
-    expect(() => userComputerCwd(environment, "/tmp")).toThrow("inside the user's home folder");
-    expect(() => userComputerCwd(environment, "../other")).toThrow("inside the user's home folder");
+    expect(hostShellCwd(environment, undefined)).toBe("/Users/fake");
+    expect(hostShellCwd(environment, "~")).toBe("/Users/fake");
+    expect(hostShellCwd(environment, "~/code")).toBe("/Users/fake/code");
+    expect(hostShellCwd(environment, "code")).toBe("/Users/fake/code");
+    expect(hostShellCwd(environment, "/Users/fake/code")).toBe("/Users/fake/code");
+    expect(hostShellCwd(environment, "..cache")).toBe("/Users/fake/..cache");
+    expect(() => hostShellCwd(environment, "/tmp")).toThrow("inside the user's home folder");
+    expect(() => hostShellCwd(environment, "../other")).toThrow("inside the user's home folder");
     expect(
-      userComputerCwd({ platform: "win32", home: "C:\\Users\\fake", shell: "pwsh" }, "code"),
+      hostShellCwd({ platform: "win32", home: "C:\\Users\\fake", shell: "pwsh" }, "code"),
     ).toBe("C:\\Users\\fake\\code");
   });
 });

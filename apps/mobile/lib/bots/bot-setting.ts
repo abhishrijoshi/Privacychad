@@ -14,6 +14,7 @@ type BotSettingKey =
   | "speakInExternalMeetings"
   | "crossSpaceCommunication"
   | "fleetManagement"
+  | "serverAccess"
   | "replyMode"
   | "conversationMode";
 

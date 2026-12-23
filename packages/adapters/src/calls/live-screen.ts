@@ -46,7 +46,8 @@ import {
   DISCONNECTED_MESSAGE,
   UserDeviceOfflineError,
 } from "../devices/transport/desktop-forwarding.js";
-import { lastDeviceValue, screenApprovalId } from "../runs/tools/run-tools-user-computer.js";
+import { lastDeviceValue } from "../runs/tools/host-shell.js";
+import { screenApprovalId } from "../runs/tools/run-tools-user-computer.js";
 import {
   canNavigate,
   controlRows,

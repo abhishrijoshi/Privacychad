@@ -106,6 +106,7 @@ const APPROVAL_REQUIRED_BUILTIN_TOOLS = new Set<string>([
   "user_computer_shell",
   "user_computer_observe",
   "user_computer_act",
+  "server_shell",
   "feedback",
   "send_email",
   "create_space",

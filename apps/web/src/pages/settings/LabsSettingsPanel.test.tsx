@@ -108,7 +108,7 @@ it("holds the switch while the save is in flight and sends one save for a double
   expect(toggle?.disabled).toBe(false);
 });
 
-it.each(["news"] as const)(
+it.each(["news", "server_access"] as const)(
   "warns before turning %s on, and turns it off at once",
   async (feature) => {
     const onLabToggle = vi.fn(async () => undefined);

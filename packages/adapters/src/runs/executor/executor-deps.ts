@@ -30,6 +30,7 @@ import type {
   UserCloudAgents,
 } from "../../cloud-agents/cloud-agent-factory.js";
 import type { BrowserEgressRouteIssuer } from "../../computers/browser-egress-run.js";
+import type { ServerAccess } from "../../computers/host/server-access.js";
 import type { UserDeviceGateway } from "../../computers/host/user-device-protocol.js";
 import type { McpEventClient } from "../../mcp/events/event-client.js";
 import type { RemoteTransportDependencies } from "../../mcp/remote-mcp.js";
@@ -143,6 +144,8 @@ export interface ExecutorDeps {
   codexCatalog?: CodexLiveCatalog;
   /** The run starter's connected desktop; absent never offers user_computer_shell. */
   userDevices?: UserDeviceGateway;
+  /** The connector on the self-hosted server; absent never offers server_shell. */
+  serverAccess?: ServerAccess;
   browserEgress?: BrowserEgressRouteIssuer;
   /** Aborts when this process's runs must stop: each hands itself back to start elsewhere. */
   shutdownSignal?: AbortSignal;

@@ -500,6 +500,9 @@ async function commitAnswerRunInput(
     // The run's waiting_input -> queued claim above already serializes answers to this card.
     if (answered.count !== 1)
       throw new ClientError("CONFLICT", "This request was already answered.");
+    // Nothing else counts as the owner allowing it: a command run in Never ask leaves the same effect.
+    if (approvalEffect!.kind === "server_shell" && decided === "approved")
+      await tx.bot.update({ where: { id: run.botId }, data: { serverApprovedAt: new Date() } });
     if (standingApproval) {
       const { site, tools } = standingApproval;
       // Saved where the member's confirmations apply in this Space: the account or its override.

@@ -117,6 +117,7 @@ export function BotSettings({
     computerMode?: ComputerMode;
     autoSpeak?: boolean;
     fleetManagement?: boolean;
+    serverAccess?: boolean;
     crossSpaceCommunication?: boolean;
     dailyCheckIns?: boolean;
     replyMode?: ReplyMode;
@@ -174,6 +175,9 @@ export function BotSettings({
   useEffect(() => setDailyCheckIns(bot.dailyCheckIns ?? true), [bot.dailyCheckIns]);
   const [fleetManagement, setFleetManagement] = useState(bot.fleetManagement);
   useEffect(() => setFleetManagement(bot.fleetManagement), [bot.fleetManagement]);
+  const serverAccessLab = useLab("server_access");
+  const [serverAccess, setServerAccess] = useState(bot.serverAccess ?? false);
+  useEffect(() => setServerAccess(bot.serverAccess ?? false), [bot.serverAccess]);
   const briefUpdatesLab = useLab("brief_updates");
   const [replyMode, setReplyMode] = useState(bot.replyMode);
   useEffect(() => setReplyMode(bot.replyMode), [bot.replyMode]);
@@ -264,6 +268,7 @@ export function BotSettings({
         avatarSet?: BotAvatarSet;
         notifyOnFinish?: boolean;
         fleetManagement?: boolean;
+        serverAccess?: boolean;
         crossSpaceCommunication?: boolean;
         dailyCheckIns?: boolean;
         replyMode?: ReplyMode;
@@ -337,6 +342,7 @@ export function BotSettings({
       avatarSet?: BotAvatarSet;
       notifyOnFinish?: boolean;
       fleetManagement?: boolean;
+      serverAccess?: boolean;
       crossSpaceCommunication?: boolean;
       dailyCheckIns?: boolean;
       replyMode?: ReplyMode;
@@ -359,6 +365,10 @@ export function BotSettings({
       }
       if (patchOverrides?.fleetManagement !== undefined) {
         await onSave({ fleetManagement: patchOverrides.fleetManagement });
+        return;
+      }
+      if (patchOverrides?.serverAccess !== undefined) {
+        await onSave({ serverAccess: patchOverrides.serverAccess });
         return;
       }
       if (patchOverrides?.replyMode !== undefined) {
@@ -479,6 +489,7 @@ export function BotSettings({
         setDailyCheckIns(!patchOverrides.dailyCheckIns);
       if (patchOverrides?.fleetManagement !== undefined)
         setFleetManagement(!patchOverrides.fleetManagement);
+      if (patchOverrides?.serverAccess !== undefined) setServerAccess(!patchOverrides.serverAccess);
       if (patchOverrides?.replyMode !== undefined)
         setReplyMode(patchOverrides.replyMode === "messages" ? "chat" : "messages");
       if (patchOverrides?.conversationMode !== undefined)
@@ -521,6 +532,7 @@ export function BotSettings({
     avatarSet?: BotAvatarSet;
     notifyOnFinish?: boolean;
     fleetManagement?: boolean;
+    serverAccess?: boolean;
     crossSpaceCommunication?: boolean;
     dailyCheckIns?: boolean;
     replyMode?: ReplyMode;
@@ -834,6 +846,28 @@ export function BotSettings({
                   void enqueueSave({ fleetManagement: checked });
                 }}
               />
+              {serverAccessLab ? (
+                <>
+                  <SwitchRow
+                    id={`${ids}-server-access`}
+                    label={<Trans>Use my server</Trans>}
+                    checked={serverAccess}
+                    disabled={saving || !canEdit || (!serverAccess && bot.ownerId !== me?.userId)}
+                    onChange={(checked) => {
+                      setServerAccess(checked);
+                      void enqueueSave({ serverAccess: checked });
+                    }}
+                  />
+                  {serverAccess ? (
+                    <p className="pb-3 text-caption text-muted-foreground">
+                      <Trans>
+                        This agent can run commands on your server, outside its sandbox, in your own
+                        chats and tasks.
+                      </Trans>
+                    </p>
+                  ) : null}
+                </>
+              ) : null}
               {changed.replyMode || briefUpdatesLab ? (
                 <SwitchRow
                   id={`${ids}-brief-updates`}

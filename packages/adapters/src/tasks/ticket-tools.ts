@@ -261,6 +261,7 @@ export async function createTicket(
         assigneeBotId: data.assigneeBotId,
         createdByBotId: input.botId ?? null,
         createdByUserId: input.userId,
+        ownerOnly: !input.botId,
       },
     });
   });
@@ -305,6 +306,17 @@ export async function updateTicket(
     const reassigned =
       data.assigneeBotId !== undefined && data.assigneeBotId !== current.assigneeBotId;
     const progress = nextProgress(current, data, reassigned);
+    // Only its creator's own words may send an agent to their server (see serverAccessRun). Comments
+    // so far may be another agent's, so a new assignee does not get them either.
+    const othersWords =
+      current.ownerOnly &&
+      (data.title !== undefined ||
+        data.description !== undefined ||
+        data.archived === false ||
+        reassigned) &&
+      (Boolean(input.botId) ||
+        input.userId !== current.createdByUserId ||
+        (reassigned && (await tx.ticketComment.count({ where: { ticketId: current.id } })) > 0));
     const row = await tx.ticket.update({
       where: { id: current.id },
       data: {
@@ -324,6 +336,7 @@ export async function updateTicket(
             }
           : {}),
         ...(progress !== current.progress ? { progress } : {}),
+        ...(othersWords ? { ownerOnly: false } : {}),
       },
     });
     const restored = current.archivedAt !== null && row.archivedAt === null;
@@ -375,6 +388,12 @@ export async function commentTicket(
   const ticket = await findTicket(deps.prisma, input.spaceId, board, { id: input.id });
   if (!ticket) return { error: "Ticket not found." };
   const row = await deps.prisma.$transaction(async (tx) => {
+    // Locked, so the task is not handed to another agent between judging and saving the comment.
+    await tx.$queryRaw`SELECT id FROM tickets WHERE id = ${ticket.id} FOR UPDATE`;
+    const current = await tx.ticket.findFirst({
+      where: { id: ticket.id },
+      select: { assigneeBotId: true },
+    });
     const comment = await tx.ticketComment.create({
       include: { authorBot: { select: { name: true } }, authorUser: { select: { name: true } } },
       data: {
@@ -385,7 +404,13 @@ export async function commentTicket(
         body: parsed.data.body,
       },
     });
-    await tx.ticket.update({ where: { id: ticket.id }, data: { updatedAt: new Date() } });
+    const ownWords = input.botId
+      ? input.botId === current?.assigneeBotId
+      : input.userId === ticket.createdByUserId;
+    await tx.ticket.update({
+      where: { id: ticket.id },
+      data: { updatedAt: new Date(), ...(ownWords ? {} : { ownerOnly: false }) },
+    });
     return comment;
   });
   await deps.onTicketChange?.({

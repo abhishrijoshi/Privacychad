@@ -1,12 +1,8 @@
-import path from "node:path";
-import type { AgentToolExecutionResult, ProcessEvent } from "@rakazo/adapter-kit";
+import type { AgentToolExecutionResult } from "@rakazo/adapter-kit";
 import type { ApprovalMode } from "@rakazo/core";
 import { redactSecrets } from "@rakazo/core";
-import { sandboxCommandTimeoutMs } from "@rakazo/core/node/sandbox-command";
 import { bestEffort, getLogger } from "@rakazo/logging";
 import { internalAgentToolResult } from "../../approvals/approval-effect.js";
-import type { HostComputerEnvironment } from "../../computers/host/host-computer-protocol.js";
-import { nativeShellCommandArgv } from "../../computers/host/native-shell.js";
 import {
   hasScreenControl,
   USER_COMPUTER_ACT_TOOL,
@@ -17,11 +13,6 @@ import {
   userComputerAppName,
 } from "../../computers/host/user-computer-tools.js";
 import type { UserDevice, UserDeviceGateway } from "../../computers/host/user-device-protocol.js";
-import {
-  isRunningShellCommand,
-  observeShellCommand,
-  SHELL_STILL_RUNNING_NOTICE,
-} from "../../computers/sandbox/shell-command-stream.js";
 import type {
   HostScreenAction,
   HostScreenActResult,
@@ -35,6 +26,7 @@ import {
 import { USE_TOOL } from "../../tools/builtin.tool-definition.js";
 import type { RunContext } from "../assembly/run-context.js";
 import { isRunTaintedBeyondOwnComputer } from "../assembly/run-context.js";
+import { lastDeviceValue, runHostShell } from "./host-shell.js";
 import type { ToolCall } from "./run-tool-gate.js";
 
 export {
@@ -179,28 +171,6 @@ export async function screenApprovalId(
 
 const SCREEN_APPROVAL_PAGE = 200;
 
-/** The working directory on the user's computer: their home or a folder inside it. */
-export function userComputerCwd(environment: HostComputerEnvironment, cwd: unknown): string {
-  const paths = environment.platform === "win32" ? path.win32 : path.posix;
-  const requested = typeof cwd === "string" ? cwd.trim() : "";
-  if (!requested || requested === "~") return environment.home;
-  const expanded = /^~[\\/]/.test(requested)
-    ? paths.join(environment.home, requested.slice(2))
-    : requested;
-  const resolved = paths.resolve(environment.home, expanded);
-  const relative = paths.relative(environment.home, resolved);
-  if (relative === ".." || relative.startsWith(`..${paths.sep}`) || paths.isAbsolute(relative))
-    throw new Error("cwd must be inside the user's home folder; cd elsewhere within the command");
-  return resolved;
-}
-
-export async function lastDeviceValue<T>(values: AsyncIterable<T>): Promise<T> {
-  let result: { value: T } | undefined;
-  for await (const value of values) result = { value };
-  if (!result) throw new Error("no response");
-  return result.value;
-}
-
 /** Checked again at execution: the desktop can disconnect or be revoked after the offer. */
 async function connectedUserComputer(ctx: RunContext, computerId?: string) {
   const owner = ctx.source.userComputerOwner;
@@ -336,7 +306,6 @@ export async function userComputerList(ctx: RunContext, call: ToolCall) {
 }
 
 export async function userComputerShell(ctx: RunContext, call: ToolCall) {
-  const { bot, runId } = ctx;
   const target = requestedComputer(call.args);
   if (target.error) return call.finish({ error: target.error });
   const connected = await connectedUserComputer(ctx, target.computerId);
@@ -349,52 +318,10 @@ export async function userComputerShell(ctx: RunContext, call: ToolCall) {
   if (mismatch) return call.finish({ error: mismatch });
   const { owner, devices } = connected;
   const { deviceId } = connected.device;
-  const { signal } = ctx.context;
-  const command = String(call.args.command ?? "");
-  try {
-    // The device only executes for a provisioned bot; provisioning is idempotent.
-    await lastDeviceValue(
-      devices.request(owner, { method: "provision", botId: bot.id, runId }, signal, deviceId),
-    );
-    const environment = await lastDeviceValue(
-      devices.request<HostComputerEnvironment>(
-        owner,
-        { method: "environment", botId: bot.id, runId },
-        signal,
-        deviceId,
-      ),
-    );
-    const observed = await observeShellCommand(
-      devices.request<ProcessEvent>(
-        owner,
-        {
-          method: "execute",
-          botId: bot.id,
-          runId,
-          command: {
-            argv: nativeShellCommandArgv(command, environment),
-            cwd: userComputerCwd(environment, call.args.cwd),
-            timeoutMs: sandboxCommandTimeoutMs(),
-          },
-        },
-        signal,
-        deviceId,
-      ),
-      { secrets: ctx.secrets },
-    );
-    if (!observed.completion) return call.finish(observed.result);
-    void observed.completion.catch(() => undefined);
-    const returned = await call.finish({ ...observed.result, notice: SHELL_STILL_RUNNING_NOTICE });
-    if (isRunningShellCommand(returned)) call.observer?.onShellStillRunning?.(observed.completion);
-    return returned;
-  } catch (error) {
-    if (signal.aborted) throw error;
-    const reason = redactSecrets(
-      error instanceof Error ? error.message : "command failed",
-      ctx.secrets,
-    );
-    return call.finish({ error: `The user's computer did not finish the command: ${reason}` });
-  }
+  return runHostShell(ctx, call, {
+    request: (input, signal) => devices.request(owner, input, signal, deviceId),
+    failed: "The user's computer did not finish the command",
+  });
 }
 
 export function userComputerObserve(ctx: RunContext, call: ToolCall) {

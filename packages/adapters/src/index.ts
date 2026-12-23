@@ -73,6 +73,12 @@ export * from "./computers/dev-sandboxes/dev-sandbox.tool-definition.js";
 export * from "./computers/dev-sandboxes/dev-sandbox-cleanup.js";
 export * from "./computers/dev-sandboxes/dev-sandbox-service.js";
 export * from "./computers/host/host-computer-device.js";
+export type { ServerAccess } from "./computers/host/server-access.js";
+export {
+  othersReachBot,
+  othersWroteToBot,
+  serverAccessFromEnv,
+} from "./computers/host/server-access.js";
 export * from "./computers/host/user-device-emulator.js";
 export * from "./computers/host/user-device-gateway.js";
 export * from "./computers/host/user-device-protocol.js";

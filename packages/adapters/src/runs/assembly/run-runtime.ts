@@ -38,6 +38,8 @@ import { reconcileCloudAgents } from "../../cloud-agents/cloud-agent-service.js"
 import { browserEgressRouteIssuer } from "../../computers/browser-egress-run.js";
 import { createIdleComputerSweeper } from "../../computers/computer-idle.js";
 import { reconcileComputerUpdates } from "../../computers/computer-update.js";
+import type { ServerAccess } from "../../computers/host/server-access.js";
+import { serverAccessFromEnv } from "../../computers/host/server-access.js";
 import { createConnectorStack } from "../../integrations/connector-registry.js";
 import type { RemoteConnectorDependencies } from "../../integrations/installed-connectors.js";
 import { InstalledConnectorProvider } from "../../integrations/installed-connectors.js";
@@ -125,6 +127,7 @@ export interface RunRuntimeEnv extends PipedreamEnvironmentValues, DigitalOceanE
   /** Clients registered for every user, keyed by authorization server (MCP_OAUTH_DEFAULT_CLIENTS). */
   mcpOAuthDefaultClients: McpOAuthDefaultClients;
   deploymentLabs: LabFeature[];
+  serverAccess: ServerAccess | undefined;
   phoneCallsEnabled: boolean;
   phoneCallRingSeconds: number;
   phoneCallCooldownMinutes: number;
@@ -169,6 +172,7 @@ export function runRuntimeEnvFromProcess(source: NodeJS.ProcessEnv): RunRuntimeE
     pipedreamEnvironment: source.PIPEDREAM_ENVIRONMENT,
     digitaloceanActionGatewayToken: digitalOceanActionGatewayTokenFromEnv(source),
     deploymentLabs: deploymentLabsFromEnv(source),
+    serverAccess: serverAccessFromEnv(source),
     ...phoneCallSettings(source),
     maxUploadSizeBytes: uploadSizeFromEnv(source),
     maxAttachmentsPerMessage: attachmentCountFromEnv(source),
@@ -300,6 +304,7 @@ type SetByRunRuntime =
   | "deploymentModelConfigured"
   | "dataDir"
   | "deploymentLabs"
+  | "serverAccess"
   | "phoneCallsEnabled"
   | "phoneCallRingSeconds"
   | "phoneCallCooldownMinutes"
@@ -410,12 +415,14 @@ export function createRunRuntime(
       env.composioApiKey ?? "",
       env.cursorApiKey ?? "",
       process.env.TYPESAFE_API_KEY ?? "",
+      env.serverAccess?.token ?? "",
     ].filter(Boolean),
     mcpAllowPrivateEndpoint: env.mcpAllowPrivateEndpoint,
     deploymentModelKey: env.deploymentModelKey,
     deploymentModelConfigured: env.deploymentModelConfigured,
     dataDir: env.dataDir,
     deploymentLabs: env.deploymentLabs,
+    serverAccess: env.serverAccess,
     phoneCallsEnabled: env.phoneCallsEnabled,
     phoneCallRingSeconds: env.phoneCallRingSeconds,
     phoneCallCooldownMinutes: env.phoneCallCooldownMinutes,

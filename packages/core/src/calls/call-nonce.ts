@@ -23,6 +23,9 @@ export function isLiveCallClientNonce(clientNonce: string | null | undefined): b
   );
 }
 
+/** Starts the nonce of a message an API key, MCP client or other integration sent as its owner. */
+export const API_CLIENT_NONCE_PREFIX = "api:";
+
 export function isCallClientNonce(clientNonce: string | null | undefined): boolean {
   return Boolean(clientNonce?.startsWith(CALL_CLIENT_NONCE_PREFIX));
 }

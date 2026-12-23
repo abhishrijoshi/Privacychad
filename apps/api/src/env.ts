@@ -110,6 +110,9 @@ export interface AppEnv extends MessagingEnvironmentValues {
   piSessionRecording: boolean;
   /** Labs features this deployment turns on for every account. */
   deploymentLabs: LabFeature[];
+  /** The operator installed the connector that lets chosen agents use the server itself. */
+  serverAccessInstalled: boolean;
+  serverAccess: undefined;
   /** Where Today's headlines are searched for; null when they are off. */
   homeNewsSource: "gdelt" | "google" | null;
   /** USER_DEVICES_ENABLED=false stops users connecting their own computers. Default on. */
@@ -419,6 +422,9 @@ export function loadEnv(source: NodeJS.ProcessEnv = process.env): AppEnv {
     dataDir: source.DATA_DIR ?? "./data",
     piSessionRecording: source.PI_SESSION_RECORDING === "true",
     deploymentLabs: deploymentLabsFromEnv(source),
+    // Never read here, even if someone passes the token: only the worker runs commands.
+    serverAccess: undefined,
+    serverAccessInstalled: Boolean(source.SERVER_ACCESS_SOCKET?.trim()),
     homeNewsSource: homeNewsSource(source.RAKAZO_HOME_NEWS),
     userDevicesEnabled: parseEnvFlag("USER_DEVICES_ENABLED", source.USER_DEVICES_ENABLED, true),
     userDeviceForwardOrigin: userDeviceForwardOrigin(source.USER_DEVICE_FORWARD_ORIGIN),

@@ -565,6 +565,11 @@ export async function destroyBot(
         where: { assigneeBotId: bot.id, status: "doing" },
         data: { status: "todo", progress: null },
       });
+      // Once it is gone its comments no longer say who wrote them.
+      await tx.ticket.updateMany({
+        where: { assigneeBotId: bot.id, ownerOnly: true, comments: { some: {} } },
+        data: { ownerOnly: false },
+      });
       await tx.bot.delete({ where: { id: bot.id } });
       if (webhookSecretId) {
         await tx.secret.deleteMany({

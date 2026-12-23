@@ -1459,6 +1459,11 @@ model Bot {
   crossSpaceCommunication Boolean @default(true)
   dailyCheckIns Boolean @default(true)
   fleetManagement        Boolean @default(true)
+  /// When its owner let it run commands on the server itself; null is off. Approvals older than
+  /// this no longer count.
+  serverAccessAt         DateTime?
+  /// When its owner last pressed Allow on one of its server commands.
+  serverApprovedAt       DateTime?
   replyMode              String  @default("chat")
   /// "shared": one chat every member sees. "private": each member gets their own chat and memory.
   conversationMode       String  @default("shared")
@@ -3802,6 +3807,9 @@ model Ticket {
   description     String?
   status          String    @default("todo")
   priority        String?
+  /// A person wrote every word an agent reads here: set as they create it, and gone for good once
+  /// anyone else changes or comments on it.
+  ownerOnly       Boolean   @default(false)
   /// 1 to 99, only ever as the assignee reported it.
   progress        Int?
   assigneeBotId   String?

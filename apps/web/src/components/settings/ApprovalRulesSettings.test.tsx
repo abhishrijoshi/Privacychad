@@ -424,7 +424,7 @@ it("adds a tool from the searchable picker, which leaves out tools that have a r
       );
       search.dispatchEvent(new Event("input", { bubbles: true }));
     });
-    expect(pickerItems(container)).toEqual(["Shell", "User computer shell"]);
+    expect(pickerItems(container)).toEqual(["Server shell", "Shell", "User computer shell"]);
     await act(async () => button(container, "Shell")!.click());
     expect(rpcMock.approvalRules.set).toHaveBeenCalledWith({
       scope: "space",

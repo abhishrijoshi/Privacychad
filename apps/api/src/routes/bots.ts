@@ -83,6 +83,7 @@ import { enqueueBotIntroRun } from "../bots/bot-intro.js";
 import { validateBotModelUpdate } from "../bots/bot-model-update.js";
 import { loadBotForRemoval, memberComputersOnModeSwitch } from "../bots/bot-removal.js";
 import { anySharedAsTemplate } from "../bots/bot-template-shares.js";
+import { requireServerAccessGrant } from "../bots/server-access-grant.js";
 import {
   botEmailAddress,
   botEmailAddresses,
@@ -414,6 +415,8 @@ export function botsRoutes(ctx: RouterContext) {
           input.conversationMode !== undefined &&
           input.conversationMode !== conversationModeOf(existing);
         await assertCanChangeBot(deps.prisma, context.actor, existing, { modeChange });
+        if (input.serverAccess && !existing.serverAccessAt)
+          await requireServerAccessGrant(deps, context.actor.userId, existing);
         const expectedTools = input.expectedDisabledBuiltinTools;
         if (expectedTools) {
           const current = disabledBuiltinToolSet(existing.disabledBuiltinTools);
@@ -478,6 +481,7 @@ export function botsRoutes(ctx: RouterContext) {
             input.speakInInternalMeetings !== undefined ||
             input.speakInExternalMeetings !== undefined ||
             input.replyMode !== undefined ||
+            input.serverAccess !== undefined ||
             modeChange,
           expectedInstructions: input.expectedInstructions,
           expectedModel,
@@ -515,6 +519,13 @@ export function botsRoutes(ctx: RouterContext) {
               ? { crossSpaceCommunication: input.crossSpaceCommunication }
               : {}),
             ...(input.dailyCheckIns !== undefined ? { dailyCheckIns: input.dailyCheckIns } : {}),
+            // Already on: nothing is written, so a late save cannot undo someone turning it off.
+            ...(input.serverAccess === true && !existing.serverAccessAt
+              ? { serverAccessAt: new Date(), serverApprovedAt: null }
+              : {}),
+            ...(input.serverAccess === false
+              ? { serverAccessAt: null, serverApprovedAt: null }
+              : {}),
             ...(input.fleetManagement !== undefined
               ? { fleetManagement: input.fleetManagement }
               : {}),

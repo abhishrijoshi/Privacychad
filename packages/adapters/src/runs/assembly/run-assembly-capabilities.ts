@@ -35,6 +35,7 @@ import {
 } from "../../computers/computer-lifecycle.js";
 import { resolveRoleRunModel } from "../../computers/computer-model-settings.js";
 import { checkpointRunComputerWorkspace } from "../../computers/computer-workspace.js";
+import { serverAccessRun, serverAccessState } from "../../computers/host/server-access.js";
 import { sandboxKindCapabilities } from "../../computers/sandbox/sandbox-kind-capabilities.js";
 import { grantedPhones } from "../../devices/registry/paired-phones.js";
 import { PHONE_APP_USAGE_TOOL } from "../../devices/tools/phone-app-usage.tool-definition.js";
@@ -646,6 +647,26 @@ export async function resolveRunCapabilities(
       }
     } else if (computers) userComputer = "unpaired";
   }
+  const serverRun = {
+    id: run.id,
+    trigger: run.trigger,
+    userId: run.userId,
+    spaceId: run.spaceId,
+    botId: bot.id,
+  };
+  // The cheap answer first: most deployments have no connector and most bots no switch.
+  const serverAccessAllowed = (await bestEffort(
+    "check the bot's server access",
+    serverAccessState(deps, serverRun),
+  ))
+    ? await serverAccessRun(deps.prisma, serverRun, {
+        botUserId: bot.userId,
+        ownerStartedRun,
+        outsideChat: nonOwnerChatRun || voiceCall || Boolean(conversationThread.groupId),
+        sourceMessage: origin?.sourceMessage ?? sourceMessage,
+        taskPrompt: parts.records.task.prompt,
+      })
+    : undefined;
   // Offered by the grant, like a paired computer: each call checks the phone again.
   const phoneAppUsage = Boolean(
     userComputerOwnerId &&
@@ -706,6 +727,7 @@ export async function resolveRunCapabilities(
     userComputerScreen,
     userComputerConnected,
     phoneAppUsage,
+    serverAccessAllowed,
     ...access,
     cloudAgentCleanupEnabled,
   };
@@ -760,6 +782,7 @@ export async function selectRunTools(
     pageBrowserAllowed,
     paymentWalletEnabled,
     phoneAppUsage,
+    serverAccessAllowed,
     sourceMessage,
     userComputerScreen,
     userComputerShell,
@@ -859,6 +882,7 @@ export async function selectRunTools(
       userComputer: userComputerShell,
       userComputerScreen,
       phoneAppUsage,
+      serverShell: Boolean(serverAccessAllowed),
       emailInbox,
       emailClaimable: Boolean(deps.inboundEmailDomain) && !emailName && run.userId === bot.userId,
       emailSend: Boolean(deps.email),

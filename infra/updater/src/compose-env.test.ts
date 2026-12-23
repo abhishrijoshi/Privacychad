@@ -78,6 +78,8 @@ const NOT_PASSED: Record<string, string> = {
   RAKAZO_DEPLOYED_MIGRATIONS: "passed only to the migration CLI by the deploy script and updater",
   RAKAZO_IMAGE_TAG_PREVIOUS: "read by the updater sidecar, which has its own environment",
   RAKAZO_DB_PACKAGE_DIR: "passed only to the migration CLI by the desktop app's native stack",
+  SERVER_ACCESS_SOCKET: "docker-compose.server-access.yml sets it for servers that opt in",
+  SERVER_ACCESS_TOKEN: "docker-compose.server-access.yml sets it for servers that opt in",
   RAKAZO_ENV_FILE: "set by the desktop app's native stack so no stray .env is read",
   PROTECTED_BROWSER_IMAGE: PROTECTED_BROWSER_HOST,
   PROTECTED_BROWSER_SECCOMP_PROFILE: PROTECTED_BROWSER_HOST,
@@ -113,6 +115,8 @@ const DENIED = {
     "RAZORPAY_KEY_ID",
     "RAZORPAY_KEY_SECRET",
     "RAZORPAY_WEBHOOK_SECRET",
+    // Only server access reads it there; docker-compose.server-access.yml passes it.
+    "RAKAZO_ADMIN_EMAILS",
   ],
 } as const;
 

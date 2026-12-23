@@ -50,6 +50,7 @@ export function describeToolActivity(
   };
   if (toolName === "shell") return "Running a command";
   if (toolName === "user_computer_shell") return "Running on your computer";
+  if (toolName === "server_shell") return "Running on your server";
   if (toolName === "user_computer_observe") return `Looking at ${detail(record.app)}`;
   if (toolName === "user_computer_act") return `Using ${detail(record.app)}`;
   if (toolName === "read_file") return "Reading a file";

@@ -1,7 +1,8 @@
 import { existsSync } from "node:fs";
 import { ORPCError } from "@orpc/server";
-import { isMessagingEmail } from "@rakazo/core";
-import type { Prisma, PrismaClient } from "@rakazo/db";
+import type { AdminAccount } from "@rakazo/core";
+import { isMessagingEmail, isVerifiedAdmin } from "@rakazo/core";
+import type { PrismaClient } from "@rakazo/db";
 import { runAsSystem } from "@rakazo/db";
 import { bestEffort } from "@rakazo/logging";
 import type { RouterDeps } from "../router.js";
@@ -15,7 +16,9 @@ export const adminSelect = {
   deactivatedAt: true,
   accountTeardownStarted: true,
 } as const;
-type AdminAccount = Prisma.UserGetPayload<{ select: typeof adminSelect }>;
+
+export { isVerifiedAdmin };
+
 const standalone = existsSync("/run/rakazo-secrets/start");
 
 const activeGrant = {
@@ -65,15 +68,6 @@ export async function isAdmin(deps: AdminDeps, userId: string): Promise<boolean>
     select: adminSelect,
   });
   return isVerifiedAdmin(admins, user);
-}
-
-export function isVerifiedAdmin(admins: readonly string[], user: AdminAccount | null): boolean {
-  return Boolean(
-    user?.emailVerified &&
-      !user.deactivatedAt &&
-      !user.accountTeardownStarted &&
-      (user.serverAdmin || admins.includes(user.email.toLowerCase())),
-  );
 }
 
 export async function requireAdmin(deps: AdminDeps, userId: string): Promise<void> {

@@ -29,6 +29,7 @@ export class HostComputerSandbox implements SandboxProvider {
   constructor(
     private readonly url: string,
     private readonly token: string,
+    private readonly transport: { fetch?: typeof globalThis.fetch; unavailable?: string } = {},
   ) {}
   describe() {
     return describeDesktopSandbox();
@@ -44,7 +45,7 @@ export class HostComputerSandbox implements SandboxProvider {
       context.signal,
       AbortSignal.timeout(hostComputerDeadlineMs(input)),
     ]);
-    const response = await fetch(new URL("/computer", this.url), {
+    const response = await (this.transport.fetch ?? fetch)(new URL("/computer", this.url), {
       method: "POST",
       headers: { authorization: `Bearer ${this.token}`, "content-type": "application/json" },
       body,
@@ -54,7 +55,8 @@ export class HostComputerSandbox implements SandboxProvider {
     if (!response.ok || !response.body) {
       await response.body?.cancel();
       throw new Error(
-        "Local computer unavailable. Open the desktop app and enable local computer access.",
+        this.transport.unavailable ??
+          "Local computer unavailable. Open the desktop app and enable local computer access.",
       );
     }
     const reader = response.body.getReader();

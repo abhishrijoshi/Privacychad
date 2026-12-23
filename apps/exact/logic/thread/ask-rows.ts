@@ -45,12 +45,15 @@ export const DISMISSED_CHOICE = "_dismissed";
 /** The option that opens the agent import without answering the question. */
 const AGENT_IMPORT_ACTION = "agent-import";
 const ALLOW_IN_SPACE = new Set(["Allow in this space", "Allow for this chat"]);
+/** The label on a server command, whose "allow" covers that agent from then on. */
+const ALLOW_FOR_AGENT = "Allow for this agent";
 
 function approvalLabel(action: AskAction, site: string | undefined): string {
   if (action.outcome === "created") return "Create space";
   if (action.outcome === "cancelled") return "Cancel";
   if (action.id === "allow" && ALLOW_IN_SPACE.has(action.label)) return "Allow in this space";
   if (action.id === "allow" && action.label === "Apply now") return "Apply now";
+  if (action.id === "allow" && action.label === ALLOW_FOR_AGENT) return ALLOW_FOR_AGENT;
   if (action.id === "allow") return "Allow once";
   if (action.id === "always") {
     if (site) return `Always allow ${site}`;
@@ -67,6 +70,8 @@ function approvalOutcome(answer: string, actions: readonly AskAction[]): string 
   if (outcome === "cancelled") return "Cancelled";
   if (answer === "allow" && actions.some((a) => a.id === "allow" && a.label === "Apply now"))
     return "Approved";
+  if (answer === "allow" && actions.some((action) => action.label === ALLOW_FOR_AGENT))
+    return "Allowed for this agent";
   if (answer === "allow")
     return actions.some((action) => ALLOW_IN_SPACE.has(action.label))
       ? "Allowed in this space"

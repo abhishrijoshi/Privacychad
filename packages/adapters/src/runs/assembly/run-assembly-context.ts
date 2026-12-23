@@ -146,6 +146,7 @@ export async function createRunContext(
     pageBrowserAllowed,
     replyMode,
     userComputerOwnerId,
+    serverAccessAllowed,
     voiceCall,
   } = parts.capabilities;
   const {
@@ -248,6 +249,7 @@ export async function createRunContext(
       callClientNonce: callClientNonceForRun,
       peerMessage,
       userComputerOwner: userComputerOwnerId,
+      serverAccessRun: serverAccessAllowed,
       ownerComputerRoutine: parts.records.ownerComputerRoutine,
     },
     computer: {

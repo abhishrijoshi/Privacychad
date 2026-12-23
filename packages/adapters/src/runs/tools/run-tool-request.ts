@@ -90,6 +90,7 @@ import {
 import { currentModelNames } from "./run-tools-fleet.js";
 import { holdSharedPageSave } from "./run-tools-pages.js";
 import { preparePlaceCall } from "./run-tools-phone-calls.js";
+import { SERVER_SHELL_TOOL, serverShellRefusal } from "./run-tools-server.js";
 import { scheduleCreateRefusal, scheduleUpdatePreview } from "./run-tools-tasks.js";
 import { USER_COMPUTER_TOOLS } from "./run-tools-user-computer.js";
 
@@ -511,6 +512,12 @@ export async function prepareToolRequest(
       return refusal("helper_user_computer", "Helpers cannot use the user's computer.");
     const refused = await ownerDeviceRefusal(ctx, "computer");
     if (refused) return refusal("user_computer_unavailable", refused);
+  }
+  if (name === SERVER_SHELL_TOOL) {
+    if (isSubagentToolExecution(executionId))
+      return refusal("helper_server", "Helpers cannot use the server.");
+    const refused = await serverShellRefusal(ctx, args);
+    if (refused) return refusal("server_unavailable", refused);
   }
   if (name === PHONE_APP_USAGE_TOOL) {
     const owner = ctx.source.userComputerOwner;

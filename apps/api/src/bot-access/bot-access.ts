@@ -12,7 +12,7 @@ import type { Auth } from "@rakazo/auth";
 import type { McpOAuthGrant } from "@rakazo/auth/mcp-oauth";
 import type { Actor, PublicBot, PublicTask } from "@rakazo/contracts";
 import { taskSettled } from "@rakazo/contracts";
-import { ClientError, deadlineSignal } from "@rakazo/core";
+import { API_CLIENT_NONCE_PREFIX, ClientError, deadlineSignal } from "@rakazo/core";
 import type { PrismaClient } from "@rakazo/db";
 import {
   assertSpaceNotPaused,
@@ -276,7 +276,7 @@ export function createBotAccess(deps: BotAccessDeps) {
     const rpc = client(caller, actor);
     // Read before sending, so a follower sees every event the turn writes.
     const { threadId, cursor } = await rpc.threads.head({ botId });
-    const clientNonce = `api:${randomUUID()}`;
+    const clientNonce = `${API_CLIENT_NONCE_PREFIX}${randomUUID()}`;
     const sent = await rpc.threads.send({ botId, text, clientNonce });
     const own = await ownTaskId(actor, { threadId, clientNonce, taskId: sent.taskId });
     return { taskId: own.taskId, messageSeq: own.seq, cursor };

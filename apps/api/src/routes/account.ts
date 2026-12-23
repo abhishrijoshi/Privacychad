@@ -314,6 +314,11 @@ export function accountRoutes(ctx: RouterContext) {
           }
           return undefined;
         };
+        if (input.labToggle?.feature === "server_access" && input.labToggle.enabled) {
+          await requireAdmin(deps, userId);
+          if (!deps.env.serverAccessInstalled)
+            throw new ClientError("BAD_REQUEST", "Install the server connector first.");
+        }
         const updatingLabs = input.labToggle !== undefined;
         const dismissChangelogIds = input.dismissChangelogIds;
         const baseData = {
@@ -362,6 +367,14 @@ export function accountRoutes(ctx: RouterContext) {
         } else {
           await deps.prisma.user.update({ where: { id: userId }, data: baseData });
         }
+        // Off means off: turning the feature on again later must not hand agents the server back.
+        if (input.labToggle?.feature === "server_access" && !input.labToggle.enabled)
+          await runAsSystem("end server access for the user's own bots", () =>
+            deps.prisma.bot.updateMany({
+              where: { userId, serverAccessAt: { not: null } },
+              data: { serverAccessAt: null, serverApprovedAt: null },
+            }),
+          );
         await preferencesChanged(userId);
         if (input.chatPreferences?.unifiedInbox !== undefined) {
           await deps.events.publishRosterChange?.({ userIds: [userId] });

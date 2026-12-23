@@ -11,6 +11,7 @@ export const LAB_FEATURES = [
   "swipe_agents",
   "disposable_browser",
   "recommendations",
+  "server_access",
   "news",
 ] as const;
 export const LabFeatureSchema = z.enum(LAB_FEATURES);

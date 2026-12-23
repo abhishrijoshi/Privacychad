@@ -135,7 +135,8 @@ export const TABLE_PLANS: Readonly<Record<string, TablePlan>> = {
   space_policies: bySpace,
 
   // Bots, chats and work
-  bots: bySpace,
+  // Access to a server is given on that server, never carried to another.
+  bots: { ...bySpace, cleared: ["serverAccessAt", "serverApprovedAt"] },
   bot_members: bySpace,
   bot_sections: bySpace,
   bot_scripts: bySpace,

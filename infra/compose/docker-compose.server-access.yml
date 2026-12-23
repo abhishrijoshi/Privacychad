@@ -1,0 +1,16 @@
+# Lets chosen agents run commands on this server itself. Add this file with -f, and the settings
+# ./server-access.sh install wrote with --env-file. See docs/self-host-server-access.md first.
+services:
+  api:
+    environment:
+      # Only says it is installed, so the API shows the setting and leaves every agent's work to the
+      # worker. It takes requests from outside, so it gets neither the token nor the socket.
+      SERVER_ACCESS_SOCKET: /run/server-access/connector.sock
+  worker:
+    environment:
+      SERVER_ACCESS_SOCKET: /run/server-access/connector.sock
+      SERVER_ACCESS_TOKEN: ${SERVER_ACCESS_TOKEN:?Run infra/compose/server-access.sh install first}
+      RAKAZO_ADMIN_EMAILS:
+    volumes:
+      # The folder, not the socket: the connector makes a new socket each time it starts.
+      - ${SERVER_ACCESS_DIR:?Run infra/compose/server-access.sh install first}/run:/run/server-access

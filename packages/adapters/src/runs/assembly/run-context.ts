@@ -49,6 +49,7 @@ import {
 import { appendOutsideText } from "../../approvals/review-target-sources.js";
 import type { PageMemory } from "../../browser/page-diff.js";
 import type { ComputerExecutionLease } from "../../computers/computer-lifecycle.js";
+import type { ServerAccessRun } from "../../computers/host/server-access.js";
 import type { UnchangedVisualStreak } from "../../computers/screens/computer-tools.js";
 import type { selectRunConnections } from "../../integrations/connection-context.js";
 import type { RunMediaSources } from "../../media/media-sources.js";
@@ -360,6 +361,8 @@ export interface RunSource {
   peerMessage: Awaited<ReturnType<typeof loadBotMessageContext>>;
   /** Whose own computer user_computer_shell may reach (see userComputerOwner). */
   userComputerOwner: string | undefined;
+  /** What lets this run use the server itself, if anything does (see serverAccessRun). */
+  serverAccessRun: ServerAccessRun | undefined;
   /** A routine run its owner let use their computer: it may call only the tools it was offered. */
   ownerComputerRoutine: boolean;
 }

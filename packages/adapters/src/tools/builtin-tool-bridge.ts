@@ -36,6 +36,7 @@ export const CORE_BUILTIN_TOOL_NAMES: ReadonlySet<string> = new Set([
   "shell",
   "user_computer_list",
   "user_computer_shell",
+  "server_shell",
   "read_file",
   "write_file",
   "list_files",

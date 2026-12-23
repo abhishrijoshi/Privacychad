@@ -334,7 +334,11 @@ function toAgentTool(
           uri: raw.uri ? String(raw.uri) : "",
         };
       }
-      if (tool.name === "shell" || tool.name === "user_computer_shell") {
+      if (
+        tool.name === "shell" ||
+        tool.name === "user_computer_shell" ||
+        tool.name === "server_shell"
+      ) {
         return {
           command: String(raw.command ?? ""),
           ...(tool.name === "user_computer_shell" && raw.computerId !== undefined

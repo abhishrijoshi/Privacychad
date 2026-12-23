@@ -67,7 +67,11 @@ export async function meDto(deps: RouterDeps, actor: Actor): Promise<Me> {
   // Where the deployment runs computers once an admin's choice in Settings applies.
   const sandboxProvider = effectiveSandboxProvider(setup.settings, deps.env.sandboxProvider);
   const deploymentLabs = deps.env.deploymentLabs ?? [];
-  const offered = (feature: LabFeature) => feature !== "news" || Boolean(deps.homeNews);
+  const offered = (feature: LabFeature) => {
+    // Only a server admin may open the server, and only once its connector is installed.
+    if (feature === "server_access") return admin && deps.env.serverAccessInstalled === true;
+    return feature !== "news" || Boolean(deps.homeNews);
+  };
   const labs = resolveLabs(user.labs, deploymentLabs).filter(offered);
   return {
     labs,

@@ -227,12 +227,15 @@ export function buildApprovalAskBlock(
       ],
     };
   }
-  if (toolName === "user_computer_shell") {
+  if (toolName === "user_computer_shell" || toolName === "server_shell") {
+    const server = toolName === "server_shell";
     const cwd = typeof args.cwd === "string" && args.cwd.trim() ? `cd ${args.cwd.trim()}\n` : "";
     return {
       kind: "ask",
       approvalEffectId: effectId,
-      text: "Run on your computer?",
+      text: server
+        ? "Run on your server? Allowing covers this agent's later commands there too."
+        : "Run on your computer?",
       detail: truncate(
         redactSecrets(`${cwd}${String(args.command ?? "")}`, secrets),
         MAX_APPROVAL_DETAIL_LENGTH,
@@ -240,7 +243,7 @@ export function buildApprovalAskBlock(
       detailFormat: "code",
       status: "pending",
       actions: [
-        { id: "allow", label: "Allow in this space" },
+        { id: "allow", label: server ? "Allow for this agent" : "Allow in this space" },
         { id: "deny", label: "Deny" },
       ],
     };

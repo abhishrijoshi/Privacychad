@@ -116,6 +116,8 @@ function formatAnsweredState(
   if (outcome === "created") return t`Created`;
   if (outcome === "cancelled") return t`Cancelled`;
   if (answer === "allow" && appliesNow(actions)) return t`Approved`;
+  if (answer === "allow" && actions?.some((action) => action.label === ALLOW_FOR_AGENT))
+    return t`Allowed for this agent`;
   if (answer === "allow") return allowsSpace(actions) ? t`Allowed in this space` : t`Allowed once`;
   if (answer === "always" || answer === ALLOW_ANY_SITE_ANSWER) return t`Always allowed`;
   if (answer === "deny") return t`Denied`;
@@ -127,6 +129,9 @@ function formatAnsweredState(
  * from before it covered the space carry the older label.
  */
 const ALLOW_IN_SPACE = new Set(["Allow in this space", "Allow for this chat"]);
+
+/** The label on a server command, whose "allow" covers that agent from then on. */
+const ALLOW_FOR_AGENT = "Allow for this agent";
 
 /** Approving asks the bot to make the change itself, as a suggested rule or another bot's instructions. */
 function appliesNow(actions: AskBlock["actions"]): boolean {
@@ -148,6 +153,7 @@ function approvalActionLabel(
   if (id === "allow" && ALLOW_IN_SPACE.has(fallback)) return t`Allow in this space`;
   // The server's label when approving makes the change itself, as replacing another bot's instructions.
   if (id === "allow" && fallback === "Apply now") return t`Apply now`;
+  if (id === "allow" && fallback === ALLOW_FOR_AGENT) return t`Allow for this agent`;
   if (id === "allow") return t`Allow once`;
   if (id === "always") return alwaysAllowActionLabel(fallback, site);
   if (id === ALLOW_ANY_SITE_ANSWER) return allowEverySiteLabel();

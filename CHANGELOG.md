@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- **Self-hosting:** Let agents you choose run commands on your own Linux server, outside the sandbox. Install the connector, turn on **Server access** in Settings → Labs, then **Use my server** on each agent you trust. It is off for every agent until you do. See [the guide](docs/self-host-server-access.md).
 - Long headlines on Today are shortened to fit, by your own model.
 - **Self-hosting:** `RAKAZO_HOME_NEWS=google` searches Google News for Today's headlines instead of GDELT.
 

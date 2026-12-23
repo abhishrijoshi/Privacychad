@@ -364,7 +364,7 @@ it("adds a tool from the picker, which searches and leaves out tools that have a
   expect(picker()).not.toContain("Write file");
 
   await act(async () => state.search!.onChangeText({ nativeEvent: { text: "shel" } }));
-  expect(picker()).toEqual(["Shell", "User computer shell"]);
+  expect(picker()).toEqual(["Server shell", "Shell", "User computer shell"]);
 
   await act(async () => state.search!.onChangeText({ nativeEvent: { text: "zzz" } }));
   expect(picker()).toEqual([]);

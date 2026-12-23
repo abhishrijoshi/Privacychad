@@ -92,6 +92,10 @@ export function LabsSettingsPanel({
 function useLabWarnings(): Partial<Record<LabFeature, { title: string; text: string }>> {
   const { t } = useLingui();
   return {
+    server_access: {
+      title: t`Let agents use your server?`,
+      text: t`Agents you choose can run commands on this server, outside the sandbox. They can read, change or delete anything the account that set this up can, including this app's data and passwords. A web page or file could trick an agent into doing harm. Only allow agents you trust, and keep backups.`,
+    },
     news: {
       title: t`Show local news?`,
       text: t`The town you type is sent from this server to an outside news service, such as Google News. Your AI provider then sees the headlines to shorten them, which uses a little of your AI credit. Shortened headlines can be wrong, so open the story before relying on one.`,
@@ -137,6 +141,10 @@ export function useLabCopy() {
     recommendations: {
       title: t`Recommendations`,
       description: t`For tasks a bot repeats in the browser, it may suggest connecting an app that does the same work with fewer steps. It always asks before connecting anything.`,
+    },
+    server_access: {
+      title: t`Server access`,
+      description: t`Lets agents you choose run commands on your own server, outside the sandbox. Each agent stays off until you turn it on in its settings.`,
     },
     news: {
       title: t`Local news`,

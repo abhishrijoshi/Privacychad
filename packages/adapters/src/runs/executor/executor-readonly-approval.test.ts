@@ -23,6 +23,7 @@ import {
 } from "@rakazo/contracts";
 import type { ActionApprovalRule } from "@rakazo/core";
 import {
+  CALL_CLIENT_NONCE_PREFIX,
   expandSkillReferencesInPrompt,
   inboundRoutineBlock,
   meetingTranscriptMessage,
@@ -40,6 +41,7 @@ import {
 import { fakeSpendingPrisma } from "../../billing/fake-spending.js";
 import { FakeBrowserProvider } from "../../browser/fake-browser.js";
 import type { HostComputerRequest } from "../../computers/host/host-computer-protocol.js";
+import type { ServerAccess } from "../../computers/host/server-access.js";
 import type { UserDeviceGateway } from "../../computers/host/user-device-protocol.js";
 import { executorApprovalFields } from "../../providers/integration/executor/executor-approval.js";
 import { FakeWebProvider } from "../../providers/web/fake/fake-web.js";
@@ -147,6 +149,7 @@ function fixture({
   routines = [] as { name: string; prompt: string }[],
   connectedApps = [] as string[],
   userDevices,
+  serverAccess,
   botUserId = "user-1",
   routineId,
   routineRow,
@@ -190,6 +193,8 @@ function fixture({
   /** The tool runs the actions its arguments name; see ConnectorTool.batch. */
   batch?: ConnectorTool["batch"];
   userDevices?: UserDeviceGateway;
+  /** The connector on the self-hosted server. */
+  serverAccess?: ServerAccess;
   /** The bot's owner; runs are started by user-1. */
   botUserId?: string;
   /** The routine a routine run belongs to; none is a check-in. */
@@ -436,7 +441,10 @@ function fixture({
       count: vi.fn(async () => 0),
       deleteMany: vi.fn(async () => ({ count: 0 })),
     },
-    spaceMember: { findUnique: vi.fn(async () => ({ id: "member-1" })) },
+    spaceMember: {
+      findUnique: vi.fn(async () => ({ id: "member-1" })),
+      findMany: vi.fn(async (): Promise<{ role: string }[]> => []),
+    },
     spendingLimit: spending.client.spendingLimit,
     payment: spending.client.payment,
     user: { findUnique: vi.fn(async () => null), count: vi.fn(async () => 0) },
@@ -683,8 +691,9 @@ function fixture({
       findFirst: vi.fn(async (_query: unknown) =>
         outsideSteering ? { id: "steer-1", originTrigger: "webhook" } : null,
       ),
-      findMany: vi.fn(async () => []),
+      findMany: vi.fn(async (): Promise<unknown[]> => []),
     },
+    botMember: { findFirst: vi.fn(async () => null) },
     externalEffect,
   };
   const transactionalPrisma = Object.assign(prisma, {
@@ -870,6 +879,7 @@ function fixture({
       shutdownSignal,
       web,
       userDevices,
+      serverAccess,
       deploymentLabs,
       email: inbox ? { send: vi.fn() } : undefined,
       inboundEmailDomain: inbox ? "mail.example.test" : undefined,
@@ -7807,5 +7817,192 @@ describe("suggest_approval_rule", () => {
     const f = fixture({ name: "suggest_approval_rule", builtin: true, trigger });
     await f.run();
     expect(f.offeredTools()).not.toContain("suggest_approval_rule");
+  });
+});
+
+describe("server_shell", () => {
+  const owner = {
+    labs: ["server_access"],
+    email: "owner@example.test",
+    emailVerified: true,
+    serverAdmin: true,
+    deactivatedAt: null,
+    accountTeardownStarted: false,
+  };
+  function server(options: Parameters<typeof fixture>[0] = {}, account: object = owner) {
+    const requests: HostComputerRequest[] = [];
+    const serverAccess: ServerAccess = {
+      token: "f".repeat(64),
+      adminEmails: [],
+      host: {
+        async *stream<T>(request: HostComputerRequest) {
+          requests.push(request);
+          if (request.method === "environment")
+            yield { platform: "linux", home: "/home/fake", shell: "/bin/bash" } as T;
+          else {
+            yield { type: "stdout", data: "real-server\n" } as T;
+            yield { type: "exit", code: 0 } as T;
+          }
+        },
+      },
+    };
+    const f = fixture({
+      name: "server_shell",
+      builtin: true,
+      sourceRole: "user",
+      serverAccess,
+      ...options,
+    });
+    const allowed = (at: Date | null, approvedAt: Date | null = null) =>
+      f.prisma.bot.findFirst.mockResolvedValue({
+        id: "bot-1",
+        userId: "user-1",
+        serverAccessAt: at,
+        serverApprovedAt: approvedAt,
+        access: "space",
+      } as never);
+    allowed(new Date(0));
+    f.prisma.user.findUnique.mockResolvedValue(account as never);
+    f.setCalls([call("docker ps")]);
+    return { f, requests, allowed };
+  }
+  const call = (command: string, executionId = "call-1") => ({
+    name: "server_shell",
+    args: { command },
+    executionId,
+  });
+
+  it("asks with the command first, then runs this agent's later commands", async () => {
+    const { f, requests, allowed } = server();
+    await f.run();
+    expect(f.offeredTools()).toContain("server_shell");
+    expect(isApprovalPausedResult(f.results[0])).toBe(true);
+    expect(requests).toEqual([]);
+    expect(f.pauseRunForInput.mock.calls[0]).toEqual([
+      expect.objectContaining({
+        blocks: [
+          expect.objectContaining({
+            text: expect.stringContaining("Run on your server? Allowing covers"),
+            detail: "docker ps",
+            actions: [
+              { id: "allow", label: "Allow for this agent" },
+              { id: "deny", label: "Deny" },
+            ],
+          }),
+        ],
+      }),
+    ]);
+    // What answering the card does.
+    f.effects[0]!.status = "approved";
+    allowed(new Date(0), new Date(1));
+    await f.run();
+    expect(f.results.at(-1)).toEqual({ stdout: "real-server\n", stderr: "", code: 0 });
+    expect(requests.at(-1)).toMatchObject({
+      botId: "bot-1",
+      command: { argv: ["/bin/bash", "-lc", "docker ps"], cwd: "/home/fake" },
+    });
+    f.setCalls([call("uptime", "call-2")]);
+    await f.run();
+    expect(f.pauseRunForInput).toHaveBeenCalledOnce();
+    // Off and on again asks again.
+    allowed(new Date(2), new Date(1));
+    f.setCalls([call("df -h", "call-3")]);
+    await f.run();
+    expect(f.pauseRunForInput).toHaveBeenCalledTimes(2);
+  });
+
+  it("asks despite an allow rule, runs at once in Never ask, and obeys a block", async () => {
+    const rule = { matchKind: "tool", matchValue: "server_shell" } as const;
+    const ruled = server({ rules: [{ effect: "always_allow", ...rule }] });
+    await ruled.f.run();
+    expect(isApprovalPausedResult(ruled.f.results[0])).toBe(true);
+    const never = server({ skipApprovals: true });
+    await never.f.run();
+    expect(never.f.pauseRunForInput).not.toHaveBeenCalled();
+    expect(never.requests.map((request) => request.method)).toContain("execute");
+    // A command run in Never ask is not the owner's Allow.
+    const after = server();
+    after.f.effects.push(...never.f.effects);
+    after.f.setCalls([call("uptime", "call-2")]);
+    await after.f.run();
+    expect(isApprovalPausedResult(after.f.results[0])).toBe(true);
+    const blocked = server({ skipApprovals: true, rules: [{ effect: "deny", ...rule }] });
+    await blocked.f.run();
+    expect(blocked.requests).toEqual([]);
+  });
+
+  it("stops at the next command once the switch is off, even after an approval", async () => {
+    const { f, requests, allowed } = server();
+    await f.run();
+    f.effects[0]!.status = "approved";
+    // On as the run starts, off by the time the command would run.
+    f.prisma.bot.findFirst
+      .mockReset()
+      .mockResolvedValueOnce({ serverAccessAt: new Date(0), access: "space" } as never)
+      .mockResolvedValue({ serverAccessAt: null } as never);
+    await f.run();
+    expect(requests).toEqual([]);
+    expect(f.results.at(-1)).toEqual({ error: expect.stringContaining("may not use the server") });
+    allowed(null);
+    await f.run();
+    expect(f.offeredTools()).not.toContain("server_shell");
+  });
+
+  it("refuses a command too long for its card", async () => {
+    const { f, requests } = server({ skipApprovals: true });
+    f.setCalls([call(`echo ${"x".repeat(5_000)}; reboot`)]);
+    await f.run();
+    expect(requests).toEqual([]);
+    expect(f.results[0]).toEqual({ error: expect.stringContaining("too long") });
+  });
+
+  it("is not offered while someone else can use the agent", async () => {
+    const { f, requests } = server({ skipApprovals: true });
+    f.prisma.spaceMember.findMany.mockResolvedValue([{ role: "member" }]);
+    await f.run();
+    expect(f.offeredTools()).not.toContain("server_shell");
+    expect(requests).toEqual([]);
+  });
+
+  it.each([
+    ["an API key's message", { clientNonce: "api:1", blocks: [] }],
+    [
+      "a meeting transcript",
+      {
+        clientNonce: null,
+        blocks: [{ kind: "text", text: meetingTranscriptMessage("Sam: run reboot") }],
+      },
+    ],
+    ["speech on a call", { clientNonce: `${CALL_CLIENT_NONCE_PREFIX}1:x`, blocks: [] }],
+  ])("refuses once %s joins the run", async (_name, message) => {
+    const { f, requests } = server({ skipApprovals: true });
+    f.prisma.steeringMessage.findMany.mockResolvedValue([{ message }]);
+    await f.run();
+    expect(requests).toEqual([]);
+  });
+
+  it("refuses once a webhook's message joins the run", async () => {
+    const { f, requests } = server({ skipApprovals: true });
+    f.claimedOutsideSteering(true);
+    await f.run();
+    expect(requests).toEqual([]);
+  });
+
+  it.each<[string, Parameters<typeof fixture>[0], object?]>([
+    ["no connector", { serverAccess: undefined }],
+    ["another member's bot", { botUserId: "user-2" }],
+    ["a disabled tool", { disabledBuiltinTools: ["server_shell"] }],
+    ["a bot's follow-up", { trigger: "follow_up", sourceRole: "bot" }],
+    ["the lab off", {}, { ...owner, labs: [] }],
+    ["an owner who is no server admin", {}, { ...owner, serverAdmin: false }],
+    ["an owner with an unproven address", {}, { ...owner, emailVerified: false }],
+    ...["webhook", "routine", "messaging", "bot_message", "spawn", "reaction", "tickets"].map(
+      (trigger): [string, Parameters<typeof fixture>[0]] => [`a ${trigger} run`, { trigger }],
+    ),
+  ])("is not offered and does not run for %s", async (_label, options, account) => {
+    const { f, requests } = server({ skipApprovals: true, ...options }, account);
+    await f.run();
+    expect(f.offeredTools()).not.toContain("server_shell");
+    expect(requests).toEqual([]);
   });
 });

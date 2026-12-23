@@ -10,6 +10,8 @@ export async function startHostComputerServer(options: {
   root: string;
   token: string;
   port?: number;
+  /** Listens on this unix socket instead of a port, so nothing on the network can reach it. */
+  socketPath?: string;
   hostname?: string;
   /** Drives this computer's apps. Owned by the caller, which closes it. */
   screen?: HostScreen;
@@ -92,15 +94,18 @@ export async function startHostComputerServer(options: {
   server.maxHeadersCount = 32;
   await new Promise<void>((resolve, reject) => {
     server.once("error", reject);
-    server.listen(options.port ?? 0, options.hostname ?? "0.0.0.0", () => {
+    const listening = () => {
       server.removeListener("error", reject);
       resolve();
-    });
+    };
+    if (options.socketPath) server.listen(options.socketPath, listening);
+    else server.listen(options.port ?? 0, options.hostname ?? "0.0.0.0", listening);
   });
   const address = server.address();
-  if (!address || typeof address === "string") throw new Error("Local computer unavailable");
+  if (!address) throw new Error("Local computer unavailable");
   return {
-    port: address.port,
+    /** 0 when it listens on a socket. */
+    port: typeof address === "string" ? 0 : address.port,
     isEnabled: runner.isEnabled,
     setEnabled: runner.setEnabled,
     pause: runner.pause,
