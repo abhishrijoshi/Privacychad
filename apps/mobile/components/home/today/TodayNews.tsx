@@ -63,6 +63,7 @@ function NewsLine({ item }: { item: HomeNewsItem }) {
     <Pressable
       accessibilityRole="link"
       accessibilityLabel={`${item.title}, ${item.source}`}
+      hitSlop={{ top: 4, bottom: 4 }}
       onPress={() => void openExternalUrl(item.url)}
       style={({ pressed }) => [styles.line, pressed && styles.pressed]}
     >
@@ -70,11 +71,8 @@ function NewsLine({ item }: { item: HomeNewsItem }) {
         <NativeSymbol ios="newspaper" android="newspaper-outline" size={16} color={palette.soft} />
       </View>
       <View style={styles.lineText}>
-        <HomeText variant="small" color={palette.soft} numberOfLines={2}>
+        <HomeText variant="small" color={palette.soft} numberOfLines={1}>
           {item.title}
-        </HomeText>
-        <HomeText variant="small" color={palette.done} numberOfLines={1} style={styles.source}>
-          {item.source}
         </HomeText>
       </View>
     </Pressable>
@@ -163,10 +161,9 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   lines: { flex: 1 },
-  line: { flexDirection: "row", gap: 9, minHeight: 44, paddingVertical: 4 },
-  lineIcon: { paddingTop: 2 },
+  line: { flexDirection: "row", alignItems: "center", gap: 9, minHeight: 32 },
+  lineIcon: { opacity: 0.8 },
   lineText: { flexShrink: 1 },
-  source: { fontSize: 13, lineHeight: 17 },
   quiet: {
     flexDirection: "row",
     alignItems: "center",

@@ -6,13 +6,20 @@ import type { HomeTab } from "../../lib/home/home-nav";
 import { useHomeNav } from "../../lib/home/home-nav";
 import { useHomePalette } from "../../lib/home/use-home-look";
 import { NativeSymbol } from "../native/native-symbol";
-import { Glass } from "./ui";
+import { Glass, useGlassEdge } from "./ui";
 
 export const HOME_BAR_HEIGHT = 64;
 const HOME_BAR_GAP = 14;
+/** The strip for swiping home is thinner than this; the three buttons are taller. */
+const SWIPE_STRIP = 34;
+
+/** The bar stands right on the strip for swiping home, and a little above the three buttons. */
+function homeBarBottom(insetsBottom: number): number {
+  return insetsBottom > SWIPE_STRIP ? insetsBottom + 6 : Math.max(insetsBottom, HOME_BAR_GAP);
+}
 
 export function homeBarRoom(insetsBottom: number): number {
-  return HOME_BAR_HEIGHT + HOME_BAR_GAP + insetsBottom + 12;
+  return HOME_BAR_HEIGHT + homeBarBottom(insetsBottom) + 12;
 }
 
 const ICONS: Record<HomeTab, Pick<ComponentProps<typeof NativeSymbol>, "ios" | "android">> = {
@@ -26,6 +33,7 @@ export function HomeBar({ needsYou }: { needsYou: number }) {
   const { t } = useLingui();
   const nav = useHomeNav();
   const palette = useHomePalette();
+  const edge = useGlassEdge();
   const insets = useSafeAreaInsets();
   const labels: Record<HomeTab, string> = {
     today: t`Today`,
@@ -33,7 +41,11 @@ export function HomeBar({ needsYou }: { needsYou: number }) {
     screens: t`Screens`,
   };
   return (
-    <Glass surface="bar" style={[styles.bar, { bottom: insets.bottom + HOME_BAR_GAP }]}>
+    <Glass
+      surface="bar"
+      overPictures={nav.tab === "screens"}
+      style={[styles.bar, { bottom: homeBarBottom(insets.bottom) }]}
+    >
       <View accessibilityRole="tablist" style={styles.tabs}>
         {(["today", "chats", "screens"] as const).map((tab) => {
           const chosen = nav.tab === tab;
@@ -75,6 +87,7 @@ export function HomeBar({ needsYou }: { needsYou: number }) {
         style={({ pressed }) => [
           styles.add,
           { backgroundColor: palette.strong },
+          edge,
           pressed && styles.pressed,
         ]}
       >

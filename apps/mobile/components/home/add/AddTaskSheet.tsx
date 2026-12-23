@@ -25,7 +25,15 @@ import {
 } from "../../../lib/home/use-start-task";
 import { queryClient, rpcQuery } from "../../../lib/query/query";
 import { NativeSymbol } from "../../native/native-symbol";
-import { HomeButton, HomeIconButton, HomeSheet, HomeText, Segmented } from "../ui";
+import {
+  HomeButton,
+  HomeIconButton,
+  HomeSheet,
+  HomeText,
+  PANEL_WINDOW,
+  Segmented,
+  useGlassEdge,
+} from "../ui";
 import { AgentPicker } from "./AgentPicker";
 import { useTaskDictation } from "./use-task-dictation";
 
@@ -42,7 +50,8 @@ export function AddTaskSheet({
   const { t } = useLingui();
   const router = useRouter();
   const palette = useHomePalette();
-  const { height, fontScale } = useWindowDimensions();
+  const edge = useGlassEdge();
+  const { width, height, fontScale } = useWindowDimensions();
   const { text, botId, priority, starting, error } = useStartTask(openedWith);
   const dictation = useTaskDictation();
   const botsRead = useQuery(rpcQuery("bots/list"), queryClient);
@@ -191,7 +200,9 @@ export function AddTaskSheet({
               },
             ]}
           />
-          <View style={[styles.controls, tight && styles.controlsTight]}>
+          <View
+            style={[styles.controls, (tight || width >= PANEL_WINDOW) && styles.controlsBeside]}
+          >
             <HomeIconButton label={t`Close`} icon={CLOSE} size={36} filled onPress={onClose} />
             {hasText && !dictation.unavailable ? (
               <Pressable
@@ -204,6 +215,7 @@ export function AddTaskSheet({
                 style={({ pressed }) => [
                   styles.mic,
                   { backgroundColor: palette.strong },
+                  edge,
                   pressed && styles.pressed,
                 ]}
               >
@@ -280,7 +292,7 @@ const styles = StyleSheet.create({
     textAlignVertical: "top",
   },
   controls: { alignItems: "center", gap: 8 },
-  controlsTight: { flexDirection: "row-reverse" },
+  controlsBeside: { flexDirection: "row-reverse" },
   mic: { width: 40, height: 40, borderRadius: 20, alignItems: "center", justifyContent: "center" },
   pressed: { opacity: 0.72 },
   gutter: { paddingHorizontal: 22 },

@@ -9,6 +9,7 @@ import { useHomeNav } from "../../../lib/home/home-nav";
 import { useGlass, useHomePalette } from "../../../lib/home/use-home-look";
 import { useSplitView } from "../../../lib/layout/split-view";
 import { NativeSymbol } from "../../native/native-symbol";
+import { useGlassEdge } from "../ui";
 
 type Symbol = Pick<ComponentProps<typeof NativeSymbol>, "ios" | "android">;
 type RailPlace = HomeTab | "browsers";
@@ -31,6 +32,7 @@ export function HomeRail({
   const router = useRouter();
   const palette = useHomePalette();
   const glass = useGlass();
+  const edge = useGlassEdge();
   const insets = useSafeAreaInsets();
   const { railWidth } = useSplitView();
   // The rail covers a cutout on its side; its buttons stay clear of it.
@@ -69,25 +71,12 @@ export function HomeRail({
       >
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={t`Settings`}
-          onPress={nav.openSettings}
-          style={({ pressed }) => [
-            styles.letter,
-            { backgroundColor: glass ? palette.glass.solid : palette.card },
-            pressed && styles.pressed,
-          ]}
-        >
-          <Text maxFontSizeMultiplier={1.3} style={[styles.letterText, { color: palette.ink }]}>
-            {initial}
-          </Text>
-        </Pressable>
-        <Pressable
-          accessibilityRole="button"
           accessibilityLabel={t`Add task`}
           onPress={() => nav.openAddTask()}
           style={({ pressed }) => [
             styles.add,
             { width: itemWidth, backgroundColor: palette.strong },
+            edge,
             pressed && styles.pressed,
           ]}
         >
@@ -132,6 +121,20 @@ export function HomeRail({
             if (place !== "browsers") router.push("/browsers");
           }}
         />
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={t`Settings`}
+          onPress={nav.openSettings}
+          style={({ pressed }) => [
+            styles.letter,
+            { backgroundColor: glass ? palette.glass.solid : palette.card },
+            pressed && styles.pressed,
+          ]}
+        >
+          <Text maxFontSizeMultiplier={1.3} style={[styles.letterText, { color: palette.ink }]}>
+            {initial}
+          </Text>
+        </Pressable>
       </ScrollView>
     </View>
   );
@@ -205,13 +208,14 @@ function RailLabel({ text, color, strong }: { text: string; color: string; stron
 const styles = StyleSheet.create({
   rail: { height: "100%", borderEndWidth: StyleSheet.hairlineWidth },
   scroll: { flex: 1 },
-  items: { alignItems: "center", gap: 7 },
+  items: { flexGrow: 1, alignItems: "center", gap: 7 },
   letter: {
     width: 44,
     height: 44,
     borderRadius: 22,
     alignItems: "center",
     justifyContent: "center",
+    marginTop: "auto",
   },
   letterText: { fontSize: 17, fontWeight: "600" },
   add: {
@@ -221,7 +225,6 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     gap: 4,
     paddingVertical: 8,
-    marginTop: 7,
     marginBottom: 9,
   },
   item: {
