@@ -81,7 +81,9 @@ import {
   loadRunOrigin,
   RunOriginUnauthorizedError,
 } from "../lifecycle/run-origin.js";
+import { BUILTIN_AGENT_TOOL_NAMES } from "../tools/run-tool-selection.js";
 import { runReplaysToolHistory } from "../turn/tool-step-calls.js";
+import { checkpointNeedsDirectConnectorTools } from "../turn/turn-checkpoint.js";
 import type { AssemblyTiming } from "./assembly-timing.js";
 import type { HistoryReach } from "./run-instructions.prompt.js";
 
@@ -514,6 +516,10 @@ export async function loadRunRecords(
     agentSkills,
     nonOwnerChatRun,
     storedTurnCheckpoint: parts.saved.storedTurnCheckpoint,
+    checkpointNeedsDirectTools: checkpointNeedsDirectConnectorTools(
+      parts.saved.turnCheckpoint,
+      BUILTIN_AGENT_TOOL_NAMES,
+    ),
     replaysToolHistory,
     ticketBoardEnabled,
     calendarEnabled,
@@ -617,17 +623,18 @@ export async function connectRun(
   // Neither turn exposes connectors to the model.
   const connector =
     run.trigger === "created" || parts.records.ownerComputerRoutine ? undefined : deps.connector;
+  // Routine scripts and pinned watches can depend on direct tool names.
+  const mcpDiscovery =
+    run.trigger === "user" || run.trigger === "follow_up" || run.trigger === "messaging"
+      ? parts.records.checkpointNeedsDirectTools
+        ? "resume"
+        : "deferred"
+      : undefined;
   const discoveredPromise = connector
     ? parts.timing.measure("connector_discovery", () =>
         connector.discoverTools({
           ...context,
-          // Routine scripts and pinned watches can depend on direct tool names.
-          mcpDiscovery:
-            run.trigger === "user" || run.trigger === "follow_up" || run.trigger === "messaging"
-              ? parts.records.storedTurnCheckpoint
-                ? "resume"
-                : "deferred"
-              : undefined,
+          mcpDiscovery,
         }),
       )
     : Promise.resolve([]);
@@ -652,6 +659,7 @@ export async function connectRun(
     semanticMemory,
     discoveredPromise,
     cloudAgentPromise,
+    deferredDiscovery: mcpDiscovery === "deferred",
   };
 }
 

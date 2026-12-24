@@ -255,6 +255,7 @@ export async function createRunContext(
       userComputerOwner: userComputerOwnerId,
       serverAccessRun: serverAccessAllowed,
       ownerComputerRoutine: parts.records.ownerComputerRoutine,
+      deferredDiscovery: parts.connected.deferredDiscovery,
     },
     computer: {
       stored: storedComputer,
