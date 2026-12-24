@@ -101,7 +101,7 @@ export function useSettingsNavItems(available: {
       label: t`My details`,
       icon: IdCard,
       keywords: [t`Address`, t`Phone`, t`Full name`],
-      description: t`Your bots fill these into forms without seeing them.`,
+      description: t`Your bots type these into forms on sites you allow.`,
     },
     {
       id: "vault",

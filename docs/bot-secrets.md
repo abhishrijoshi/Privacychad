@@ -153,13 +153,14 @@ A contact is a name, address, phone or email, the user's own or someone else's, 
 
 ## My details
 
-**Settings → Apps and logins → My details** keeps your own name, email, phone and address. Bots type them into forms with `browser_act` `fill_details` and never see the values: `list_secrets` shows only which fields are saved. They are one vault item, a contact named `my_details`, encrypted like the rest.
+**Settings → Apps and logins → My details** keeps your own name, email, phone and address. Bots type them into forms with `browser_act` `fill_details` instead of reading them: `list_secrets` shows only which fields are saved. They are one vault item, a contact named `my_details`, encrypted like the rest.
 
 - The first time a bot types them on a site, it asks. The card names the site and the fields, never the values. After you allow it, forms on that exact HTTPS origin no longer ask.
 - It asks again, and the answer is not kept, when something the run read tried to give the bot orders, or when anyone else had a say in the run (a webhook, mail, a chat others write in).
-- **Allow all for 8 hours** does not cover a new site. **Never ask** does, as for logins.
+- It asks every time on sites whose one address serves forms anyone can make, such as Google Forms, Microsoft Forms and Tally.
+- **Allow all for 8 hours** does not cover a new site. **Never ask** covers one only for work you started yourself, and refuses it otherwise.
 - The sites are listed on the same page, where you can remove any of them. The oldest drops off after 100.
-- As for logins, the page browser types only while the page is still on that site over HTTPS, and hides the filled fields from the bot. A page that writes your details back as text, such as an order summary, can still be read by the bot.
+- As for logins, the page browser types only while the page is still on that site over HTTPS, and hides the filled fields from the bot. The bot can still read them from a page that writes them back as text, such as an order summary, or from a screenshot of the form.
 - A computer started from an older image fills text, email and phone fields and dropdowns, but not long text or number fields.
 
 ## Managing the vault

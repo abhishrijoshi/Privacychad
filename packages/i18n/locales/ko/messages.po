@@ -21782,8 +21782,8 @@ msgid "Your bot will be removed from upcoming meetings on this calendar."
 msgstr "이 캘린더의 예정된 회의에서 봇이 제외됩니다."
 
 #: apps/web/src/pages/settings/settings-nav.ts
-msgid "Your bots fill these into forms without seeing them."
-msgstr "봇이 이 정보를 보지 않고 양식에 입력합니다."
+msgid "Your bots type these into forms on sites you allow."
+msgstr "허용한 사이트의 양식에 봇이 이 정보를 입력합니다."
 
 #: apps/web/src/home/calendar/DayList.tsx
 #: apps/web/src/home/HomeCalendarPage.tsx

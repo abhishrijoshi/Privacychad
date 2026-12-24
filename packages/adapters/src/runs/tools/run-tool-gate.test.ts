@@ -2,6 +2,7 @@ import type * as Core from "@rakazo/core";
 import { locationSecrets } from "@rakazo/core";
 import type * as Db from "@rakazo/db";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { startedByItsPerson } from "../../approvals/allow-all.js";
 import { approvalPausedToolResult } from "../../approvals/approval-effect.js";
 import { gateToolCall } from "./run-tool-gate.js";
 import type { ToolRequest } from "./run-tool-request.js";
@@ -20,6 +21,10 @@ vi.mock("@rakazo/core", async (importOriginal) => {
     },
   };
 });
+vi.mock("../../approvals/allow-all.js", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  startedByItsPerson: vi.fn(async () => true),
+}));
 vi.mock("@rakazo/db", async (importOriginal) => ({
   ...(await importOriginal<typeof Db>()),
   recordAuditEvent: vi.fn(async () => {}),
@@ -128,6 +133,14 @@ describe("gateToolCall: a login that asks first", () => {
   it("asks before My details go to a new site, even over an Always allow rule", async () => {
     expect(await gate({ details: true, rule: "always_allow" })).toBe("asks the user");
     expect(plans).toEqual(["ask"]);
+  });
+
+  it("in Never ask, types My details on a new site only for the person's own work", async () => {
+    vi.mocked(startedByItsPerson).mockResolvedValueOnce(true);
+    await gate({ details: true, neverAsk: true });
+    vi.mocked(startedByItsPerson).mockResolvedValueOnce(false);
+    await gate({ details: true, neverAsk: true });
+    expect(plans).toEqual(["allow", "deny"]);
   });
 
   it("runs it without asking in Never ask", async () => {

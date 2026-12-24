@@ -480,6 +480,10 @@ export async function gateToolCall(
   // for them even in Never ask.
   const speaksForSomeoneElse =
     name === "send_mac_message" && (!ctx.source.ownerStartedRun || (await isRunTainted(ctx)));
+  // Never ask lets My details go to a new site only for the person's own work: anyone else's words
+  // could name a site of their own.
+  const detailsForSomeoneElse =
+    Boolean(detailsUse) && mode === "never" && !(await startedByItsPerson(ctx));
   const usualPlan = onOwnMachine
     ? injected && !ruledOut
       ? "ask"
@@ -497,6 +501,7 @@ export async function gateToolCall(
         steerable:
           mode === "never" &&
           (outsideScreenshot ||
+            detailsForSomeoneElse ||
             ((name === "respond_agent_connection" || name === "place_call") &&
               (!ctx.source.ownerStartedRun || (await isRunTainted(ctx))))),
         consequential:

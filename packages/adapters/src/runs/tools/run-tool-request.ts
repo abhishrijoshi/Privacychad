@@ -62,6 +62,7 @@ import {
 } from "../../secrets/vault/vault-card-use.js";
 import type { VaultDetailsUse } from "../../secrets/vault/vault-details.js";
 import {
+  detailsSiteMayStand,
   detailsUseSummary,
   readDetails,
   rememberDetailsSite,
@@ -480,7 +481,8 @@ async function wantedDetailsUse(
   const approved = replay ? vaultDetailsUseOf(given) : undefined;
   if (approved && approved.fields.join() !== fields.join()) return { error: DETAILS_NOT_ALLOWED };
   if (approved && !approved.remembered) {
-    if (mayRemember) await rememberDetailsSite(deps.prisma, run, approved.site);
+    if (mayRemember && detailsSiteMayStand(approved.site))
+      await rememberDetailsSite(deps.prisma, run, approved.site);
     return { use: approved, asks: true, steered };
   }
   if (replay && !approved) return { error: DETAILS_NOT_ALLOWED };
@@ -488,7 +490,7 @@ async function wantedDetailsUse(
   const url = ctx.state.pageUrl;
   const site = approved?.site ?? (url && URL.canParse(url) ? new URL(url).origin : "");
   if (!OneTimeCodeTarget.safeParse({ origin: site }).success) return { error: DETAILS_NEED_PAGE };
-  const remembered = mayRemember && details.sites.includes(site);
+  const remembered = mayRemember && detailsSiteMayStand(site) && details.sites.includes(site);
   if (replay && !remembered) return { error: DETAILS_NOT_ALLOWED };
   const use: VaultDetailsUse = { kind: "details", site, fields };
   return { use: remembered ? { ...use, remembered: true } : use, asks: !remembered, steered };

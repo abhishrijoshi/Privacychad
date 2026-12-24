@@ -113,6 +113,19 @@ it("asks again where a page gave orders or someone else had a say, and remembers
   expect(sites()).toEqual([]);
 });
 
+it("asks every time where one address serves anyone's forms", async () => {
+  const { db, prepare, sites } = await setup();
+  for (const host of ["docs.google.com", "forms.zohopublic.in"]) {
+    const shared = { ...use, site: `https://${host}` };
+    db.rows()[0]!.alsoOn = [];
+    const asked = await prepare({ actions }, { pageUrl: `https://${host}/forms/d/1` });
+    expect(asked.request.detailsUse).toEqual(shared);
+    expect(asked.request.fleetSummary?.lines).toHaveLength(1);
+    await prepare({ actions, detailsApproval: shared }, { replay: true });
+    expect(sites()).toEqual([]);
+  }
+});
+
 it("refuses a replay the user's answer does not cover", async () => {
   const { prepare } = await setup();
   for (const detailsApproval of [

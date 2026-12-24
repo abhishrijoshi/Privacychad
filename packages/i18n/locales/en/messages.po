@@ -21782,8 +21782,8 @@ msgid "Your bot will be removed from upcoming meetings on this calendar."
 msgstr "Your bot will be removed from upcoming meetings on this calendar."
 
 #: apps/web/src/pages/settings/settings-nav.ts
-msgid "Your bots fill these into forms without seeing them."
-msgstr "Your bots fill these into forms without seeing them."
+msgid "Your bots type these into forms on sites you allow."
+msgstr "Your bots type these into forms on sites you allow."
 
 #: apps/web/src/home/calendar/DayList.tsx
 #: apps/web/src/home/HomeCalendarPage.tsx

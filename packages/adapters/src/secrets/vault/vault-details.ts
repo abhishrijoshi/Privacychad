@@ -74,6 +74,38 @@ const FIELD_WORDS: Record<MyDetailsField, string> = {
   country: "country",
 };
 
+/**
+ * Sites whose one address serves forms that anyone can make, so allowing one form says nothing of
+ * the next: these ask every time.
+ */
+const FORM_HOSTS = new Set([
+  "airtable.com",
+  "app.smartsheet.com",
+  "docs.google.com",
+  "form.jotform.com",
+  "form.typeform.com",
+  "forms.clickup.com",
+  "forms.cloud.microsoft",
+  "forms.fillout.com",
+  "forms.microsoft.com",
+  "forms.monday.com",
+  "forms.office.com",
+  "sites.google.com",
+  "script.google.com",
+  "tally.so",
+  "www.cognitoforms.com",
+  "www.jotform.com",
+  "www.surveymonkey.com",
+]);
+// Zoho has one forms address in each of its regions.
+const ZOHO_FORMS = /^(?:forms|survey)\.(?:zohopublic|zoho)\./;
+
+/** Whether an answer for this site may stand for its later forms. */
+export function detailsSiteMayStand(site: string): boolean {
+  const { hostname } = new URL(site);
+  return !FORM_HOSTS.has(hostname) && !ZOHO_FORMS.test(hostname);
+}
+
 /** The approval card for typing the owner's details on a site: which ones and where, never a value. */
 export function detailsUseSummary(use: VaultDetailsUse, steered = false): FleetCardSummary {
   const { host } = new URL(use.site);
@@ -83,8 +115,10 @@ export function detailsUseSummary(use: VaultDetailsUse, steered = false): FleetC
     lines: [
       ...(steered ? ["Something your agent read here tried to give it orders."] : []),
       `This form gets your ${use.fields.map((field) => FIELD_WORDS[field]).join(", ")}.`,
-      // An answer given under suspicion is for this form alone.
-      ...(steered ? [] : [`After this, any of My details can go into forms on ${host} unasked.`]),
+      // An answer given under suspicion, or where anyone can make a form, is for this form alone.
+      ...(steered || !detailsSiteMayStand(use.site)
+        ? []
+        : [`After this, any of My details can go into forms on ${host} unasked.`]),
     ],
   };
 }
