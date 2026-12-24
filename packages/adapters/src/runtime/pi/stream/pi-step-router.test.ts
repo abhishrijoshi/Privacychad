@@ -96,6 +96,16 @@ describe("takesToolStep", () => {
     );
   });
 
+  it("takes over after the first step on a page, but never from earlier turns", () => {
+    const page = { ...toolResult, toolName: "browser_navigate" };
+    expect(takesToolStep({ messages: [user, call, page] }, 1_000, 200_000)).toBe(true);
+    const earlier = [user, call, page].map((message) => ({
+      ...message,
+      rakazoHistory: true,
+    })) as Context["messages"];
+    expect(takesToolStep({ messages: earlier }, 1_000, 200_000)).toBe(false);
+  });
+
   it("leaves the first call after a user or steering message, and an oversized one, to main", () => {
     expect(takesToolStep({ messages: [user] }, 1_000, 200_000)).toBe(false);
     expect(takesToolStep({ messages: [...loop, user] }, 1_000, 200_000)).toBe(false);

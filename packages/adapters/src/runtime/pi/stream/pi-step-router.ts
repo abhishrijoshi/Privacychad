@@ -6,16 +6,28 @@ const STEPS_WINDOW_SHARE = 0.7;
 
 /** Tool steps the main model takes first. */
 const MAIN_TOOL_STEPS = 2;
+/** The same when the last step was on a page or screen, where one step is almost never the last. */
+const MAIN_PAGE_STEPS = 1;
+const PAGE_TOOLS = new Set([
+  "browser_navigate",
+  "browser_snapshot",
+  "browser_act",
+  "computer_observe",
+  "computer_act",
+]);
 
 /** Whether this run, not its replayed history, already made enough tool steps to be a loop. */
 function inToolLoop(context: Context): boolean {
+  const last = context.messages.at(-1);
+  const mainSteps =
+    last?.role === "toolResult" && PAGE_TOOLS.has(last.toolName) ? MAIN_PAGE_STEPS : MAIN_TOOL_STEPS;
   let steps = 0;
   for (const message of context.messages)
     if (
       message.role === "assistant" &&
       !("rakazoHistory" in message) &&
       message.content.some((part) => part.type === "toolCall") &&
-      ++steps >= MAIN_TOOL_STEPS
+      ++steps >= mainSteps
     )
       return true;
   return false;
@@ -23,7 +35,7 @@ function inToolLoop(context: Context): boolean {
 
 /**
  * Whether the steps model may take this call: one that continues a tool loop (the last message is
- * a tool result, and the run made at least two tool steps) and fits its window. Many replies need
+ * a tool result, and the run made at least two tool steps, or one on a page) and fits its window. Many replies need
  * one tool call: there the steps model would read the whole prompt uncached only for its answer to
  * be dropped, while the main model's prompt is still cached. The first call after a user or steering message, and every
  * call that may write the reply, stay with the main model.
