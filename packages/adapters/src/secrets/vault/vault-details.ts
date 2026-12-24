@@ -75,12 +75,14 @@ const FIELD_WORDS: Record<MyDetailsField, string> = {
 };
 
 /**
- * Sites whose one address serves forms that anyone can make, so allowing one form says nothing of
+ * Sites whose one address serves forms or booking pages that anyone can make, so allowing one form says nothing of
  * the next: these ask every time.
  */
 const FORM_HOSTS = new Set([
   "airtable.com",
   "app.smartsheet.com",
+  "cal.com",
+  "calendly.com",
   "docs.google.com",
   "form.jotform.com",
   "form.typeform.com",
@@ -90,6 +92,8 @@ const FORM_HOSTS = new Set([
   "forms.microsoft.com",
   "forms.monday.com",
   "forms.office.com",
+  "lu.ma",
+  "luma.com",
   "sites.google.com",
   "script.google.com",
   "tally.so",
@@ -102,7 +106,8 @@ const ZOHO_FORMS = /^(?:forms|survey)\.(?:zohopublic|zoho)\./;
 
 /** Whether an answer for this site may stand for its later forms. */
 export function detailsSiteMayStand(site: string): boolean {
-  const { hostname } = new URL(site);
+  // A trailing dot names the same host.
+  const hostname = new URL(site).hostname.replace(/\.$/, "");
   return !FORM_HOSTS.has(hostname) && !ZOHO_FORMS.test(hostname);
 }
 

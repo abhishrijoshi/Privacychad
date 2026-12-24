@@ -7,6 +7,7 @@ import {
   decodeCardSecret,
   decodeContactSecret,
   decodeLoginSecret,
+  isMyDetails,
   OneTimeCodeTarget,
   sameLoginFieldLabel,
 } from "@rakazo/contracts";
@@ -34,6 +35,7 @@ import { usableVaultFields } from "./vault-access.js";
 import type { VaultLoginUse } from "./vault-card-use.js";
 import { LOGIN_CODE_FIELD } from "./vault-card-use.js";
 import { LOGIN_CODES_USED_UP } from "./vault-codes.js";
+import { CONTACT_IS_READABLE, DETAILS_BY_FIELD } from "./vault-details.prompt.js";
 import {
   authenticatorKeyRedactionForms,
   cardRedactionForms,
@@ -181,10 +183,7 @@ export async function resolveLoginFill(input: {
     return { error: "This is a saved card. Type it with browser_act fill_card, passing card." };
   }
   if (storedType === "contact") {
-    return {
-      error:
-        "A contact is not secret: read it with list_secrets and type it with browser_act fill.",
-    };
+    return { error: isMyDetails(stored) ? DETAILS_BY_FIELD : CONTACT_IS_READABLE };
   }
   if (isCommandCredential(stored.auth)) {
     return {

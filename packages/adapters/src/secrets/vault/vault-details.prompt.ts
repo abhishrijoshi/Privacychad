@@ -10,3 +10,8 @@ export const DETAILS_NOT_ALLOWED =
 
 export const detailsMissing = (fields: readonly string[]) =>
   `My details has no ${fields.join(", ")}, so nothing was typed. Ask the user for it, or leave it out.`;
+
+export const DETAILS_BY_FIELD = "Type the user's own details with browser_act fill_details.";
+
+export const CONTACT_IS_READABLE =
+  "A contact is not secret: read it with list_secrets and type it with browser_act fill.";

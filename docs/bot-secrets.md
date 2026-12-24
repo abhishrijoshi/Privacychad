@@ -157,7 +157,7 @@ A contact is a name, address, phone or email, the user's own or someone else's, 
 
 - The first time a bot types them on a site, it asks. The card names the site and the fields, never the values. After you allow it, forms on that exact HTTPS origin no longer ask.
 - It asks again, and the answer is not kept, when something the run read tried to give the bot orders, or when anyone else had a say in the run (a webhook, mail, a chat others write in).
-- It asks every time on sites whose one address serves forms anyone can make, such as Google Forms, Microsoft Forms and Tally.
+- It asks every time on sites whose one address serves forms anyone can make, such as Google Forms, Microsoft Forms, Tally and Calendly. The list is fixed in code, so another such service, or a lead form inside a social network, asks only once.
 - **Allow all for 8 hours** does not cover a new site. **Never ask** covers one only for work you started yourself, and refuses it otherwise.
 - The sites are listed on the same page, where you can remove any of them. The oldest drops off after 100.
 - As for logins, the page browser types only while the page is still on that site over HTTPS, and hides the filled fields from the bot. The bot can still read them from a page that writes them back as text, such as an order summary, or from a screenshot of the form.
