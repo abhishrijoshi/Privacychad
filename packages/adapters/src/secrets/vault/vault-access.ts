@@ -3,8 +3,10 @@ import {
   BLOCKED_ITEM_ANSWER,
   BotSecretAuth,
   FULL_VAULT_ANSWER,
+  isMyDetails,
   otherSiteOrigin,
   UNCHOSEN_ITEM_ANSWER,
+  VAULT_ALSO_ON_LIMIT,
 } from "@rakazo/contracts";
 import { ClientError } from "@rakazo/core";
 import type { Prisma, PrismaClient } from "@rakazo/db";
@@ -290,11 +292,21 @@ export function policyField(auth: unknown, policy: VaultPolicy | undefined) {
 
 export const UNSUPPORTED_ACCESS = "This item can't be used that way";
 
-/** A login's other sites as saved: HTTPS origins, each once, without its own site. */
-export function alsoOnField(auth: unknown, origin: string, alsoOn: readonly string[] | undefined) {
+/**
+ * A login's other sites, or those My details is allowed on, as saved: HTTPS origins, each once,
+ * without its own site.
+ */
+export function alsoOnField(
+  item: { name: string; auth: unknown; origin: string },
+  alsoOn: readonly string[] | undefined,
+) {
   if (alsoOn === undefined) return {};
-  if (alsoOn.length && BotSecretAuth.safeParse(auth).data?.type !== "login")
+  const { auth, origin } = item;
+  const login = BotSecretAuth.safeParse(auth).data?.type === "login";
+  if (alsoOn.length && !login && !isMyDetails(item))
     throw new VaultItemRefusedError(UNSUPPORTED_ACCESS);
+  if (login && alsoOn.length > VAULT_ALSO_ON_LIMIT)
+    throw new VaultItemRefusedError("Too many other sites");
   // The editors' own check, so a site they let through is never refused here.
   const sites = alsoOn.map((site) => otherSiteOrigin(site.trim()));
   if (sites.some((site) => !site))
@@ -321,6 +333,7 @@ export async function getBotSecretMetadata(
  * where a value leaves for a page (resolveLoginFill, resolveVaultCardFill), a site
  * (requestWithBotSecret) or a shell command (shellCommandEnvironment), once it may have got there.
  * Reading a value only to hide it from output, to show it to its owner, or to compare it inside
- * the vault is no use; nor is a contact, which a bot reads in full as ordinary text.
+ * the vault is no use; nor is a contact, which a bot reads in full as ordinary text, unless it is
+ * My details.
  */
 export type VaultItemUse = { id: string; name: string; spaceId: string | null; kind: string };

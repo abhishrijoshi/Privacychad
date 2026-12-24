@@ -18,6 +18,7 @@ const settingsScreens = new Set([
   "bot-templates",
   "change-password",
   "computers",
+  "details",
   "feedback",
   "general",
   "integration-setup",

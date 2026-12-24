@@ -364,9 +364,10 @@ export async function gateToolCall(
     savedContextWriteReviewed ||
     ownComputerActionReviewed ||
     (Boolean(request.settingsChange) && (await isRunTainted(ctx)));
-  const { purchase, cardUse, loginUse } = request;
-  // Saved logins that ask first require the owner on every use, like saved cards.
-  const paying = Boolean(purchase) || Boolean(cardUse) || Boolean(loginUse);
+  const { purchase, cardUse, loginUse, detailsUse } = request;
+  // Saved logins that ask first require the owner on every use, like saved cards, and so does the
+  // first use of My details on a site.
+  const paying = Boolean(purchase || cardUse || loginUse || detailsUse);
   // A local (stdio) MCP server is refused before anything runs, so asking to approve it first
   // would only ask the person about a call that cannot happen.
   const localMcpServerRefused =
@@ -521,7 +522,10 @@ export async function gateToolCall(
       ? "asks"
       : // An allowed call on the person's own computer or a saved login's own setting stands past the
         // 8 hours, and a changed connection needs its fresh approval.
-        USER_COMPUTER_TOOLS.has(name) || loginUse || approvalResolved.source === "stale_connection"
+        USER_COMPUTER_TOOLS.has(name) ||
+          loginUse ||
+          detailsUse ||
+          approvalResolved.source === "stale_connection"
         ? "as_usual"
         : (requiresApprovalByDefault || usualPlan === "ask") &&
             callMayDeleteOrPay({
@@ -624,11 +628,11 @@ export async function gateToolCall(
   const needsApprovalEarly = plan === "ask" || plan === "judge";
   if (request.deletePress && plan === "ask") {
     // One card asks one question.
-    if (cardUse || loginUse)
+    if (cardUse || loginUse || detailsUse)
       return {
         result: refusal(
           "delete_press_combined",
-          "Press the control that deletes in its own browser_act call, without a saved login or card.",
+          "Press the control that deletes in its own browser_act call, without a saved login, card or details.",
         ),
       };
     request.fleetSummary = deletePressSummary(request.deletePress);

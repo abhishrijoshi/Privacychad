@@ -63,6 +63,7 @@ function ownBotUpdateCall() {
     cardUse: undefined,
     deletePress: undefined,
     loginUse: undefined,
+    detailsUse: undefined,
   };
   return { ctx, request: () => structuredClone(request) };
 }
@@ -417,6 +418,7 @@ describe("prepareToolRequest: a saved login that asks first", () => {
       cardUse: undefined,
       deletePress: undefined,
       loginUse: undefined,
+      detailsUse: undefined,
       ...change,
     });
     const approval = {

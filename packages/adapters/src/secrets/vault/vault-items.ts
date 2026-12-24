@@ -14,6 +14,8 @@ import {
   decodeCardSecret,
   decodeContactSecret,
   decodeLoginSecret,
+  isMyDetails,
+  myDetailsValues,
 } from "@rakazo/contracts";
 import { mapConcurrent } from "@rakazo/core";
 import type { PrismaClient } from "@rakazo/db";
@@ -89,7 +91,8 @@ export async function findSiteLogin(prisma: PrismaClient, scope: BotSecretScope,
 }
 
 /**
- * What list_secrets shows. A contact is shown in full, since the bot types it into forms; a card
+ * What list_secrets shows. A contact is shown in full, since the bot types it into forms, except My
+ * details, which shows only which fields it can type; a card
  * only as its brand, last four digits, expiry and name, never its number or security code.
  */
 export async function listBotSecrets(
@@ -120,7 +123,7 @@ export async function listBotSecrets(
       const view = botSecretToolView({ name: row.name, origin: row.origin, auth: row.auth });
       return {
         ...view,
-        ...loginHints(alsoOn, preview),
+        ...(isMyDetails(row) ? {} : loginHints(alsoOn, preview)),
         ...(await providerLoginListing(row.auth, read)),
         ...(title ? { title } : {}),
         ...(note ? { note } : {}),
@@ -134,7 +137,9 @@ export async function listBotSecrets(
               },
             }
           : preview?.contact
-            ? { contact: preview.contact }
+            ? isMyDetails(row)
+              ? { fields: Object.keys(myDetailsValues(preview.contact)) }
+              : { contact: preview.contact }
             : {}),
       };
     },
@@ -361,7 +366,7 @@ export async function relabelVaultItem(
       data: {
         ...data,
         ...policyField(row.auth, labels.policy),
-        ...alsoOnField(row.auth, row.origin, labels.alsoOn),
+        ...alsoOnField({ ...row, name }, labels.alsoOn),
       },
     });
     await saveItemBots(tx, scope, row.id, labels.bots);

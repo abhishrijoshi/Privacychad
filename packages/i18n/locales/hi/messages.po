@@ -1901,6 +1901,11 @@ msgstr "MCP सर्वर जोड़ें"
 msgid "Add model"
 msgstr "मॉडल जोड़ें"
 
+#: apps/mobile/app/(settings)/vault.tsx
+#: apps/web/src/components/vault/VaultSettings.tsx
+msgid "Add my details"
+msgstr "मेरी जानकारी जोड़ें"
+
 #: apps/mobile/components/bots/bot-context-cards.tsx
 #: apps/web/src/pages/space/ScratchpadSection.tsx
 msgid "Add open work"
@@ -2057,6 +2062,7 @@ msgstr "जोड़ा जा रहा है…"
 #: apps/web/src/components/credential-providers/CredentialProvidersSection.tsx
 #: apps/web/src/components/vault/VaultItemDetail.tsx
 #: apps/web/src/components/vault/VaultItemEditor.tsx
+#: apps/web/src/pages/settings/settings-nav.ts
 msgid "Address"
 msgstr "पता"
 
@@ -6831,6 +6837,7 @@ msgstr "रूटीन चलाया नहीं जा सका"
 #: apps/mobile/app/(settings)/network-access.tsx
 #: apps/mobile/app/(settings)/team-conversation.tsx
 #: apps/mobile/app/(settings)/this-phone.tsx
+#: apps/mobile/app/(settings)/vault.tsx
 #: apps/mobile/components/approvals/allow-all.tsx
 #: apps/mobile/components/home/calendar/use-home-calendar.ts
 #: apps/mobile/components/thread/thread-pins.ts
@@ -9531,6 +9538,11 @@ msgstr "फ़ाइलें या फ़ोल्डर, हर पंक्�
 msgid "Files your bots create, like reports, docs and images, collect here."
 msgstr "आपके बॉट्स द्वारा बनाई गई फ़ाइलें, जैसे रिपोर्ट, दस्तावेज़ और छवियाँ, यहाँ इकट्ठा होती हैं।"
 
+#: apps/mobile/components/vault/vault-item-sheet.tsx
+#: apps/web/src/components/vault/VaultItemDetail.tsx
+msgid "Fills without asking on"
+msgstr "इन साइटों पर बिना पूछे भरता है"
+
 #: apps/mobile/app/mail/index.tsx
 msgid "Filter"
 msgstr "फ़िल्टर"
@@ -9800,6 +9812,7 @@ msgstr "पूरा एक्सेस, कुछ भी भुगतान न
 #: apps/mobile/components/vault/vault-item-sheet.tsx
 #: apps/web/src/components/vault/VaultItemDetail.tsx
 #: apps/web/src/components/vault/VaultItemEditor.tsx
+#: apps/web/src/pages/settings/settings-nav.ts
 msgid "Full name"
 msgstr "पूरा नाम"
 
@@ -12348,6 +12361,16 @@ msgstr "म्यूट करें"
 msgid "Muted"
 msgstr "माइक बंद है"
 
+#: apps/mobile/app/(settings)/_layout.tsx
+#: apps/mobile/app/(settings)/menu/apps.tsx
+#: apps/mobile/app/(settings)/vault.tsx
+#: apps/mobile/components/vault/vault-item-editor.tsx
+#: apps/web/src/components/vault/VaultItemEditor.tsx
+#: apps/web/src/components/vault/VaultSettings.tsx
+#: apps/web/src/pages/settings/settings-nav.ts
+msgid "My details"
+msgstr "मेरी जानकारी"
+
 #: apps/mobile/app/(settings)/agent-import.tsx
 #: apps/mobile/app/(settings)/mcp-server.tsx
 #: apps/mobile/app/(settings)/organization/index.tsx
@@ -14553,6 +14576,7 @@ msgstr "पर्सनल एक्सेस टोकन"
 #: apps/web/src/components/computers/ComputerDeviceSettings.tsx
 #: apps/web/src/components/vault/VaultItemDetail.tsx
 #: apps/web/src/components/vault/VaultItemEditor.tsx
+#: apps/web/src/pages/settings/settings-nav.ts
 msgid "Phone"
 msgstr "फ़ोन"
 
@@ -15647,6 +15671,7 @@ msgstr "{secretName} हटाएँ? बॉट इसका उपयोग न
 
 #: apps/web/src/components/network/NetworkAccessPanel.tsx
 #: apps/web/src/components/settings/TrustedLinkSitesSettings.tsx
+#: apps/web/src/components/vault/VaultItemDetail.tsx
 msgid "Remove {site}"
 msgstr "{site} हटाएं"
 
@@ -21755,6 +21780,10 @@ msgstr "आपका बॉट"
 #: apps/web/src/pages/shell/meetings/meeting-calendar.tsx
 msgid "Your bot will be removed from upcoming meetings on this calendar."
 msgstr "आपका बॉट इस कैलेंडर की आगामी मीटिंग से हटा दिया जाएगा।"
+
+#: apps/web/src/pages/settings/settings-nav.ts
+msgid "Your bots fill these into forms without seeing them."
+msgstr "आपके बॉट यह जानकारी देखे बिना इसे फ़ॉर्म में भरते हैं।"
 
 #: apps/web/src/home/calendar/DayList.tsx
 #: apps/web/src/home/HomeCalendarPage.tsx

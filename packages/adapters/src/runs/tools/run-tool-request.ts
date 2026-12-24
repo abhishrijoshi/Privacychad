@@ -2,6 +2,7 @@ import type { ConnectorCall, ConnectorTool } from "@rakazo/adapter-kit";
 import { BotSecretAuth, OneTimeCodeTarget } from "@rakazo/contracts";
 import { approvalCardExpires, extractForcedSkillName, textEditsGiven } from "@rakazo/core";
 import { runLoginKind } from "@rakazo/db";
+import { startedByItsPerson } from "../../approvals/allow-all.js";
 import type { FleetCardSummary } from "../../approvals/approval-ask.js";
 import type { TerminatingToolResult } from "../../approvals/approval-effect.js";
 import {
@@ -59,6 +60,19 @@ import {
   vaultCardUseOf,
   vaultLoginUseOf,
 } from "../../secrets/vault/vault-card-use.js";
+import type { VaultDetailsUse } from "../../secrets/vault/vault-details.js";
+import {
+  detailsUseSummary,
+  readDetails,
+  rememberDetailsSite,
+  requestedDetails,
+  vaultDetailsUseOf,
+} from "../../secrets/vault/vault-details.js";
+import {
+  DETAILS_NEED_PAGE,
+  DETAILS_NOT_ALLOWED,
+  detailsMissing,
+} from "../../secrets/vault/vault-details.prompt.js";
 import { attachFileWithScreenshot } from "../../tools/builtin-computer.tool-definition.js";
 import { isFleetApprovalTool, prepareFleetRequest, resolveBot } from "../../tools/fleet-tools.js";
 import { assertConnectorToolArgs, CATALOG_EXECUTE } from "../../tools/lazy-tool-catalog.js";
@@ -74,6 +88,7 @@ import {
 import { fleetPrepareDeps } from "../turn/run-model.js";
 import { refusal } from "../turn/tool-refusal.js";
 import { prepareOwnBotUpdate } from "./own-bot-update-request.js";
+import { recallInjection } from "./run-tool-injection.js";
 import { dispatchToolName, FLEET_WRITE_TOOL_NAMES_SET } from "./run-tool-selection.js";
 import {
   prepareApprovalRuleSuggestion,
@@ -115,6 +130,8 @@ export interface ToolRequest {
   deletePress: DeletePress | undefined;
   /** This browser_act call signs in with a saved login that asks first, approved like a card. */
   loginUse: VaultLoginUse | undefined;
+  /** This browser_act call types My details on a site not allowed yet, approved once per site. */
+  detailsUse: VaultDetailsUse | undefined;
 }
 
 type ToolError = { error: string };
@@ -372,6 +389,7 @@ export async function resolveToolRequest(
     purchase: undefined,
     cardUse: undefined,
     loginUse: undefined,
+    detailsUse: undefined,
     deletePress: undefined,
   };
 }
@@ -435,6 +453,45 @@ async function askingLoginUse(
         "This signs in with a saved login the user has not approved for these fields, so nothing was typed. Call the tool again; that asks the user.",
     };
   return approved;
+}
+
+/**
+ * My details as this browser_act call types them: which, on the page's site, and whether that asks.
+ * A site the owner allowed before does not, except once something the run read tried to give it
+ * orders, or when anyone but the owner had a say in the run.
+ */
+async function wantedDetailsUse(
+  ctx: RunContext,
+  actions: unknown,
+  /** The user's answer this call replays; its approval for details, if any, is `given`. */
+  replay: boolean,
+  given: unknown,
+): Promise<{ use: VaultDetailsUse; asks: boolean; steered: boolean } | ToolError | undefined> {
+  const { deps, run } = ctx;
+  const fields = requestedDetails(actions);
+  if (!fields.length) return undefined;
+  const details = await readDetails(deps.prisma, deps.secretStore, run);
+  if ("error" in details) return { error: details.error };
+  const missing = fields.filter((field) => !details.values[field]);
+  if (missing.length) return { error: detailsMissing(missing) };
+  await recallInjection(ctx);
+  const steered = Boolean(ctx.state.injectionSource);
+  const mayRemember = !steered && (await startedByItsPerson(ctx));
+  const approved = replay ? vaultDetailsUseOf(given) : undefined;
+  if (approved && approved.fields.join() !== fields.join()) return { error: DETAILS_NOT_ALLOWED };
+  if (approved && !approved.remembered) {
+    if (mayRemember) await rememberDetailsSite(deps.prisma, run, approved.site);
+    return { use: approved, asks: true, steered };
+  }
+  if (replay && !approved) return { error: DETAILS_NOT_ALLOWED };
+  // A replay is a fresh attempt that has not seen the page yet, so it keeps the site it had.
+  const url = ctx.state.pageUrl;
+  const site = approved?.site ?? (url && URL.canParse(url) ? new URL(url).origin : "");
+  if (!OneTimeCodeTarget.safeParse({ origin: site }).success) return { error: DETAILS_NEED_PAGE };
+  const remembered = mayRemember && details.sites.includes(site);
+  if (replay && !remembered) return { error: DETAILS_NOT_ALLOWED };
+  const use: VaultDetailsUse = { kind: "details", site, fields };
+  return { use: remembered ? { ...use, remembered: true } : use, asks: !remembered, steered };
 }
 
 function archivesItself(
@@ -698,6 +755,7 @@ export async function prepareToolRequest(
       cardApproval: givenCard,
       loginApproval: givenLogin,
       deleteApproval: givenDelete,
+      detailsApproval: givenDetails,
       ...rest
     } = args;
     const approved = nextApprovedTool === name ? purchaseApprovalOf(given) : undefined;
@@ -735,6 +793,15 @@ export async function prepareToolRequest(
     if (loginUse && request.cardUse)
       return {
         error: "Type a saved card and sign in with a saved login in separate browser_act calls.",
+      };
+    const details =
+      name === "browser_act"
+        ? await wantedDetailsUse(ctx, rest.actions, nextApprovedTool === name, givenDetails)
+        : undefined;
+    if (details && "error" in details) return details;
+    if (details?.asks && (request.cardUse || loginUse))
+      return {
+        error: "Type the user's details in a separate browser_act call from a card or login.",
       };
     const externalRefusal = await externalLoginUseRefusal(ctx, request, args);
     if (externalRefusal) return externalRefusal;
@@ -786,6 +853,17 @@ export async function prepareToolRequest(
       request.loginUse = loginUse;
       request.fleetSummary = loginUseSummary(loginUse);
     }
+    if (details?.asks && purchase)
+      return {
+        error: "Type the user's details and complete a purchase in separate browser_act calls.",
+      };
+    if (details) {
+      args = { ...args, detailsApproval: details.use };
+      if (details.asks) {
+        request.detailsUse = details.use;
+        request.fleetSummary = detailsUseSummary(details.use, details.steered);
+      }
+    }
     // An approval given for something else never covers a purchase: the call is made again and asks.
     if (purchase && !approved && nextApprovedTool === name)
       return refusal(
@@ -807,9 +885,11 @@ export async function prepareToolRequest(
       purchase ||
       request.cardUse ||
       request.loginUse ||
+      details ||
       given !== undefined ||
       givenCard !== undefined ||
-      givenLogin !== undefined
+      givenLogin !== undefined ||
+      givenDetails !== undefined
     )
       request.effectRequest = args;
   }

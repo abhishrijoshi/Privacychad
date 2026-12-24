@@ -5,6 +5,7 @@ import {
   cardExpiry,
   commandVariableName,
   hasVaultAccess,
+  isMyDetails,
   otherSitesText,
   vaultKind,
 } from "@rakazo/contracts";
@@ -40,6 +41,7 @@ export function VaultItemSheet({
   onShow,
   onEdit,
   onRemove,
+  onSites,
 }: {
   item: BotSecretMetadata;
   /** An account item seen from a Space that keeps its own vault, whose bots never use it. */
@@ -53,6 +55,8 @@ export function VaultItemSheet({
   onShow: () => void;
   onEdit: () => void;
   onRemove: () => void;
+  /** Saves the sites My details may be typed on without asking. */
+  onSites: (sites: string[]) => void;
 }) {
   const { t } = useLingui();
   const styles = useThemedStyles(createStyles);
@@ -208,6 +212,28 @@ export function VaultItemSheet({
               />
             ))}
           </SettingsGroup>
+          {isMyDetails(item) && item.alsoOn?.length ? (
+            <SettingsGroup label={t`Fills without asking on`}>
+              {item.alsoOn.map((site) => (
+                <SettingsRow
+                  key={site}
+                  accessibilityRole="button"
+                  accessibilityHint={t`Remove`}
+                  disabled={busy}
+                  title={siteHost(site)}
+                  onPress={() => onSites((item.alsoOn ?? []).filter((other) => other !== site))}
+                  trailing={
+                    <NativeSymbol
+                      ios="xmark"
+                      android="close"
+                      color={native.tertiaryLabel}
+                      size={16}
+                    />
+                  }
+                />
+              ))}
+            </SettingsGroup>
+          ) : null}
           {latest ? (
             <SettingsGroup>
               <SettingsRow

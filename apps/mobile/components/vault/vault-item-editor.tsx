@@ -27,6 +27,7 @@ import type {
   VaultSave,
 } from "../../lib/vault/vault";
 import {
+  detailsSave,
   draftSave,
   emptyDraft,
   itemDraft,
@@ -64,6 +65,7 @@ export function VaultItemEditor({
   revealed,
   ask,
   title,
+  details = false,
   contacts = [],
   bots,
   botsNote,
@@ -79,6 +81,8 @@ export function VaultItemEditor({
   ask?: boolean;
   /** The sheet's heading; defaults to the kind, or the item's title. */
   title?: string;
+  /** The owner's own details, one item of a fixed name that takes no title or note. */
+  details?: boolean;
   /** Saved contacts a card can be billed to. */
   contacts?: readonly { key: string; label: string }[];
   onClose: () => void;
@@ -149,7 +153,9 @@ export function VaultItemEditor({
     }));
   };
   const { close, closing, endEditing } = useSecretSheetClose(inputs, clear, onClose);
-  const draftChange = draftSave(kind, draft, item);
+  const draftChange = details
+    ? detailsSave(draft, t`My details`, item)
+    : draftSave(kind, draft, item);
   const login = kind === "login" && !ask;
   // The same rules as the web's editor; a chat card's answer is saved as typed.
   const loginSave = login
@@ -532,7 +538,7 @@ export function VaultItemEditor({
         </Text>
       ) : null}
 
-      {ask ? null : (
+      {ask || details ? null : (
         <View style={styles.group}>
           {field(
             kind === "contact" ? t`Label` : t`Title`,

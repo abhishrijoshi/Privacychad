@@ -1901,6 +1901,11 @@ msgstr "MCP-Server hinzufügen"
 msgid "Add model"
 msgstr "Modell hinzufügen"
 
+#: apps/mobile/app/(settings)/vault.tsx
+#: apps/web/src/components/vault/VaultSettings.tsx
+msgid "Add my details"
+msgstr "Meine Daten hinzufügen"
+
 #: apps/mobile/components/bots/bot-context-cards.tsx
 #: apps/web/src/pages/space/ScratchpadSection.tsx
 msgid "Add open work"
@@ -2057,6 +2062,7 @@ msgstr "Wird hinzugefügt…"
 #: apps/web/src/components/credential-providers/CredentialProvidersSection.tsx
 #: apps/web/src/components/vault/VaultItemDetail.tsx
 #: apps/web/src/components/vault/VaultItemEditor.tsx
+#: apps/web/src/pages/settings/settings-nav.ts
 msgid "Address"
 msgstr "Adresse"
 
@@ -6831,6 +6837,7 @@ msgstr "Routine konnte nicht ausgeführt werden"
 #: apps/mobile/app/(settings)/network-access.tsx
 #: apps/mobile/app/(settings)/team-conversation.tsx
 #: apps/mobile/app/(settings)/this-phone.tsx
+#: apps/mobile/app/(settings)/vault.tsx
 #: apps/mobile/components/approvals/allow-all.tsx
 #: apps/mobile/components/home/calendar/use-home-calendar.ts
 #: apps/mobile/components/thread/thread-pins.ts
@@ -9531,6 +9538,11 @@ msgstr "Dateien oder Ordner, einer pro Zeile"
 msgid "Files your bots create, like reports, docs and images, collect here."
 msgstr "Dateien, die deine Bots erstellen, wie Berichte, Dokumente und Bilder, landen hier."
 
+#: apps/mobile/components/vault/vault-item-sheet.tsx
+#: apps/web/src/components/vault/VaultItemDetail.tsx
+msgid "Fills without asking on"
+msgstr "Füllt ohne Nachfrage aus auf"
+
 #: apps/mobile/app/mail/index.tsx
 msgid "Filter"
 msgstr "Filter"
@@ -9800,6 +9812,7 @@ msgstr "Voller Zugriff, nichts zu zahlen"
 #: apps/mobile/components/vault/vault-item-sheet.tsx
 #: apps/web/src/components/vault/VaultItemDetail.tsx
 #: apps/web/src/components/vault/VaultItemEditor.tsx
+#: apps/web/src/pages/settings/settings-nav.ts
 msgid "Full name"
 msgstr "Vollständiger Name"
 
@@ -12348,6 +12361,16 @@ msgstr "Stummschalten"
 msgid "Muted"
 msgstr "Stummgeschaltet"
 
+#: apps/mobile/app/(settings)/_layout.tsx
+#: apps/mobile/app/(settings)/menu/apps.tsx
+#: apps/mobile/app/(settings)/vault.tsx
+#: apps/mobile/components/vault/vault-item-editor.tsx
+#: apps/web/src/components/vault/VaultItemEditor.tsx
+#: apps/web/src/components/vault/VaultSettings.tsx
+#: apps/web/src/pages/settings/settings-nav.ts
+msgid "My details"
+msgstr "Meine Daten"
+
 #: apps/mobile/app/(settings)/agent-import.tsx
 #: apps/mobile/app/(settings)/mcp-server.tsx
 #: apps/mobile/app/(settings)/organization/index.tsx
@@ -14553,6 +14576,7 @@ msgstr "Persönliches Zugriffstoken"
 #: apps/web/src/components/computers/ComputerDeviceSettings.tsx
 #: apps/web/src/components/vault/VaultItemDetail.tsx
 #: apps/web/src/components/vault/VaultItemEditor.tsx
+#: apps/web/src/pages/settings/settings-nav.ts
 msgid "Phone"
 msgstr "Telefon"
 
@@ -15647,6 +15671,7 @@ msgstr "{secretName} entfernen? Bots können es dann nicht mehr verwenden."
 
 #: apps/web/src/components/network/NetworkAccessPanel.tsx
 #: apps/web/src/components/settings/TrustedLinkSitesSettings.tsx
+#: apps/web/src/components/vault/VaultItemDetail.tsx
 msgid "Remove {site}"
 msgstr "{site} entfernen"
 
@@ -21755,6 +21780,10 @@ msgstr "Dein Bot"
 #: apps/web/src/pages/shell/meetings/meeting-calendar.tsx
 msgid "Your bot will be removed from upcoming meetings on this calendar."
 msgstr "Dein Bot wird aus anstehenden Meetings in diesem Kalender entfernt."
+
+#: apps/web/src/pages/settings/settings-nav.ts
+msgid "Your bots fill these into forms without seeing them."
+msgstr "Deine Bots tragen diese Daten in Formulare ein, ohne sie zu sehen."
 
 #: apps/web/src/home/calendar/DayList.tsx
 #: apps/web/src/home/HomeCalendarPage.tsx

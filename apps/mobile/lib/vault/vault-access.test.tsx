@@ -242,6 +242,7 @@ it("shows a choice that isn't the default, and the latest use opening the list o
           onShow: () => {},
           onEdit: () => {},
           onRemove: () => {},
+          onSites: vi.fn(),
         }),
       ),
     );
@@ -319,6 +320,7 @@ it("limits an item to chosen bots, only when changed, and offers no choice while
         onShow: () => {},
         onEdit: () => {},
         onRemove: () => {},
+        onSites: vi.fn(),
       }),
     ),
   );
@@ -353,6 +355,7 @@ it("offers Ask first for any login, and shows it on the item", async () => {
         onShow: () => {},
         onEdit: () => {},
         onRemove: () => {},
+        onSites: vi.fn(),
       }),
     ),
   );
@@ -369,6 +372,7 @@ it("offers Ask first for any login, and shows it on the item", async () => {
         onShow: () => {},
         onEdit: () => {},
         onRemove: () => {},
+        onSites: vi.fn(),
       }),
     ),
   );
@@ -386,6 +390,7 @@ it("offers Ask first for any login, and shows it on the item", async () => {
         onShow: () => {},
         onEdit: () => {},
         onRemove: () => {},
+        onSites: vi.fn(),
       }),
     ),
   );
@@ -404,6 +409,7 @@ it("offers Ask first for any login, and shows it on the item", async () => {
         onShow: () => {},
         onEdit: () => {},
         onRemove: () => {},
+        onSites: vi.fn(),
       }),
     ),
   );
@@ -536,6 +542,7 @@ it("edits a login's other sites and authenticator key, sends each only when chan
         onShow: () => {},
         onEdit: () => {},
         onRemove: () => {},
+        onSites: vi.fn(),
       }),
     ),
   );

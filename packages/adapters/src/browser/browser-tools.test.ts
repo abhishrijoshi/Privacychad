@@ -996,7 +996,7 @@ describe("browser tools", () => {
     [
       "an unsupported kind",
       [{ kind: "press", ref: "e1" }],
-      "browser_act action 0 needs kind: click, fill, type, upload, fill_secret, fill_card, fill_pay_token, fill_code",
+      "browser_act action 0 needs kind: click, fill, type, upload, fill_secret, fill_card, fill_pay_token, fill_code, fill_details",
     ],
     ["no actions", [], "browser_act requires at least one action"],
     [
@@ -1091,7 +1091,7 @@ describe("browser tools", () => {
   it("keeps the page tools' descriptions short", () => {
     const length = (name: string) =>
       builtinAgentTools.find((tool) => tool.name === name)?.description.length ?? Infinity;
-    expect(length("browser_act")).toBeLessThanOrEqual(1450);
+    expect(length("browser_act")).toBeLessThanOrEqual(1500);
     expect(length("browser_navigate")).toBeLessThanOrEqual(300);
   });
 

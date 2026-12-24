@@ -629,6 +629,9 @@ export function SettingsOverlay({
                     </div>
                   ) : null}
                   {section === "vault" ? <VaultSettings scope="account" /> : null}
+                  {section === "details" ? (
+                    <VaultSettings key="details" scope="account" details />
+                  ) : null}
                   {section === "messaging" && messagingEnabled ? (
                     <MessagingSettingsPanel
                       onAdminSetup={showServerAdmin ? () => onSectionChange("account") : undefined}

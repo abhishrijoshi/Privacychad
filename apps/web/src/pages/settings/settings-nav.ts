@@ -9,6 +9,7 @@ import {
   FlaskConical,
   Gauge,
   Globe,
+  IdCard,
   KeyRound,
   Layers,
   MessageCircle,
@@ -94,6 +95,14 @@ export function useSettingsNavItems(available: {
           },
         ]
       : []),
+    {
+      id: "details",
+      parent: "apps",
+      label: t`My details`,
+      icon: IdCard,
+      keywords: [t`Address`, t`Phone`, t`Full name`],
+      description: t`Your bots fill these into forms without seeing them.`,
+    },
     {
       id: "vault",
       parent: "apps",

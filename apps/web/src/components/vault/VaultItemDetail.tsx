@@ -6,13 +6,14 @@ import {
   cardExpiry,
   commandVariableName,
   hasVaultAccess,
+  isMyDetails,
   otherSitesText,
   vaultKind,
 } from "@rakazo/contracts";
 import { siteHost } from "@rakazo/core";
 import { vaultBotsLine } from "@rakazo/i18n/vault";
-import { Button, FormActions } from "@rakazo/ui-web";
-import { Check, Copy, Eye, EyeOff, Trash2 } from "lucide-react";
+import { Button, FormActions, SectionHeading } from "@rakazo/ui-web";
+import { Check, Copy, Eye, EyeOff, Trash2, X } from "lucide-react";
 import type { ReactNode } from "react";
 import { useEffect, useId, useRef, useState } from "react";
 import { useCopyText } from "../../lib/copy-text";
@@ -97,6 +98,7 @@ export function VaultItemDetail({
   onReveal,
   onEdit,
   onRemove,
+  onSites,
 }: {
   scope: SettingsScope;
   item: BotSecretMetadata;
@@ -105,13 +107,15 @@ export function VaultItemDetail({
   busy: boolean;
   /** What a save left out, shown until the item closes. */
   notice: string | null;
-  /** Back to the list. */
-  onClose: () => void;
+  /** Back to the list; none where the item is the whole page. */
+  onClose?: () => void;
   /** Resolves with the value, or null when the person didn't confirm. */
   onReveal: () => Promise<VaultRevealed | null>;
   /** Opens the editor; a login or card brings its revealed value to start from. */
   onEdit: (revealed?: VaultRevealed) => void;
   onRemove: () => Promise<boolean>;
+  /** Saves the sites My details may be typed on without asking. */
+  onSites: (sites: string[]) => void;
 }) {
   const { t } = useLingui();
   const { one } = useVaultKindLabels();
@@ -375,20 +379,53 @@ export function VaultItemDetail({
     );
   return (
     <div data-testid="vault-item-detail" className="flex flex-col gap-4">
-      <SettingsPageHeader
-        title={item.title}
-        leading={<VaultTile kind={kind} title={item.title} origin={item.origin} />}
-        subtitle={
-          kind ? (
-            one[kind]
-          ) : (
-            <Trans>These saved settings can't be read. Remove it and add it again.</Trans>
-          )
-        }
-        onBack={() => !busy && onClose()}
-      />
+      {onClose ? (
+        <SettingsPageHeader
+          title={item.title}
+          leading={<VaultTile kind={kind} title={item.title} origin={item.origin} />}
+          subtitle={
+            kind ? (
+              one[kind]
+            ) : (
+              <Trans>These saved settings can't be read. Remove it and add it again.</Trans>
+            )
+          }
+          onBack={() => !busy && onClose()}
+        />
+      ) : null}
       {/* The same card as the Vault list, so an item looks the same open as in the list. */}
       {rows.length ? <div className="overflow-hidden rounded-xl bg-muted/50">{rows}</div> : null}
+      {isMyDetails(item) && item.alsoOn?.length ? (
+        <div className="flex flex-col gap-2">
+          <SectionHeading>
+            <Trans>Fills without asking on</Trans>
+          </SectionHeading>
+          <ul className="overflow-hidden rounded-xl bg-muted/50">
+            {item.alsoOn.map((origin) => {
+              const site = siteHost(origin);
+              return (
+                <li
+                  key={origin}
+                  className="flex min-h-11 items-center gap-3 border-t border-border px-3.5 py-1 first:border-t-0"
+                >
+                  <span className="min-w-0 flex-1 break-all text-body">{site}</span>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    aria-label={t`Remove ${site}`}
+                    className="shrink-0 text-muted-foreground"
+                    disabled={busy}
+                    onClick={() => onSites((item.alsoOn ?? []).filter((other) => other !== origin))}
+                  >
+                    <X className="size-4" />
+                  </Button>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      ) : null}
       <VaultItemActivity scope={scope} name={item.name} onOpen={() => setUsesOpen(true)} />
       {notice ? <Notice tone="warning">{notice}</Notice> : null}
       {confirmingRemove ? (

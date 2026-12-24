@@ -443,18 +443,22 @@ EVAL_HELPERS = r"""
       // A code the user entered for this page: a visible field like a username, but drawn as dots
       // and only into a box that looks made for a code.
       const code = field === "code";
+      // The person's own details, such as an address: ordinary form fields, long ones included.
+      const details = field === "details";
       let saved = null;
       try { saved = new URL(origin); } catch { /* rejected below */ }
       if (!saved || saved.protocol !== "https:" || location.protocol !== "https:") {
         throw refused(card
           ? "A card can only be filled on HTTPS. Open the merchant's checkout with browser_navigate, then fill again."
           : code ? "A code can only be filled on HTTPS. Open the site with browser_navigate, then fill again."
+          : details ? "The user's details can only be filled on HTTPS."
           : "Website logins can only be filled on HTTPS. Open the saved site with browser_navigate, then fill again.");
       }
       if (location.origin !== saved.origin) {
         throw refused(card
           ? "The page is not on the merchant's site for this purchase. Open the merchant's checkout with browser_navigate, then fill again."
           : code ? "The page is not on the site this code was asked for. Open that site with browser_navigate, then fill again."
+          : details ? `The user's details were allowed on ${saved.origin}; the page is on ${location.origin}. Take a fresh snapshot, then fill again.`
           : `This login is saved for ${saved.origin}; the page is on ${location.origin}. Open the saved site with browser_navigate, then fill again.`);
       }
       const el = focused();
@@ -463,17 +467,19 @@ EVAL_HELPERS = r"""
       // A password goes only into a password field, which never displays it. A username is an input or
       // a dropdown's option; textareas, search boxes, and editable page content stay out. A card goes
       // only into a plain input: text, tel, or password (CVC boxes are often masked).
-      const input = el instanceof HTMLInputElement ? el : null;
+      const input = el instanceof HTMLInputElement || (details && el instanceof HTMLTextAreaElement) ? el : null;
       if (card && !(input && ["text", "tel", "password"].includes(input.type))) {
         throw refused("A card can only be typed into a card field.");
       }
-      const password = !card && !code && field !== "username";
+      const password = !card && !code && !details && field !== "username";
       if (password && !(input && input.type === "password")) {
         throw refused("A saved password can only be typed into a password field.");
       }
-      if (field === "username" && el instanceof HTMLSelectElement) return chooseOption(el, String(value));
-      if (!card && !password && !(input && ["text", "email", "tel"].includes(input.type))) {
+      if ((field === "username" || details) && el instanceof HTMLSelectElement) return chooseOption(el, String(value));
+      const types = details ? ["text", "email", "tel", "number", "search", "textarea"] : ["text", "email", "tel"];
+      if (!card && !password && !(input && types.includes(input.type))) {
         throw refused(code ? "A code can only be typed into a text, email, or telephone field."
+          : details ? "The user's details can only be typed into a text field, or chosen in a dropdown."
           : "A saved username can only be typed into a text, email, or telephone field, or chosen in a dropdown.");
       }
       if (code && !looksLikeCodeBox(input)) {
@@ -481,13 +487,15 @@ EVAL_HELPERS = r"""
       }
       // A numeric box takes the digits of a code written with dashes.
       if (code && numericBox(input)) value = String(value).replaceAll("-", "");
-      const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set;
+      const { prototype } = input instanceof HTMLInputElement ? HTMLInputElement : HTMLTextAreaElement;
+      const setter = Object.getOwnPropertyDescriptor(prototype, "value").set;
       setter.call(input, String(value));
       if (input.value !== String(value)) {
         // A partly accepted login (an email field trimming a username) is not left on the page.
         setter.call(input, "");
         throw refused(card ? "This field didn't accept the card, so it was cleared."
           : code ? "This field didn't accept the code, so it was cleared."
+          : details ? "This field didn't accept the user's detail, so it was cleared."
           : "This field didn't accept the saved login, so it was cleared.");
       }
       // Snapshots never show the value again, whatever the page later does with the field.
@@ -761,7 +769,7 @@ def frame_site_check(client: CdpClient, frame: tuple[str, str, int], step: dict[
                       ".origin; } catch { /* refused below */ } return { origin: location.origin, same: "
                       "location.origin === saved, sandboxed: self.origin !== location.origin, secure: "
                       "location.protocol === 'https:' && window.isSecureContext !== false }; }", step["origin"])
-    login = step.get("field") in ("username", "password")
+    login = step.get("field") in ("username", "password") and not step.get("details")
     if not isinstance(found, dict) or not found.get("secure"):
         raise Refused("Website logins can only be filled on HTTPS, and this field's frame is not an HTTPS page "
                       "inside HTTPS pages." if login else
@@ -783,7 +791,7 @@ def fill_focused(client: CdpClient, session_id: str, step: dict[str, Any]) -> No
         frame_site_check(client, frame, step)
     call_with(client, frame[0], frame[2], "function (value, origin, field) { "
               "return window.__rakazoPageBrowser.fill(value, origin, field); }",
-              step["text"], step["origin"], step.get("field"))
+              step["text"], step["origin"], "details" if step.get("details") else step.get("field"))
 
 
 def find_card_field(client: CdpClient, session_id: str, main_frame_id: str, token: str) -> tuple[str, str, int]:

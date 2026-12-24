@@ -19,6 +19,7 @@ import {
   encodeContactSecret,
   encodeLoginSecret,
   LoginSecretValue,
+  MY_DETAILS_NAME,
   parseCardExpiry,
   vaultItemSubtitle as sharedSubtitle,
   VAULT_KINDS,
@@ -326,4 +327,16 @@ export function billingChoices(items: readonly BotSecretMetadata[]) {
   return items
     .filter((item) => item.auth?.type === "contact")
     .map((item) => ({ key: item.name, label: item.title }));
+}
+
+/** What Save sends for the owner's own details: a contact of a fixed name, titled once. */
+export function detailsSave(
+  draft: VaultDraft,
+  title: string,
+  saved?: VaultItem,
+): VaultSave | undefined {
+  const value = draftValue("contact", draft);
+  if (value === undefined) return undefined;
+  const destination: VaultDestination = { name: MY_DETAILS_NAME, auth: { type: "contact" } };
+  return { destination, value, ...(saved ? {} : { title }) };
 }

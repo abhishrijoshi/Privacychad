@@ -107,7 +107,7 @@ export async function prepareBotSecret(input: {
   const policy = policyField(destination.auth, input.policy);
   // A bot never widens where a login goes.
   if (scope.botId && input.alsoOn) throw new VaultItemRefusedError(UNSUPPORTED_ACCESS);
-  const sites = alsoOnField(destination.auth, destination.origin, input.alsoOn);
+  const sites = alsoOnField(destination, input.alsoOn);
   if (
     destination.auth.type === "login" ||
     destination.auth.type === "card" ||

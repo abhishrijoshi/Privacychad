@@ -15,6 +15,7 @@ import {
   commandVariableProblem,
   encodeCardSecret,
   encodeContactSecret,
+  MY_DETAILS_NAME,
   parseCardExpiry,
   VAULT_ALSO_ON_LIMIT,
 } from "@rakazo/contracts";
@@ -221,6 +222,8 @@ function EditorForm({
   const ids = useId();
   const editing = mode === "edit";
   const asking = mode === "ask";
+  // The owner's own details are one item of a fixed name, so they take no label or note.
+  const details = kind === "contact" && initial?.name === MY_DETAILS_NAME;
   const [title, setTitle] = useState(initial?.title ?? "");
   const [note, setNote] = useState(initial?.note ?? "");
   const [noteShown, setNoteShown] = useState(Boolean(initial?.note));
@@ -371,6 +374,7 @@ function EditorForm({
         destination: { name, origin: "", auth: { type: "contact" } },
         value: contactValue.success ? encodeContactSecret(contactValue.data) : undefined,
         ...labels,
+        ...(details && !editing && !asking ? { title: t`My details` } : {}),
       };
     }
     if (kind === "api_key") {
@@ -494,11 +498,13 @@ function EditorForm({
       }}
     >
       {header}
-      {kind === "contact" && !asking
-        ? text("title", t`Label`, title, setTitle, { placeholder: t`Home` })
-        : editing
-          ? text("title", t`Name`, title, setTitle)
-          : null}
+      {details
+        ? null
+        : kind === "contact" && !asking
+          ? text("title", t`Label`, title, setTitle, { placeholder: t`Home` })
+          : editing
+            ? text("title", t`Name`, title, setTitle)
+            : null}
       {kind === "login" ? (
         <>
           {siteField("https://www.example.com")}

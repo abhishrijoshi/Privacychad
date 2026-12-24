@@ -81,6 +81,7 @@ import {
   vaultCardUseOf,
   vaultLoginUseOf,
 } from "../../secrets/vault/vault-card-use.js";
+import { detailsFill, readDetails, vaultDetailsUseOf } from "../../secrets/vault/vault-details.js";
 import type { RunContext } from "../assembly/run-context.js";
 import { addRunSecrets, recordVaultUse } from "../assembly/run-context.js";
 import { builtinOffered } from "../assembly/run-instructions.prompt.js";
@@ -297,6 +298,8 @@ export async function pageBrowserTool(ctx: RunContext, call: ToolCall) {
     await reconcileBotBrowserSync(ctx, computerRef);
     // A call that presses an approved purchase spends it: a card it types leaves no pass for the next one.
     const paying = purchaseApprovalOf(args.purchaseApproval);
+    // Read once for every one of the user's details the call types.
+    let details: ReturnType<typeof readDetails> | undefined;
     // The sites of the saved logins this call fills, and the one each was sent for.
     const loginFills: { origin: string; sites: string[]; index: number }[] = [];
     const result = tool
@@ -346,6 +349,14 @@ export async function pageBrowserTool(ctx: RunContext, call: ToolCall) {
               hidden: resolved.hidden,
               ...(used && { typed: () => recordVaultUse(ctx, name, used, resolved.origin) }),
             };
+          },
+          resolveDetailsFill: async (step) => {
+            details ??= readDetails(deps.prisma, deps.secretStore, run);
+            const use = vaultDetailsUseOf(args.detailsApproval);
+            const fill = detailsFill(await details, use, step.field);
+            if ("error" in fill) return fill;
+            const { text, origin, used } = fill;
+            return { text, origin, typed: () => recordVaultUse(ctx, name, used, origin) };
           },
           resolveCardFill: async (step) => {
             if ("card" in step) {

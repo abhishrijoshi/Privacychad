@@ -45,6 +45,7 @@ import {
   botInboundPath,
   botInboundUrl,
   disabledBuiltinToolSet,
+  isMyDetails,
   mergeDisabledBuiltinTools,
   noneSkipped,
   resolveBotAvatarSet,
@@ -292,7 +293,7 @@ function botSecretMetadataDto(
     policy,
     allBots: row.allBots,
     botIds: row.botIds,
-    ...(auth?.type === "login" ? { alsoOn: row.alsoOn ?? [] } : {}),
+    ...(auth?.type === "login" || isMyDetails(row) ? { alsoOn: row.alsoOn ?? [] } : {}),
     createdAt: row.createdAt.toISOString(),
     updatedAt: row.updatedAt.toISOString(),
   };

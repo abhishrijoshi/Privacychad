@@ -1902,6 +1902,11 @@ msgstr "新增 MCP 伺服器"
 msgid "Add model"
 msgstr "新增模型"
 
+#: apps/mobile/app/(settings)/vault.tsx
+#: apps/web/src/components/vault/VaultSettings.tsx
+msgid "Add my details"
+msgstr "新增我的資料"
+
 #: apps/mobile/components/bots/bot-context-cards.tsx
 #: apps/web/src/pages/space/ScratchpadSection.tsx
 msgid "Add open work"
@@ -2058,6 +2063,7 @@ msgstr "正在新增…"
 #: apps/web/src/components/credential-providers/CredentialProvidersSection.tsx
 #: apps/web/src/components/vault/VaultItemDetail.tsx
 #: apps/web/src/components/vault/VaultItemEditor.tsx
+#: apps/web/src/pages/settings/settings-nav.ts
 msgid "Address"
 msgstr "地址"
 
@@ -6832,6 +6838,7 @@ msgstr "無法執行例行任務"
 #: apps/mobile/app/(settings)/network-access.tsx
 #: apps/mobile/app/(settings)/team-conversation.tsx
 #: apps/mobile/app/(settings)/this-phone.tsx
+#: apps/mobile/app/(settings)/vault.tsx
 #: apps/mobile/components/approvals/allow-all.tsx
 #: apps/mobile/components/home/calendar/use-home-calendar.ts
 #: apps/mobile/components/thread/thread-pins.ts
@@ -9532,6 +9539,11 @@ msgstr "檔案或資料夾，每行一個"
 msgid "Files your bots create, like reports, docs and images, collect here."
 msgstr "你的機器人建立的檔案，例如報告、文件和圖片，都會匯集在這裡。"
 
+#: apps/mobile/components/vault/vault-item-sheet.tsx
+#: apps/web/src/components/vault/VaultItemDetail.tsx
+msgid "Fills without asking on"
+msgstr "無須詢問即可填寫的網站"
+
 #: apps/mobile/app/mail/index.tsx
 msgid "Filter"
 msgstr "篩選"
@@ -9801,6 +9813,7 @@ msgstr "完整功能，無需付費"
 #: apps/mobile/components/vault/vault-item-sheet.tsx
 #: apps/web/src/components/vault/VaultItemDetail.tsx
 #: apps/web/src/components/vault/VaultItemEditor.tsx
+#: apps/web/src/pages/settings/settings-nav.ts
 msgid "Full name"
 msgstr "全名"
 
@@ -12349,6 +12362,16 @@ msgstr "靜音"
 msgid "Muted"
 msgstr "已靜音"
 
+#: apps/mobile/app/(settings)/_layout.tsx
+#: apps/mobile/app/(settings)/menu/apps.tsx
+#: apps/mobile/app/(settings)/vault.tsx
+#: apps/mobile/components/vault/vault-item-editor.tsx
+#: apps/web/src/components/vault/VaultItemEditor.tsx
+#: apps/web/src/components/vault/VaultSettings.tsx
+#: apps/web/src/pages/settings/settings-nav.ts
+msgid "My details"
+msgstr "我的資料"
+
 #: apps/mobile/app/(settings)/agent-import.tsx
 #: apps/mobile/app/(settings)/mcp-server.tsx
 #: apps/mobile/app/(settings)/organization/index.tsx
@@ -14554,6 +14577,7 @@ msgstr "個人存取權杖"
 #: apps/web/src/components/computers/ComputerDeviceSettings.tsx
 #: apps/web/src/components/vault/VaultItemDetail.tsx
 #: apps/web/src/components/vault/VaultItemEditor.tsx
+#: apps/web/src/pages/settings/settings-nav.ts
 msgid "Phone"
 msgstr "電話"
 
@@ -15648,6 +15672,7 @@ msgstr "要移除 {secretName} 嗎？機器人將無法再使用它。"
 
 #: apps/web/src/components/network/NetworkAccessPanel.tsx
 #: apps/web/src/components/settings/TrustedLinkSitesSettings.tsx
+#: apps/web/src/components/vault/VaultItemDetail.tsx
 msgid "Remove {site}"
 msgstr "移除 {site}"
 
@@ -21756,6 +21781,10 @@ msgstr "你的機器人"
 #: apps/web/src/pages/shell/meetings/meeting-calendar.tsx
 msgid "Your bot will be removed from upcoming meetings on this calendar."
 msgstr "你的機器人將退出此日曆中即將舉行的會議。"
+
+#: apps/web/src/pages/settings/settings-nav.ts
+msgid "Your bots fill these into forms without seeing them."
+msgstr "你的機器人會將這些資料填入表單，但不會看到內容。"
 
 #: apps/web/src/home/calendar/DayList.tsx
 #: apps/web/src/home/HomeCalendarPage.tsx

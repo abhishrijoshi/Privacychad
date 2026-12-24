@@ -14,6 +14,7 @@ const SETTINGS_SECTIONS = [
   "confirmations",
   "apps",
   "vault",
+  "details",
   "messaging",
   "wallet",
   "usage",

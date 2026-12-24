@@ -1,5 +1,5 @@
 import type { ConnectorTool } from "@rakazo/adapter-kit";
-import { PURCHASE_CARD_FIELDS } from "@rakazo/contracts";
+import { MY_DETAILS_FIELDS, PURCHASE_CARD_FIELDS } from "@rakazo/contracts";
 import { BROWSER_ACT_KINDS } from "../browser/browser-tools.js";
 import { MAX_ACTIONS_PER_CALL } from "../runs/turn/tool-loop.js";
 
@@ -184,7 +184,7 @@ export const computerTools: ConnectorTool[] = [
   },
   {
     name: "browser_act",
-    description: `Click or fill page elements by ref from browser_snapshot. Put a whole form in one call, up to ${MAX_ACTIONS_PER_CALL} ordered actions: every fill first, then its checkbox clicks, then the button that moves on. A click returns the page after; a batch of only fills, typing or uploads returns its status (set snapshot to true to get the page too, or false to skip it after a click). click is a real mouse click; fill on a dropdown takes an option's label or value. upload attaches your files to a file input; use it instead of clicking upload buttons. fill_secret types one field of a login saved with request_secret, by label, only on its sites. A frame must match the selected origin, normally the primary site unless the page uses an allowed secondary site. You never see the value. fill_card types an approved purchase's card or a saved card on its approved site; leave out ref to find the field, even in a payment frame. fill_code types a oneTimeCode once on its site, or with secret a login's authenticatorCode. fill_pay_token hands an approved purchase's pay token to its checkout; no ref. type presses keys and replaces the field's text: use it for code boxes and fields that ignore fill, and for one box per digit, type the whole code into the first box. Downloads and PDFs are listed in downloads. If state is downloading, the file appears at its path once done. If the result includes fallback:"computer_act", use computer_act instead.`,
+    description: `Click or fill page elements by ref from browser_snapshot. Send a whole form in one call of up to ${MAX_ACTIONS_PER_CALL} actions: fills first, then checkboxes, then its button. A click returns the page after; a batch of only fills, typing or uploads returns its status (set snapshot to true to get the page too, or false to skip it after a click). click is a real mouse click; fill on a dropdown takes an option's label or value. upload attaches your files to a file input; use it instead of clicking upload buttons. fill_secret types one field of a login saved with request_secret, by label, only on its sites. A frame must match the selected origin, normally the primary site unless the page uses an allowed secondary site. You never see the value. fill_card types an approved purchase's card or a saved card on its approved site; leave out ref to find the field, even in a payment frame. fill_code types a oneTimeCode once on its site, or with secret a login's authenticatorCode. fill_pay_token hands an approved purchase's pay token to its checkout; no ref. fill_details types the user's own name, contact or address from my_details; prefer it on forms. type presses keys and replaces the field's text: use it for code boxes and fields that ignore fill, and for one box per digit, type the whole code into the first box. Downloads and PDFs are listed in downloads. If state is downloading, the file appears at its path once done. If the result includes fallback:"computer_act", use computer_act instead.`,
     inputSchema: {
       type: "object",
       properties: {
@@ -229,7 +229,7 @@ export const computerTools: ConnectorTool[] = [
               },
               field: {
                 type: "string",
-                description: `The login field's label for fill_secret (username and password also name a login's first visible and first hidden field); ${PURCHASE_CARD_FIELDS.join(", ")} for fill_card.`,
+                description: `The login field's label for fill_secret (username and password also name a login's first visible and first hidden field); ${PURCHASE_CARD_FIELDS.join(", ")} for fill_card; ${MY_DETAILS_FIELDS.join(", ")} for fill_details.`,
               },
             },
             required: ["kind"],

@@ -27,6 +27,11 @@ export default function AppsAndLogins() {
           />
         ) : null}
         <SettingsLinkRow
+          title={t`My details`}
+          href="/details"
+          icon={{ ios: "person.text.rectangle", android: "id-card-outline" }}
+        />
+        <SettingsLinkRow
           title={t`Vault`}
           href="/vault"
           icon={{ ios: "key", android: "key-outline" }}

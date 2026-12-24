@@ -20,7 +20,9 @@ const PAGE_TOOLS = new Set([
 function inToolLoop(context: Context): boolean {
   const last = context.messages.at(-1);
   const mainSteps =
-    last?.role === "toolResult" && PAGE_TOOLS.has(last.toolName) ? MAIN_PAGE_STEPS : MAIN_TOOL_STEPS;
+    last?.role === "toolResult" && PAGE_TOOLS.has(last.toolName)
+      ? MAIN_PAGE_STEPS
+      : MAIN_TOOL_STEPS;
   let steps = 0;
   for (const message of context.messages)
     if (

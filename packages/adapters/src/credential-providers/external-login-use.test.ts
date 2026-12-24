@@ -279,6 +279,7 @@ function toolRequest(args: Record<string, unknown>, extra: Partial<ToolRequest> 
     cardUse: undefined,
     deletePress: undefined,
     loginUse: undefined,
+    detailsUse: undefined,
     settingsChange: false,
     ignoresAllowRules: false,
     ...extra,

@@ -54,6 +54,7 @@ async function renderItem(
         busy={false}
         notice={null}
         onClose={vi.fn()}
+        onSites={vi.fn()}
         onReveal={onReveal}
         onEdit={vi.fn()}
         onRemove={vi.fn(async () => false)}

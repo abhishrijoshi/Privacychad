@@ -46,6 +46,7 @@ function gate(options: {
   neverAsk?: boolean;
   rule?: "always_allow" | "deny";
   asks?: boolean;
+  details?: boolean;
   location?: string;
 }) {
   const args = { actions: [{ kind: "fill_secret", ref: "e1", secret: "work", field: "Password" }] };
@@ -68,7 +69,10 @@ function gate(options: {
     purchase: undefined,
     cardUse: undefined,
     deletePress: undefined,
-    loginUse: options.asks === false ? undefined : loginUse,
+    loginUse: options.asks === false || options.details ? undefined : loginUse,
+    detailsUse: options.details
+      ? { kind: "details", site: "https://form.example.test", fields: ["name"] }
+      : undefined,
   };
   const ctx = {
     deps: { prisma: { $queryRaw: async () => [] } },
@@ -119,6 +123,11 @@ describe("gateToolCall: a login that asks first", () => {
       expect(await gate(options)).toBe("asks the user");
       expect(plans).toEqual(["ask"]);
     }
+  });
+
+  it("asks before My details go to a new site, even over an Always allow rule", async () => {
+    expect(await gate({ details: true, rule: "always_allow" })).toBe("asks the user");
+    expect(plans).toEqual(["ask"]);
   });
 
   it("runs it without asking in Never ask", async () => {
@@ -248,6 +257,7 @@ describe("MCP resume explicit approval", () => {
         cardUse: undefined,
         deletePress: undefined,
         loginUse: undefined,
+        detailsUse: undefined,
       };
       const ctx = {
         deps: { prisma: { $queryRaw: async () => [] }, autoReview: autoEnabled ? {} : undefined },

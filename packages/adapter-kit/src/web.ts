@@ -162,6 +162,11 @@ export type BrowserActStep =
        * always carries `origin`.
        */
       field?: "username" | "password" | "card" | "code";
+      /**
+       * One of the person's own details, sent with field "username" so a computer from before details
+       * still types it; a newer one also takes it into long text and number fields.
+       */
+      details?: true;
     }
   | {
       kind: "fill";

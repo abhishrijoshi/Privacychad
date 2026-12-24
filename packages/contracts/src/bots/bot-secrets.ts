@@ -594,6 +594,47 @@ export const ContactSecretValue = ContactFields.strict().refine(
 );
 export type ContactSecretValue = z.output<typeof ContactSecretValue>;
 
+/**
+ * The one contact that holds the owner's own details. A bot types it into forms by field and never
+ * sees its values, and its `alsoOn` holds the sites the owner has allowed it on.
+ */
+export const MY_DETAILS_NAME = "my_details";
+
+/** What a bot can type from the owner's own details. */
+export const MY_DETAILS_FIELDS = [
+  "name",
+  "first_name",
+  "last_name",
+  "email",
+  "phone",
+  "line1",
+  "line2",
+  "city",
+  "region",
+  "postal_code",
+  "country",
+] as const;
+export type MyDetailsField = (typeof MY_DETAILS_FIELDS)[number];
+
+export function isMyDetails(item: { name: string; auth: unknown }): boolean {
+  return (
+    item.name === MY_DETAILS_NAME && BotSecretAuth.safeParse(item.auth).data?.type === "contact"
+  );
+}
+
+/** Each saved detail by what a bot calls it. A one-word name has no last name. */
+export function myDetailsValues(contact: ContactFields): Partial<Record<MyDetailsField, string>> {
+  const { postalCode, ...rest } = contact;
+  const [first, ...others] = (contact.name ?? "").split(/\s+/).filter(Boolean);
+  const values = {
+    ...rest,
+    first_name: first,
+    last_name: others.join(" "),
+    postal_code: postalCode,
+  };
+  return Object.fromEntries(Object.entries(values).filter(([, value]) => value));
+}
+
 /** Whether a card number passes the Luhn check every issuer's numbers do. */
 export function luhnValid(digits: string): boolean {
   let sum = 0;
@@ -710,6 +751,8 @@ export const VaultItemTitle = z.string().trim().max(80);
 export const VaultItemNote = z.string().trim().max(200);
 
 export const VAULT_ALSO_ON_LIMIT = 10;
+/** The most sites the owner's own details stay allowed on; the oldest asks again. */
+export const MY_DETAILS_SITE_LIMIT = 100;
 /** The most items one vault holds. */
 export const VAULT_ITEM_LIMIT = 1_000;
 
@@ -739,8 +782,8 @@ export const VaultPutInput = settingsScopeInput.extend({
   botIds: z.array(Id).max(1000).optional(),
   /** For an account item: the bots are chosen across every Space that uses the account vault. */
   everySpace: z.boolean().optional(),
-  /** A login's other sites; left as they are when omitted. */
-  alsoOn: z.array(z.string().max(2048)).max(VAULT_ALSO_ON_LIMIT).optional(),
+  /** A login's other sites, or those My details is allowed on; left as they are when omitted. */
+  alsoOn: z.array(z.string().max(2048)).max(MY_DETAILS_SITE_LIMIT).optional(),
 });
 export type VaultPutInput = z.infer<typeof VaultPutInput>;
 
@@ -829,7 +872,7 @@ export const BotSecretMetadata = z.object({
   allBots: z.boolean().optional(),
   /** The bots chosen in this Space while `allBots` is false; none otherwise. */
   botIds: z.array(z.string()).optional(),
-  /** Missing from an older server, which fills a login only on its own site. */
+  /** A login's other sites, or those My details is allowed on. Missing from an older server. */
   alsoOn: z.array(z.string()).optional(),
   createdAt: z.string(),
   updatedAt: z.string(),

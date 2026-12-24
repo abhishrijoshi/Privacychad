@@ -13,6 +13,8 @@ import type {
 import {
   cardExpiry,
   isIdentityConfirmationRequired,
+  isMyDetails,
+  MY_DETAILS_NAME,
   newVaultImportRows,
   sendVaultImport,
   VAULT_KINDS,
@@ -36,6 +38,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { BotEmailAddressesGroup } from "../../components/bots/bot-email";
+import { NativeActionButton } from "../../components/native/native-action-button";
 import { NativeSegmentedControl } from "../../components/native/native-segmented-control";
 import { NativeSymbol } from "../../components/native/native-symbol";
 import { SettingsGroup, SettingsRow } from "../../components/settings/settings-group";
@@ -61,6 +64,7 @@ import type { VaultBots, VaultItem, VaultSave } from "../../lib/vault/vault";
 import {
   billingChoices,
   filterVaultItems,
+  itemDestination,
   readableItem,
   VAULT_SEARCH_MIN_ITEMS,
   vaultItemSubtitle,
@@ -89,7 +93,8 @@ export default function Vault() {
   return <VaultItems key={spaceId ?? ""} spaceId={spaceId} />;
 }
 
-function VaultItems({ spaceId }: { spaceId: string | undefined }) {
+/** The vault's items; with `details`, only the owner's own details, opened at once. */
+export function VaultItems({ spaceId, details = false }: { spaceId?: string; details?: boolean }) {
   const navigation = useNavigation();
   const target = useMemo(() => settingsTarget(spaceId), [spaceId]);
   const rpc = useMemo(() => settingsRpc(target), [target]);
@@ -123,7 +128,7 @@ function VaultItems({ spaceId }: { spaceId: string | undefined }) {
   const listed = items !== null && !loadError;
   const [filter, setFilter] = useState<VaultKind | "all">("all");
   const [query, setQuery] = useState("");
-  const [opened, setOpened] = useState<string | null>(null);
+  const [opened, setOpened] = useState<string | null>(details ? MY_DETAILS_NAME : null);
   const [editing, setEditing] = useState<Editing | null>(null);
   const [uses, setUses] = useState<{ key: string; list: VaultUse[] } | null>(null);
   // A saved item to open once the editor has gone, so two sheets are never up at once.
@@ -217,7 +222,7 @@ function VaultItems({ spaceId }: { spaceId: string | undefined }) {
   }, []);
 
   useLayoutEffect(() => {
-    if (!iosAtLeast(26)) return;
+    if (details || !iosAtLeast(26)) return;
     navigation.setOptions({
       unstable_headerRightItems: () => [
         {
@@ -246,7 +251,7 @@ function VaultItems({ spaceId }: { spaceId: string | undefined }) {
         },
       ],
     } satisfies NativeStackNavigationOptions);
-  }, [listed, navigation, startAdding, t, ecp.headerMenuItems]);
+  }, [details, listed, navigation, startAdding, t, ecp.headerMenuItems]);
 
   // Read on this device: the export itself is never uploaded.
   async function reviewImport() {
@@ -339,6 +344,19 @@ function VaultItems({ spaceId }: { spaceId: string | undefined }) {
       setUses(null);
     } catch (err) {
       setError(errorText(err, t`Could not remove the item`));
+    } finally {
+      setPending(false);
+    }
+  }
+
+  async function saveSites(item: BotSecretMetadata, sites: string[]) {
+    const readable = readableItem(item);
+    if (!readable) return;
+    setPending(true);
+    try {
+      await save({ destination: itemDestination(readable), alsoOn: sites });
+    } catch (err) {
+      setError(errorText(err, t`Could not save`));
     } finally {
       setPending(false);
     }
@@ -444,9 +462,13 @@ function VaultItems({ spaceId }: { spaceId: string | undefined }) {
     if (action === "remove") confirmRemove(item);
   }
 
-  const kinds = items ? vaultKindsPresent(items) : [];
+  const kinds = items && !details ? vaultKindsPresent(items) : [];
   const activeFilter = filter !== "all" && !kinds.includes(filter) ? "all" : filter;
-  const shown = items ? filterVaultItems(items, activeFilter, query) : [];
+  const shown = items
+    ? details
+      ? items.filter(isMyDetails)
+      : filterVaultItems(items, activeFilter, query)
+    : [];
   const failure = error ?? loadError;
   // A list that can't be read is always offered again, read before or not.
   const unread = items ? loadError : failure;
@@ -477,7 +499,10 @@ function VaultItems({ spaceId }: { spaceId: string | undefined }) {
             }}
           />
         ) : null}
-        {items && !iosAtLeast(26) ? (
+        {details && items && !shown.length ? (
+          <NativeActionButton label={t`Add my details`} onPress={() => startAdding("contact")} />
+        ) : null}
+        {items && !details && !iosAtLeast(26) ? (
           // Older iOS and Android have no header menu, so New sits above the list.
           <MenuView
             colorScheme={colorScheme}
@@ -506,7 +531,7 @@ function VaultItems({ spaceId }: { spaceId: string | undefined }) {
             </View>
           </MenuView>
         ) : null}
-        {items && (items.length >= VAULT_SEARCH_MIN_ITEMS || query.trim()) ? (
+        {items && !details && (items.length >= VAULT_SEARCH_MIN_ITEMS || query.trim()) ? (
           <ListSearchInput query={query} setQuery={setQuery} />
         ) : null}
         {kinds.length > 3 ? (
@@ -549,7 +574,9 @@ function VaultItems({ spaceId }: { spaceId: string | undefined }) {
           />
         ) : null}
         {ownVault ? <Text style={styles.note}>{vaultOwnSpaceNote()}</Text> : null}
-        {items && items.length === 0 ? <EmptyState message={t`Nothing saved yet.`} /> : null}
+        {items && !details && items.length === 0 ? (
+          <EmptyState message={t`Nothing saved yet.`} />
+        ) : null}
         {shown.length ? (
           <SettingsGroup>
             {shown.map((item) => {
@@ -620,8 +647,8 @@ function VaultItems({ spaceId }: { spaceId: string | undefined }) {
             })}
           </SettingsGroup>
         ) : null}
-        {ecp.view}
-        {scope === "account" ? <BotEmailAddressesGroup /> : null}
+        {details ? null : ecp.view}
+        {scope === "account" && !details ? <BotEmailAddressesGroup /> : null}
       </ScrollView>
       {openedItem ? (
         <VaultItemSheet
@@ -638,12 +665,15 @@ function VaultItems({ spaceId }: { spaceId: string | undefined }) {
           onShow={() => void show(openedItem)}
           onEdit={() => void edit(openedItem)}
           onRemove={() => confirmRemove(openedItem)}
+          onSites={(sites) => void saveSites(openedItem, sites)}
         />
       ) : null}
       {editing ? (
         <VaultItemEditor
           kind={editing.kind}
           item={editing.item}
+          details={editing.item ? isMyDetails(editing.item) : details}
+          title={details ? t`My details` : undefined}
           revealed={editing.revealed}
           contacts={contacts}
           onClose={() => {

@@ -113,6 +113,8 @@ export const pageBrowserRequestSchema = z.discriminatedUnion("command", [
               origin: z.string().url().max(2048).optional(),
               field: z.enum(["username", "password", "card", "code"]).optional(),
               cardField: z.enum(["number", "expiry", "cvc", "postal_code"]).optional(),
+              // The person's own detail, sent as a username so an older computer still types it.
+              details: z.boolean().optional(),
             })
             // The field decides which input types the helper accepts for a saved login or card.
             .refine((step) => !step.origin || step.field, "A saved login fill needs its field")

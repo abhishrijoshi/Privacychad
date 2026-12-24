@@ -1901,6 +1901,11 @@ msgstr "Thêm máy chủ MCP"
 msgid "Add model"
 msgstr "Thêm mô hình"
 
+#: apps/mobile/app/(settings)/vault.tsx
+#: apps/web/src/components/vault/VaultSettings.tsx
+msgid "Add my details"
+msgstr "Thêm thông tin của tôi"
+
 #: apps/mobile/components/bots/bot-context-cards.tsx
 #: apps/web/src/pages/space/ScratchpadSection.tsx
 msgid "Add open work"
@@ -2057,6 +2062,7 @@ msgstr "Đang thêm…"
 #: apps/web/src/components/credential-providers/CredentialProvidersSection.tsx
 #: apps/web/src/components/vault/VaultItemDetail.tsx
 #: apps/web/src/components/vault/VaultItemEditor.tsx
+#: apps/web/src/pages/settings/settings-nav.ts
 msgid "Address"
 msgstr "Địa chỉ"
 
@@ -6831,6 +6837,7 @@ msgstr "Không chạy được tác vụ định kỳ"
 #: apps/mobile/app/(settings)/network-access.tsx
 #: apps/mobile/app/(settings)/team-conversation.tsx
 #: apps/mobile/app/(settings)/this-phone.tsx
+#: apps/mobile/app/(settings)/vault.tsx
 #: apps/mobile/components/approvals/allow-all.tsx
 #: apps/mobile/components/home/calendar/use-home-calendar.ts
 #: apps/mobile/components/thread/thread-pins.ts
@@ -9531,6 +9538,11 @@ msgstr "Tệp hoặc thư mục, mỗi dòng một mục"
 msgid "Files your bots create, like reports, docs and images, collect here."
 msgstr "Các tệp trợ lý của bạn tạo ra, như báo cáo, tài liệu và ảnh, được gom ở đây."
 
+#: apps/mobile/components/vault/vault-item-sheet.tsx
+#: apps/web/src/components/vault/VaultItemDetail.tsx
+msgid "Fills without asking on"
+msgstr "Điền không cần hỏi trên"
+
 #: apps/mobile/app/mail/index.tsx
 msgid "Filter"
 msgstr "Bộ lọc"
@@ -9800,6 +9812,7 @@ msgstr "Toàn quyền, không mất phí"
 #: apps/mobile/components/vault/vault-item-sheet.tsx
 #: apps/web/src/components/vault/VaultItemDetail.tsx
 #: apps/web/src/components/vault/VaultItemEditor.tsx
+#: apps/web/src/pages/settings/settings-nav.ts
 msgid "Full name"
 msgstr "Họ và tên"
 
@@ -12348,6 +12361,16 @@ msgstr "Tắt tiếng"
 msgid "Muted"
 msgstr "Đã tắt tiếng"
 
+#: apps/mobile/app/(settings)/_layout.tsx
+#: apps/mobile/app/(settings)/menu/apps.tsx
+#: apps/mobile/app/(settings)/vault.tsx
+#: apps/mobile/components/vault/vault-item-editor.tsx
+#: apps/web/src/components/vault/VaultItemEditor.tsx
+#: apps/web/src/components/vault/VaultSettings.tsx
+#: apps/web/src/pages/settings/settings-nav.ts
+msgid "My details"
+msgstr "Thông tin của tôi"
+
 #: apps/mobile/app/(settings)/agent-import.tsx
 #: apps/mobile/app/(settings)/mcp-server.tsx
 #: apps/mobile/app/(settings)/organization/index.tsx
@@ -14553,6 +14576,7 @@ msgstr "Token truy cập cá nhân"
 #: apps/web/src/components/computers/ComputerDeviceSettings.tsx
 #: apps/web/src/components/vault/VaultItemDetail.tsx
 #: apps/web/src/components/vault/VaultItemEditor.tsx
+#: apps/web/src/pages/settings/settings-nav.ts
 msgid "Phone"
 msgstr "Điện thoại"
 
@@ -15647,6 +15671,7 @@ msgstr "Gỡ {secretName}? Trợ lý sẽ không dùng được nó nữa."
 
 #: apps/web/src/components/network/NetworkAccessPanel.tsx
 #: apps/web/src/components/settings/TrustedLinkSitesSettings.tsx
+#: apps/web/src/components/vault/VaultItemDetail.tsx
 msgid "Remove {site}"
 msgstr "Gỡ {site}"
 
@@ -21755,6 +21780,10 @@ msgstr "Trợ lý của bạn"
 #: apps/web/src/pages/shell/meetings/meeting-calendar.tsx
 msgid "Your bot will be removed from upcoming meetings on this calendar."
 msgstr "Trợ lý của bạn sẽ bị gỡ khỏi các cuộc họp sắp tới trên lịch này."
+
+#: apps/web/src/pages/settings/settings-nav.ts
+msgid "Your bots fill these into forms without seeing them."
+msgstr "Trợ lý của bạn điền thông tin này vào biểu mẫu mà không nhìn thấy chúng."
 
 #: apps/web/src/home/calendar/DayList.tsx
 #: apps/web/src/home/HomeCalendarPage.tsx

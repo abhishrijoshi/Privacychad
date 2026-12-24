@@ -7,8 +7,8 @@ import type {
   ComputerRef,
 } from "@rakazo/adapter-kit";
 import { MAX_BROWSER_UPLOAD_FILES } from "@rakazo/adapter-kit";
-import type { PurchaseCardField } from "@rakazo/contracts";
-import { PURCHASE_CARD_FIELDS } from "@rakazo/contracts";
+import type { MyDetailsField, PurchaseCardField } from "@rakazo/contracts";
+import { MY_DETAILS_FIELDS, PURCHASE_CARD_FIELDS } from "@rakazo/contracts";
 import { getLogger } from "@rakazo/logging";
 import { internalAgentToolResult } from "../approvals/approval-effect.js";
 import { redactConnectorPayload } from "../integrations/connector-safety.js";
@@ -27,6 +27,7 @@ export const BROWSER_ACT_KINDS = [
   "fill_card",
   "fill_pay_token",
   "fill_code",
+  "fill_details",
 ] as const;
 const MAX_QUERY = 200;
 const NAVIGATE_URL_REQUIRED = "An HTTP(S) URL without embedded credentials is required";
@@ -52,8 +53,11 @@ export type PayTokenFillStep = { kind: "fill_pay_token"; purchase: string };
 /** Types the code the user entered for the run's last code request; the model never sees it. */
 /** With `secret`, the current code of that saved login's authenticator key. */
 export type CodeFillStep = { kind: "fill_code"; ref: string; secret?: string };
+/** Types one of the user's own details (My details); the model never supplies or sees the value. */
+export type DetailsFillStep = { kind: "fill_details"; ref: string; field: MyDetailsField };
 export type BrowserActInput =
   | BrowserActStep
+  | DetailsFillStep
   | SecretFillStep
   | CardFillStep
   | PayTokenFillStep
@@ -78,6 +82,10 @@ export type ResolveSecretFill = (
 
 export type ResolveCardFill = (
   step: CardFillStep,
+) => Promise<{ text: string; origin: string; typed?: () => Promise<void> } | { error: string }>;
+
+export type ResolveDetailsFill = (
+  step: DetailsFillStep,
 ) => Promise<{ text: string; origin: string; typed?: () => Promise<void> } | { error: string }>;
 
 /**
@@ -174,6 +182,7 @@ export async function browserActFromTool(
   options: PageToolOptions & {
     resolveSecretFill?: ResolveSecretFill;
     resolveCardFill?: ResolveCardFill;
+    resolveDetailsFill?: ResolveDetailsFill;
     resolvePayTokenFill?: ResolvePayTokenFill;
     resolveCodeFill?: ResolveCodeFill;
     redactions?: () => string[];
@@ -267,6 +276,32 @@ export async function browserActFromTool(
           text: resolved.text,
           origin: resolved.origin,
           field: "code",
+        });
+        continue;
+      }
+      if (step.kind === "fill_details") {
+        let resolved: Awaited<ReturnType<ResolveDetailsFill>>;
+        try {
+          resolved = options.resolveDetailsFill
+            ? await options.resolveDetailsFill(step)
+            : { error: "My details is unavailable here." };
+        } catch (error) {
+          context.signal.throwIfAborted();
+          getLogger().warn("my details could not be loaded for a fill", {
+            errorName: error instanceof Error ? error.name : typeof error,
+          });
+          return { ...refusedInput("My details could not be loaded."), completed: 0 };
+        }
+        if ("error" in resolved) return { ...refusedInput(resolved.error), completed: 0 };
+        const { text, origin, typed } = resolved;
+        if (typed) fills.push({ index: actions.length, typed });
+        actions.push({
+          kind: "fill",
+          ref: step.ref,
+          text,
+          origin,
+          field: "username",
+          details: true,
         });
         continue;
       }
@@ -451,6 +486,14 @@ export function parseBrowserActions(value: unknown): BrowserActInput[] {
       const secret = typeof action.secret === "string" ? action.secret.trim() : "";
       return secret ? { kind, ref, secret } : { kind, ref };
     }
+    if (kind === "fill_details") {
+      const { field } = action;
+      if (!(MY_DETAILS_FIELDS as readonly unknown[]).includes(field))
+        throw new BrowserToolInputError(
+          `browser_act fill_details needs field: ${MY_DETAILS_FIELDS.join(", ")}`,
+        );
+      return { kind, ref, field: field as MyDetailsField };
+    }
     if (kind === "upload") {
       const paths = Array.isArray(action.paths)
         ? action.paths.map((path) => (typeof path === "string" ? path.trim() : ""))
@@ -508,6 +551,7 @@ const PAGE_UNCHANGING_ACT_KINDS: ReadonlySet<string> = new Set([
   "fill_secret",
   "fill_card",
   "fill_code",
+  "fill_details",
 ]);
 
 export function actResultForModel<T>(result: T, args: Record<string, unknown>): T {

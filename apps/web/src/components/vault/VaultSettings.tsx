@@ -8,6 +8,7 @@ import type {
 } from "@rakazo/contracts";
 import {
   isIdentityConfirmationRequired,
+  MY_DETAILS_NAME,
   parseVaultCsv,
   sendVaultImport,
   VAULT_IMPORT_FILE_LIMIT,
@@ -69,9 +70,12 @@ type Editing = { kind: VaultKind; mode: "new" | "edit"; initial?: VaultEditorIni
  */
 export function VaultSettings({
   scope,
+  details = false,
   onBusyChange,
 }: {
   scope: SettingsScope;
+  /** The owner's own details alone, on their own settings page. */
+  details?: boolean;
   onBusyChange?: (busy: boolean) => void;
 }) {
   const { t } = useLingui();
@@ -266,6 +270,16 @@ export function VaultSettings({
     ...(vaultBotsChoosable(items) ? { initial: { access: { allBots: true, botIds: [] } } } : {}),
   });
 
+  async function saveSites(item: BotSecretMetadata, sites: string[]) {
+    if (!item.auth) return;
+    const { name, origin, auth } = item;
+    try {
+      await save({ destination: { name, origin, auth }, alsoOn: sites });
+    } catch (err) {
+      toast.error(errorText(err, t`Could not save the credential`));
+    }
+  }
+
   const contacts = (items ?? []).flatMap((item) =>
     item.auth?.type === "contact" ? [{ name: item.name, title: item.title }] : [],
   );
@@ -285,7 +299,7 @@ export function VaultSettings({
           vaultSearchKey(text).includes(needle),
         )),
   );
-  const openedItem = items?.find((item) => item.name === opened);
+  const openedItem = items?.find((item) => item.name === (details ? MY_DETAILS_NAME : opened));
   // Provider logins open, and are added, on their own pages in the list's place
   const providerPage = useProviderLoginPages({
     scope,
@@ -313,13 +327,15 @@ export function VaultSettings({
           heading={
             editing.mode === "edit"
               ? (editing.initial?.title ?? one[editing.kind])
-              : {
-                  login: t`New login`,
-                  card: t`New card`,
-                  contact: t`New contact`,
-                  api_key: t`New API key`,
-                  variable: t`New variable`,
-                }[editing.kind]
+              : details
+                ? t`My details`
+                : {
+                    login: t`New login`,
+                    card: t`New card`,
+                    contact: t`New contact`,
+                    api_key: t`New API key`,
+                    variable: t`New variable`,
+                  }[editing.kind]
           }
           initial={editingInitial}
           contacts={contacts}
@@ -361,12 +377,37 @@ export function VaultSettings({
           contactTitles={new Map(contacts.map((contact) => [contact.name, contact.title]))}
           busy={busy}
           notice={detailError}
-          onClose={closeItem}
+          onClose={details ? undefined : closeItem}
+          onSites={(sites) => void saveSites(openedItem, sites)}
           onReveal={() => reveal(openedItem.name)}
           onEdit={(revealed) => startEdit(openedItem, revealed)}
           onRemove={() => remove(openedItem.name)}
         />
         {identityDialog}
+      </section>
+    );
+
+  if (details)
+    return (
+      <section data-testid="vault">
+        {listQuery.isError ? (
+          <Notice tone="error">
+            <Trans>Could not load credentials.</Trans>
+          </Notice>
+        ) : items ? (
+          <Button
+            type="button"
+            data-testid="my-details-add"
+            disabled={busy}
+            onClick={() => {
+              const fresh = newItem("contact");
+              setEditing({ ...fresh, initial: { ...fresh.initial, name: MY_DETAILS_NAME } });
+            }}
+          >
+            <Plus data-icon="inline-start" />
+            <Trans>Add my details</Trans>
+          </Button>
+        ) : null}
       </section>
     );
 
