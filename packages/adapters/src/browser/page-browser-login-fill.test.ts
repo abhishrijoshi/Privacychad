@@ -105,6 +105,28 @@ describe("live page helper saved-login fill", () => {
     expect(fieldValue(domWindow, "Password")).toBe("");
   });
 
+  it("types the user's own details into any ordinary field on the allowed site, hidden from snapshots", () => {
+    const { domWindow, browser } = installPageHelper(
+      `${origin}/apply`,
+      `${html}<select aria-label="State"><option value="">Choose</option><option value="22">Goa</option></select>`,
+    );
+    const values = { Email: "a@example.test", Phone: "555", Username: "12 Fake St", Pin: "403001" };
+    for (const [name, value] of Object.entries(values)) {
+      browser.fill(name, value, origin, "details");
+      expect(fieldValue(domWindow, name)).toBe(value);
+      expect(filled(domWindow, name)).toBe(true);
+    }
+    browser.fill("State", "goa", origin, "details");
+    expect(fieldValue(domWindow, "State")).toBe("22");
+    expect(filled(domWindow, "State")).toBe(true);
+    for (const name of ["Password", "Website"])
+      expect(() => browser.fill(name, "Asha", origin, "details")).toThrow(/text field/);
+    const elsewhere = installPageHelper("https://evil.example.test/", html).browser;
+    expect(() => elsewhere.fill("Email", "Asha", origin, "details")).toThrow(/were allowed on/);
+    const plain = installPageHelper("http://login.example.test/", html).browser;
+    expect(() => plain.fill("Email", "Asha", origin, "details")).toThrow(/only be filled on HTTPS/);
+  });
+
   it("types a password only into a password field, also when the field is not named", () => {
     const { domWindow, browser } = installPageHelper(`${origin}/signin`, html);
     for (const name of ["Email", "Phone", "Username", "Query", "Website", "Pin"]) {

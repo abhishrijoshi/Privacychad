@@ -256,6 +256,54 @@ afterEach(async () => {
   vi.unstubAllGlobals();
 });
 
+describe("My details", () => {
+  const renderDetails = async () => {
+    await act(async () => {
+      root.render(
+        <QueryClientProvider client={queryClient}>
+          <VaultSettings scope="account" details />
+        </QueryClientProvider>,
+      );
+    });
+    await act(flush);
+  };
+
+  it("saves the owner's own details under their one name, with no label to fill in", async () => {
+    await renderDetails();
+    expect(find("vault-new")).toBeNull();
+    await click("my-details-add");
+    expect(() => field("Label")).toThrow();
+    await type(field("Full name"), "Asha Rao");
+    await click("vault-editor-save");
+    expect(vault.put).toHaveBeenCalledWith(
+      expect.objectContaining({
+        destination: { name: "my_details", origin: "", auth: { type: "contact" } },
+        value: '{"name":"Asha Rao"}',
+        title: "My details",
+      }),
+    );
+  });
+
+  it("shows where they fill without asking, and takes a site off", async () => {
+    const saved = item({
+      name: "my_details",
+      auth: { type: "contact" },
+      preview: { contact: { name: "Asha Rao" } },
+      alsoOn: ["https://a.example.test", "https://b.example.test"],
+    });
+    vault.list.mockResolvedValue([...rows, saved]);
+    vault.put.mockResolvedValue(saved);
+    await renderDetails();
+    expect(detail()?.textContent).toContain("Asha Rao");
+    expect(find("settings-back")).toBeNull();
+    await click(document.querySelector<HTMLElement>('[aria-label="Remove a.example.test"]')!);
+    expect(vault.put).toHaveBeenCalledWith(
+      expect.objectContaining({ alsoOn: ["https://b.example.test"] }),
+    );
+    expect(vault.put.mock.calls[0]![0]).not.toHaveProperty("value");
+  });
+});
+
 describe("an item's uses", () => {
   it.each(["detail", "history"])("offers retry after an activity failure in %s", async (view) => {
     const use = { at: new Date().toISOString(), botName: "Research bot", chat: null, site: null };

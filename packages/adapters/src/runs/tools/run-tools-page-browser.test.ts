@@ -1349,6 +1349,32 @@ describe("browser_act fill_code with a saved login's authenticator key", () => {
     };
   };
 
+  it("types My details only where the request allows them, and keeps them out of the page's text", async () => {
+    const run = await codeFill({});
+    await storeBotSecret({
+      prisma: run.db.prisma,
+      secretStore: run.secretStore,
+      scope: run.scope,
+      destination: { name: "my_details", origin: "", auth: { type: "contact" } },
+      plaintext: '{"name":"Asha Rao","phone":"5550100"}',
+    });
+    const step = { kind: "fill_details", field: "name" };
+    const allow = (site: string) => ({
+      detailsApproval: { kind: "details", site, fields: ["name"] },
+    });
+    expect(await run.act("Code", step)).toContain("have not allowed");
+    expect(await run.act("Code", step, allow("https://evil.example.test"))).toContain('"ok":false');
+    expect(run.used()).toEqual([]);
+    const typed = await run.act("Code", step, {
+      ...allow("https://login.example.test"),
+      snapshot: true,
+    });
+    expect(typed).toContain('"ok":true');
+    expect(typed).not.toContain("Asha");
+    expect(run.used()).toHaveLength(1);
+    expect(JSON.stringify(run.used())).not.toContain("Asha");
+  });
+
   it("types an approved Ask first login and its code on the other site the user approved", async () => {
     const other = "https://www.login.example.test";
     const run = await replay({ approved: other, alsoOn: [other] });

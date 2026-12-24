@@ -566,6 +566,26 @@ describe("vault router", () => {
     ]);
   });
 
+  it("keeps the sites My details is allowed on, for no other contact", async () => {
+    const { rows, call } = botSecretDeps();
+    const contact = (name: string) => ({ name, auth: { type: "contact" } });
+    const value = JSON.stringify({ name: "Asha Rao" });
+    const site = "https://form.example.test";
+    await call("vault/put", { destination: contact("my_details"), value });
+    const allowed = await call("vault/put", {
+      destination: contact("my_details"),
+      alsoOn: [`${site}/apply`],
+    });
+    expect(allowed.body.json).toMatchObject({ alsoOn: [site] });
+    // Changing the details keeps the sites, and each can be taken off.
+    await call("vault/put", { destination: contact("my_details"), value });
+    expect(rows[0]).toMatchObject({ alsoOn: [site] });
+    await call("vault/put", { destination: contact("my_details"), alsoOn: [] });
+    expect(rows[0]).toMatchObject({ alsoOn: [] });
+    const home = await call("vault/put", { destination: contact("home"), value, alsoOn: [site] });
+    expect(home.status).toBe(400);
+  });
+
   it("lists a login that asks first, and keeps it through a save without a policy", async () => {
     const { rows, call } = botSecretDeps();
     const login = { name: "work", origin: "https://login.example.test", auth: { type: "login" } };

@@ -2313,6 +2313,13 @@ class SavedLoginTest(unittest.TestCase):
         self.assertEqual(browser.filled_in(), [("page", 1)])
         self.assertNotIn("fake-password", json.dumps([p for m, p, _ in browser.sent if m == "Runtime.evaluate"]))
 
+    def test_the_users_details_are_sent_to_the_page_as_details(self):
+        browser = LoginFrameBrowser()
+        secrets.fill_focused(browser.client, "page", {**self.STEP, "field": "username", "details": True})
+        sent = [params["arguments"] for method, params, _ in browser.sent if method == "Runtime.callFunctionOn"
+                and "fill(value" in params["functionDeclaration"]]
+        self.assertEqual(sent[0][-1], {"value": "details"})
+
     def test_a_field_in_another_site_s_frame_is_refused_and_its_own_site_s_is_filled(self):
         browser = LoginFrameBrowser(focus_in_frame=True)
         with self.assertRaisesRegex(secrets.Refused, "in a frame from https://auth.example.test, and this login is "
