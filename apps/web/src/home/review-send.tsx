@@ -2,10 +2,13 @@ import { useLingui } from "@lingui/react/macro";
 import type { OutgoingDraftValues as DraftValues } from "@rakazo/contracts";
 import { OutgoingDraftValues, outgoingDraftAnswer } from "@rakazo/contracts";
 import type { AskBlock } from "@rakazo/core";
+import { offersAllowAll } from "@rakazo/core";
+import { allowAllErrorText } from "@rakazo/i18n/allow-all";
 import { Input, Label, SectionHeading, Textarea, toast } from "@rakazo/ui-web";
 import { ArrowUpRight, Globe, MousePointerClick } from "lucide-react";
 import type { ReactNode } from "react";
 import { useId, useState } from "react";
+import { AllowAllButton } from "../components/approvals/allow-all";
 import { Notice } from "../components/Notice";
 import { useSave } from "../lib/query/query";
 import { errorText } from "../lib/query/user-error";
@@ -14,6 +17,8 @@ import { useReadFirst } from "./review-answer";
 
 const PLAIN_FIELD =
   "hp-field rounded-sm border-transparent bg-transparent px-0 py-0 shadow-none dark:bg-transparent";
+
+type SendChoice = "send" | "allow-all" | "deny";
 
 /** A message on its way out: who gets it, the words, and the press that sends it. */
 export function ReviewSend({
@@ -34,12 +39,14 @@ export function ReviewSend({
   const id = useId();
   const [values, setValues] = useState<DraftValues>(draft.values);
   const sending = useSave({
-    save: (input: "send" | "deny") =>
-      input === "send"
-        ? answer(outgoingDraftAnswer(values), () =>
-            toast.success(t`Approved. ${agentName} is sending it now.`),
-          )
-        : answer("deny", () => toast.success(t`It will not be sent.`)),
+    save: ({ choice, start }: { choice: SendChoice; start?: () => Promise<void> }) =>
+      choice === "deny"
+        ? answer("deny", () => toast.success(t`It will not be sent.`))
+        : answer(
+            outgoingDraftAnswer(values),
+            () => toast.success(t`Approved. ${agentName} is sending it now.`),
+            start,
+          ),
     closesScreen: true,
   });
   const post = values.kind === "post";
@@ -146,13 +153,15 @@ export function ReviewSend({
       </fieldset>
       {children}
       <ReviewButtons
-        pending={sending.pending ? (sending.input ?? null) : null}
+        pending={sending.pending ? (sending.input?.choice ?? null) : null}
         no={post ? t`Don’t post` : t`Don’t send`}
         yes={post ? t`Post it` : t`Send it`}
         busy={t`Sending…`}
         disabled={!valid}
         error={
-          sending.error ? errorText(sending.error, t`That did not go through. Try again.`) : null
+          sending.error
+            ? allowAllErrorText(sending.error, errorText, t`That did not go through. Try again.`)
+            : null
         }
         hint={
           missing ??
@@ -160,8 +169,11 @@ export function ReviewSend({
             ? t`Nothing is posted until you press Post it.`
             : t`Nothing is sent until you press Send it.`)
         }
-        onNo={() => sending.run("deny")}
-        onYes={() => sending.run("send")}
+        onNo={() => sending.run({ choice: "deny" })}
+        onYes={() => sending.run({ choice: "send" })}
+        onAllowAll={
+          offersAllowAll(block) ? (start) => sending.run({ choice: "allow-all", start }) : undefined
+        }
       />
     </>
   );
@@ -178,6 +190,7 @@ export function ReviewButtons({
   hint,
   onNo,
   onYes,
+  onAllowAll,
 }: {
   pending: string | null;
   no: string;
@@ -188,6 +201,8 @@ export function ReviewButtons({
   hint: string;
   onNo: () => void;
   onYes: () => void;
+  /** For a card that offers "Allow all": gets what turns it on, to run before the answer. */
+  onAllowAll?: (start: () => Promise<void>) => void;
 }) {
   const { t } = useLingui();
   const hintId = useId();
@@ -217,7 +232,7 @@ export function ReviewButtons({
           disabled={pending !== null || disabled}
           onClick={readFirst(onYes)}
         >
-          {pending !== null && !denying ? busy : yes}
+          {pending !== null && !denying && pending !== "allow-all" ? busy : yes}
         </button>
       </div>
       <p
@@ -227,6 +242,14 @@ export function ReviewButtons({
         <MousePointerClick size={16} aria-hidden="true" className="shrink-0" />
         {hint}
       </p>
+      {onAllowAll ? (
+        <AllowAllButton
+          home
+          busy={pending === "allow-all"}
+          disabled={pending !== null || disabled}
+          onPress={onAllowAll}
+        />
+      ) : null}
     </div>
   );
 }

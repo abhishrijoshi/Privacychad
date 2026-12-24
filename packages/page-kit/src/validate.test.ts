@@ -1,13 +1,16 @@
-import { PAGE_SOURCE_MAX_BYTES } from "@rakazo/contracts";
-import { describe, expect, it } from "vitest";
+import { PAGE_SOURCE_MAX_BYTES, WAITING_FEATURES } from "@rakazo/contracts";
+import { afterEach, describe, expect, it } from "vitest";
 import { pageViewerCode } from "./compile.js";
 import { PAGE_HELPERS, PAGE_KIT_COMPONENTS } from "./components.js";
-import { checkPageSource, PAGE_KIT_GUIDE } from "./validate.js";
+import { checkPageSource, PAGE_KIT_GUIDE, PAGE_LISTS_GUIDE } from "./validate.js";
 
 const page = (body: string) => `${body}\nexport default App;\n`;
 
+afterEach(() => void WAITING_FEATURES.add("small_apps"));
+
 describe("checkPageSource", () => {
   it("accepts the guide's own example, so the help text never teaches a rejected page", () => {
+    WAITING_FEATURES.delete("small_apps");
     const example = PAGE_KIT_GUIDE.slice(
       PAGE_KIT_GUIDE.indexOf("## Example") + "## Example".length,
     );
@@ -17,13 +20,17 @@ describe("checkPageSource", () => {
       code: pageViewerCode(example),
       abilities: [],
     });
+    const lists = PAGE_LISTS_GUIDE.slice(
+      PAGE_LISTS_GUIDE.indexOf("### Example") + "### Example".length,
+    );
+    expect(checkPageSource(lists)).toMatchObject({ ok: true });
   });
 
   it("documents every component and helper the kit gives a page", () => {
     const undocumented = [...PAGE_KIT_COMPONENTS, ...PAGE_HELPERS].filter(
       (name) =>
         !new RegExp(`(^|[\\s(,])${name}\\b`, "m").test(
-          PAGE_KIT_GUIDE.slice(PAGE_KIT_GUIDE.indexOf("## Components")),
+          PAGE_KIT_GUIDE.slice(PAGE_KIT_GUIDE.indexOf("## Components")) + PAGE_LISTS_GUIDE,
         ),
     );
     expect(undocumented).toEqual([]);
@@ -564,5 +571,40 @@ describe("checkPageSource", () => {
         ),
       ).toEqual({ ok: true, code: expect.any(String), abilities: [] });
     });
+  });
+});
+
+describe("lists a page reads", () => {
+  const page = (id: string) =>
+    `/* page-sources {"deals": {"collection": "abc"}} */\nexport default function App() {\n  const list = useCollection("${id}");\n  return <Page><RecordTable list={list} /></Page>;\n}`;
+  it("must be declared, under the name the page gave them", () => {
+    WAITING_FEATURES.delete("small_apps");
+    expect(checkPageSource(page("deals"))).toMatchObject({ ok: true });
+    expect(checkPageSource(page("abc"))).toEqual({
+      ok: false,
+      errors: [
+        'line 3: useCollection("abc") names no list of this page; use one of the names it declares: deals.',
+      ],
+    });
+  });
+
+  it("are refused while small apps wait, without naming their components", () => {
+    const refusal = "Pages can't connect to lists here.";
+    const declared = checkPageSource(
+      page("deals").replace("<RecordTable list={list} />", "<Text>{list.name}</Text>"),
+    );
+    expect(declared).toMatchObject({ ok: false, errors: [expect.stringContaining(refusal)] });
+    const undeclared = checkPageSource(
+      'export default function App() {\n  return <Page>{useCollection("deals").name}</Page>;\n}',
+    );
+    expect(undeclared).toMatchObject({ ok: false, errors: [expect.stringContaining(refusal)] });
+    const component = checkPageSource(
+      "export default () => <Page><RecordForm list={[]} /></Page>;",
+    );
+    expect(component).toMatchObject({
+      ok: false,
+      errors: [expect.stringContaining("<RecordForm> is not a kit component")],
+    });
+    expect(JSON.stringify(component)).not.toMatch(/RecordTable|RecordBoard/);
   });
 });

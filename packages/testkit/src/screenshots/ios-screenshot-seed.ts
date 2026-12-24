@@ -5,6 +5,7 @@ import { allocateTicketNumber, createDb, createThreadMessage, ensureBoard } from
 import { pageViewerCode } from "@rakazo/page-kit/compile";
 import { PNG } from "pngjs";
 import { sessionCookieHeader } from "../index.js";
+import { asSystem } from "../system-db.js";
 import { ensureMcpServer } from "./mcp-server-fixture.js";
 
 const MARKER = "marigold checklist";
@@ -313,7 +314,8 @@ export async function seedIosScreenshotFixture(input: {
 
   const me = await rpc<MeRow>(input.apiUrl, populated.headers, "me");
   const emptyMe = await rpc<MeRow>(input.apiUrl, empty.headers, "me");
-  const db = createDb(input.databaseUrl, { applicationName: "ios-screenshots" });
+  const { pool, prisma } = createDb(input.databaseUrl, { applicationName: "ios-screenshots" });
+  const db = { pool, prisma: asSystem(prisma, "screenshot fixture") };
   try {
     await ensureThreadCopy(db.prisma, {
       threadId: researcher.threadId,
@@ -763,7 +765,15 @@ export async function ensurePlan(input: {
   userId: string;
   trial: boolean;
 }) {
-  const status = await rpc<{ access: boolean }>(input.apiUrl, input.headers, "billing/status");
+  const status = await rpc<{ access: boolean }>(
+    input.apiUrl,
+    input.headers,
+    "billing/status",
+  ).catch((error: Error) => {
+    // A server that sells no plans gives everyone access.
+    if (error.message.includes("Billing is not enabled")) return { access: true };
+    throw error;
+  });
   if (status.access) return;
   await rpc(input.apiUrl, input.headers, "billing/checkout", { client: "mobile" });
   const member = await input.prisma.member.findFirstOrThrow({

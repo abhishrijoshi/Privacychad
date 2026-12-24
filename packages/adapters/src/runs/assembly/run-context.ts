@@ -56,6 +56,8 @@ import type { RunMediaSources } from "../../media/media-sources.js";
 import type { loadBotMessageContext } from "../../messaging/bot-messages.js";
 import { hasInjectionNotice } from "../../privacy/injection-guard.js";
 import { routineItemNotes } from "../../routines/items/routine-items.tool-definition.js";
+import { offersChecklist } from "../../runtime/pi/tools/checklist.js";
+import { checklistTool } from "../../runtime/pi/tools/checklist.tool-definition.js";
 import { namedAgentTools } from "../../runtime/pi/tools/pi-runtime-tools.js";
 import type { inferScript } from "../../runtime/scripted-runtime.js";
 import type { VaultItemUse } from "../../secrets/bot-secrets.js";
@@ -102,6 +104,9 @@ export interface RunLeaseState {
 }
 
 export interface RunComputerUseState {
+  leaseWaitMs?: number;
+  firstUseMs?: number;
+  afterProvisionMs?: number;
   reason: "none" | "tool" | "takeover" | "script";
   tool: string | undefined;
   /** Set once the computer started, so cleanup releases its screen. */
@@ -160,7 +165,7 @@ export interface ReplyState {
    */
   pendingToolNames: string[];
   /** Every step label a call made, in call order, so its outcome can be saved on its step. */
-  toolCalls: { label: string; executionId: string; tool?: string }[];
+  toolCalls: { label: string; executionId: string; tool?: string; viaCodeMode?: true }[];
   /** How each finished call ended, by execution id. */
   toolOutcomes: Map<string, ToolStepOutcome>;
   /** What each call that shows as its own step was called with and returned, by execution id. */
@@ -194,6 +199,7 @@ export interface ApprovalState {
 
 /** Which occurrence of an identical effect each tool call claims, across pauses. */
 export interface EffectState {
+  freshChat?: boolean;
   /** Next free occurrence per effect fingerprint. */
   counts: Map<string, number>;
   /** Occurrences assigned in this turn, saved with its checkpoint. */
@@ -411,6 +417,8 @@ export interface RunContext {
   thread: Thread;
   /** The member this chat is private to (a background helper inherits it), or null when shared. */
   privateMemberUserId: string | null;
+  /** Whether this run may use lists; off until the owner turns the lab on. */
+  collectionsEnabled: boolean;
   task: Task;
   /** Provider context for this run's calls; aborting the run aborts its signal. */
   context: AdapterContext;
@@ -530,14 +538,19 @@ export async function isRunTainted(ctx: RunContext) {
   const { state } = ctx;
   // Own-computer output alone still leaves outside messages to check for.
   if (state.taintedBeyondOwnComputer) return true;
-  state.earlierAttempt ??= ctx.deps.prisma.attempt
-    .count({ where: { runId: ctx.runId } })
-    .then((count) => count > 1);
-  if ((await state.earlierAttempt) || (await ctx.trust.receivedOutsideMessage())) {
+  if ((await hasEarlierAttempt(ctx)) || (await ctx.trust.receivedOutsideMessage())) {
     state.tainted = true;
     state.taintedBeyondOwnComputer = true;
   }
   return state.tainted;
+}
+
+/** Whether this run was tried before, so this attempt may not know what the last one read. */
+export function hasEarlierAttempt({ deps, runId, state }: RunContext): Promise<boolean> {
+  state.earlierAttempt ??= deps.prisma.attempt
+    .count({ where: { runId } })
+    .then((count) => count > 1);
+  return state.earlierAttempt;
 }
 
 /** Like isRunTainted, but the owner's own computer output does not count. */
@@ -731,6 +744,15 @@ export function restoreTurnCheckpointEffects(
     const { listed, deferred } = partitionTools(ctx.tools.offered);
     const namedTools = namedAgentTools(listed, deferred, ctx.run.botId);
     const available = new Set(namedTools.map((tool) => tool.name));
+    if (saved.checklist) {
+      // A local call waiting behind an approval must never resume as a connector call.
+      if (
+        available.has(checklistTool.name) ||
+        deferred.some((tool) => tool.name === checklistTool.name)
+      )
+        return undefined;
+      if (offersChecklist(ctx.run.trigger, ctx.tools.offered)) available.add(checklistTool.name);
+    }
     if (computerMode) {
       // Only the authenticated saved role authorizes a runtime transition. Do not
       // add it to the executor's tool table or mask a connector wire-name collision.

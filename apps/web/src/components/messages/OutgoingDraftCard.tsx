@@ -5,6 +5,8 @@ import {
   outgoingDraftAnswer,
   outgoingDraftPresentation,
 } from "@rakazo/contracts";
+import { allowAllThenAnswer, isApprovalAskBlock, offersAllowAll } from "@rakazo/core";
+import { allowAllErrorText } from "@rakazo/i18n/allow-all";
 import {
   Button,
   buttonVariants,
@@ -19,9 +21,13 @@ import { useId, useState } from "react";
 import { useSave } from "../../lib/query/query";
 import type { RpcClient } from "../../lib/query/rpc";
 import { errorText } from "../../lib/query/user-error";
+import { AllowAllButton, AllowAllStrip } from "../approvals/allow-all";
 import { Notice } from "../Notice";
 import { ChatCard, ChatCardActions, ChatCardHeader } from "./ChatCard";
 import { ChatCardStatus } from "./ChatCardStatus";
+
+/** `start` turns on "Allow all" first; the draft goes only once that worked. */
+type DraftAnswer = { answer: string; start?: () => Promise<void> };
 
 export function OutgoingDraftCard({
   block,
@@ -36,15 +42,21 @@ export function OutgoingDraftCard({
   const { t } = useLingui();
   const id = useId();
   const [values, setValues] = useState(draft.values);
-  const answer = useSave({ save: onAnswer });
+  const answer = useSave({
+    save: (input: DraftAnswer, rpc) => {
+      const send = () => onAnswer(input.answer, rpc);
+      return input.start ? allowAllThenAnswer(input.start, send) : send();
+    },
+  });
   const { status, shown, isEmail, isPost, isReply } = outgoingDraftPresentation(
     block,
     draft.values,
     values,
     canAnswer,
-    !answer.pending && !answer.error ? answer.input : undefined,
+    !answer.pending && !answer.error ? answer.input?.answer : undefined,
   );
   const open = status === "pending";
+  const valid = OutgoingDraftValues.safeParse(values).success;
   const toLabel = t`To`;
   const Icon = isEmail ? Mail : isPost ? Globe : MessageSquare;
   const [copying, setCopying] = useState(false);
@@ -153,8 +165,8 @@ export function OutgoingDraftCard({
         <ChatCardActions>
           <Button
             type="button"
-            disabled={answer.pending || !OutgoingDraftValues.safeParse(values).success}
-            onClick={() => answer.run(outgoingDraftAnswer(values))}
+            disabled={answer.pending || !valid}
+            onClick={() => answer.run({ answer: outgoingDraftAnswer(values) })}
           >
             {isPost ? <Trans>Post</Trans> : <Trans>Send</Trans>}
           </Button>
@@ -162,7 +174,7 @@ export function OutgoingDraftCard({
             type="button"
             variant="outline"
             disabled={answer.pending}
-            onClick={() => answer.run("deny")}
+            onClick={() => answer.run({ answer: "deny" })}
           >
             <Trans>Discard</Trans>
           </Button>
@@ -191,9 +203,17 @@ export function OutgoingDraftCard({
                 : t`No longer active`}
         </ChatCardStatus>
       )}
+      {open && offersAllowAll(block) ? (
+        <AllowAllButton
+          busy={answer.pending && Boolean(answer.input?.start)}
+          disabled={answer.pending || !valid}
+          onPress={(start) => answer.run({ answer: outgoingDraftAnswer(values), start })}
+        />
+      ) : null}
+      {open && isApprovalAskBlock(block) ? <AllowAllStrip className="mt-3" /> : null}
       {answer.error ? (
         <Notice tone="error" className="mt-3">
-          {errorText(answer.error, t`Couldn’t submit the draft`)}
+          {allowAllErrorText(answer.error, errorText, t`Couldn’t submit the draft`)}
         </Notice>
       ) : null}
     </ChatCard>

@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import type { SemanticMemoryProvider } from "@rakazo/adapter-kit";
 import type { MemoryProviderDescriptor, ProviderSettingsField } from "@rakazo/contracts";
+import { featureOn } from "@rakazo/contracts";
 
 /** One memory provider: everything the factory, Settings and tests read about it. */
 export interface MemoryProviderDefinition {
@@ -87,4 +88,37 @@ export function serviceTarget(settings: Record<string, string>, defaultMode?: "c
   if (mode === "cloud") return "cloud";
   // Clients drop trailing slashes, so they name the same server.
   return `${mode ?? ""} ${settings.baseUrl?.trim().replace(/\/+$/, "") ?? ""}`;
+}
+
+export function withNoteIndex(definition: MemoryProviderDefinition): MemoryProviderDefinition {
+  const toggle: ProviderSettingsField = {
+    key: "indexNotes",
+    kind: "toggle",
+    required: true,
+    default: "false",
+    advanced: true,
+    label: "Send new durable notes for search",
+    description: "The provider keeps copies even after you edit or delete notes in privacychad.",
+  };
+  const copies = (settings: Record<string, string>) =>
+    settings.indexNotes === "true" && featureOn("memory_note_copies");
+  return {
+    ...definition,
+    settings: {
+      ...definition.settings,
+      get fields() {
+        const { fields } = definition.settings;
+        return featureOn("memory_note_copies") ? [...fields, toggle] : fields;
+      },
+    },
+    async prepare(settings, credentials, options) {
+      const prepared = await definition.prepare(settings, credentials, options);
+      if (copies(settings)) prepared.settings.indexNotes = "true";
+      return prepared;
+    },
+    create(settings, credentials, version) {
+      const provider = definition.create(settings, credentials, version);
+      return copies(settings) ? Object.assign(provider, { indexNotes: true }) : provider;
+    },
+  };
 }

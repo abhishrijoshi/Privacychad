@@ -1,6 +1,7 @@
 import type { MessageBlock } from "@rakazo/contracts";
 import { isSecretAskBlock } from "../asks/ask-kind.js";
 import { CARD_TITLE_ESCAPED_CHARACTERS } from "../runs/action-approval.js";
+import { emailApprovalContent } from "../runs/approval/settled-approval.js";
 
 export type AskBlock = Extract<MessageBlock, { kind: "ask" }>;
 
@@ -56,6 +57,18 @@ export function homeReview(block: AskBlock): HomeReview {
       to: values.kind === "post" ? null : values.to,
       subject: values.kind === "email" ? values.subject : null,
       body: values.body,
+    };
+  }
+  if (block.emailEnvelope) {
+    const { to, cc } = block.emailEnvelope;
+    const { subject, body } = emailApprovalContent(block.detail ?? "", true);
+    return {
+      kind: "send",
+      via: "email",
+      channel: "email",
+      to: [...to, ...cc].join(", ") || null,
+      subject,
+      body,
     };
   }
   if (block.receipt) {

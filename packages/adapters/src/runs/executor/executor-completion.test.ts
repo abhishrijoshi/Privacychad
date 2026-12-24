@@ -14,6 +14,8 @@ import {
   runPromotesMidTurnNarration,
   runReplyGuidance,
   runReplyMode,
+  SHORT_REPLY_GUIDANCE,
+  shortReplyGuidance,
   TICKET_SILENT_REPLY_GUIDANCE,
 } from "../assembly/run-replies.prompt.js";
 import {
@@ -645,6 +647,29 @@ describe("runReplyMode", () => {
     expect(runReplyGuidance("user", "chat")).toBe(longWorkProgressGuidance());
     expect(runReplyGuidance("user", "messages")).toBe(messagesModeReplyGuidance());
     expect(messagesModeReplyGuidance()).toContain("message_user");
+  });
+});
+
+describe("shortReplyGuidance", () => {
+  it("speaks only on runs whose reply a person reads", () => {
+    for (const trigger of [
+      "user",
+      "follow_up",
+      "messaging",
+      "routine",
+      "reaction",
+      "helper_result",
+    ])
+      expect(shortReplyGuidance(trigger, true)).toBe(SHORT_REPLY_GUIDANCE);
+    for (const trigger of ["bot_message", "tickets", "helper"])
+      expect(shortReplyGuidance(trigger, true)).toBeUndefined();
+    expect(shortReplyGuidance("user", false)).toBeUndefined();
+  });
+
+  it("does not ask messages mode for its own reply length as well", () => {
+    expect(messagesModeReplyGuidance()).toContain("one to three short sentences");
+    expect(messagesModeReplyGuidance(true)).not.toContain("one to three short sentences");
+    expect(messagesModeReplyGuidance(true)).toContain("message_user");
   });
 });
 

@@ -2,6 +2,7 @@ import { generateKeyPairSync } from "node:crypto";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { WAITING_FEATURES } from "@rakazo/contracts";
 import { createLogger, createTestSink, installLogger } from "@rakazo/logging";
 import { afterEach, describe, expect, it } from "vitest";
 import { loadEnv, parseExtraAuthOrigins, withEnvOverrides } from "./env.js";
@@ -12,6 +13,17 @@ const base = {
 };
 
 describe("loadEnv", () => {
+  it("keeps Chrome session sync off, whatever the server sets, until the owner chooses it", () => {
+    const source = { ...base, BROWSER_SYNC_ENABLED: "true" };
+    expect(loadEnv(source).browserSyncEnabled).toBe(false);
+    WAITING_FEATURES.delete("browser_sync");
+    try {
+      expect(loadEnv(source).browserSyncEnabled).toBe(true);
+    } finally {
+      WAITING_FEATURES.add("browser_sync");
+    }
+  });
+
   it("allows first-account setup when signups are disabled with 0", () => {
     expect(
       loadEnv({ ...base, RAKAZO_FIRST_ACCOUNT_SETUP: "true", SIGNUPS_ENABLED: "0" })
@@ -610,6 +622,12 @@ describe("OIDC environment", () => {
         "USER_DEVICES_ENABLED must be true or false",
       );
     }
+  });
+  it("reads the public plugin registries unless they are turned off", () => {
+    expect(loadEnv(base).pluginRegistriesEnabled).toBe(true);
+    expect(loadEnv({ ...base, PLUGIN_REGISTRIES_ENABLED: "false" }).pluginRegistriesEnabled).toBe(
+      false,
+    );
   });
   it("refuses a RAKAZO_OPENAI_COMPAT_ALLOW_PUBLIC value it can't read", () => {
     for (const value of ["", "0", "false", "1", "TRUE"]) {

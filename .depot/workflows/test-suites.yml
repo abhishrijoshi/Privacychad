@@ -149,7 +149,7 @@ jobs:
           turbo: ${{ github.event_name == 'pull_request' && 'check' || 'none' }}
       - name: Lint
         if: github.event_name == 'pull_request'
-        run: pnpm lint
+        run: pnpm lint --compare-base
       - run: pnpm db:generate
         env:
           DATABASE_URL: postgres://rakazo:rakazo@127.0.0.1:5433/rakazo
@@ -388,7 +388,7 @@ jobs:
         if: env.CHECK_COMPUTER == 'true'
         run: |
           bash .github/actions/start-postgres/wait.sh
-          pnpm test:integration --spec=computer-lifecycle.postgres.test.ts
+          pnpm test:integration --spec=/computers/computer- --spec=/run-drain.postgres.test.ts
 
   test-postgres-upgrade:
     name: Postgres upgrade

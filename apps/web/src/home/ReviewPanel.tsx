@@ -285,6 +285,7 @@ function Ask({
         block={block}
         canAnswer
         canDismiss={false}
+        inReview
         onAnswer={(text) => answer(text)}
         onDismiss={async () => undefined}
       />

@@ -1,9 +1,14 @@
 import { createMockAdapter } from "@chat-adapter/tests";
 import type { AdapterContext, JobPublisher, SecretStore } from "@rakazo/adapter-kit";
+import { WAITING_FEATURES } from "@rakazo/contracts";
 import type { PrismaClient } from "@rakazo/db";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { z } from "zod";
 import { MessagingSendError } from "./chat-sdk-surface.js";
+import {
+  deploymentMessagingCodecs,
+  deploymentMessagingDescriptor,
+} from "./deployment-messaging-codecs.js";
 import type { DeploymentMessagingProviderCodec } from "./deployment-messaging-settings.js";
 import {
   DeploymentMessagingSettings,
@@ -234,5 +239,29 @@ describe("DeploymentMessagingSettings and DeploymentMessagingSurface", () => {
     expect(await settings.remove("demo", store.jobs)).toBe(true);
     expect(await surface.resolvePlatforms()).toEqual([]);
     await surface.shutdown();
+  });
+
+  it("round-trips Telegram Business mode through the deployment codec and UI descriptor", () => {
+    WAITING_FEATURES.delete("telegram_business");
+    onTestFinished(() => void WAITING_FEATURES.add("telegram_business"));
+    const codec = deploymentMessagingCodecs.find((entry) => entry.provider === "telegram")!;
+    const parsed = codec.parse({
+      provider: "telegram",
+      enabled: true,
+      botToken: "tg-token",
+      webhookSecret: "tg-secret",
+      businessMode: "on",
+    });
+    const summary = codec.summarize(parsed);
+    expect(summary.details).toEqual({ businessMode: true });
+    expect(
+      deploymentMessagingDescriptor("telegram", summary.details).fields.find(
+        (field) => field.key === "businessMode",
+      )?.defaultValue,
+    ).toBe("on");
+    expect(
+      deploymentMessagingDescriptor("telegram").fields.find((field) => field.key === "businessMode")
+        ?.defaultValue,
+    ).toBe("off");
   });
 });

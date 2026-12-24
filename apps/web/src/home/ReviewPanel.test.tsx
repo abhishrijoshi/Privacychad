@@ -13,6 +13,7 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
 const api = vi.hoisted(() => ({
   bots: { list: vi.fn(async () => []) },
+  allowAll: { get: vi.fn(), start: vi.fn() },
   home: { runs: vi.fn(async () => ({ runs: [] })) },
   runs: { list: vi.fn() },
   threads: { messages: vi.fn(), answer: vi.fn(), send: vi.fn() },
@@ -91,6 +92,7 @@ beforeEach(() => {
   vi.stubGlobal("matchMedia", () => ({ addEventListener() {}, removeEventListener() {} }));
   for (const group of [api.threads, api.tickets])
     for (const mock of Object.values(group)) mock.mockReset();
+  api.allowAll.get.mockResolvedValue({ active: false, until: null, remainingMs: 0 });
   onDone = vi.fn<() => void>();
 });
 afterEach(async () => {
@@ -175,6 +177,43 @@ it("shows the full address and sends one edited answer however often it is press
   expect(onDone).toHaveBeenCalledOnce();
 });
 
+it.each([
+  ["an edited message", { ...email, allowAll: true as const }],
+  [
+    "any other approval",
+    { ...payment, text: "Allow Update a page?", receipt: undefined, allowAll: true as const },
+  ],
+])("turns on Allow all before it approves %s, for that card alone", async (_, block) => {
+  const steps: string[] = [];
+  api.allowAll.start.mockImplementation(async () => {
+    steps.push("start");
+    return { active: true, until: "2026-01-01T08:00:00.000Z", remainingMs: 28_800_000 };
+  });
+  api.threads.answer.mockImplementation(async () => void steps.push("answer"));
+  await show([block]);
+  await act(async () => button("Allow all for 8 hours").click());
+  await settle();
+  expect(steps).toEqual(["start", "answer"]);
+  const sent = api.threads.answer.mock.calls[0]![0];
+  expect(sent).toMatchObject({ messageId: "m1", approvalEffectId: "effect-1" });
+  if (block.outgoingDraft)
+    expect(JSON.parse(sent.answer).outgoingDraft.to).toBe("accounts@studio.example");
+  else expect(sent.answer).toBe("allow");
+  expect(onDone).toHaveBeenCalledOnce();
+});
+
+it("offers no Allow all on a payment, and none that lands too soon counts", async () => {
+  await show([{ ...payment, allowAll: true }]);
+  expect(button("Allow all for 8 hours")).toBeUndefined();
+  await act(async () => root.unmount());
+  document.body.replaceChildren();
+  await show([{ ...email, allowAll: true }]);
+  vi.mocked(performance.now).mockRestore();
+  await act(async () => button("Allow all for 8 hours").click());
+  await settle();
+  expect(api.allowAll.start).not.toHaveBeenCalled();
+});
+
 it("cannot send without a recipient", async () => {
   await show([email]);
   await type(fieldOf("To"), "");
@@ -207,6 +246,43 @@ it("shows a payment's site and total and pays only that card", async () => {
     answer: "allow",
     approvalEffectId: "effect-1",
   });
+});
+
+it("sends every option ticked, with the person's own words beside them", async () => {
+  api.threads.answer.mockResolvedValue({ ok: true });
+  await show([
+    {
+      kind: "ask",
+      text: "Which days work?",
+      status: "pending",
+      multiple: true,
+      actions: [
+        { id: "mon", label: "Monday" },
+        { id: "tue", label: "Tuesday" },
+        { id: "wed", label: "Wednesday" },
+      ],
+    },
+  ]);
+  const box = (name: string) =>
+    [...document.querySelectorAll<HTMLElement>('[role="checkbox"]')].find(
+      (item) => item.getAttribute("aria-label") === name,
+    )!;
+  expect(button("Send").disabled).toBe(true);
+  for (const name of ["Monday", "Wednesday", "Something else"])
+    await act(async () => box(name).click());
+  await type(
+    document.querySelector<HTMLTextAreaElement>('[aria-label="Your answer"]')!,
+    "Friday too",
+  );
+  await act(async () => button("Send").click());
+  await settle();
+  expect(api.threads.answer).toHaveBeenCalledExactlyOnceWith({
+    botId: "bot-1",
+    runId: "run-1",
+    messageId: "m1",
+    answer: { selectedIds: ["mon", "wed"], otherAnswer: "Friday too" },
+  });
+  expect(onDone).toHaveBeenCalledOnce();
 });
 
 it("ignores a press that lands as the card appears, meant for the one before it", async () => {

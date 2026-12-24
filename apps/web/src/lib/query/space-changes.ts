@@ -16,6 +16,7 @@ const READS: Record<ReadChangeKind, readonly Procedure[]> = {
     ["bots", "browserEgress"],
     ["spaceSettings", "browser"],
   ],
+  browserSync: [["browserSync", "status"]],
   deploymentModel: [],
   botTemplates: [
     ["bots", "templates"],
@@ -41,6 +42,7 @@ const READS: Record<ReadChangeKind, readonly Procedure[]> = {
     ["approvalRules", "list"],
     ["approvalRules", "effective"],
     ["autoReview", "get"],
+    ["allowAll", "get"],
     ["spaceSettings", "overrides"],
     ["models", "credentials"],
     ["models", "forRole"],
@@ -106,6 +108,7 @@ const READS: Record<ReadChangeKind, readonly Procedure[]> = {
     ["calendar", "range"],
   ],
   mail: [
+    ["bots", "emailAddress"],
     ["mail", "mailboxes"],
     ["mail", "threads"],
     ["mail", "thread"],

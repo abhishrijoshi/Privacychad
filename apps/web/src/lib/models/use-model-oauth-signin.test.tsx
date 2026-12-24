@@ -4,6 +4,7 @@ import { act } from "react";
 import type { Root } from "react-dom/client";
 import { createRoot } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { onDesktopOAuthCallback } from "../platform/desktop";
 import { useModelOAuthSignIn } from "./use-model-oauth-signin";
 
 const models = vi.hoisted(() => ({
@@ -260,4 +261,25 @@ it("gives a refused code back, ready to send again", async () => {
   expect(latest.pasteCode).toBe("pasted-code");
   expect(latest.oauth).not.toBeNull();
   expect(onError).toHaveBeenCalledTimes(1);
+});
+
+it("ignores a captured code arriving after another sign-in took over", async () => {
+  for (const loginId of ["first", "second"]) {
+    models.beginOAuth.mockResolvedValueOnce({
+      mode: "auth-url",
+      loginId,
+      verificationUri,
+      expiresInSeconds: 300,
+    });
+    await act(async () => latest.startSubscriptionSignIn({ provider: "subscription" }));
+  }
+  const callbacks = vi.mocked(onDesktopOAuthCallback).mock.calls;
+  await act(async () => {
+    callbacks[0]![0]("stale");
+    callbacks[1]![0]("current");
+  });
+  expect(models.submitOAuthCode).toHaveBeenCalledExactlyOnceWith(
+    { loginId: "second", code: "current" },
+    expect.objectContaining({ signal: expect.any(AbortSignal) }),
+  );
 });

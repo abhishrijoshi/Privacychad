@@ -596,4 +596,38 @@ describe("purchase detection for the page tools", () => {
     } as unknown as ToolRequest;
     expect(await prepareToolRequest(ctx, replay)).toBeUndefined();
   });
+
+  it("notes a press whose own label says it deletes, and holds an approved one to that label", async () => {
+    let pressed = ["Archive"];
+    const site = "mail.example.test";
+    const ctx = contextWith(async () => ({ purchase: null, pressed, site }), {
+      secrets: ["4242424242424242"],
+    });
+    const requested = async (more: object = {}) => {
+      const request = {
+        name: "browser_act",
+        args: { actions: [{ kind: "click", ref: "e1" }] },
+        ...more,
+      } as unknown as ToolRequest;
+      return { refused: await prepareToolRequest(ctx, request), press: request.deletePress };
+    };
+    expect(await requested()).toEqual({ refused: undefined, press: undefined });
+    pressed = ["Archive", "Delete 4242424242424242 forever"];
+    const { press } = await requested();
+    expect(press).toMatchObject({ site, label: expect.stringMatching(/^Delete .* forever$/) });
+    expect(press?.label).not.toContain("4242424242424242");
+    // A label the model made up is dropped: only what the page says counts.
+    const args = {
+      actions: [{ kind: "click", ref: "e1" }],
+      deleteApproval: { site, label: "Delete draft" },
+    };
+    expect((await requested({ args })).refused).toBeUndefined();
+
+    const replay = { args, nextApprovedTool: "browser_act" };
+    expect((await requested(replay)).refused).toEqual({
+      error: expect.stringContaining("The page changed since the user approved this delete"),
+    });
+    pressed = ["Delete draft"];
+    expect((await requested(replay)).refused).toBeUndefined();
+  });
 });

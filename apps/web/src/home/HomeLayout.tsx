@@ -91,9 +91,14 @@ function useOpenSettings() {
     if (pending.settingsAt === pathname && !search) navigate(pending.to, { replace: true });
   }, [overlayOpen, pathname, search, navigate]);
   return useMemo(
-    () => () => {
+    (): HomeNav["openSettings"] => (at) => {
       const { pathname, search } = here.current;
-      const settings = { kind: "settings", section: "account", spaceId: null } as const;
+      const settings = {
+        kind: "settings",
+        section: at?.section ?? "account",
+        spaceId: null,
+        provider: at?.provider,
+      } as const;
       if (onChatPage(pathname)) {
         const next = withShellOverlay(new URLSearchParams(search), settings);
         navigate({ pathname, search: searchString(next) }, { replace: true });

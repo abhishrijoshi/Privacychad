@@ -11,6 +11,7 @@ import { useHomePalette } from "../../../lib/home/use-home-look";
 import { useDateLocale } from "../../../lib/i18n/i18n";
 import { useInboxDay } from "../../../lib/inbox/use-inbox-day";
 import { NativeSymbol } from "../../native/native-symbol";
+import { HomeAllowAllStrip } from "../approvals/HomeAllowAll";
 import {
   HOME_CARD_INSET,
   HOME_GUTTER,
@@ -20,6 +21,7 @@ import {
   HomeText,
   HomeTopBar,
 } from "../ui";
+import { SignInNotice } from "./SignInNotice";
 import { TodayNews } from "./TodayNews";
 import { AskTask, HeroTask, TaskLine } from "./TodayTasks";
 import type { TodayRow, TodaySection } from "./today-rows";
@@ -120,7 +122,9 @@ export function TodayTab({ data, initial }: { data: HomeData; initial: string })
             <HomeText variant="title" accessibilityRole="header" style={styles.headline}>
               {unknown ? t`Today` : todayHeadline(tasks.needsYou.length)}
             </HomeText>
+            <SignInNotice />
             <TodayNews news={news} />
+            <HomeAllowAllStrip />
           </View>
         }
         ListEmptyComponent={

@@ -3,7 +3,7 @@ import type { ComputerMode, ConversationMode, ThinkingLevel } from "@rakazo/cont
 import {
   BOT_COMPUTER_MODES,
   BOT_DESCRIPTION_MAX_LENGTH,
-  BUILTIN_TOOL_NAMES,
+  offeredBuiltinToolNames,
 } from "@rakazo/contracts";
 import type { ChatModelChoice, ConnectableCliProvider } from "@rakazo/core";
 import { thinkingLevelLabel } from "@rakazo/i18n/thinking-level";
@@ -322,9 +322,9 @@ export function ToolsGroup({
               }}
               options={[
                 { value: "", label: t`Disable a tool` },
-                ...BUILTIN_TOOL_NAMES.filter((name) => !disabledBuiltinTools.includes(name)).map(
-                  (name) => ({ value: name, label: humanizeTool(name) }),
-                ),
+                ...offeredBuiltinToolNames()
+                  .filter((name) => !disabledBuiltinTools.includes(name))
+                  .map((name) => ({ value: name, label: humanizeTool(name) })),
               ]}
             />
           </div>

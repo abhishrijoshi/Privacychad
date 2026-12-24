@@ -245,6 +245,10 @@ export interface BrowserPurchaseCheckRequest {
 /** `steps`: the indexes of the clicks that would complete the purchase. */
 export interface BrowserPurchaseCheckResult {
   purchase: (BrowserPurchase & { steps: number[] }) | null;
+  /** What the controls pressed say, as page text; older computers omit it. */
+  pressed?: string[];
+  /** The page's host. */
+  site?: string;
   /**
    * The page could not be read because a JavaScript dialog is open on it: its type (alert, confirm,
    * prompt, beforeunload). The caller decides whether a press may answer it.
@@ -264,6 +268,23 @@ export type PageBrowserCommand =
       enter?: boolean;
       points?: BrowserPurchaseCheckRequest["points"];
       unplaced?: boolean;
+    }
+  | {
+      command: "hydrate_session";
+      connectionId: string;
+      revision: number;
+      force?: boolean;
+      commitMarker?: boolean;
+      clearAll?: boolean;
+      keepOrigins?: string[];
+      sites: Array<{
+        siteKey: string;
+        origin: string;
+        cookies: unknown[];
+        localStorage: unknown[];
+        indexedDB: unknown[];
+        storageComplete?: boolean;
+      }>;
     }
   /** Hide private details in view before a screenshot; `uncover` checks none showed and undoes it. */
   | { command: "cover" | "uncover"; patterns: ScreenCoverPattern[] }
@@ -294,6 +315,8 @@ export type PageBrowserResult = Partial<BrowserSnapshotResult & BrowserActResult
   /** A purchase check: the page's host, and what the purchase is as the page shows it. */
   site?: string;
   purchase?: unknown;
+  /** A purchase check: the labels of the controls the call presses. */
+  pressed?: unknown;
   /** After `uncover`: a private detail was in view uncovered. */
   missed?: boolean;
   /** Why a page could not be covered, or a tab not shown, as a fixed word. */
@@ -302,4 +325,10 @@ export type PageBrowserResult = Partial<BrowserSnapshotResult & BrowserActResult
   browsers?: unknown;
   /** After `tab_image`: a small JPEG in base64. */
   image?: unknown;
+  /** Per-cookie or per-origin hydration warnings when partial hydration occurred. */
+  warnings?: string[];
+  /** True when clearing revoked or removed browser origins failed and access must fail closed. */
+  cleanupFailed?: boolean;
+  /** True when live-browser hydration skipped work because the current revision is already applied. */
+  skipped?: boolean;
 };

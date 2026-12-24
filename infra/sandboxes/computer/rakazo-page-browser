@@ -34,6 +34,7 @@ sys.path[:0] = [os.path.dirname(os.path.realpath(__file__)), "/usr/local/lib/rak
 import page_cover  # noqa: E402
 import page_secrets  # noqa: E402
 from page_secrets import CardFieldUncertain, Refused, payment_frame_origin  # noqa: E402
+import session_hydrate  # noqa: E402
 
 discover_ws_url = page_secrets.discover_ws_url
 
@@ -1074,6 +1075,7 @@ class PageBrowser:
         site = self.purchases().site()
         steps: list[int] = []
         first: dict[str, Any] | None = None
+        names: list[str] = []
         for index, step in enumerate(actions):
             if not isinstance(step, dict) or step.get("kind") != "click" or not isinstance(step.get("ref"), str):
                 continue
@@ -1081,6 +1083,7 @@ class PageBrowser:
                 node = self.control(step["ref"])
             except Settled:
                 continue
+            names.append(node.name)
             site, found = self.click_purchase(step["ref"], node)
             if found:
                 # One card approves one click: a later purchase click in the batch is refused, and asks.
@@ -1096,7 +1099,10 @@ class PageBrowser:
                     "amountFrom": first.get("amountFrom", "page"), "reason": first.get("reason"),
                     **({"total": first["total"]} if first and first.get("total") else {}),
                     **({"items": first["items"]} if first and first.get("items") else {})} if first else None
-        return {"ok": True, "url": "", "title": "", **self.purchases().where(), "site": site, "purchase": purchase}
+        # Only the caller knows, in the languages it ships in, which of these labels say that a press deletes.
+        pressed = [label for label in dict.fromkeys(names + self.purchases().pressed) if label][:100]
+        return {"ok": True, "url": "", "title": "", **self.purchases().where(), "site": site, "purchase": purchase,
+                **({"pressed": pressed} if pressed and not purchase else {})}
 
     # -- commands ---------------------------------------------------------------------------------
 
@@ -1970,9 +1976,9 @@ PURCHASE_HELPERS = r"""
   }
   const pageCards = () => deepInputs().filter(cardLike);
   // What the control says, in each way it can say it: its own text or value, its aria label, its title.
-  // Direction marks and no-break spaces read as spaces; zero-width characters, which split a word without
-  // showing, are dropped.
-  const tidy = (text) => clean(String(text ?? "").replace(/[‎‏‪-‮ ]/g, " ")
+  // Direction marks, bidi isolates and no-break spaces read as spaces; zero-width characters, which
+  // split a word without showing, are dropped.
+  const tidy = (text) => clean(String(text ?? "").replace(/[\u200E\u200F\u202A-\u202E\u2066-\u2069\u00A0]/g, " ")
     .replace(/[\u200B-\u200D\u2060-\u2064\uFEFF]/g, ""));
   function wordsOf(el) {
     const root = el.getRootNode();
@@ -1982,23 +1988,26 @@ PURCHASE_HELPERS = r"""
       named, el.getAttribute("aria-label"), el.getAttribute("title")].map(tidy).filter(Boolean);
   }
   // A phrase compares without its case, outer punctuation or icons.
-  const phrase = (text) => text.toLowerCase().replace(/^[^\p{L}\p{N}$€£₪¥]+|[^\p{L}\p{N})]+$/gu, "");
-  const CURRENCY = "[$€£₪¥]|usd|eur|gbp|ils|nis";
+  const phrase = (text) => text.toLowerCase().replace(/^[^\p{L}\p{N}\p{Sc}]+|[^\p{L}\p{N})]+$/gu, "");
+  // Any currency sign, and the codes and short names pages write instead: "Pay ₹499", "Pay Rs. 499".
+  const CURRENCY = "\\p{Sc}|usd|eur|gbp|ils|nis|inr|rs\\.?(?=\\s?\\d)";
   const SPENDS = `${CURRENCY}|\\d`;
   // This wording can select a method or pay immediately; only an explicit choice role disambiguates it.
   const METHOD_STEP = /^pay (?:with|using|by|via) .+$/;
   // The last step of an order. Each starts the phrase, so "to checkout", "continue to payment", "add to
   // cart", "pay later" and a lone "confirm" or "continue" are not final steps.
   const FINAL_STEP = [
-    new RegExp(`^(?:pay(?: securely)?(?: now)?|pay now securely|pay (?:${SPENDS}).*)$`),
+    new RegExp(`^(?:pay(?: securely)?(?: now)?|pay now securely|pay (?:${SPENDS}).*)$`, "u"),
+    // "Proceed to pay" alone opens the payment step; with an amount it can be the press that pays.
+    new RegExp(`^(?:proceed to|continue to|click to|tap to|slide to|swipe to) pay\\b.*(?:${SPENDS})`, "u"),
     /^make (?:a |the |my )?payment\b/,
-    new RegExp(`^send (?:money|payment|funds|(?:${CURRENCY})\\s?\\d.*)`),
+    new RegExp(`^send (?:money|payment|funds|(?:${CURRENCY})\\s?\\d.*)`, "u"),
     /^confirm (?:the |your |my )?(?:transfer|payment|bid|purchase)\b/,
     /^commit to buy\b/,
     /^request to book\b/,
     /^place (?:a |the |your |my )?bid\b/,
     // "Buy", "Buy now", "Buy it", "Buy this", "Buy $5"; not "Buy gift cards".
-    new RegExp(`^buy(?: now| it| this| it now)?$|^buy (?:${SPENDS})`),
+    new RegExp(`^buy(?: now| it| this| it now)?$|^buy (?:${SPENDS})`, "u"),
     /^purchase\b(?! (?:history|orders?|details|options|agreement|terms))/,
     /^place (?:your |my |the )?order\b/,
     /^(?:complete|finish|finalize|confirm|submit|review and place) (?:your |my |the )?(?:order|purchase|booking|reservation|payment|checkout)\b/,
@@ -2006,11 +2015,14 @@ PURCHASE_HELPERS = r"""
     /^authori[sz]e payment\b/,
     /^(?:book|order|reserve) and pay\b/,
     // "Book now" and "Order now" often only open a checkout: a final step when the label has an amount.
-    new RegExp(`^(?:book|order|reserve) now\\b.*(?:${SPENDS})`),
-    new RegExp(`^(?:subscribe|donate|upgrade|start (?:my )?(?:free )?(?:trial|subscription)).*(?:${SPENDS})`),
+    new RegExp(`^(?:book|order|reserve) now\\b.*(?:${SPENDS})`, "u"),
+    new RegExp(`^(?:subscribe|donate|upgrade|start (?:my )?(?:free )?(?:trial|subscription)).*(?:${SPENDS})`, "u"),
     /^(?:שלם|שלמו|תשלום עכשיו|אישור (?:והזמנה|הזמנה|תשלום|רכישה|ותשלום)|ביצוע (?:הזמנה|תשלום|רכישה)|קנה|קנו|רכוש|רכשו)(?:\s|$)/,
     // "הזמן" and "להזמנה" also open a booking page or a meeting: a final step with an amount.
-    new RegExp(`^(?:הזמן|הזמינו|להזמנה)(?:\\s|$).*(?:${SPENDS})`),
+    new RegExp(`^(?:הזמן|הזמינו|להזמנה)(?:\\s|$).*(?:${SPENDS})`, "u"),
+    // Hindi: "pay", "order" and "buy", with or without "now". `phrase` drops the last vowel sign.
+    /^(?:अभी )?(?:भुगतान कर|पेमेंट कर|ऑर्डर (?:कर|दे?))/,
+    /^(?:अभी )?ख़?रीद(?:ें?)?$/,
   ];
   // "Pay bill", "Pay invoice": a final step only for a control that submits a form or sits in a card form,
   // so a plan toggle such as "Pay monthly" asks nothing.
@@ -2047,23 +2059,132 @@ PURCHASE_HELPERS = r"""
   // A number may group its thousands with spaces, as in "1 234,56 €". Separators before its first digit
   // are kept, so ".99 USD" is not read as 99 dollars.
   const NUMBER = "[.,]*\\d(?:[\\d.,]|[ \\u00a0\\u202f](?=\\d{3}))*";
-  const MONEY = new RegExp(`(?:[$€£₪¥]\\s?${NUMBER}|${NUMBER}\\s?(?:[$€£₪¥]|USD|EUR|GBP|ILS|NIS|ש"ח|ש״ח)|(?:USD|EUR|GBP|ILS|NIS)\\s?${NUMBER})`, "gi");
-  const TOTAL = /(?<!sub)total|amount due|balance due|to pay|you pay|סה[״"'׳]?כ|סך[\s-]*הכל|לתשלום/i;
+  const SHEKEL_WORD = 'ש["״”]ח';
+  const SIGNS = "$€£₪¥₹";
+  // "Rs" only as its own word: "24 hours 5" names no rupees.
+  const RUPEES = "(?<![A-Za-z])Rs\\.?";
+  const MONEY = new RegExp(`(?:[${SIGNS}]\\s?${NUMBER}|${NUMBER}\\s?(?:[${SIGNS}]|USD|EUR|GBP|ILS|NIS|INR|${SHEKEL_WORD})|(?:USD|EUR|GBP|ILS|NIS|INR|${RUPEES}|${SHEKEL_WORD})\\s?${NUMBER})`, "gi");
+  const TOTAL = /(?<!sub)total|amount due|balance due|to pay|you pay|סה[״"”'׳]?כ|סך[\s-]*הכל|לתשלום/i;
+  const PAY_TOTAL = /amount due|balance due|to pay|you pay|לתשלום/i;
+  const NOT_TOTAL = /sub-?\s?total|total\s+(?:savings?|saved|discounts?|tax|vat|shipping|delivery|items?)|(?:סכום|סה[״"”'׳]?כ|סך[\s-]*הכל)\s*(?:ביניים|חיסכון|חסכת|הנח(?:ה|ות)|מוצרים|פריטים|משלוח|דמי\s+משלוח|מע["״”]מ|לפני\s+הנחה)/i;
+  const isTotalText = (text) => TOTAL.test(text) && (PAY_TOTAL.test(text) || !NOT_TOTAL.test(text));
+  const ONLY_NUMBER = new RegExp(`^${NUMBER}$`);
+  const ONLY_CURRENCY = new RegExp(`^(?:[${SIGNS}]|USD|EUR|GBP|ILS|NIS|INR|${RUPEES}|${SHEKEL_WORD})$`, "i");
+  const ONLY_FRACTION = /^[.,]\d{1,2}$/;
+  const ONLY_CENTS = /^\d{1,2}$/;
+  const FRACTION_CURRENCY = new RegExp(`^[.,]\\d{1,2}\\s?(?:[${SIGNS}]|USD|EUR|GBP|ILS|NIS|INR|${SHEKEL_WORD})$`, "i");
+  const CENTS_CURRENCY = new RegExp(`^\\d{1,2}\\s?(?:[${SIGNS}]|USD|EUR|GBP|ILS|NIS|INR|${SHEKEL_WORD})$`, "i");
   const moneyIn = (text) => {
     const value = String(text);
     if (value.length > 1000) return "?";
-    const found = value.match(MONEY);
+    const found = tidy(value).match(MONEY);
     if (found?.length > 1) return "?";
     return found ? found[0].replace(/[.,\s]+$/, "").slice(0, 40) : "";
   };
-  // The amount next to the last total line; multiple prices on one line are ambiguous.
+  function splitMoneyAt(lines, i) {
+    const first = lines[i] || "";
+    const direct = moneyIn(first);
+    const a = tidy(first);
+    const b = tidy(lines[i + 1] || "");
+    const c = tidy(lines[i + 2] || "");
+    if (direct) {
+      if (direct === "?") return "?";
+      if (/[.,]$/.test(a) && ONLY_CENTS.test(b)) return moneyIn(`${a}${b}`);
+      if (ONLY_FRACTION.test(b) && /\d$/.test(direct) && !/[.,]\d{1,2}$/.test(direct)) {
+        return moneyIn(`${direct}${b}`);
+      }
+      return direct;
+    }
+    if (!a || !b) return "";
+    if (ONLY_NUMBER.test(a) && /[.,]$/.test(a)) {
+      if (CENTS_CURRENCY.test(b)) return moneyIn(`${a}${b}`);
+      if (ONLY_CENTS.test(b) && ONLY_CURRENCY.test(c)) return moneyIn(`${a}${b} ${c}`);
+    }
+    if (ONLY_NUMBER.test(a) && ONLY_CURRENCY.test(b)) return moneyIn(`${a} ${b}`);
+    if (ONLY_CURRENCY.test(a) && ONLY_NUMBER.test(b)) {
+      if (/[.,]$/.test(b) && ONLY_CENTS.test(c)) return moneyIn(`${a}${b}${c}`);
+      return ONLY_FRACTION.test(c) ? moneyIn(`${a}${b}${c}`) : moneyIn(`${a}${b}`);
+    }
+    if (ONLY_NUMBER.test(a) && FRACTION_CURRENCY.test(b)) return moneyIn(`${a}${b}`);
+    if (ONLY_NUMBER.test(a) && ONLY_FRACTION.test(b) && ONLY_CURRENCY.test(c)) return moneyIn(`${a}${b} ${c}`);
+    return "";
+  }
+  const TOTAL_DOM_BUDGET_MS = 50;
+  function totalInDom() {
+    const until = performance.now() + TOTAL_DOM_BUDGET_MS;
+    const all = [...(document.body?.querySelectorAll("*") || [])];
+    const start = Math.max(0, all.length - 20000);
+    for (let i = all.length - 1; i >= start; i--) {
+      if (((all.length - 1 - i) & 255) === 0 && performance.now() > until) return "";
+      const el = all[i];
+      if ((el.textContent || "").length > 200 || el.closest(CONTROLS) || el.closest(PAGE_EDGES) || !seen(el) || inkless(el)) continue;
+      if (!isTotalText(shownText(el))) continue;
+      // Walking backwards in preorder reaches the innermost matching label before its ancestors.
+      // Climb through any split-label wrapper whose visible children all belong to the total label.
+      let label = el;
+      for (let step = 0; step < 2 && label.parentElement && label.parentElement !== document.body; step++) {
+        const parent = label.parentElement;
+        if ((parent.textContent || "").length > 200 || !seen(parent)) break;
+        const parentText = shownText(parent);
+        if (moneyIn(parentText) || !isTotalText(parentText)) break;
+        const children = [...parent.children].filter((child) => seen(child) && /\p{L}/u.test(shownText(child)));
+        if (!children.length || !children.every((child) => TOTAL.test(shownText(child)))) break;
+        label = parent;
+      }
+      const own = shownText(label);
+      for (let node = label, depth = 0; node && node !== document.body && depth < 3; node = node.parentElement, depth++) {
+        if ((node.textContent || "").length > 300 || !seen(node)) break;
+        const text = shownText(node);
+        const amount = moneyIn(text);
+        if (amount === "?") return depth === 0 ? "?" : "";
+        if (!amount) continue;
+        if (depth === 0 || !/\p{L}/u.test(text.replace(amount, "").replace(own, ""))) return amount;
+        break;
+      }
+      return "";
+    }
+    return "";
+  }
+  // Compare simple decimals without changing the displayed price sent for approval.
+  // Leave unfamiliar grouping distinct rather than guessing its value.
+  function priceKey(price) {
+    const number = price.match(/[.,\d][.,\d ]*/)?.[0].trim();
+    const decimal = /^(\d+)(?:[.,](\d{1,2}))?$/.exec(number);
+    if (!decimal) return price;
+    const mark = price.replace(number, "").trim().toUpperCase();
+    const currency = ({ "$": "USD", "€": "EUR", "£": "GBP", "₪": "ILS", NIS: "ILS", "₹": "INR", RS: "INR", "RS.": "INR" })[mark]
+      || (/^ש["״”]ח$/.test(mark) ? "ILS" : mark);
+    return currency + ":" + decimal[1] + "." + (decimal[2] || "").padEnd(2, "0");
+  }
+  // Never let a later label replace an ambiguous or conflicting checkout total.
   function totalShown() {
-    const lines = String(document.body?.innerText || "").split("\n").slice(0, 400);
+    const lines = String(document.body?.innerText || "").split("\n").filter((line) => line.trim() !== "");
+    // Skipping the middle of a long page could hide a conflicting amount.
+    if (lines.length > 4000) return "?";
     let found = "";
-    lines.forEach((line, i) => {
-      if (!TOTAL.test(line.slice(0, 200))) return;
-      found = moneyIn(line) || moneyIn(lines[i + 1] || "") || found;
-    });
+    let labels = 0;
+    let navigation;
+    let inline = false;
+    for (let i = 0; i < lines.length; i++) {
+      const line = lines[i];
+      if (!isTotalText(tidy(line.slice(0, 200)))) continue;
+      const next = tidy(lines[i + 1] || "");
+      const onLine = moneyIn(line) || (ONLY_CURRENCY.test(next) ? moneyIn(`${line} ${next}`) : "");
+      const amount = onLine || splitMoneyAt(lines, i + 1);
+      // A control can expand an order summary. Only ignore an unpriced navigation phrase
+      // like "Continue to pay" when it contains no separate total label.
+      if (!amount && !/\d/.test(line) && !TOTAL.test(tidy(line).replace(/\bto pay\b|(?:מעבר|המשך|המשיכו|עבור|עברו) לתשלום/i, ""))) {
+        navigation ??= new Set([...document.querySelectorAll("button, a, [role=button], [role=link]")]
+          .filter((el) => isTotalText(el.textContent || "") && seen(el)).map((el) => tidy(el.innerText)));
+        if (navigation.has(tidy(line)) && lines.indexOf(line) === lines.lastIndexOf(line)) continue;
+      }
+      labels++;
+      if (amount === "?" || (labels > 1 && (!amount || priceKey(amount) !== priceKey(found)))) return "?";
+      found ||= amount;
+      inline = Boolean(onLine);
+    }
+    // A single amount-first row can be followed by a separate fee on the next line.
+    if (labels === 1 && !inline) return totalInDom() || found;
     return found;
   }
   // Cookie notices and site menus come around every page; they are not the checkout.
@@ -2124,7 +2245,7 @@ PURCHASE_HELPERS = r"""
       if (part && parent && !["SCRIPT", "STYLE", "TEMPLATE", "NOSCRIPT"].includes(parent.tagName) && seen(parent) && !inkless(parent)
           && !parent.closest(CONTROLS)) {
         // A price split over tags ("$", "3", ".", "00") is one amount; two numbers side by side are not.
-        const within = (/\d$/.test(text) && /^[.,]/.test(part)) || (/[$€£₪¥.,]$/.test(text) && /^\d/.test(part));
+        const within = (/\d$/.test(text) && /^[.,]/.test(part)) || (/[$€£₪¥₹.,]$/.test(text) && /^\d/.test(part));
         text += (!text || within ? "" : /\d$/.test(text) && /^\d/.test(part) ? APART : " ") + part;
         parts += 1;
       }
@@ -2147,7 +2268,7 @@ PURCHASE_HELPERS = r"""
     for (let i = all.length - 1; i >= Math.max(0, all.length - 20000) && totals.length < 5; i--) {
       if (performance.now() > until) return [];
       const el = all[i];
-      if (small(el, 200) && TOTAL.test(el.textContent) && !SUBTOTAL.test(el.textContent) && visible(el)) {
+      if (small(el, 200) && isTotalText(el.textContent || "") && visible(el)) {
         totals.push(el);
         if (last < 0) last = i;
       }
@@ -2221,6 +2342,9 @@ PURCHASE_HELPERS = r"""
     }
     return null;
   }
+  // What a control says, for the caller to tell a delete by: its text, its names and its tooltip.
+  const labelsOf = (control) => control && !control.matches(":disabled")
+    ? wordsOf(control).slice(0, 4).map((label) => label.slice(0, 300)) : [];
   const FRAMES = ["iframe", "frame", "object", "embed"];
   const hasFrames = () => Boolean(document.querySelector("iframe,frame"));
   // The window's page starts below its toolbar and, with vertical tabs, beside the tab strip. Calibrated for a
@@ -2264,12 +2388,15 @@ PURCHASE_HELPERS = r"""
       const inFrame = Boolean(hit) && FRAMES.includes(hit.tagName.toLowerCase());
       const control = hit && !inFrame ? pressedControl(hit) : null;
       return { purchase: control && !control.matches(":disabled") ? purchaseOf(control, frame) : null,
-        inFrame, scroll: [window.pageXOffset, window.pageYOffset], frames: hasFrames() };
+        pressed: labelsOf(control), inFrame, scroll: [window.pageXOffset, window.pageYOffset], frames: hasFrames() };
     },
     // The same for a node the browser found at a spot inside a frame of this process.
     purchaseOfNode(node, frame = false) {
       const control = node instanceof Element ? pressedControl(node) : null;
       return control && !control.matches(":disabled") ? purchaseOf(control, frame) : null;
+    },
+    labelsOfNode(node) {
+      return labelsOf(node instanceof Element ? pressedControl(node) : null);
     },
     // A click or key whose spot is not known: the page shows a card form or a payment frame, or a control
     // worded as a final step. For a key (`enter`), the control with focus first.
@@ -2283,13 +2410,13 @@ PURCHASE_HELPERS = r"""
       // Enter in a field submits only that field's form.
       if (active?.matches?.("input, textarea, select")) {
         const own = active.form && [...active.form.elements].find((el) => submittedForm(el) === active.form);
-        return { purchase: own ? purchaseOf(own, frame) : null, frames: hasFrames() };
+        return { purchase: own ? purchaseOf(own, frame) : null, pressed: labelsOf(own), frames: hasFrames() };
       }
       const final = [...document.querySelectorAll("button, input, a, [role=button]")].find((el) =>
         pressable(el) && visible(el) && !el.matches(":disabled") && isFinalStep(wordsOf(el), el));
       const shown = Boolean(frame || pageCards().length || final);
       return { purchase: shown ? shownPurchase("payment_page", final ? wordsOf(final)[0] || "" : "") : null,
-        frames: hasFrames() };
+        pressed: labelsOf(active && active !== document.body ? pressedControl(active) : null), frames: hasFrames() };
     },
   };
   return true;
@@ -2333,6 +2460,8 @@ class Purchases:
 
     def __init__(self, port: int, target: str) -> None:
         self.port = port
+        # What the controls looked at so far say.
+        self.pressed: list[str] = []
         self.client = page_secrets.connect(port)
         try:
             self.session = page_secrets.attach(self.client, target)
@@ -2370,6 +2499,10 @@ class Purchases:
                     raise
                 time.sleep(DOCUMENT_GONE_WAIT_SECONDS)
 
+    def note(self, labels: Any) -> None:
+        if isinstance(labels, list):
+            self.pressed += [label for label in labels if isinstance(label, str)]
+
     def asked_with_frames(self, session: str, world: int | None, call: str) -> dict[str, Any] | None:
         """`call` (with a %s for whether the page shows a payment provider's frame), asked again with one."""
         found = self.ask(session, world, call % "false")
@@ -2382,7 +2515,10 @@ class Purchases:
                 frame = False
             if frame:
                 found = self.ask(session, world, call % "true")
-        return found if isinstance(found, dict) else None
+        if not isinstance(found, dict):
+            return None
+        self.note(found.get("pressed"))
+        return found
 
     def frames(self, deadline: float) -> list[tuple[str, int]]:
         """Every frame of the page, of any origin, as (session, world): at most 32."""
@@ -2422,7 +2558,10 @@ class Purchases:
                 inside = self.ask(session, world, call % "false")
             except Exception:  # noqa: BLE001
                 continue
-            if isinstance(inside, dict) and isinstance(inside.get("purchase"), dict):
+            if not isinstance(inside, dict):
+                continue
+            self.note(inside.get("pressed"))
+            if isinstance(inside.get("purchase"), dict):
                 return inside["purchase"]
         return None
 
@@ -2466,10 +2605,11 @@ class Purchases:
                 page_secrets.eval_json(client, session, PURCHASE_HELPERS, context_id=inner)
                 resolved = client.call("DOM.resolveNode", {"backendNodeId": hit["backendNodeId"],
                                                            "executionContextId": inner}, session_id=session)
-                value = page_secrets.page_value(client.call("Runtime.callFunctionOn", {
+                value, labels = (page_secrets.page_value(client.call("Runtime.callFunctionOn", {
                     "objectId": resolved["object"]["objectId"], "returnByValue": True,
-                    "functionDeclaration": "function () { return window.__rakazoPurchase.purchaseOfNode(this, false); }",
-                }, session_id=session))
+                    "functionDeclaration": "function () { return window.__rakazoPurchase.%s; }" % call,
+                }, session_id=session)) for call in ("purchaseOfNode(this, false)", "labelsOfNode(this)"))
+                self.note(labels)
                 # Nothing paying in the frame itself: the page around it may still be the checkout.
                 return ("buy", value) if isinstance(value, dict) else ("unknown", None)
             if not is_frame:
@@ -2661,11 +2801,16 @@ def exit_when_stdin_closes() -> None:
 
 
 def read_stdin_line() -> str:
-    """Read one line from fd 0 unbuffered, leaving the rest of stdin for the EOF watcher."""
+    """Read one JSON line from fd 0 without buffering past EOF so the EOF watcher still runs."""
     data = bytearray()
-    while len(data) < 1_048_576:
-        chunk = os.read(0, 1)
-        if not chunk or chunk == b"\n":
+    limit = 2 * 1024 * 1024
+    while len(data) < limit:
+        chunk = os.read(0, min(8192, limit - len(data)))
+        if not chunk:
+            break
+        nl = chunk.find(b"\n")
+        if nl != -1:
+            data += chunk[:nl]
             break
         data += chunk
     return data.decode("utf-8")
@@ -3068,8 +3213,8 @@ def run(argv: list[str]) -> int:
                           "fallback": "computer_act"}))
         return 2
     command = argv[1]
-    if command not in ("navigate", "snapshot", "act", "finish", "purchase_check", "cover", "uncover", "forget",
-                       *LOOK_COMMANDS):
+    if command not in ("navigate", "snapshot", "act", "finish", "purchase_check", "hydrate_session",
+                       "cover", "uncover", "forget", *LOOK_COMMANDS):
         print(json.dumps({"ok": False, "error": f"unknown command: {command}", "fallback": "computer_act"}))
         return 2
     raw_args = stdin_args if stdin_args is not None else (argv[2] if len(argv) >= 3 else "")
@@ -3134,6 +3279,11 @@ def run(argv: list[str]) -> int:
                 return 0
         version = wait_for_cdp(port)
         connected = True
+        if command == "hydrate_session":
+            profile_dir = os.environ.get("RAKAZO_BROWSER_PROFILE") or None
+            outcome = session_hydrate.hydrate_session(port, args, profile_dir=profile_dir)
+            print(json.dumps(outcome))
+            return 0
         browser = AgentBrowser(port)
         tabs: Tabs | None = None
         # Best effort here and below: a tab list that fails leaves the call as it was. A purchase check

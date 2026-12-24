@@ -239,6 +239,12 @@ msgstr "{0} (понад {1})"
 msgid "{0} / {1} claimed"
 msgstr "Використано: {0} / {1}"
 
+#. placeholder {0}: site.cookieCount
+#. placeholder {1}: site.storageCount
+#: apps/web/src/pages/settings/SpaceBrowserSyncSetting.tsx
+msgid "{0} cookies, {1} items"
+msgstr "{0} файлів cookie, {1} елементів"
+
 #. placeholder {0}: draft.source
 #: apps/mobile/components/cards/OutgoingDraftCard.tsx
 #: apps/web/src/components/messages/OutgoingDraftCard.tsx
@@ -308,11 +314,6 @@ msgstr "{0} МБ"
 msgid "{0} needs you: {title}"
 msgstr "{0} чекає на вас: {title}"
 
-#. placeholder {0}: recurrence.count
-#: apps/mobile/lib/personal-calendar/device-calendar.ts
-msgid "{0} occurrences"
-msgstr "{0} збігів"
-
 #. placeholder {0}: usd(media.leftCents / 100)
 #. placeholder {1}: usd(media.limitCents / 100)
 #: apps/web/src/components/billing/PlanUsage.tsx
@@ -341,6 +342,11 @@ msgstr "годин зведень: {0}"
 #: apps/web/src/pages/space/Artifacts.tsx
 msgid "{0} selected"
 msgstr "Вибрано: {0}"
+
+#. placeholder {0}: data.sites.length
+#: apps/web/src/pages/settings/SpaceBrowserSyncSetting.tsx
+msgid "{0} sites synced"
+msgstr "{0} сайтів синхронізовано"
 
 #. placeholder {0}: parts.amount
 #: apps/web/src/components/messages/ArtifactFileCard.tsx
@@ -420,19 +426,19 @@ msgstr "{agents}, {tabs}"
 msgid "{amount} / {period}"
 msgstr "{amount} / {period}"
 
-#: apps/mobile/lib/account/spending-limit.ts
+#: packages/i18n/src/billing.ts
 msgid "{amount} a day"
 msgstr "{amount} на день"
 
-#: apps/mobile/lib/account/spending-limit.ts
+#: packages/i18n/src/billing.ts
 msgid "{amount} a month"
 msgstr "{amount} на місяць"
 
-#: apps/mobile/lib/account/spending-limit.ts
+#: packages/i18n/src/billing.ts
 msgid "{amount} a week"
 msgstr "{amount} на тиждень"
 
-#: apps/mobile/lib/account/spending-limit.ts
+#: packages/i18n/src/billing.ts
 msgid "{amount} in total"
 msgstr "{amount} загалом"
 
@@ -440,19 +446,19 @@ msgstr "{amount} загалом"
 msgid "{amount} left"
 msgstr "залишилось {amount}"
 
-#: apps/mobile/lib/account/spending-limit.ts
+#: packages/i18n/src/billing.ts
 msgid "{amount} spent"
 msgstr "витрачено {amount}"
 
-#: apps/mobile/lib/account/spending-limit.ts
+#: packages/i18n/src/billing.ts
 msgid "{amount} spent this month"
 msgstr "витрачено цього місяця: {amount}"
 
-#: apps/mobile/lib/account/spending-limit.ts
+#: packages/i18n/src/billing.ts
 msgid "{amount} spent this week"
 msgstr "витрачено цього тижня: {amount}"
 
-#: apps/mobile/lib/account/spending-limit.ts
+#: packages/i18n/src/billing.ts
 msgid "{amount} spent today"
 msgstr "витрачено сьогодні: {amount}"
 
@@ -662,7 +668,12 @@ msgstr "{duration} збережено на цьому пристрої"
 msgid "{email} on {server}"
 msgstr "{email} на {server}"
 
+#: packages/i18n/src/computer-preview.ts
+msgid "{excess, plural, one {Backup skipped. Move at least # file out of the workspace.} other {Backup skipped. Move at least # files out of the workspace.}}"
+msgstr "{excess, plural, one {Резервну копію пропущено. Перенесіть із робочого простору щонайменше # файл.} few {Резервну копію пропущено. Перенесіть із робочого простору щонайменше # файли.} many {Резервну копію пропущено. Перенесіть із робочого простору щонайменше # файлів.} other {Резервну копію пропущено. Перенесіть із робочого простору щонайменше # файла.}}"
+
 #: apps/mobile/components/thread/message-bubble.tsx
+#: apps/web/src/pages/shell/chat/handoff-row.tsx
 msgid "{from} messaged {to}"
 msgstr "{from} написав {to}"
 
@@ -693,6 +704,14 @@ msgstr "{hours} год комп'ютера бота на місяць"
 #: packages/i18n/src/computer-usage.ts
 msgid "{hours} bot computer hours/month at Standard size · Up to {size}"
 msgstr "{hours} год комп'ютера бота на місяць у розмірі Standard · до {size}"
+
+#: packages/i18n/src/allow-all.ts
+msgid "{hours} h {minutes} min left"
+msgstr "залишилось {hours} год {minutes} хв"
+
+#: packages/i18n/src/allow-all.ts
+msgid "{hours} h left"
+msgstr "залишилось {hours} год"
 
 #: packages/i18n/src/computer-usage.ts
 msgid "{hours} hours"
@@ -747,6 +766,10 @@ msgstr "{label}, порожньо"
 #: apps/mobile/app/(settings)/menu/plan.tsx
 msgid "{left} of {limit} left"
 msgstr "{left} з {limit} залишилось"
+
+#: packages/i18n/src/allow-all.ts
+msgid "{minutes} min left"
+msgstr "залишилось {minutes} хв"
 
 #: apps/web/src/home/calendar/MonthGrid.tsx
 msgid "{more} more"
@@ -850,7 +873,9 @@ msgstr "{name} використовує його"
 msgid "{name} is working"
 msgstr "{name} працює"
 
+#: apps/mobile/components/home/review/ReviewSheet.tsx
 #: apps/mobile/components/home/today/today-words.ts
+#: apps/web/src/home/today-review.tsx
 msgid "{name} is working on it"
 msgstr "{name} працює над цим"
 
@@ -997,6 +1022,10 @@ msgstr "{price} на рік почнеться"
 msgid "{price} / year. Cancel anytime."
 msgstr "{price} на рік. Скасувати можна будь-коли."
 
+#: apps/mobile/app/paywall.tsx
+msgid "{price} in AI credits each month"
+msgstr "{price} у кредитах ШІ щомісяця"
+
 #: apps/mobile/app/(settings)/billing.tsx
 msgid "{price}, {usage}"
 msgstr "{price}, {usage}"
@@ -1130,14 +1159,6 @@ msgstr "{schedule}, призупинено, доки ви не ввімкнет�
 msgid "{seats, plural, one {# seat} other {# seats}}"
 msgstr "{seats, plural, one {# місце} few {# місця} many {# місць} other {# місця}}"
 
-#: packages/i18n/src/computer-preview.ts
-msgid "{selected} files selected"
-msgstr "Вибрано файлів: {selected}"
-
-#: packages/i18n/src/computer-preview.ts
-msgid "{selected} selected"
-msgstr "Вибрано: {selected}"
-
 #: apps/mobile/app/(settings)/team-conversation.tsx
 msgid "{sender} rollup hours"
 msgstr "годин зведень: {sender}"
@@ -1145,38 +1166,6 @@ msgstr "годин зведень: {sender}"
 #: packages/i18n/src/integration-summary.ts
 msgid "{shared, plural, one {# shared connection} other {# shared connections}}"
 msgstr "{shared, plural, one {# спільне з'єднання} few {# спільні з'єднання} many {# спільних з'єднань} other {# спільного з'єднання}}"
-
-#: apps/web/src/components/billing/SpendingLimitSettings.tsx
-msgid "{shown} a day"
-msgstr "{shown} на день"
-
-#: apps/web/src/components/billing/SpendingLimitSettings.tsx
-msgid "{shown} a month"
-msgstr "{shown} на місяць"
-
-#: apps/web/src/components/billing/SpendingLimitSettings.tsx
-msgid "{shown} a week"
-msgstr "{shown} на тиждень"
-
-#: apps/web/src/components/billing/SpendingLimitSettings.tsx
-msgid "{shown} in total"
-msgstr "{shown} загалом"
-
-#: apps/web/src/components/billing/SpendingLimitSettings.tsx
-msgid "{shown} spent"
-msgstr "витрачено {shown}"
-
-#: apps/web/src/components/billing/SpendingLimitSettings.tsx
-msgid "{shown} spent this month"
-msgstr "витрачено цього місяця: {shown}"
-
-#: apps/web/src/components/billing/SpendingLimitSettings.tsx
-msgid "{shown} spent this week"
-msgstr "витрачено цього тижня: {shown}"
-
-#: apps/web/src/components/billing/SpendingLimitSettings.tsx
-msgid "{shown} spent today"
-msgstr "витрачено сьогодні: {shown}"
 
 #: apps/web/src/components/messages/ArtifactFileCard.tsx
 msgid "{size} B"
@@ -1403,6 +1392,10 @@ msgstr "отримано 1 безплатний місяць"
 msgid "1 hour"
 msgstr "1 година"
 
+#: apps/web/src/pages/settings/SpaceBrowserSyncSetting.tsx
+msgid "1 site synced"
+msgstr "1 сайт синхронізовано"
+
 #: apps/web/src/components/integrations/space-availability.tsx
 msgid "1 space"
 msgstr "1 простір"
@@ -1411,7 +1404,7 @@ msgstr "1 простір"
 msgid "1 unread"
 msgstr "1 непрочитане"
 
-#: apps/mobile/app/(settings)/model-connection.tsx
+#: apps/mobile/components/models/model-sign-in-action.tsx
 msgid "2. Get a sign-in code"
 msgstr "2. Отримайте код для входу"
 
@@ -1431,11 +1424,6 @@ msgstr "7 днів"
 #: apps/web/src/pages/shell/chat/message-cards.tsx
 msgid "A bit of everything"
 msgstr "Потроху всього"
-
-#: apps/mobile/app/(settings)/labs.tsx
-#: apps/web/src/pages/settings/LabsSettingsPanel.tsx
-msgid "A bot setting to reply in a few short messages, like texting, with its working kept out of the chat"
-msgstr "Налаштування бота, щоб він відповідав кількома короткими повідомленнями, як у листуванні, а хід роботи не показував у чаті"
 
 #: apps/web/src/pages/routines/routine-editor/trigger-cards.tsx
 msgid "A command's output"
@@ -1478,8 +1466,7 @@ msgstr "Відповідь може цитувати до {MAX_REPLY_QUOTES} у�
 msgid "A sandbox limits access to your computer for added security. Using {hostLabel} lets bots work with your local files and tools."
 msgstr "Пісочниця обмежує доступ до вашого комп'ютера для більшої безпеки. Використання {hostLabel} дає ботам змогу працювати з вашими локальними файлами та інструментами."
 
-#: apps/mobile/lib/bots/grok-bot-import.ts
-#: apps/web/src/lib/bots/agent-import-errors.ts
+#: packages/i18n/src/bots/agent-import-errors.ts
 msgid "A selected workspace file cannot be imported. Untick it and try again."
 msgstr "Не вдалося імпортувати один із вибраних файлів робочого простору. Зніміть із нього позначку й повторіть спробу."
 
@@ -1487,8 +1474,7 @@ msgstr "Не вдалося імпортувати один із вибрани�
 msgid "A Settings page showing what each model request hid from its provider"
 msgstr "Сторінка налаштувань, що показує, що кожен запит до моделі приховав від її постачальника"
 
-#: apps/mobile/app/(settings)/labs.tsx
-#: apps/web/src/pages/settings/LabsSettingsPanel.tsx
+#: packages/i18n/src/workspace-apps.ts
 msgid "A shared task list and kanban board your bots can work on"
 msgstr "Спільний список завдань і канбан-дошка, з якими можуть працювати ваші боти"
 
@@ -1496,8 +1482,7 @@ msgstr "Спільний список завдань і канбан-дошка,
 msgid "A subscription is required to use privacychad."
 msgstr "Для користування privacychad потрібна підписка."
 
-#: apps/mobile/app/(settings)/labs.tsx
-#: apps/web/src/pages/settings/LabsSettingsPanel.tsx
+#: packages/i18n/src/workspace-apps.ts
 msgid "A unified calendar of dated records, routines, and meetings"
 msgstr "Єдиний календар для записів із датами, рутин і зустрічей"
 
@@ -1696,7 +1681,6 @@ msgstr "Виконавець"
 #: apps/mobile/app/page-share.tsx
 #: apps/mobile/components/integrations/mcp-server-account-screen.tsx
 #: apps/mobile/lib/calendar/new-event-sheet.tsx
-#: apps/mobile/lib/personal-calendar/device-calendar.ts
 #: apps/web/src/components/integrations/plugin-marketplace.tsx
 #: apps/web/src/components/integrations/skills-dialog.tsx
 #: apps/web/src/components/network/NetworkAccessPanel.tsx
@@ -1832,11 +1816,6 @@ msgstr "Додати ключ автентифікатора"
 msgid "Add an HTTPS server URL."
 msgstr "Додайте URL сервера HTTPS."
 
-#: apps/mobile/components/thread/quote-sheet.tsx
-#: apps/web/src/pages/shell/composer/composer-quotes.tsx
-msgid "Add an optional comment…"
-msgstr "Додайте необов’язковий коментар…"
-
 #: apps/mobile/components/cards/AppConnectCard.tsx
 #: apps/mobile/components/composer/bot-chip-picker.tsx
 #: apps/mobile/components/integrations/integration-detail.tsx
@@ -1854,10 +1833,6 @@ msgstr "Додати ще {name}"
 #: apps/web/src/pages/shell/sidebar/sidebar-footer.tsx
 msgid "Add another account"
 msgstr "Додати ще один обліковий запис"
-
-#: apps/mobile/lib/personal-calendar/device-calendar.ts
-msgid "Add calendar event?"
-msgstr "Додати подію в календар?"
 
 #: apps/web/src/components/integrations/McpDefaultClientsSettings.tsx
 msgid "Add client"
@@ -1952,12 +1927,8 @@ msgstr "Додати постачальника"
 #. placeholder {0}: activeCollection.name
 #: apps/mobile/app/collections/index.tsx
 #: apps/web/src/pages/space/Collections.tsx
-msgid "Add records to the \"{0}\" CRM list: "
-msgstr "Додай записи до списку CRM «{0}»: "
-
-#: apps/mobile/lib/personal-calendar/device-calendar.ts
-msgid "Add reminder?"
-msgstr "Додати нагадування?"
+msgid "Add records to the \"{0}\" list: "
+msgstr "Додайте записи до списку «{0}»: "
 
 #: apps/mobile/app/(settings)/_layout.tsx
 #: apps/mobile/app/(settings)/approvals.tsx
@@ -2102,6 +2073,7 @@ msgstr "Додає"
 #: apps/mobile/app/(settings)/organization/members.tsx
 #: apps/web/src/components/spaces/OrganizationMembersSettings.tsx
 #: apps/web/src/pages/auth/AdminPage.tsx
+#: packages/i18n/src/account/member-usage.ts
 msgid "Admin"
 msgstr "Адміністратор"
 
@@ -2145,6 +2117,11 @@ msgstr "Агент з іншого застосунку"
 #: apps/mobile/app/(settings)/general.tsx
 msgid "Agent messages"
 msgstr "Повідомлення агента"
+
+#: apps/mobile/app/(settings)/labs.tsx
+#: apps/web/src/pages/settings/LabsSettingsPanel.tsx
+msgid "Agents you choose can run commands on this server, outside the sandbox. They can read, change or delete anything the account that set this up can, including this app's data and passwords. A web page or file could trick an agent into doing harm. Only allow agents you trust, and keep backups."
+msgstr "Вибрані вами агенти можуть виконувати команди на цьому сервері поза пісочницею. Вони можуть читати, змінювати й видаляти все, що доступно обліковому запису, з якого це налаштовано, зокрема дані й паролі цього застосунку. Вебсторінка або файл можуть обманом змусити агента нашкодити. Дозволяйте це лише агентам, яким довіряєте, і робіть резервні копії."
 
 #: apps/mobile/app/(settings)/_layout.tsx
 #: apps/mobile/app/(settings)/ai-data-sharing.tsx
@@ -2211,7 +2188,6 @@ msgstr "Усі браузери"
 #: apps/mobile/app/calendar/index.tsx
 #: apps/mobile/components/home/calendar/CalendarContent.tsx
 #: apps/mobile/lib/calendar/new-event-sheet.tsx
-#: apps/mobile/lib/personal-calendar/device-calendar.ts
 #: apps/web/src/home/calendar/DayList.tsx
 #: apps/web/src/pages/space/Calendar.tsx
 msgid "All day"
@@ -2265,20 +2241,19 @@ msgstr "Усі завдання"
 msgid "All time"
 msgstr "За весь час"
 
-#. js-lingui-explicit-id
-#: packages/i18n/src/vault.ts
+#: apps/mobile/app/(settings)/messaging.tsx
+#: apps/mobile/lib/pages/page-widget.tsx
+#: apps/mobile/lib/settings/ai-consent.ts
+#: apps/web/src/components/BotEmailAddressField.tsx
+#: apps/web/src/components/call/AiDataConsentDialog.tsx
+#: apps/web/src/components/settings/ApprovalRulesSettings.tsx
+#: apps/web/src/pages/settings/MessagingSettingsPanel.tsx
+#: packages/i18n/src/approval-action.ts
 msgid "Allow"
 msgstr "Дозволити"
 
-#: apps/mobile/app/(settings)/messaging.tsx
-#: apps/mobile/components/integrations/tool-permissions.tsx
-#: apps/mobile/lib/pages/page-widget.tsx
-#: apps/mobile/lib/personal-calendar/device-calendar.ts
-#: apps/mobile/lib/settings/ai-consent.ts
-#: apps/web/src/components/call/AiDataConsentDialog.tsx
-#: apps/web/src/components/settings/ApprovalRulesSettings.tsx
-#: apps/web/src/pages/plugins/tool-permissions.tsx
-#: apps/web/src/pages/settings/MessagingSettingsPanel.tsx
+#. js-lingui-explicit-id
+#: packages/i18n/src/vault.ts
 msgid "Allow"
 msgstr "Дозволити"
 
@@ -2299,6 +2274,14 @@ msgstr "Дозволити доступ"
 msgid "Allow all current and future tools"
 msgstr "Дозволити всі поточні й майбутні інструменти"
 
+#: packages/i18n/src/allow-all.ts
+msgid "Allow all for 8 hours"
+msgstr "Дозволити все на 8 годин"
+
+#: packages/i18n/src/allow-all.ts
+msgid "Allow all is on for 8 hours, but this answer did not go through. {reason}"
+msgstr "Дозвіл на все ввімкнено на 8 годин, але ця відповідь не надійшла. {reason}"
+
 #: apps/web/src/pages/settings/PointAskSettings.tsx
 msgid "Allow clicks and typing."
 msgstr "Дозволити кліки та введення тексту."
@@ -2315,6 +2298,11 @@ msgstr "Дозволити власні з'єднання API"
 #: packages/i18n/src/approval-action.ts
 msgid "Allow every site"
 msgstr "Дозволити всі сайти"
+
+#: apps/mobile/lib/cards/ask-action-label.ts
+#: apps/web/src/components/messages/AskCard.tsx
+msgid "Allow for this agent"
+msgstr "Дозволити цьому агенту"
 
 #: apps/mobile/lib/cards/ask-action-label.ts
 #: apps/web/src/components/messages/AskCard.tsx
@@ -2385,6 +2373,15 @@ msgstr "Дозвольте privacychad розпізнавати текст і е
 msgid "Allow privacychad to use Speech Recognition and the microphone in System Settings."
 msgstr "Дозвольте privacychad використовувати розпізнавання мовлення й мікрофон у Системних налаштуваннях."
 
+#: apps/mobile/components/bots/bot-email.tsx
+msgid "Allow recipient"
+msgstr "Дозволити одержувача"
+
+#: apps/mobile/components/cards/AskTitle.tsx
+#: packages/i18n/src/approval-action.ts
+msgid "Allow recipients for this bot"
+msgstr "Дозволити одержувачів для цього бота"
+
 #: apps/mobile/lib/calls/call-session.ts
 #: apps/mobile/lib/composer/composer-dictation.ts
 #: apps/mobile/lib/thread/thread-voice.ts
@@ -2429,6 +2426,11 @@ msgstr "Дозволені домени"
 
 #: apps/mobile/components/cards/SettledApprovalRow.tsx
 #: apps/web/src/components/messages/AskCard.tsx
+msgid "Allowed for this agent"
+msgstr "Дозволено цьому агенту"
+
+#: apps/mobile/components/cards/SettledApprovalRow.tsx
+#: apps/web/src/components/messages/AskCard.tsx
 msgid "Allowed in this space"
 msgstr "Дозволено в цьому просторі"
 
@@ -2442,11 +2444,23 @@ msgstr "Дозволені ринки"
 msgid "Allowed once"
 msgstr "Дозволено один раз"
 
+#: apps/mobile/components/bots/bot-email.tsx
+msgid "Allowed recipient"
+msgstr "Дозволений одержувач"
+
+#: apps/web/src/components/BotEmailAddressField.tsx
+msgid "Allowed recipients"
+msgstr "Дозволені одержувачі"
+
 #: apps/mobile/app/(settings)/network-access.tsx
 #: apps/web/src/components/network/NetworkAccessPanel.tsx
 #: apps/web/src/pages/settings/settings-nav.ts
 msgid "Allowed sites"
 msgstr "Дозволені сайти"
+
+#: packages/i18n/src/allow-all.ts
+msgid "Allowing all, {timeLeft}"
+msgstr "Дозволено все, {timeLeft}"
 
 #: apps/web/src/home/ReviewPanel.tsx
 msgid "Already answered"
@@ -2550,11 +2564,11 @@ msgstr "Зовнішній сервіс пам'яті для зберіганн�
 msgid "An HTTPS endpoint"
 msgstr "Кінцева точка HTTPS"
 
-#: apps/web/src/lib/bots/agent-import-errors.ts
+#: packages/i18n/src/bots/agent-import-errors.ts
 msgid "An imported API key could not be checked. Try again."
 msgstr "Не вдалося перевірити імпортований ключ API. Спробуйте ще раз."
 
-#: apps/web/src/lib/bots/agent-import-errors.ts
+#: packages/i18n/src/bots/agent-import-errors.ts
 msgid "An imported API key could not be used. Untick it and try again."
 msgstr "Не вдалося використати імпортований ключ API. Зніміть позначку й спробуйте ще раз."
 
@@ -2915,10 +2929,9 @@ msgstr "Артефакти"
 msgid "Artist"
 msgstr "Художник"
 
-#: apps/mobile/components/integrations/tool-permissions.tsx
 #: apps/mobile/components/settings/approval-settings-rows.tsx
 #: apps/web/src/components/settings/ApprovalRulesSettings.tsx
-#: apps/web/src/pages/plugins/tool-permissions.tsx
+#: packages/i18n/src/approval-action.ts
 msgid "Ask"
 msgstr "Запитати"
 
@@ -2948,6 +2961,10 @@ msgstr "Попросіть цього бота в чаті налаштуват�
 #: apps/web/src/pages/shell/sidebar/PointAskOffer.tsx
 msgid "Ask your bot about anything on your screen."
 msgstr "Запитайте свого бота про будь-що на вашому екрані."
+
+#: packages/i18n/src/computer-preview.ts
+msgid "Ask your bot to find files to move. Save a copy elsewhere first."
+msgstr "Попросіть бота знайти файли для перенесення. Спершу збережіть копію в іншому місці."
 
 #: apps/mobile/app/sign-in.tsx
 #: apps/web/src/pages/auth/PasswordResetUnavailable.tsx
@@ -3215,26 +3232,26 @@ msgstr "Повернутися до списку"
 msgid "Back to meetings"
 msgstr "Повернутися до зустрічей"
 
+#: apps/web/src/pages/auth/Paywall.tsx
+msgid "Back to plans"
+msgstr "Назад до тарифів"
+
 #: apps/mobile/app/sign-in.tsx
 #: apps/web/src/pages/auth/Auth.tsx
 msgid "Back to sign in"
 msgstr "Повернутися до входу"
 
 #: packages/i18n/src/computer-preview.ts
-msgid "Backup skipped. Check for large files in the workspace."
-msgstr "Резервну копію пропущено. Перевірте, чи немає у робочому просторі великих файлів."
+msgid "Backup skipped. Check for large files."
+msgstr "Резервну копію пропущено. Перевірте, чи немає великих файлів."
 
 #: packages/i18n/src/computer-preview.ts
-msgid "Backup skipped. Reduce the number of files in the workspace."
-msgstr "Резервну копію пропущено. Зменште кількість файлів у робочому просторі."
+msgid "Backup skipped. Move at least {size} out of the workspace."
+msgstr "Резервну копію пропущено. Перенесіть із робочого простору щонайменше {size}."
 
 #: packages/i18n/src/computer-preview.ts
-msgid "Backup skipped. Reduce the workspace to {maximum} files or fewer."
-msgstr "Резервну копію пропущено. Зменште робочий простір до {maximum} файлів або менше."
-
-#: packages/i18n/src/computer-preview.ts
-msgid "Backup skipped. Reduce the workspace to {maximum} or less."
-msgstr "Резервну копію пропущено. Зменште робочий простір до {maximum} або менше."
+msgid "Backup skipped. Too many files."
+msgstr "Резервну копію пропущено. Забагато файлів."
 
 #: apps/mobile/app/(settings)/organization/models.tsx
 #: apps/web/src/components/models/ProviderSettingsForm.tsx
@@ -3315,14 +3332,13 @@ msgstr "Птахи"
 msgid "Black glass green"
 msgstr "Чорне скло із зеленим"
 
-#. js-lingui-explicit-id
-#: packages/i18n/src/vault.ts
+#: apps/web/src/components/settings/ApprovalRulesSettings.tsx
+#: packages/i18n/src/approval-action.ts
 msgid "Block"
 msgstr "Блокувати"
 
-#: apps/mobile/components/integrations/tool-permissions.tsx
-#: apps/web/src/components/settings/ApprovalRulesSettings.tsx
-#: apps/web/src/pages/plugins/tool-permissions.tsx
+#. js-lingui-explicit-id
+#: packages/i18n/src/vault.ts
 msgid "Block"
 msgstr "Блокувати"
 
@@ -3473,8 +3489,7 @@ msgstr "Бот для запитання"
 msgid "Bot's model"
 msgstr "Модель бота"
 
-#: apps/mobile/app/(settings)/signup-survey.tsx
-#: apps/web/src/components/account/SignupSurvey.tsx
+#: packages/i18n/src/account/signup-survey.ts
 msgid "Both"
 msgstr "Обидва"
 
@@ -3503,6 +3518,10 @@ msgstr "Боти й рутини, які покладаються на це з'�
 #: apps/mobile/lib/bots/bot-lifecycle.ts
 msgid "Bots and their own chats stay."
 msgstr "Боти та їхні чати залишаться."
+
+#: apps/web/src/pages/settings/AccountSettingsOverlay.tsx
+msgid "Bots answer in as few words as they need. Warnings and approvals stay complete."
+msgstr "Боти відповідають якомога коротше. Попередження й запити на схвалення залишаються повними."
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/vault.ts
@@ -3554,6 +3573,10 @@ msgstr "Назва мозку"
 #: packages/i18n/src/routine-event-messages.ts
 msgid "branch"
 msgstr "гілка"
+
+#: apps/mobile/app/paywall.tsx
+msgid "Bring your own AI"
+msgstr "Використовуйте власний ШІ"
 
 #: apps/web/src/pages/settings/MessagingSettingsPanel.tsx
 msgid "Bring your own Linq account"
@@ -3635,14 +3658,12 @@ msgid "Calendar"
 msgstr "Календар"
 
 #: apps/mobile/app/_layout.tsx
-#: apps/mobile/app/(settings)/labs.tsx
 #: apps/mobile/app/calendar/index.tsx
 #: apps/mobile/components/home/calendar/CalendarSheet.tsx
 #: apps/mobile/components/home/calendar/use-home-calendar.ts
 #: apps/mobile/components/home/calendar/use-open-entry.ts
 #: apps/mobile/components/home/wide/HomeRail.tsx
 #: apps/web/src/home/menu.tsx
-#: apps/web/src/pages/settings/LabsSettingsPanel.tsx
 #: apps/web/src/pages/space/Calendar.tsx
 #: apps/web/src/pages/space/Collections.tsx
 #: packages/i18n/src/workspace-apps.ts
@@ -3695,6 +3716,7 @@ msgstr "Не вдалося здійснити виклик"
 msgid "Call greeting"
 msgstr "Привітання у виклику"
 
+#: apps/mobile/app/(settings)/voice.tsx
 #: apps/web/src/pages/settings/voice-call-model-row.tsx
 msgid "Call model"
 msgstr "Модель для викликів"
@@ -3752,7 +3774,9 @@ msgstr "Камера"
 msgid "Camera"
 msgstr "Камера"
 
+#: apps/mobile/app/page-share.tsx
 #: apps/mobile/components/bots/bot-sharing.tsx
+#: apps/web/src/components/pages/SharePopover.tsx
 #: apps/web/src/pages/shell/bots/bot-access-section.tsx
 msgid "Can edit"
 msgstr "Може редагувати"
@@ -3761,6 +3785,11 @@ msgstr "Може редагувати"
 #: apps/web/src/pages/shell/bots/bot-access-section.tsx
 msgid "Can use"
 msgstr "Може використовувати"
+
+#: apps/mobile/app/page-share.tsx
+#: apps/web/src/components/pages/SharePopover.tsx
+msgid "Can view"
+msgstr "Може переглядати"
 
 #: apps/web/src/components/pages/SharePopover.tsx
 msgid "Can view without signing in"
@@ -3783,6 +3812,7 @@ msgstr "Не читає зображення"
 #: apps/mobile/app/(settings)/billing.tsx
 #: apps/mobile/app/(settings)/computers.tsx
 #: apps/mobile/app/(settings)/general.tsx
+#: apps/mobile/app/(settings)/labs.tsx
 #: apps/mobile/app/(settings)/mcp-server.tsx
 #: apps/mobile/app/(settings)/memory-note.tsx
 #: apps/mobile/app/(settings)/network-access.tsx
@@ -3815,6 +3845,7 @@ msgstr "Не читає зображення"
 #: apps/mobile/app/server.tsx
 #: apps/mobile/app/space-members.tsx
 #: apps/mobile/components/bots/ask-bot-button.tsx
+#: apps/mobile/components/bots/bot-email.tsx
 #: apps/mobile/components/bots/bot-sharing.tsx
 #: apps/mobile/components/bots/profile-edit-dialog.tsx
 #: apps/mobile/components/cards/AppConnectCard.tsx
@@ -3856,7 +3887,6 @@ msgstr "Не читає зображення"
 #: apps/mobile/lib/models/model-disconnect.ts
 #: apps/mobile/lib/pages/page-routine-action.tsx
 #: apps/mobile/lib/pages/page-widget.tsx
-#: apps/mobile/lib/personal-calendar/device-calendar.ts
 #: apps/mobile/lib/thread/send/unsent-send-warning.ts
 #: apps/mobile/lib/thread/thread-voice.ts
 #: apps/web/src/components/account/FeedbackDialog.tsx
@@ -3885,12 +3915,14 @@ msgstr "Не читає зображення"
 #: apps/web/src/pages/integrations/McpServersOverlay.tsx
 #: apps/web/src/pages/plugins/PluginSubmissionsPanel.tsx
 #: apps/web/src/pages/settings/AccountSettingsOverlay.tsx
+#: apps/web/src/pages/settings/LabsSettingsPanel.tsx
 #: apps/web/src/pages/settings/messaging/DeploymentMessagingSection.tsx
 #: apps/web/src/pages/settings/messaging/PersonalLinqDialog.tsx
 #: apps/web/src/pages/settings/OrganizationModelsSettings.tsx
 #: apps/web/src/pages/settings/OrganizationVaultSettings.tsx
 #: apps/web/src/pages/settings/PaymentWalletSettingsPanel.tsx
 #: apps/web/src/pages/settings/PointShortcut.tsx
+#: apps/web/src/pages/settings/SpaceBrowserSyncSetting.tsx
 #: apps/web/src/pages/shell/bots/create-bot-dialog.tsx
 #: apps/web/src/pages/shell/bots/memory-suggestions-section.tsx
 #: apps/web/src/pages/shell/chat/image-markup.tsx
@@ -4011,6 +4043,8 @@ msgstr "Кошик ({count})"
 msgid "Category"
 msgstr "Категорія"
 
+#: apps/mobile/components/thread/email-approval-detail.tsx
+#: apps/web/src/components/messages/AskCard.tsx
 #: apps/web/src/pages/space/mail/MailViewers.tsx
 msgid "Cc"
 msgstr "Копія"
@@ -4268,6 +4302,18 @@ msgstr "Перевіряємо…"
 msgid "Checkout"
 msgstr "Оформлення замовлення"
 
+#: apps/web/src/pages/integrations/IntegrationCallback.tsx
+msgid "Checkout canceled"
+msgstr "Оформлення замовлення скасовано"
+
+#: apps/web/src/pages/integrations/IntegrationCallback.tsx
+msgid "Checkout complete"
+msgstr "Оформлення замовлення завершено"
+
+#: apps/web/src/pages/auth/Paywall.tsx
+msgid "Checkout link"
+msgstr "Посилання на оформлення замовлення"
+
 #: apps/web/src/pages/shell/meetings/meeting-calendar.tsx
 msgid "Choose"
 msgstr "Вибрати"
@@ -4399,6 +4445,10 @@ msgstr "Виберіть «Та сама мережа», щоб спаруват
 msgid "Choose where you installed privacychad."
 msgstr "Виберіть, куди ви встановили privacychad."
 
+#: apps/web/src/pages/settings/SpaceBrowserSyncSetting.tsx
+msgid "Choose which sites to sync from the Chrome extension."
+msgstr "Виберіть, які сайти синхронізувати з розширення Chrome."
+
 #: apps/web/src/pages/shell/bots/agent-import.tsx
 msgid "Choose your {home} folder, or a backup of it."
 msgstr "Виберіть свою теку {home} або її резервну копію."
@@ -4417,6 +4467,14 @@ msgstr "Вибрані боти"
 #: apps/mobile/components/vault/vault-item-editor.tsx
 msgid "Chosen bots"
 msgstr "Вибрані боти"
+
+#: apps/web/src/pages/settings/SpaceBrowserSyncSetting.tsx
+msgid "Chrome extension"
+msgstr "Розширення Chrome"
+
+#: apps/web/src/pages/settings/SpaceBrowserSyncSetting.tsx
+msgid "Chrome session sync"
+msgstr "Синхронізація сеансів Chrome"
 
 #: packages/i18n/src/routine-event-messages.ts
 msgid "CI result"
@@ -4547,6 +4605,7 @@ msgstr "Секрет клієнта (необов'язково)"
 #: apps/mobile/components/integrations/mcp-oauth-client-setup.tsx
 #: apps/mobile/components/native/sheet-close-button.ios.tsx
 #: apps/mobile/components/native/sheet-close-button.tsx
+#: apps/mobile/lib/thread/send/thread-send.ts
 #: apps/web/src/components/ErrorBoundary.tsx
 #: apps/web/src/components/I18nBootstrap.tsx
 #: apps/web/src/components/integrations/McpOAuthClientSetup.tsx
@@ -4697,6 +4756,10 @@ msgstr "Код із {host}"
 msgid "Code gets no network at all."
 msgstr "Код зовсім не має доступу до мережі."
 
+#: apps/web/src/components/messages/CodeModeActivity.tsx
+msgid "Code Mode for this run"
+msgstr "Режим коду для цього запуску"
+
 #: apps/mobile/app/(settings)/network-access.tsx
 msgid "Code on Limited can no longer reach it."
 msgstr "Код у режимі «Обмежений» більше не може до нього дістатися."
@@ -4797,14 +4860,9 @@ msgid "Compact"
 msgstr "Компактно"
 
 #: apps/mobile/components/bots/bot-context-cards.tsx
-#: apps/mobile/lib/personal-calendar/device-calendar.ts
 #: apps/web/src/pages/space/ScratchpadSection.tsx
 msgid "Complete"
 msgstr "Завершити"
-
-#: apps/mobile/lib/personal-calendar/device-calendar.ts
-msgid "Complete reminder?"
-msgstr "Завершити нагадування?"
 
 #: apps/mobile/components/thread/special-message-card.tsx
 #: apps/web/src/components/messages/SubagentCard.tsx
@@ -4889,8 +4947,7 @@ msgstr "Комп'ютер перезапущено, але екран не вд�
 msgid "Computer size"
 msgstr "Розмір комп'ютера"
 
-#: apps/mobile/app/(settings)/models.tsx
-#: apps/web/src/pages/model-settings/ModelSettingsOverlay.tsx
+#: packages/i18n/src/model-provider.ts
 msgid "Computer-use"
 msgstr "Керування комп'ютером"
 
@@ -5067,6 +5124,14 @@ msgstr "Під'єднати застосунки"
 msgid "Connect calendar"
 msgstr "Під'єднати календар"
 
+#: apps/web/src/pages/settings/SpaceBrowserSyncSetting.tsx
+msgid "Connect Chrome"
+msgstr "Під'єднати Chrome"
+
+#: apps/web/src/pages/settings/SpaceBrowserSyncSetting.tsx
+msgid "Connect Chrome extension"
+msgstr "Під'єднати розширення Chrome"
+
 #: apps/web/src/pages/settings/messaging/PersonalLinqDialog.tsx
 msgid "Connect iMessage"
 msgstr "Під'єднати iMessage"
@@ -5087,8 +5152,7 @@ msgstr "Під'єднати власний"
 msgid "Connect OAuth"
 msgstr "Під'єднати OAuth"
 
-#: apps/mobile/lib/bots/grok-bot-import.ts
-#: apps/web/src/lib/bots/agent-import-errors.ts
+#: packages/i18n/src/bots/agent-import-errors.ts
 msgid "Connect this model's provider first."
 msgstr "Спершу під'єднайте постачальника цієї моделі."
 
@@ -5138,6 +5202,10 @@ msgstr "Під'єднано"
 msgid "Connected {0}"
 msgstr "Під'єднано {0}"
 
+#: apps/web/src/pages/settings/SpaceBrowserSyncSetting.tsx
+msgid "Connected by another owner"
+msgstr "Під'єднано іншим власником"
+
 #. placeholder {0}: phone.ipAddress
 #: apps/web/src/components/computers/PhonePairingSettings.tsx
 msgid "Connected from {0}"
@@ -5180,6 +5248,7 @@ msgid "Connecting…"
 msgstr "Під'єднуємося…"
 
 #: apps/web/src/components/models/ProviderSettingsForm.tsx
+#: apps/web/src/pages/settings/SpaceBrowserSyncSetting.tsx
 msgid "Connection"
 msgstr "З'єднання"
 
@@ -5319,6 +5388,7 @@ msgstr "Розмови, імена, спогади, пошукові запит�
 #: apps/mobile/components/integrations/mcp-oauth-client-group.tsx
 #: apps/mobile/components/integrations/mcp-oauth-client-setup.tsx
 #: apps/mobile/components/messages/code-copy-button.tsx
+#: apps/mobile/lib/thread/send/thread-send.ts
 #: apps/web/src/components/account/FeedbackDialog.tsx
 #: apps/web/src/components/BotEmailAddressField.tsx
 #: apps/web/src/components/computers/PhonePairingSettings.tsx
@@ -5334,11 +5404,14 @@ msgstr "Розмови, імена, спогади, пошукові запит�
 #: apps/web/src/components/spaces/InviteDialog.tsx
 #: apps/web/src/components/vault/BotEmailAddresses.tsx
 #: apps/web/src/components/vault/VaultItemDetail.tsx
+#: apps/web/src/pages/auth/Paywall.tsx
 #: apps/web/src/pages/routines/routine-editor/inbound-key-rows.tsx
 #: apps/web/src/pages/settings/ServerAdminRow.tsx
+#: apps/web/src/pages/settings/SpaceBrowserSyncSetting.tsx
 #: apps/web/src/pages/shell/bots/agent-import.tsx
 #: apps/web/src/pages/shell/chat/message-cards.tsx
 #: apps/web/src/pages/shell/chat/message-hover-actions.tsx
+#: apps/web/src/pages/shell/composer/diagnose-reply.tsx
 #: apps/web/src/pages/space/Artifacts.tsx
 msgid "Copied"
 msgstr "Скопійовано"
@@ -5383,10 +5456,15 @@ msgstr "Копіювати {label}"
 msgid "Copy {name}"
 msgstr "Копіювати {name}"
 
+#: apps/web/src/pages/auth/Paywall.tsx
+msgid "Copy checkout link"
+msgstr "Копіювати посилання на оформлення замовлення"
+
 #: apps/mobile/app/(settings)/model-connection.tsx
 #: apps/mobile/components/messages/code-copy-button.tsx
 #: apps/mobile/components/thread/message-row.tsx
 #: apps/web/src/components/messages/markdown-copy.tsx
+#: apps/web/src/pages/settings/SpaceBrowserSyncSetting.tsx
 msgid "Copy code"
 msgstr "Копіювати код"
 
@@ -5412,6 +5490,11 @@ msgstr "Копіювати джерело діаграми"
 #: apps/mobile/app/(settings)/agent-import.tsx
 msgid "Copy export prompt"
 msgstr "Копіювати промпт для експорту"
+
+#: apps/mobile/lib/thread/send/thread-send.ts
+#: apps/web/src/pages/shell/composer/diagnose-reply.tsx
+msgid "Copy failed"
+msgstr "Не вдалося скопіювати"
 
 #: apps/mobile/components/thread/message-row.tsx
 #: apps/web/src/pages/shell/chat/message-hover-actions.tsx
@@ -5450,6 +5533,11 @@ msgstr "Копіювати підказку"
 #: apps/web/src/components/integrations/McpOAuthClientSetup.tsx
 msgid "Copy redirect URI"
 msgstr "Копіювати URI перенаправлення"
+
+#: apps/mobile/lib/thread/send/thread-send.ts
+#: apps/web/src/pages/shell/composer/diagnose-reply.tsx
+msgid "Copy report"
+msgstr "Копіювати звіт"
 
 #: apps/mobile/app/page-share.tsx
 #: apps/web/src/components/pages/PagePeople.tsx
@@ -5913,6 +6001,10 @@ msgstr "Не вдалося від'єднати"
 msgid "Could not disconnect {0}"
 msgstr "Не вдалося відключити {0}"
 
+#: apps/web/src/pages/settings/SpaceBrowserSyncSetting.tsx
+msgid "Could not disconnect Chrome"
+msgstr "Не вдалося від'єднати Chrome"
+
 #: apps/web/src/pages/settings/MemorySettingsOverlay.tsx
 msgid "Could not disconnect memory provider"
 msgstr "Не вдалося від'єднати постачальника пам'яті"
@@ -6057,6 +6149,7 @@ msgid "Could not load"
 msgstr "Не вдалося завантажити"
 
 #: apps/mobile/components/bots/bot-sharing.tsx
+#: apps/mobile/lib/billing/access-gate.tsx
 msgid "Could not load access"
 msgstr "Не вдалося завантажити доступ"
 
@@ -6147,9 +6240,10 @@ msgstr "Не вдалося завантажити налаштування ко
 msgid "Could not load credentials."
 msgstr "Не вдалося завантажити облікові дані."
 
-#: apps/mobile/app/collections/index.tsx
-msgid "Could not load CRM."
-msgstr "Не вдалося завантажити CRM."
+#: apps/mobile/lib/thread/send/thread-send.ts
+#: apps/web/src/pages/shell/composer/diagnose-reply.tsx
+msgid "Could not load diagnostics"
+msgstr "Не вдалося завантажити діагностику"
 
 #: apps/mobile/lib/thread/thread-paging.ts
 msgid "Could not load earlier messages"
@@ -6176,6 +6270,10 @@ msgstr "Не вдалося завантажити встановлені наб
 #: apps/web/src/pages/plugins/use-plugin-connections.ts
 msgid "Could not load integrations"
 msgstr "Не вдалося завантажити інтеграції"
+
+#: apps/mobile/app/collections/index.tsx
+msgid "Could not load lists."
+msgstr "Не вдалося завантажити списки."
 
 #: apps/web/src/pages/routines/routine-editor/mcp-event-fields.tsx
 msgid "Could not load MCP events"
@@ -6524,6 +6622,7 @@ msgstr "Не вдалося зв'язатися з цим сервером"
 
 #: apps/mobile/components/inbox/inbox-error-state.tsx
 #: apps/mobile/lib/api/user-error.ts
+#: apps/mobile/lib/billing/access-gate.tsx
 #: apps/mobile/lib/pages/page-load-failure.tsx
 #: apps/web/src/components/account/PasskeyOffer.tsx
 #: apps/web/src/components/account/PasskeySettings.tsx
@@ -6615,6 +6714,10 @@ msgstr "Не вдалося вилучити навички"
 #: apps/mobile/app/(settings)/tool-source.tsx
 msgid "Could not remove source"
 msgstr "Не вдалося вилучити джерело"
+
+#: apps/web/src/pages/settings/SpaceBrowserSyncSetting.tsx
+msgid "Could not remove synced site"
+msgstr "Не вдалося видалити синхронізований сайт"
 
 #: apps/web/src/components/integrations/McpDefaultClientsSettings.tsx
 msgid "Could not remove the client"
@@ -6723,6 +6826,7 @@ msgstr "Не вдалося запустити рутину"
 #: apps/mobile/app/(settings)/network-access.tsx
 #: apps/mobile/app/(settings)/team-conversation.tsx
 #: apps/mobile/app/(settings)/this-phone.tsx
+#: apps/mobile/components/approvals/allow-all.tsx
 #: apps/mobile/components/home/calendar/use-home-calendar.ts
 #: apps/mobile/components/thread/thread-pins.ts
 #: apps/mobile/components/vault/credential-provider-sheets.tsx
@@ -6830,6 +6934,7 @@ msgstr "Не вдалося зберегти навичку"
 msgid "Could not save spending limit"
 msgstr "Не вдалося зберегти ліміт витрат"
 
+#: apps/mobile/app/(settings)/voice.tsx
 #: apps/web/src/pages/settings/VoiceSettingsOverlay.tsx
 msgid "Could not save that call model"
 msgstr "Не вдалося зберегти цю модель для викликів"
@@ -7025,6 +7130,10 @@ msgstr "Не вдалося озвучити"
 msgid "Could not speak that."
 msgstr "Не вдалося це озвучити."
 
+#: apps/web/src/pages/settings/SpaceBrowserSyncSetting.tsx
+msgid "Could not start Chrome session sync"
+msgstr "Не вдалося запустити синхронізацію сеансів Chrome"
+
 #: apps/mobile/lib/calls/live-voice-client.ts
 msgid "Could not start live voice audio."
 msgstr "Не вдалося запустити аудіо живого голосу."
@@ -7078,6 +7187,10 @@ msgstr "Не вдалося почати завдання. Спробуйте щ
 #: apps/mobile/components/thread/special-message-card.tsx
 msgid "Could not stop"
 msgstr "Не вдалося зупинити"
+
+#: packages/i18n/src/allow-all.ts
+msgid "Could not stop it. Try again."
+msgstr "Не вдалося зупинити. Спробуйте ще раз."
 
 #: apps/mobile/components/cards/AskActions.tsx
 #: apps/mobile/components/cards/AskTitle.tsx
@@ -7145,6 +7258,10 @@ msgstr "Не вдалося це транскрибувати."
 msgid "Could not try again"
 msgstr "Не вдалося повторити"
 
+#: packages/i18n/src/allow-all.ts
+msgid "Could not turn on Allow all. Try again."
+msgstr "Не вдалося ввімкнути дозвіл на все. Спробуйте ще раз."
+
 #: apps/web/src/pages/space/ScratchpadSection.tsx
 msgid "Could not update"
 msgstr "Не вдалося оновити"
@@ -7179,6 +7296,10 @@ msgstr "Не вдалося оновити календар"
 msgid "Could not update chat"
 msgstr "Не вдалося оновити чат"
 
+#: apps/web/src/pages/settings/SpaceBrowserSyncSetting.tsx
+msgid "Could not update Chrome session sync"
+msgstr "Не вдалося оновити синхронізацію сеансів Chrome"
+
 #: apps/mobile/components/computers/computer-maintenance-actions.tsx
 #: apps/web/src/components/computers/ComputerMaintenanceActions.tsx
 msgid "Could not update computer"
@@ -7187,6 +7308,11 @@ msgstr "Не вдалося оновити комп'ютер"
 #: apps/mobile/app/mail/index.tsx
 msgid "Could not update conversation"
 msgstr "Не вдалося оновити листування"
+
+#: apps/mobile/components/bots/bot-email.tsx
+#: apps/web/src/components/BotEmailAddressField.tsx
+msgid "Could not update email recipients"
+msgstr "Не вдалося оновити одержувачів пошти"
 
 #: apps/web/src/pages/space/Calendar.tsx
 msgid "Could not update entry"
@@ -7310,6 +7436,10 @@ msgstr "Не вдалося скасувати схвалення Live."
 msgid "Couldn't install this app. Try again."
 msgstr "Не вдалося встановити цей застосунок. Спробуйте ще раз."
 
+#: apps/web/src/components/messages/CodeModeActivity.tsx
+msgid "Couldn’t load activity. Reopen to retry."
+msgstr "Не вдалося завантажити активність. Відкрийте знову, щоб повторити."
+
 #: apps/mobile/app/mail/index.tsx
 #: apps/web/src/pages/space/Mail.tsx
 msgid "Couldn't load conversation"
@@ -7376,6 +7506,10 @@ msgstr "Не вдалося відкрити {app}. Надішліть код в
 #: apps/web/src/pages/settings/PointAskSettings.tsx
 msgid "Couldn’t open System Settings."
 msgstr "Не вдалося відкрити системні налаштування."
+
+#: apps/web/src/pages/auth/Paywall.tsx
+msgid "Couldn’t open your browser"
+msgstr "Не вдалося відкрити браузер"
 
 #: apps/web/src/pages/settings/messaging/PersonalLinqDialog.tsx
 msgid "Couldn't prepare webhook URL"
@@ -7535,8 +7669,8 @@ msgstr "Щоб призначати завдання, спершу створі�
 
 #: apps/mobile/app/collections/index.tsx
 #: apps/web/src/pages/space/Collections.tsx
-msgid "Create a CRM list for "
-msgstr "Створи список CRM для "
+msgid "Create a list for "
+msgstr "Створіть список для "
 
 #: apps/mobile/components/cards/AppConnectCard.tsx
 #: apps/mobile/components/integrations/add-custom-integration.tsx
@@ -7645,6 +7779,10 @@ msgstr "Створено"
 msgid "Created routine \"{name}\""
 msgstr "Створено рутину «{name}»"
 
+#: apps/web/src/pages/settings/SpaceBrowserSyncSetting.tsx
+msgid "Creating a new connection code immediately revokes the current Chrome token and deletes all synced sessions."
+msgstr "Створення нового коду підключення негайно скасовує поточний токен Chrome і видаляє всі синхронізовані сеанси."
+
 #: apps/mobile/app/(settings)/agent-import.tsx
 #: apps/mobile/app/new-bot.tsx
 #: apps/mobile/app/new-group.tsx
@@ -7697,20 +7835,6 @@ msgstr "Кредити: {spent}, бюджет: {limit}"
 #: packages/i18n/src/account/member-usage.ts
 msgid "Credits: {spent}, held: {held}, budget: {limit}"
 msgstr "Кредити: {spent}, зарезервовано: {held}, бюджет: {limit}"
-
-#: apps/mobile/app/_layout.tsx
-#: apps/mobile/app/(settings)/labs.tsx
-#: apps/mobile/app/collections/index.tsx
-#: apps/web/src/pages/settings/LabsSettingsPanel.tsx
-#: apps/web/src/pages/space/Collections.tsx
-#: packages/i18n/src/workspace-apps.ts
-msgid "CRM"
-msgstr "CRM"
-
-#. placeholder {0}: activeCollection.name
-#: apps/web/src/pages/space/Collections.tsx
-msgid "CRM list: {0}"
-msgstr "Список CRM: {0}"
 
 #: packages/i18n/src/cron.ts
 msgid "Cron"
@@ -7792,8 +7916,7 @@ msgstr "Налаштувати {setting}"
 msgid "Customize bot avatar"
 msgstr "Налаштувати аватар бота"
 
-#: apps/mobile/app/(settings)/spending-limit.tsx
-#: apps/web/src/components/billing/SpendingLimitSettings.tsx
+#: packages/i18n/src/billing.ts
 msgid "Daily"
 msgstr "Щодня"
 
@@ -7873,18 +7996,17 @@ msgstr "Відхилити"
 msgid "Declined"
 msgstr "Відхилено"
 
-#: apps/mobile/app/(settings)/voice.tsx
 #: apps/mobile/app/bot-settings.tsx
 #: apps/mobile/components/bots/bot-look-picker.tsx
-#: apps/mobile/components/integrations/tool-permissions.tsx
+#: apps/mobile/components/models/voice-speech-model-field.tsx
 #: apps/mobile/lib/appearance/theme-labels.ts
 #: apps/web/src/components/computers/ComputerProviderSettings.tsx
 #: apps/web/src/pages/model-settings/deployment-model-settings.tsx
 #: apps/web/src/pages/model-settings/models-in-use.tsx
 #: apps/web/src/pages/model-settings/role-model-picker.tsx
-#: apps/web/src/pages/plugins/tool-permissions.tsx
 #: apps/web/src/pages/settings/ColorThemePicker.tsx
 #: apps/web/src/pages/settings/VoiceSpeechModelRow.tsx
+#: packages/i18n/src/approval-action.ts
 #: packages/i18n/src/computer-usage.ts
 msgid "Default"
 msgstr "Типове"
@@ -7894,13 +8016,10 @@ msgstr "Типове"
 msgid "Default ({0})"
 msgstr "Типове ({0})"
 
+#: apps/mobile/components/models/voice-speech-model-field.tsx
 #: apps/web/src/pages/settings/VoiceSpeechModelRow.tsx
 msgid "Default ({defaultLabel})"
 msgstr "За замовчуванням ({defaultLabel})"
-
-#: apps/mobile/app/(settings)/voice.tsx
-msgid "Default ({defaultSpeechModelLabel})"
-msgstr "За замовчуванням ({defaultSpeechModelLabel})"
 
 #: packages/i18n/src/import-need.ts
 msgid "Default from Hermes"
@@ -8260,6 +8379,11 @@ msgstr "Розробник"
 msgid "Device voice"
 msgstr "Голос пристрою"
 
+#: apps/mobile/components/composer/thread-composer.tsx
+#: apps/web/src/pages/shell/composer/composer-mentions.tsx
+msgid "Diagnose reply"
+msgstr "Діагностувати відповідь"
+
 #: apps/mobile/components/messages/mermaid-diagram.tsx
 msgid "Diagram"
 msgstr "Діаграма"
@@ -8349,6 +8473,7 @@ msgstr "Відхилено"
 #: apps/web/src/pages/settings/MemorySettingsOverlay.tsx
 #: apps/web/src/pages/settings/MessagingSettingsPanel.tsx
 #: apps/web/src/pages/settings/PaymentWalletSettingsPanel.tsx
+#: apps/web/src/pages/settings/SpaceBrowserSyncSetting.tsx
 #: apps/web/src/pages/settings/SpaceSettingOverrides.tsx
 #: apps/web/src/pages/settings/VoiceSettingsOverlay.tsx
 msgid "Disconnect"
@@ -8432,8 +8557,10 @@ msgstr "Від'єднуємо…"
 #: apps/mobile/components/cards/ChoiceCard.tsx
 #: apps/mobile/components/computers/computer-update-progress.tsx
 #: apps/mobile/components/home/review/ReviewSheet.tsx
+#: apps/mobile/components/home/today/SignInNotice.tsx
 #: apps/mobile/components/inbox/onboarding-checklist.tsx
 #: apps/mobile/components/thread/ask-block.tsx
+#: apps/mobile/components/thread/thread-error-notice.tsx
 #: apps/web/src/components/account/OnboardingChecklist.tsx
 #: apps/web/src/components/account/PasskeyOffer.tsx
 #: apps/web/src/components/account/ProductChangelogCard.tsx
@@ -8450,6 +8577,11 @@ msgstr "Закрити"
 #: apps/web/src/pages/shell/composer/composer-error.tsx
 msgid "Dismiss error"
 msgstr "Закрити помилку"
+
+#: apps/web/src/home/today-sign-in.tsx
+#: apps/web/src/pages/shell/composer/composer-error.tsx
+msgid "Dismiss notice"
+msgstr "Закрити сповіщення"
 
 #: apps/mobile/components/cards/secret-ask-sheet.tsx
 #: apps/mobile/components/vault/vault-item-editor.tsx
@@ -8549,6 +8681,7 @@ msgstr "Готово"
 #: apps/web/src/home/calendar/DayList.tsx
 #: apps/web/src/home/HomeCalendarPage.tsx
 #: apps/web/src/home/TodayPage.tsx
+#: apps/web/src/pages/settings/SpaceBrowserSyncSetting.tsx
 #: apps/web/src/pages/shell/bots/avatar-studio-popover.tsx
 #: apps/web/src/pages/shell/bots/bot-export-picker.tsx
 #: apps/web/src/pages/shell/bots/import-setup-card.tsx
@@ -8655,6 +8788,10 @@ msgstr "Кожен учасник отримує власний чат і ком
 #: apps/web/src/pages/integrations/McpServerForm.tsx
 msgid "Each name can be used once."
 msgstr "Кожну назву можна використати один раз."
+
+#: apps/web/src/lib/routines/routine-draft.ts
+msgid "Each Space event topic can only be added once."
+msgstr "Кожну тему події простору можна додати лише один раз."
 
 #: packages/i18n/src/page-review.ts
 msgid "Earlier revision"
@@ -8908,10 +9045,25 @@ msgstr "Завершується {date}"
 msgid "Ends {day}"
 msgstr "Завершується {day}"
 
+#: apps/mobile/components/models/model-providers.tsx
+#: apps/web/src/pages/model-settings/providers-section.tsx
+msgid "Ends in {days} days"
+msgstr "Завершується через {days} дн."
+
 #: apps/mobile/app/(settings)/menu/plan.tsx
 #: apps/web/src/components/billing/PlanUsage.tsx
 msgid "Ends in {reset}"
 msgstr "Завершиться через {reset}"
+
+#: apps/mobile/components/models/model-providers.tsx
+#: apps/web/src/pages/model-settings/providers-section.tsx
+msgid "Ends today"
+msgstr "Завершується сьогодні"
+
+#: apps/mobile/components/models/model-providers.tsx
+#: apps/web/src/pages/model-settings/providers-section.tsx
+msgid "Ends tomorrow"
+msgstr "Завершується завтра"
 
 #: apps/web/src/pages/shell/composer/github-star-prompt.tsx
 msgid "Enjoying privacychad?"
@@ -8933,6 +9085,14 @@ msgstr "Введіть суму в доларах США з не більше н
 #: packages/i18n/src/user-error.ts
 msgid "Enter a valid email"
 msgstr "Введіть коректну адресу пошти"
+
+#: apps/web/src/lib/routines/routine-draft.ts
+msgid "Enter a valid event topic (lowercase letters, numbers, dots, hyphens, or underscores)."
+msgstr "Введіть дійсну тему події (малі літери, цифри, крапки, дефіси або підкреслення)."
+
+#: apps/mobile/app/routine.tsx
+msgid "Enter a valid event topic."
+msgstr "Введіть дійсну тему події."
 
 #: apps/web/src/pages/model-settings/model-settings-panel.tsx
 msgid "Enter a whole number from 1 to {MAX_MODEL_CONTEXT_WINDOW} for the context limit."
@@ -9108,8 +9268,7 @@ msgstr "Усі сайти"
 msgid "Every version of each file is deleted. This can't be undone."
 msgstr "Усі версії кожного файлу буде видалено. Цю дію неможливо скасувати."
 
-#: apps/mobile/app/(settings)/organization/members.tsx
-#: apps/web/src/components/spaces/OrganizationMembersSettings.tsx
+#: packages/i18n/src/account/member-usage.ts
 msgid "Everyone"
 msgstr "Усі"
 
@@ -9136,6 +9295,12 @@ msgstr "Усі в просторі"
 #: apps/web/src/pages/settings/MessagingSettingsPanel.tsx
 msgid "Everyone in this bot's space can read the chats it gets from {app}."
 msgstr "Усі в просторі цього бота можуть читати чати, які він отримує з {app}."
+
+#: apps/mobile/app/page-share.tsx
+#: apps/web/src/components/pages/SharePopover.tsx
+#: packages/i18n/src/page-review.ts
+msgid "Everyone in this Space"
+msgstr "Усі в цьому просторі"
 
 #: apps/web/src/components/computers/ComputerProviderSettings.tsx
 msgid "Everyone's computers run on"
@@ -9424,6 +9589,10 @@ msgstr "Знайти в чаті"
 msgid "Finding…"
 msgstr "Шукаємо…"
 
+#: apps/web/src/pages/auth/Paywall.tsx
+msgid "Finish checkout in your browser"
+msgstr "Завершіть оформлення замовлення в браузері"
+
 #: apps/mobile/app/(settings)/plugin.tsx
 #: apps/mobile/components/integrations/use-connection-actions.ts
 msgid "Finish connecting in the browser, then refresh this page."
@@ -9669,6 +9838,10 @@ msgstr "Згенерувати портрет"
 msgid "Generate a set"
 msgstr "Згенерувати набір"
 
+#: apps/web/src/components/messages/CodeModeActivity.tsx
+msgid "Generated"
+msgstr "Згенеровано"
+
 #: apps/mobile/app/(settings)/billing.tsx
 msgid "Get a free month for each friend who starts a trial."
 msgstr "Отримуйте безплатний місяць за кожного друга, який почне пробний період."
@@ -9706,8 +9879,7 @@ msgstr "Початок роботи"
 msgid "Get the mobile app"
 msgstr "Отримати застосунок для телефона"
 
-#: apps/mobile/components/computers/computer-update-progress.tsx
-#: apps/web/src/components/computers/ComputerUpdateProgress.tsx
+#: packages/i18n/src/computer-usage.ts
 msgid "Getting ready"
 msgstr "Готуємося"
 
@@ -9838,9 +10010,8 @@ msgid "Groups"
 msgstr "Групи"
 
 #: apps/mobile/app/(settings)/agent-import.tsx
-#: apps/mobile/lib/bots/grok-bot-import.ts
-#: apps/web/src/lib/bots/agent-import-errors.ts
 #: apps/web/src/pages/shell/bots/bot-export-picker.tsx
+#: packages/i18n/src/bots/agent-import-errors.ts
 msgid "Groups can have at most 10 bots."
 msgstr "У групі може бути не більше ніж 10 ботів."
 
@@ -9850,6 +10021,7 @@ msgstr "Групи, у яких залишиться менше двох акт�
 
 #: apps/mobile/app/(settings)/organization/members.tsx
 #: apps/web/src/components/spaces/OrganizationMembersSettings.tsx
+#: packages/i18n/src/account/member-usage.ts
 msgid "Guest"
 msgstr "Гість"
 
@@ -10132,6 +10304,10 @@ msgstr "Як часто"
 msgid "How other bots see it"
 msgstr "Як це бачать інші боти"
 
+#: apps/mobile/app/computer.tsx
+msgid "How to fix"
+msgstr "Як виправити"
+
 #: packages/i18n/src/account/server-admin.ts
 msgid "How to get access"
 msgstr "Як отримати доступ"
@@ -10187,6 +10363,11 @@ msgstr "Я закінчив"
 msgid "Icon set"
 msgstr "Набір значків"
 
+#: apps/mobile/components/home/review/ReviewSheet.tsx
+#: apps/web/src/home/today-review.tsx
+msgid "If it needs anything else, it asks right here."
+msgstr "Якщо знадобиться ще щось, він запитає прямо тут."
+
 #: apps/web/src/components/teach/SkillDraftCard.tsx
 msgid "If something goes wrong"
 msgstr "Якщо щось піде не так"
@@ -10212,13 +10393,12 @@ msgstr "Якщо ви це почули, голос готовий."
 msgid "Ignore"
 msgstr "Ігнорувати"
 
-#: apps/mobile/app/(settings)/models.tsx
 #: apps/mobile/components/thread/failed-send-bubble.tsx
 #: apps/mobile/components/thread/message-bubble.tsx
 #: apps/mobile/components/thread/thread-composer-dock.tsx
 #: apps/mobile/components/thread/thread-pins.ts
-#: apps/web/src/pages/model-settings/ModelSettingsOverlay.tsx
 #: apps/web/src/pages/shell/chat/message-pins.tsx
+#: packages/i18n/src/model-provider.ts
 msgid "Image"
 msgstr "Зображення"
 
@@ -10463,9 +10643,8 @@ msgid "Instructions {position}"
 msgstr "Інструкції {position}"
 
 #: apps/mobile/app/(settings)/agent-import.tsx
-#: apps/mobile/lib/bots/grok-bot-import.ts
-#: apps/web/src/lib/bots/agent-import-errors.ts
 #: apps/web/src/pages/shell/bots/agent-import-plan.tsx
+#: packages/i18n/src/bots/agent-import-errors.ts
 msgid "Instructions are too long. Untick some files."
 msgstr "Інструкції задовгі. Зніміть позначки з частини файлів."
 
@@ -10567,6 +10746,7 @@ msgstr "Запросити людей"
 
 #: apps/mobile/app/(settings)/organization/members.tsx
 #: apps/web/src/components/spaces/OrganizationMembersSettings.tsx
+#: packages/i18n/src/account/member-usage.ts
 msgid "Invited"
 msgstr "Запрошено"
 
@@ -10634,7 +10814,7 @@ msgstr "Його розмову, файли й рутини буде остат�
 msgid "Its conversation, files, and routines will be permanently deleted. What should happen to its memories?"
 msgstr "Його розмову, файли й рутини буде остаточно видалено. Що робити з його спогадами?"
 
-#: apps/web/src/lib/bots/agent-import-errors.ts
+#: packages/i18n/src/bots/agent-import-errors.ts
 msgid "Its instructions are longer than a bot can have."
 msgstr "Його інструкції довші, ніж може мати бот."
 
@@ -10752,6 +10932,10 @@ msgstr "Зберегти спогади"
 msgid "Keep recording"
 msgstr "Продовжити запис"
 
+#: apps/web/src/pages/settings/SpaceBrowserSyncSetting.tsx
+msgid "Keep selected signed-in sites available on your personal computers while your laptop sleeps."
+msgstr "Залишайте вибрані сайти, до яких ви увійшли, доступними на ваших особистих комп'ютерах, поки ваш ноутбук у режимі сну."
+
 #: apps/mobile/app/(settings)/mcp-server.tsx
 #: apps/web/src/pages/integrations/McpServerForm.tsx
 msgid "Keep tool results whole"
@@ -10859,10 +11043,6 @@ msgstr "Остання перевірка {checkedAt}: змінилося"
 msgid "Last check {checkedAt}: no changes"
 msgstr "Остання перевірка {checkedAt}: без змін"
 
-#: packages/i18n/src/computer-preview.ts
-msgid "Last saved {date}"
-msgstr "Востаннє збережено: {date}"
-
 #: packages/i18n/src/chat/working-label.ts
 msgid "Last step · Command"
 msgstr "Останній крок · Команда"
@@ -10939,6 +11119,11 @@ msgstr "Виходимо…"
 msgid "Left"
 msgstr "Залишилось"
 
+#: apps/mobile/app/(settings)/labs.tsx
+#: apps/web/src/pages/settings/LabsSettingsPanel.tsx
+msgid "Let agents use your server?"
+msgstr "Дозволити агентам використовувати ваш сервер?"
+
 #: apps/mobile/app/(settings)/this-phone.tsx
 msgid "Let bots read app usage"
 msgstr "Дозволити ботам читати статистику застосунків"
@@ -10951,6 +11136,15 @@ msgstr "Дозволити ботам користуватися цим комп
 #: apps/web/src/pages/shell/sidebar/PointAskOffer.tsx
 msgid "Let privacychad include a picture when you select an area. You can still pick text without this permission."
 msgstr "Дозвольте privacychad додавати зображення, коли ви вибираєте область. Вибирати текст можна й без цього дозволу."
+
+#: apps/mobile/app/(settings)/labs.tsx
+#: apps/web/src/pages/settings/LabsSettingsPanel.tsx
+msgid "Lets agents you choose run commands on your own server, outside the sandbox. Each agent stays off until you turn it on in its settings."
+msgstr "Дає вибраним агентам змогу виконувати команди на вашому сервері поза пісочницею. Для кожного агента це вимкнено, доки ви не ввімкнете це в його налаштуваннях."
+
+#: apps/mobile/app/bot-settings.tsx
+msgid "Lets this agent run commands on your server, outside its sandbox, in your own chats and tasks."
+msgstr "Дає цьому агенту змогу виконувати команди на вашому сервері поза його пісочницею, у ваших власних чатах і завданнях."
 
 #: apps/mobile/app/(settings)/general.tsx
 #: apps/mobile/app/(settings)/theme.tsx
@@ -11033,6 +11227,11 @@ msgstr "Параметри списку"
 msgid "List view"
 msgstr "Вигляд списку"
 
+#. placeholder {0}: activeCollection.name
+#: apps/web/src/pages/space/Collections.tsx
+msgid "List: {0}"
+msgstr "Список: {0}"
+
 #: apps/mobile/app/(settings)/bot-templates/share.tsx
 #: apps/web/src/components/bot-templates/share-bot-template-dialog.tsx
 msgid "Listed in Bot templates."
@@ -11047,6 +11246,13 @@ msgstr "Слухаю"
 #: apps/web/src/pages/shell/composer/hold-to-talk.tsx
 msgid "Listening…"
 msgstr "Слухаю…"
+
+#: apps/mobile/app/_layout.tsx
+#: apps/mobile/app/collections/index.tsx
+#: apps/web/src/pages/space/Collections.tsx
+#: packages/i18n/src/workspace-apps.ts
+msgid "Lists"
+msgstr "Списки"
 
 #: apps/mobile/components/home/screens/ScreenPicture.tsx
 #: apps/mobile/components/home/screens/ScreenTile.tsx
@@ -11230,6 +11436,7 @@ msgstr "Завантажуємо ваші завдання"
 #: apps/mobile/app/(settings)/tool-source.tsx
 #: apps/mobile/app/paywall.tsx
 #: apps/mobile/app/sign-in.tsx
+#: apps/mobile/components/inbox/account-inboxes.tsx
 #: apps/mobile/components/integrations/integration-plugins.tsx
 #: apps/mobile/components/thread/thread-list-controls.tsx
 #: apps/mobile/lib/billing/access-gate.tsx
@@ -11238,6 +11445,7 @@ msgstr "Завантажуємо ваші завдання"
 #: apps/web/src/components/credential-providers/ProviderLogins.tsx
 #: apps/web/src/components/integrations/plugin-marketplace.tsx
 #: apps/web/src/components/integrations/skills-dialog.tsx
+#: apps/web/src/components/messages/CodeModeActivity.tsx
 #: apps/web/src/components/PageLoading.tsx
 #: apps/web/src/components/spaces/OrganizationMembersSettings.tsx
 #: apps/web/src/components/spaces/SpaceMembersSettings.tsx
@@ -11254,6 +11462,7 @@ msgstr "Завантажуємо ваші завдання"
 #: apps/web/src/pages/settings/PeerMessagesOverlay.tsx
 #: apps/web/src/pages/shell/bots/agent-import.tsx
 #: apps/web/src/pages/shell/chat/transcript.tsx
+#: apps/web/src/pages/shell/composer/diagnose-reply.tsx
 #: apps/web/src/pages/space/artifact-list.tsx
 #: apps/web/src/pages/space/Artifacts.tsx
 #: packages/i18n/src/computer-usage.ts
@@ -11271,6 +11480,11 @@ msgstr "Локальний доступ до комп'ютера потребу�
 #: apps/mobile/app/pair.tsx
 msgid "Local network (HTTP)"
 msgstr "Локальна мережа (HTTP)"
+
+#: apps/mobile/app/(settings)/labs.tsx
+#: apps/web/src/pages/settings/LabsSettingsPanel.tsx
+msgid "Local news"
+msgstr "Місцеві новини"
 
 #: apps/web/src/components/account/AccountMenu.tsx
 #: apps/web/src/pages/shell/sidebar/sidebar-footer.tsx
@@ -11355,9 +11569,7 @@ msgid "Magnifying glass"
 msgstr "Лупа"
 
 #: apps/mobile/app/_layout.tsx
-#: apps/mobile/app/(settings)/labs.tsx
 #: apps/mobile/app/mail/index.tsx
-#: apps/web/src/pages/settings/LabsSettingsPanel.tsx
 #: apps/web/src/pages/space/Mail.tsx
 #: packages/i18n/src/workspace-apps.ts
 msgid "Mail"
@@ -11663,8 +11875,7 @@ msgstr "Записи зустрічей"
 msgid "Meetings"
 msgstr "Зустрічі"
 
-#: apps/mobile/app/(settings)/organization/members.tsx
-#: apps/web/src/components/spaces/OrganizationMembersSettings.tsx
+#: packages/i18n/src/account/member-usage.ts
 #: packages/i18n/src/identity-display.ts
 msgid "Member"
 msgstr "Учасник"
@@ -12009,7 +12220,7 @@ msgstr "Місяць"
 #: apps/mobile/app/paywall.tsx
 #: apps/web/src/components/billing/PlanControls.tsx
 #: apps/web/src/components/billing/PlanUsage.tsx
-#: apps/web/src/components/billing/SpendingLimitSettings.tsx
+#: packages/i18n/src/billing.ts
 #: packages/i18n/src/cron.ts
 msgid "Monthly"
 msgstr "Щомісяця"
@@ -12236,9 +12447,8 @@ msgid "Needs Android 12 or newer"
 msgstr "Потрібен Android 12 або новіший"
 
 #: apps/mobile/app/(settings)/agent-import.tsx
-#: apps/mobile/lib/bots/grok-bot-import.ts
-#: apps/web/src/lib/bots/agent-import-errors.ts
 #: apps/web/src/pages/shell/bots/bot-export-picker.tsx
+#: packages/i18n/src/bots/agent-import-errors.ts
 msgid "Needs at least 2 imported bots."
 msgstr "Потрібно імпортувати щонайменше 2 ботів."
 
@@ -12311,7 +12521,9 @@ msgstr "Ніколи не питати"
 msgid "Never used"
 msgstr "Не використовувалося"
 
+#: apps/mobile/components/thread/email-approval-detail.tsx
 #: apps/mobile/components/thread/unread-divider.tsx
+#: apps/web/src/components/messages/AskCard.tsx
 #: apps/web/src/components/vault/VaultSettings.tsx
 #: apps/web/src/pages/shell/chat/chat-context.tsx
 #: apps/web/src/pages/shell/keyboard-shortcuts-dialog.tsx
@@ -12572,7 +12784,6 @@ msgstr "Сервіси AI не налаштовано."
 msgid "No answer"
 msgstr "Немає відповіді"
 
-#: apps/mobile/app/paywall.tsx
 #: apps/web/src/components/billing/CreditChoice.tsx
 msgid "No API key needed. AI usage included."
 msgstr "Ключ API не потрібен. Використання AI включено."
@@ -12635,6 +12846,10 @@ msgstr "Браузерів ще немає"
 msgid "No chat app connected"
 msgstr "Не під'єднано жодного застосунку для чату"
 
+#: apps/mobile/components/inbox/account-inboxes.tsx
+msgid "No chats"
+msgstr "Немає чатів"
+
 #: apps/mobile/lib/pages/page-review-comments.tsx
 msgid "No comments yet."
 msgstr "Коментарів ще немає."
@@ -12652,11 +12867,6 @@ msgstr "Немає інструментів для налаштування."
 #: apps/web/src/pages/space/mail/MailThreadList.tsx
 msgid "No conversations"
 msgstr "Немає листувань"
-
-#: apps/mobile/app/collections/index.tsx
-#: apps/web/src/pages/space/Collections.tsx
-msgid "No CRM lists yet"
-msgstr "Ще немає списків CRM"
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/avatar-messages.ts
@@ -12676,6 +12886,11 @@ msgstr "Елементів ще немає."
 #: packages/i18n/src/account/member-usage.ts
 msgid "No limit"
 msgstr "Без ліміту"
+
+#: apps/mobile/app/collections/index.tsx
+#: apps/web/src/pages/space/Collections.tsx
+msgid "No lists yet"
+msgstr "Списків ще немає"
 
 #: apps/web/src/components/computers/PhonePairingSettings.tsx
 msgid "No local network IP was found. Connect this computer to Wi-Fi or Ethernet."
@@ -12801,10 +13016,6 @@ msgstr "Немає спарованих комп'ютерів"
 msgid "No password"
 msgstr "Без пароля"
 
-#: apps/mobile/app/paywall.tsx
-msgid "No plan yet"
-msgstr "Тарифу ще немає"
-
 #: apps/mobile/app/artifact.tsx
 #: apps/mobile/components/media/video-preview.tsx
 msgid "No preview for this file type."
@@ -12830,8 +13041,12 @@ msgstr "Віддалених серверів MCP не знайдено"
 msgid "No reply"
 msgstr "Без відповіді"
 
-#: apps/mobile/app/(settings)/spending-limit.tsx
-#: apps/web/src/components/billing/SpendingLimitSettings.tsx
+#: apps/mobile/lib/thread/send/thread-send.ts
+#: apps/web/src/pages/shell/composer/diagnose-reply.tsx
+msgid "No reply to diagnose"
+msgstr "Немає відповіді для діагностики"
+
+#: packages/i18n/src/billing.ts
 msgid "No reset"
 msgstr "Без скидання"
 
@@ -12868,6 +13083,10 @@ msgstr "Немає відкритих екранів"
 #: apps/mobile/components/home/screens/ScreensTab.tsx
 msgid "No screens open right now"
 msgstr "Зараз немає відкритих екранів"
+
+#: apps/web/src/components/messages/CodeModeActivity.tsx
+msgid "No script available."
+msgstr "Скрипт недоступний."
 
 #: apps/web/src/components/views/board-view.tsx
 msgid "No select field for board view"
@@ -12915,6 +13134,10 @@ msgstr "Мовлення не виявлено. Аудіо збережено."
 #: apps/web/src/pages/plugins/PluginSubmissionsPanel.tsx
 msgid "No submissions"
 msgstr "Немає подань"
+
+#: apps/mobile/app/paywall.tsx
+msgid "No subscription found"
+msgstr "Підписку не знайдено"
 
 #: packages/i18n/src/browser-tabs.ts
 msgid "No tabs"
@@ -13033,6 +13256,11 @@ msgstr "Не під'єднано"
 #: apps/web/src/components/credential-providers/CredentialProvidersSection.tsx
 msgid "Not connected"
 msgstr "Не під'єднано"
+
+#: apps/mobile/app/page-share.tsx
+#: apps/web/src/components/pages/SharePopover.tsx
+msgid "Not for pages that show lists"
+msgstr "Не для сторінок, що показують списки"
 
 #: apps/mobile/app/(settings)/agent-import.tsx
 #: apps/web/src/pages/shell/bots/agent-import-plan.tsx
@@ -13181,6 +13409,11 @@ msgstr "Нотатки"
 msgid "Notes (optional)"
 msgstr "Нотатки (необов'язково)"
 
+#: apps/mobile/components/home/review/ReviewSheet.tsx
+#: apps/web/src/home/today-review.tsx
+msgid "Nothing else needs you right now."
+msgstr "Зараз від вас більше нічого не потрібно."
+
 #: apps/web/src/components/privacy/PrivacyActivityLog.tsx
 msgid "Nothing hidden"
 msgstr "Нічого не приховано"
@@ -13243,6 +13476,11 @@ msgstr "Поки нічого."
 #: apps/mobile/app/(settings)/general.tsx
 msgid "Notification settings"
 msgstr "Налаштування сповіщень"
+
+#: apps/web/src/pages/settings/AccountSettingsOverlay.tsx
+#: apps/web/src/pages/settings/settings-search.ts
+msgid "Notification sounds"
+msgstr "Звуки сповіщень"
 
 #: apps/mobile/app/(settings)/general.tsx
 #: apps/mobile/app/bot-profile.tsx
@@ -13384,6 +13622,7 @@ msgstr "На головному екрані торкніться й утрим�
 msgid "On-device transcription is unavailable. Check your Mac’s speech language or turn off local transcription in Live control."
 msgstr "Транскрипція на пристрої недоступна. Перевірте мову мовлення на вашому Mac або вимкніть локальну транскрипцію в керуванні Live."
 
+#: apps/web/src/components/approvals/allow-all.tsx
 #: apps/web/src/home/review-send.tsx
 msgid "One moment…"
 msgstr "Хвилинку…"
@@ -13528,7 +13767,9 @@ msgid "Open {title}"
 msgstr "Відкрити {title}"
 
 #: apps/mobile/app/(settings)/account.tsx
+#: apps/mobile/lib/thread/send/thread-send.ts
 #: apps/web/src/components/account/FeedbackDialog.tsx
+#: apps/web/src/pages/shell/composer/diagnose-reply.tsx
 msgid "Open a GitHub issue"
 msgstr "Створити issue на GitHub"
 
@@ -13563,6 +13804,10 @@ msgstr "Відкрити чат"
 #: apps/web/src/components/call/CallCard.tsx
 msgid "Open chat with {0}"
 msgstr "Відкрити чат із {0}"
+
+#: apps/web/src/pages/auth/Paywall.tsx
+msgid "Open checkout"
+msgstr "Відкрити оформлення замовлення"
 
 #: apps/mobile/app/computer.tsx
 #: apps/mobile/components/cards/ComputerCard.tsx
@@ -13599,9 +13844,7 @@ msgstr "Відкрити зображення {name}"
 msgid "Open in browser"
 msgstr "Відкрити в браузері"
 
-#: apps/mobile/app/calendar/index.tsx
 #: apps/mobile/components/home/calendar/use-open-entry.ts
-#: apps/web/src/pages/space/Calendar.tsx
 msgid "Open in CRM"
 msgstr "Відкрити в CRM"
 
@@ -13609,6 +13852,11 @@ msgstr "Відкрити в CRM"
 #: apps/web/src/pages/shell/computers/computer-panel.tsx
 msgid "Open in full window"
 msgstr "Відкрити в повному вікні"
+
+#: apps/mobile/app/calendar/index.tsx
+#: apps/web/src/pages/space/Calendar.tsx
+msgid "Open in Lists"
+msgstr "Відкрити в Списках"
 
 #: apps/web/src/pages/shell/sidebar/sidebar-footer.tsx
 msgid "Open in new window"
@@ -13641,6 +13889,7 @@ msgstr "Відкрити фото {0} з {1}"
 #: apps/web/src/pages/auth/Invite.tsx
 #: apps/web/src/pages/auth/JoinOrganization.tsx
 #: apps/web/src/pages/auth/Redeem.tsx
+#: apps/web/src/pages/integrations/IntegrationCallback.tsx
 #: apps/web/src/pages/SharedPage.tsx
 msgid "Open privacychad"
 msgstr "Відкрити privacychad"
@@ -13752,6 +14001,7 @@ msgstr "Відкриває діалог друку вашого браузера
 #: apps/mobile/app/(settings)/model-connection.tsx
 #: apps/mobile/app/(settings)/signup-survey.tsx
 #: apps/mobile/app/(settings)/voice.tsx
+#: apps/mobile/components/models/voice-speech-model-field.tsx
 #: apps/web/src/components/account/SignupSurvey.tsx
 #: apps/web/src/pages/model-settings/connection-controls.tsx
 #: apps/web/src/pages/model-settings/deployment-model-settings.tsx
@@ -13867,8 +14117,7 @@ msgstr "OTA {id}, {date}"
 msgid "Other"
 msgstr "Інше"
 
-#: apps/mobile/components/integrations/tool-permissions.tsx
-#: apps/web/src/pages/plugins/tool-permissions.tsx
+#: packages/i18n/src/approval-action.ts
 msgid "Other actions"
 msgstr "Інші дії"
 
@@ -13936,6 +14185,7 @@ msgstr "Власна форма"
 #: apps/web/src/pages/shell/bots/bot-access-section.tsx
 #: apps/web/src/pages/space/board-views.tsx
 #: apps/web/src/pages/space/Board.tsx
+#: packages/i18n/src/account/member-usage.ts
 #: packages/i18n/src/identity-display.ts
 msgid "Owner"
 msgstr "Власник"
@@ -14196,6 +14446,10 @@ msgstr "Вставити відповідь"
 msgid "Paste this into your provider's pairing command. It won't be shown again."
 msgstr "Вставте це в команду сполучення вашого постачальника. Більше не буде показано."
 
+#: apps/web/src/pages/settings/SpaceBrowserSyncSetting.tsx
+msgid "Paste this secret code in the privacychad Browser Sync extension in Chrome. Nothing is uploaded until you choose sites in Chrome. Synced sessions are available only on your personal privacychad computers."
+msgstr "Вставте цей секретний код у розширення privacychad Browser Sync у Chrome. Нічого не завантажується, доки ви не виберете сайти в Chrome. Синхронізовані сеанси доступні лише на ваших особистих комп'ютерах privacychad."
+
 #: apps/mobile/app/(settings)/voice.tsx
 #: apps/web/src/pages/settings/VoiceSettingsOverlay.tsx
 msgid "Paste your API key"
@@ -14214,6 +14468,7 @@ msgstr "Призупинити {name}"
 #: apps/mobile/lib/routines/routine.ts
 #: apps/web/src/pages/routines/RoutineList.tsx
 #: apps/web/src/pages/settings/messaging/DeploymentMessagingSection.tsx
+#: apps/web/src/pages/settings/SpaceBrowserSyncSetting.tsx
 #: packages/i18n/src/import-need.ts
 #: packages/i18n/src/routine-approval.ts
 msgid "Paused"
@@ -14246,6 +14501,10 @@ msgstr "Платіж не вдався"
 msgid "Payment turned down."
 msgstr "Оплату відхилено."
 
+#: packages/i18n/src/allow-all.ts
+msgid "Payments, deletes and server commands still ask."
+msgstr "На платежі, видалення й команди сервера дозвіл усе одно запитується."
+
 #: apps/mobile/app/(settings)/messaging.tsx
 #: apps/web/src/pages/auth/AdminAccessPage.tsx
 #: apps/web/src/pages/bot-templates/SharedBotsPanel.tsx
@@ -14254,18 +14513,26 @@ msgstr "Оплату відхилено."
 msgid "Pending"
 msgstr "Очікує"
 
+#: apps/mobile/app/page-share.tsx
+#: apps/web/src/components/pages/SharePopover.tsx
+msgid "People you share with see your lists on this page: {lists}"
+msgstr "Люди, з якими ви ділитеся, бачать ваші списки на цій сторінці: {lists}"
+
 #: apps/mobile/app/bot-settings.tsx
 #: apps/web/src/pages/settings/settings-search.ts
 msgid "Permissions"
 msgstr "Дозволи"
 
+#: apps/web/src/pages/shell/composer/composer-parts.tsx
+msgid "Person"
+msgstr "Особа"
+
 #: apps/web/src/pages/shell/bots/agent-import-plan.tsx
 msgid "Persona"
 msgstr "Персона"
 
-#: apps/mobile/app/(settings)/signup-survey.tsx
 #: apps/mobile/app/index.tsx
-#: apps/web/src/components/account/SignupSurvey.tsx
+#: packages/i18n/src/account/signup-survey.ts
 msgid "Personal"
 msgstr "Особисте"
 
@@ -14430,10 +14697,6 @@ msgstr "Тариф і статистика"
 #: apps/web/src/pages/space/Calendar.tsx
 msgid "Planned"
 msgstr "Заплановано"
-
-#: apps/mobile/app/paywall.tsx
-msgid "Plans can't be bought in this app."
-msgstr "Тарифи не можна придбати в цьому застосунку."
 
 #: apps/mobile/components/calls/voice-player-bar.tsx
 #: apps/mobile/components/media/audio-attachment.tsx
@@ -14914,20 +15177,12 @@ msgstr "Реакції"
 msgid "Read aloud"
 msgstr "Читати вголос"
 
-#: apps/mobile/lib/personal-calendar/device-calendar.ts
-msgid "Read calendar events?"
-msgstr "Читати події календаря?"
-
 #: apps/mobile/components/cards/ask-receipt.tsx
 #: apps/mobile/components/home/review/PayReview.tsx
 #: apps/web/src/components/messages/AskCard.tsx
 #: apps/web/src/home/review-pay.tsx
 msgid "Read from the page, not checked"
 msgstr "Прочитано зі сторінки, не перевірено"
-
-#: apps/mobile/lib/personal-calendar/device-calendar.ts
-msgid "Read reminders?"
-msgstr "Читати нагадування?"
 
 #: apps/mobile/app/bot-settings.tsx
 #: apps/web/src/pages/shell/bots/bot-panel.tsx
@@ -14938,13 +15193,11 @@ msgstr "Читати відповіді вголос"
 msgid "Read-only files were kept."
 msgstr "Файли лише для читання збережено."
 
-#: apps/mobile/app/(settings)/labs.tsx
-#: apps/web/src/pages/settings/LabsSettingsPanel.tsx
+#: packages/i18n/src/workspace-apps.ts
 msgid "Read, reply to, and approve your bots' email conversations"
 msgstr "Читайте листування ваших ботів, відповідайте на листи й схвалюйте їх надсилання"
 
-#: apps/mobile/components/integrations/tool-permissions.tsx
-#: apps/web/src/pages/plugins/tool-permissions.tsx
+#: packages/i18n/src/approval-action.ts
 msgid "Reads"
 msgstr "Читає"
 
@@ -15018,6 +15271,11 @@ msgstr "Недавні платежі"
 msgid "Recent servers"
 msgstr "Недавні сервери"
 
+#: apps/mobile/components/bots/bot-email.tsx
+#: apps/web/src/components/BotEmailAddressField.tsx
+msgid "Recipient email"
+msgstr "Пошта одержувача"
+
 #: apps/mobile/app/(settings)/labs.tsx
 #: apps/web/src/pages/settings/LabsSettingsPanel.tsx
 msgid "Recommendations"
@@ -15036,6 +15294,7 @@ msgstr "Рекомендовано"
 #: apps/mobile/components/integrations/integration-detail.tsx
 #: apps/web/src/components/integrations/plugin-marketplace.tsx
 #: apps/web/src/pages/plugins/connector-detail.tsx
+#: apps/web/src/pages/settings/SpaceBrowserSyncSetting.tsx
 #: apps/web/src/pages/settings/VoiceSettingsOverlay.tsx
 #: apps/web/src/pages/shell/chat/message-cards.tsx
 #: apps/web/src/pages/shell/computers/use-computer-controls.tsx
@@ -15046,9 +15305,8 @@ msgstr "Під'єднати знову"
 msgid "Reconnect OAuth"
 msgstr "Під'єднати OAuth знову"
 
-#: apps/mobile/components/computers/computer-update-progress.tsx
 #: apps/web/src/App.tsx
-#: apps/web/src/components/computers/ComputerUpdateProgress.tsx
+#: packages/i18n/src/computer-usage.ts
 msgid "Reconnecting"
 msgstr "Під'єднуємося знову"
 
@@ -15117,37 +15375,27 @@ msgstr "Запис: {0}"
 msgid "Recordings"
 msgstr "Записи"
 
-#. placeholder {0}: update.name
-#: apps/web/src/components/computers/ComputerUpdateProgress.tsx
-msgid "Recovering {0}’s Computer"
-msgstr "Відновлюємо комп'ютер {0}"
-
-#: apps/mobile/components/computers/computer-update-progress.tsx
+#: packages/i18n/src/computer-usage.ts
 msgid "Recovering {name}’s Computer"
 msgstr "Відновлюємо комп'ютер {name}"
 
-#: apps/mobile/components/computers/computer-update-progress.tsx
-#: apps/web/src/components/computers/ComputerUpdateProgress.tsx
+#: packages/i18n/src/computer-usage.ts
 msgid "Recovering Team Computer"
 msgstr "Відновлюємо командний комп'ютер"
 
-#: apps/mobile/components/computers/computer-update-progress.tsx
-#: apps/web/src/components/computers/ComputerUpdateProgress.tsx
+#: packages/i18n/src/computer-usage.ts
 msgid "Recovery failed"
 msgstr "Відновлення не вдалося"
 
-#: apps/mobile/components/computers/computer-update-progress.tsx
-#: apps/web/src/components/computers/ComputerUpdateProgress.tsx
+#: packages/i18n/src/computer-usage.ts
 msgid "Recovery is unavailable until the previous operation has stopped."
 msgstr "Відновлення недоступне, доки не завершиться попередня операція."
 
-#: apps/mobile/components/computers/computer-update-progress.tsx
-#: apps/web/src/components/computers/ComputerUpdateProgress.tsx
+#: packages/i18n/src/computer-usage.ts
 msgid "Recovery restores the last saved workspace. Unsaved work may be lost."
 msgstr "Відновлення повертає останній збережений робочий простір. Незбережена робота може бути втрачена."
 
-#: apps/mobile/components/computers/computer-update-progress.tsx
-#: apps/web/src/components/computers/ComputerUpdateProgress.tsx
+#: packages/i18n/src/computer-usage.ts
 msgid "Recreating the computer"
 msgstr "Створюємо комп'ютер заново"
 
@@ -15278,6 +15526,7 @@ msgstr "Віддалений сервер MCP"
 #: apps/mobile/app/routine.tsx
 #: apps/mobile/app/server.tsx
 #: apps/mobile/app/space-members.tsx
+#: apps/mobile/components/bots/bot-email.tsx
 #: apps/mobile/components/bots/bot-sharing.tsx
 #: apps/mobile/components/integrations/integration-detail.tsx
 #: apps/mobile/components/models/media-model-settings.tsx
@@ -15312,6 +15561,7 @@ msgstr "Вилучити"
 #: apps/mobile/components/thread/thread-cart.ts
 #: apps/web/src/components/computers/ComputerDeviceSettings.tsx
 #: apps/web/src/pages/plugins/manage-view.tsx
+#: apps/web/src/pages/settings/SpaceBrowserSyncSetting.tsx
 #: apps/web/src/pages/shell/bots/bot-access-section.tsx
 #: apps/web/src/pages/shell/composer/composer-parts.tsx
 msgid "Remove {0}"
@@ -15341,6 +15591,10 @@ msgstr "Вилучити {0}, {status}"
 #: apps/mobile/app/(settings)/computers.tsx
 msgid "Remove {0}?"
 msgstr "Вилучити {0}?"
+
+#: apps/web/src/components/BotEmailAddressField.tsx
+msgid "Remove {address}"
+msgstr "Вилучити {address}"
 
 #: apps/mobile/app/(settings)/organization/members.tsx
 #: apps/web/src/components/spaces/OrganizationMembersSettings.tsx
@@ -15482,6 +15736,10 @@ msgstr "Вилучити фото"
 msgid "Remove quote: {excerpt}"
 msgstr "Вилучити цитату: {excerpt}"
 
+#: apps/mobile/components/bots/bot-email.tsx
+msgid "Remove recipient?"
+msgstr "Вилучити одержувача?"
+
 #: apps/mobile/components/routines/routine-schedule-editor.tsx
 #: apps/web/src/pages/routines/RoutineSchedule.tsx
 msgid "Remove schedule"
@@ -15500,6 +15758,11 @@ msgstr "Вилучити навичку {name}"
 #: apps/web/src/components/integrations/plugin-marketplace.tsx
 msgid "Remove skills"
 msgstr "Вилучити навички"
+
+#: apps/mobile/app/routine.tsx
+#: apps/web/src/pages/routines/routine-editor/trigger-cards.tsx
+msgid "Remove Space event"
+msgstr "Видалити подію простору"
 
 #: apps/web/src/pages/routines/routine-editor/trigger-cards.tsx
 msgid "Remove the condition {condition}"
@@ -15594,16 +15857,6 @@ msgstr "Змінити порядок"
 msgid "Repeated in the file"
 msgstr "Повторюється у файлі"
 
-#. placeholder {0}: recurrence.interval
-#: apps/mobile/lib/personal-calendar/device-calendar.ts
-msgid "Repeats every {0} day(s)"
-msgstr "Повторюється кожні {0} день (днів)"
-
-#. placeholder {0}: recurrence.interval
-#: apps/mobile/lib/personal-calendar/device-calendar.ts
-msgid "Repeats every {0} week(s)"
-msgstr "Повторюється кожні {0} тиждень (тижнів)"
-
 #: apps/web/src/components/cloud-accounts/CloudAccountSettings.tsx
 msgid "Replace"
 msgstr "Замінити"
@@ -15613,6 +15866,14 @@ msgstr "Замінити"
 #: apps/web/src/pages/model-settings/connection-controls.tsx
 msgid "Replace API key"
 msgstr "Замінити ключ API"
+
+#: apps/web/src/pages/settings/SpaceBrowserSyncSetting.tsx
+msgid "Replace Chrome connection?"
+msgstr "Замінити з'єднання з Chrome?"
+
+#: apps/web/src/pages/settings/SpaceBrowserSyncSetting.tsx
+msgid "Replace connection"
+msgstr "Замінити з'єднання"
 
 #: apps/mobile/app/(settings)/voice.tsx
 #: apps/mobile/lib/cards/run-error-presentation.ts
@@ -15651,6 +15912,10 @@ msgstr "Замінює збережений логін для {0}"
 msgid "Replaces the login saved for {site}"
 msgstr "Замінює збережений логін для {site}"
 
+#: apps/web/src/components/messages/CodeModeActivity.tsx
+msgid "Replay"
+msgstr "Повторити"
+
 #: apps/mobile/app/(settings)/general.tsx
 msgid "Replies and completed work"
 msgstr "Відповіді та завершена робота"
@@ -15672,6 +15937,11 @@ msgstr "Відповісти"
 #: apps/web/src/pages/shell/composer/composer.tsx
 msgid "Reply cancelled"
 msgstr "Відповідь скасовано"
+
+#: apps/mobile/lib/thread/send/thread-send.ts
+#: apps/web/src/pages/shell/composer/diagnose-reply.tsx
+msgid "Reply diagnostics"
+msgstr "Діагностика відповіді"
 
 #: apps/mobile/app/bot-settings.tsx
 #: apps/web/src/pages/shell/bots/bot-panel.tsx
@@ -15870,6 +16140,10 @@ msgstr "Відновити останнє збереження"
 msgid "Restore last save?"
 msgstr "Відновити останнє збереження?"
 
+#: apps/mobile/app/paywall.tsx
+msgid "Restore purchases"
+msgstr "Відновити покупки"
+
 #: apps/mobile/lib/board/board-list.ios.tsx
 #: apps/mobile/lib/board/board-list.tsx
 #: apps/web/src/pages/space/board-views.tsx
@@ -15881,8 +16155,7 @@ msgstr "Відновити завдання"
 msgid "Restored"
 msgstr "Відновлено"
 
-#: apps/mobile/components/computers/computer-update-progress.tsx
-#: apps/web/src/components/computers/ComputerUpdateProgress.tsx
+#: packages/i18n/src/computer-usage.ts
 msgid "Restoring your workspace"
 msgstr "Відновлюємо ваш робочий простір"
 
@@ -15932,6 +16205,7 @@ msgstr "Відновити сповіщення"
 #: apps/web/src/pages/settings/MemorySettingsOverlay.tsx
 #: apps/web/src/pages/settings/OrganizationModelsSettings.tsx
 #: apps/web/src/pages/settings/SpaceBrowserSetting.tsx
+#: apps/web/src/pages/settings/SpaceBrowserSyncSetting.tsx
 #: apps/web/src/pages/settings/SpaceSettingOverrides.tsx
 #: apps/web/src/pages/shell/bots/instruction-settings.tsx
 msgid "Retry"
@@ -16448,8 +16722,7 @@ msgstr "Збережено, але цей сервер заповнює логі
 msgid "Saved."
 msgstr "Збережено."
 
-#: apps/mobile/components/computers/computer-update-progress.tsx
-#: apps/web/src/components/computers/ComputerUpdateProgress.tsx
+#: packages/i18n/src/computer-usage.ts
 msgid "Saving your workspace"
 msgstr "Зберігаємо ваш робочий простір"
 
@@ -16731,6 +17004,8 @@ msgstr "Код безпеки"
 msgid "See-through bars and panels"
 msgstr "Прозорі меню й панелі"
 
+#: apps/mobile/app/new-bot.tsx
+#: apps/mobile/app/new-section.tsx
 #: apps/mobile/lib/collections/crm-sheets.tsx
 #: apps/web/src/pages/space/Artifacts.tsx
 #: apps/web/src/pages/space/collection-dialogs.tsx
@@ -16850,6 +17125,12 @@ msgstr "Надсилати дані до {name}?"
 msgid "Send deletion code"
 msgstr "Надіслати код видалення"
 
+#: apps/mobile/components/cards/AskTitle.tsx
+#: apps/mobile/components/home/review/AskReview.tsx
+#: apps/web/src/components/messages/AskCard.tsx
+msgid "Send email?"
+msgstr "Надіслати лист?"
+
 #: apps/mobile/app/(settings)/_layout.tsx
 #: apps/mobile/app/(settings)/account.tsx
 #: apps/web/src/components/account/FeedbackDialog.tsx
@@ -16932,7 +17213,6 @@ msgid "Sending when transcription finishes…"
 msgstr "Надішлемо, коли транскрибування завершиться…"
 
 #: apps/mobile/app/(settings)/feedback/index.tsx
-#: apps/mobile/components/thread/failed-send-bubble.tsx
 #: apps/web/src/components/account/FeedbackDialog.tsx
 #: apps/web/src/components/bot-templates/share-bot-template-dialog.tsx
 #: apps/web/src/components/messages/AskCard.tsx
@@ -16966,6 +17246,11 @@ msgstr "Окремо від цього чату"
 #: apps/mobile/app/server.tsx
 msgid "Server"
 msgstr "Сервер"
+
+#: apps/mobile/app/(settings)/labs.tsx
+#: apps/web/src/pages/settings/LabsSettingsPanel.tsx
+msgid "Server access"
+msgstr "Доступ до сервера"
 
 #: apps/mobile/app/meeting-calendar.tsx
 #: apps/web/src/pages/shell/meetings/meeting-calendar.tsx
@@ -17298,8 +17583,13 @@ msgstr "Спільне з гостями"
 msgid "Shares its name, description, instructions, routines and skills. Chats, memory, files and connections stay private. An admin reviews it first."
 msgstr "Публікуються ім'я, опис, інструкції, рутини й навички. Чати, пам'ять, файли та з'єднання залишаються приватними. Спершу його перевірить адміністратор."
 
-#: apps/mobile/app/(settings)/labs.tsx
-#: apps/web/src/pages/settings/LabsSettingsPanel.tsx
+#: apps/mobile/app/(settings)/general.tsx
+#: apps/web/src/pages/settings/AccountSettingsOverlay.tsx
+#: apps/web/src/pages/settings/settings-search.ts
+msgid "Short replies"
+msgstr "Короткі відповіді"
+
+#: apps/web/src/pages/settings/settings-search.ts
 msgid "Short texts"
 msgstr "Короткі повідомлення"
 
@@ -17345,6 +17635,10 @@ msgstr "Показати ще {more}"
 msgid "Show all"
 msgstr "Показати все"
 
+#: apps/mobile/app/(settings)/account.tsx
+msgid "Show all accounts in inbox"
+msgstr "Показувати всі облікові записи у вхідних"
+
 #: apps/mobile/app/board.tsx
 #: apps/web/src/pages/space/Board.tsx
 msgid "Show all tasks"
@@ -17362,6 +17656,11 @@ msgstr "Показати чати"
 msgid "Show earlier comments"
 msgstr "Показати попередні коментарі"
 
+#: apps/mobile/components/thread/message-row.tsx
+#: apps/web/src/pages/shell/chat/message-hover-actions.tsx
+msgid "Show formatted"
+msgstr "Показати з форматуванням"
+
 #: apps/web/src/pages/settings/PointAskSettings.tsx
 msgid "Show in the menu bar"
 msgstr "Показувати в рядку меню"
@@ -17378,10 +17677,20 @@ msgstr "Показати ключ"
 msgid "Show keyboard"
 msgstr "Показати клавіатуру"
 
+#: apps/mobile/components/thread/email-approval-detail.tsx
+#: apps/web/src/components/messages/AskCard.tsx
+msgid "Show less"
+msgstr "Показати менше"
+
 #: apps/mobile/components/swipe/swipe-agents-feed.tsx
 #: apps/web/src/pages/space/Artifacts.tsx
 msgid "Show list"
 msgstr "Показати список"
+
+#: apps/mobile/app/(settings)/labs.tsx
+#: apps/web/src/pages/settings/LabsSettingsPanel.tsx
+msgid "Show local news?"
+msgstr "Показувати місцеві новини?"
 
 #: apps/mobile/app/(settings)/integrations.tsx
 #: apps/mobile/app/pages.tsx
@@ -17389,6 +17698,8 @@ msgstr "Показати список"
 #: apps/mobile/components/bots/bot-context-cards.tsx
 #: apps/mobile/components/integrations/integration-plugins.tsx
 #: apps/mobile/components/models/model-picker-list.tsx
+#: apps/mobile/components/thread/email-approval-detail.tsx
+#: apps/web/src/components/messages/AskCard.tsx
 #: apps/web/src/components/pages/PageReviewHost.tsx
 #: apps/web/src/components/pages/PagesList.tsx
 #: apps/web/src/pages/plugins/plugin-browse.tsx
@@ -17401,6 +17712,11 @@ msgstr "Показати більше"
 #: apps/web/src/components/pages/PageAppButton.tsx
 msgid "Show notifications"
 msgstr "Показувати сповіщення"
+
+#: apps/mobile/components/thread/message-row.tsx
+#: apps/web/src/pages/shell/chat/message-hover-actions.tsx
+msgid "Show original"
+msgstr "Показати оригінал"
 
 #: apps/mobile/app/sign-in.tsx
 #: apps/web/src/components/I18nBootstrap.tsx
@@ -17458,6 +17774,11 @@ msgstr "Показано лише те, що було приховано в на
 msgid "Showing the last loaded messages."
 msgstr "Показано останні завантажені повідомлення."
 
+#: apps/mobile/app/(settings)/labs.tsx
+#: apps/web/src/pages/settings/LabsSettingsPanel.tsx
+msgid "Shows short headlines about a town you type on Today"
+msgstr "Показує в розділі «Сьогодні» короткі заголовки про місто, яке ви введете"
+
 #: apps/mobile/components/composer/thread-composer.tsx
 #: apps/mobile/components/thread/header/chat-route-header.tsx
 #: apps/mobile/components/thread/side-chats.tsx
@@ -17473,12 +17794,12 @@ msgstr "Бічний чат"
 msgid "Sidebar density"
 msgstr "Щільність бічної панелі"
 
-#: apps/mobile/app/(settings)/model-connection.tsx
 #: apps/mobile/app/(settings)/plugin.tsx
 #: apps/mobile/app/sign-in.tsx
 #: apps/mobile/components/cards/AppConnectCard.tsx
 #: apps/mobile/components/inbox/inbox-error-state.tsx
 #: apps/mobile/components/integrations/connected-apps.tsx
+#: apps/mobile/components/models/model-sign-in-action.tsx
 #: apps/web/src/components/integrations/plugin-marketplace.tsx
 #: apps/web/src/lib/models/localized-provider-hint.ts
 #: apps/web/src/pages/auth/Auth.tsx
@@ -17490,16 +17811,21 @@ msgstr "Щільність бічної панелі"
 msgid "Sign in"
 msgstr "Увійти"
 
-#: apps/mobile/app/(settings)/model-connection.tsx
+#: apps/mobile/components/home/today/SignInNotice.tsx
 #: apps/mobile/components/models/model-providers.tsx
+#: apps/mobile/components/models/model-sign-in-action.tsx
 #: apps/mobile/components/settings/account-deletion.tsx
+#: apps/mobile/components/thread/thread-screen.tsx
 #: apps/mobile/components/vault/confirm-identity.tsx
 #: apps/mobile/lib/auth/passkey.ts
+#: apps/mobile/lib/cards/run-error-presentation.ts
 #: apps/web/src/components/account/AccountAccess.tsx
 #: apps/web/src/components/account/ConfirmIdentityDialog.tsx
+#: apps/web/src/home/today-sign-in.tsx
 #: apps/web/src/lib/auth/passkeys.ts
 #: apps/web/src/pages/model-settings/connection-controls.tsx
 #: apps/web/src/pages/model-settings/providers-section.tsx
+#: apps/web/src/pages/shell/composer/composer-error.tsx
 #: packages/i18n/src/user-error.ts
 msgid "Sign in again"
 msgstr "Увійти знову"
@@ -17828,16 +18154,15 @@ msgstr "Щось пішло не так. Спробуйте ще раз."
 #: apps/web/src/pages/settings/SpacePolicySettings.tsx
 #: apps/web/src/pages/settings/SpaceSettingOverrides.tsx
 #: packages/i18n/src/user-error.ts
+#: packages/i18n/src/voice.ts
 msgid "Something went wrong. Try again."
 msgstr "Щось пішло не так. Спробуйте ще раз."
 
-#: apps/mobile/lib/bots/grok-bot-import.ts
-#: apps/web/src/lib/bots/agent-import-errors.ts
+#: packages/i18n/src/bots/agent-import-errors.ts
 msgid "Something with the same name was just added. Try again."
 msgstr "Щойно додано щось із такою самою назвою. Спробуйте ще раз."
 
-#: apps/mobile/lib/bots/grok-bot-import.ts
-#: apps/web/src/lib/bots/agent-import-errors.ts
+#: packages/i18n/src/bots/agent-import-errors.ts
 msgid "Something you chose cannot work here. Untick it and try again."
 msgstr "Щось із вашого вибору тут не працює. Зніміть позначку й спробуйте ще раз."
 
@@ -17862,14 +18187,16 @@ msgid "Sorts new email and drafts the replies"
 msgstr "Сортує нову пошту й готує чернетки відповідей"
 
 #: apps/mobile/app/(settings)/general.tsx
-#: apps/web/src/pages/settings/AccountSettingsOverlay.tsx
-#: apps/web/src/pages/settings/settings-search.ts
 msgid "Sound for alerts that need attention"
 msgstr "Звук для сповіщень, що потребують уваги"
 
 #: apps/web/src/pages/routines/routine-editor/mcp-event-fields.tsx
 msgid "Source"
 msgstr "Джерело"
+
+#: apps/web/src/components/messages/CodeModeActivity.tsx
+msgid "Source withheld for privacy."
+msgstr "Джерело приховано з міркувань приватності."
 
 #: apps/mobile/app/(settings)/_layout.tsx
 #: apps/mobile/app/new-bot.tsx
@@ -17889,6 +18216,16 @@ msgstr "Дії з простором для {name}"
 #: apps/mobile/app/new-space.tsx
 msgid "Space created"
 msgstr "Простір створено"
+
+#: apps/mobile/app/routine.tsx
+#: apps/web/src/pages/routines/routine-editor/add-trigger-menu.tsx
+#: apps/web/src/pages/routines/routine-editor/trigger-cards.tsx
+msgid "Space event"
+msgstr "Подія простору"
+
+#: apps/mobile/app/routine.tsx
+msgid "Space event topic"
+msgstr "Тема події простору"
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/meeting-status.ts
@@ -17934,6 +18271,7 @@ msgid "Specific sender"
 msgstr "Конкретний відправник"
 
 #: apps/mobile/app/(settings)/voice.tsx
+#: apps/mobile/components/models/voice-speech-model-field.tsx
 #: apps/web/src/pages/settings/settings-search.ts
 #: apps/web/src/pages/settings/VoiceSettingsOverlay.tsx
 #: apps/web/src/pages/settings/VoiceSpeechModelRow.tsx
@@ -17987,6 +18325,8 @@ msgstr "Стандартні години за комп'ютером"
 msgid "Star on GitHub"
 msgstr "Зірка на GitHub"
 
+#: apps/mobile/components/approvals/allow-all.tsx
+#: apps/web/src/components/approvals/allow-all.tsx
 #: apps/web/src/pages/shell/computers/computer-overlay.tsx
 msgid "Start"
 msgstr "Почати"
@@ -18007,9 +18347,18 @@ msgstr "Почати {0}"
 msgid "Start {trialDays}-day free trial"
 msgstr "Почати {trialDays}-денний безплатний пробний період"
 
+#: apps/mobile/components/approvals/allow-all.tsx
+#: apps/web/src/components/approvals/allow-all.tsx
+msgid "Start allowing all for 8 hours"
+msgstr "Почати дозволяти все на 8 годин"
+
 #: apps/mobile/app/paywall.tsx
 msgid "Start free trial"
 msgstr "Почати безплатний пробний період"
+
+#: apps/mobile/app/paywall.tsx
+msgid "Start free trial on the web"
+msgstr "Розпочати безкоштовний пробний період в інтернеті"
 
 #: apps/mobile/app/(settings)/model-connection.tsx
 #: apps/web/src/components/models/SubscriptionSignInSteps.tsx
@@ -18046,6 +18395,10 @@ msgstr "Почати користуватися privacychad"
 msgid "Start voice chat"
 msgstr "Почати голосовий чат"
 
+#: packages/i18n/src/computer-preview.ts
+msgid "Start with old archives. Back them up elsewhere before removing them."
+msgstr "Почніть зі старих архівів. Перш ніж видаляти їх, створіть резервну копію в іншому місці."
+
 #: apps/mobile/app/(settings)/billing.tsx
 #: apps/web/src/components/billing/ModelCredits.tsx
 msgid "Start your plan now?"
@@ -18072,7 +18425,7 @@ msgstr "Запускаємо"
 msgid "Starting microphone…"
 msgstr "Запуск мікрофона…"
 
-#: apps/mobile/app/(settings)/model-connection.tsx
+#: apps/mobile/components/models/model-sign-in-action.tsx
 #: apps/web/src/components/models/SubscriptionSignInSteps.tsx
 #: apps/web/src/components/teach/TeachComputerOverlay.tsx
 #: apps/web/src/home/AddTaskDialog.tsx
@@ -18109,9 +18462,12 @@ msgstr "Кроки"
 msgid "Stock unknown"
 msgstr "Наявність невідома"
 
+#: apps/mobile/components/approvals/allow-all.tsx
 #: apps/mobile/components/calls/voice-player-bar.tsx
 #: apps/mobile/components/home/add/AddTaskSheet.tsx
+#: apps/mobile/components/home/approvals/HomeAllowAll.tsx
 #: apps/mobile/components/thread/special-message-card.tsx
+#: apps/web/src/components/approvals/allow-all.tsx
 #: apps/web/src/components/messages/SubagentCard.tsx
 #: apps/web/src/home/add-talk.tsx
 #: apps/web/src/pages/routines/RoutineList.tsx
@@ -18128,6 +18484,10 @@ msgstr "Припинити додавання"
 #: packages/i18n/src/space-sharing.ts
 msgid "Stop adding new members to {spaceName}?"
 msgstr "Припинити додавати нових учасників до {spaceName}?"
+
+#: packages/i18n/src/allow-all.ts
+msgid "Stop allowing all"
+msgstr "Більше не дозволяти все"
 
 #: apps/mobile/components/meetings/in-person-meeting.tsx
 #: apps/web/src/pages/shell/meetings/in-person-meeting.tsx
@@ -18245,6 +18605,10 @@ msgstr "Підписатися за {annualPrice} на рік"
 msgid "Subscribe for {price} / month"
 msgstr "Підписатися за {price} на місяць"
 
+#: apps/mobile/app/paywall.tsx
+msgid "Subscribe on the web"
+msgstr "Оформити підписку в інтернеті"
+
 #. placeholder {0}: offer.name
 #: apps/web/src/components/billing/CreditChoice.tsx
 msgid "Subscribe to {0}"
@@ -18315,7 +18679,7 @@ msgstr "Підтримати privacychad"
 msgid "Supports images"
 msgstr "Підтримує зображення"
 
-#: apps/mobile/app/index.tsx
+#: apps/mobile/components/inbox/inbox-list-header.tsx
 msgid "Swipe through agents"
 msgstr "Гортати агентів"
 
@@ -18408,6 +18772,10 @@ msgstr "Перемикання серверів видаляє ненадісл�
 msgid "Switching…"
 msgstr "Перемикаємо…"
 
+#: apps/web/src/pages/settings/SpaceBrowserSyncSetting.tsx
+msgid "Synced sessions"
+msgstr "Синхронізовані сеанси"
+
 #: apps/mobile/app/(settings)/general.tsx
 #: apps/mobile/app/(settings)/theme.tsx
 #: apps/web/src/pages/settings/AppearancePicker.tsx
@@ -18481,9 +18849,7 @@ msgid "Task actions"
 msgstr "Дії із завданням"
 
 #: apps/mobile/app/_layout.tsx
-#: apps/mobile/app/(settings)/labs.tsx
 #: apps/mobile/app/board.tsx
-#: apps/web/src/pages/settings/LabsSettingsPanel.tsx
 #: apps/web/src/pages/space/Board.tsx
 #: packages/i18n/src/workspace-apps.ts
 msgid "Tasks"
@@ -18576,7 +18942,7 @@ msgstr "Ця група зайнята. Спробуйте ще раз за ми
 msgid "That is too long for one task. Shorten it a little."
 msgstr "Задовго для одного завдання. Трохи скоротіть текст."
 
-#: apps/web/src/lib/bots/agent-import-errors.ts
+#: packages/i18n/src/bots/agent-import-errors.ts
 msgid "That isn't a bot export from privacychad."
 msgstr "Це не експорт бота з privacychad."
 
@@ -18584,7 +18950,7 @@ msgstr "Це не експорт бота з privacychad."
 msgid "That isn't a Grok Bot export. Choose the .zip or paste the Bot's whole reply."
 msgstr "Це не експорт Grok Bot. Виберіть ZIP-архів або вставте повну відповідь бота."
 
-#: apps/web/src/lib/bots/agent-import-errors.ts
+#: packages/i18n/src/bots/agent-import-errors.ts
 msgid "That isn't a Grok Bot export. Paste the Bot's whole reply."
 msgstr "Це не експорт Grok Bot. Вставте всю відповідь бота."
 
@@ -18613,6 +18979,10 @@ msgstr "У цьому URL немає хоста"
 #: apps/web/src/pages/settings/VoiceSettingsOverlay.tsx
 msgid "That voice isn't offered by this server, so it used {served} instead."
 msgstr "Цей сервер не пропонує такого голосу, тому використано {served}."
+
+#: packages/i18n/src/voice.ts
+msgid "The backup model couldn't answer. Check its credits or switch models."
+msgstr "Резервна модель не змогла відповісти. Перевірте її кредити або змініть модель."
 
 #: apps/mobile/components/thread/failed-send-bubble.tsx
 #: apps/web/src/pages/shell/composer/composer-error.tsx
@@ -18688,6 +19058,10 @@ msgstr "Групи {names} теж буде видалено, разом із п�
 msgid "The microphone is in use. End the call or dictation first."
 msgstr "Мікрофон використовується. Спершу завершіть виклик або диктування."
 
+#: packages/i18n/src/voice.ts
+msgid "The model couldn't answer. Check your model credits or switch models."
+msgstr "Модель не змогла відповісти. Перевірте кредити моделі або змініть модель."
+
 #. js-lingui-explicit-id
 #: packages/i18n/src/run-error.ts
 msgid "The model endpoint is paused. Resume it with your provider or choose another model."
@@ -18697,6 +19071,11 @@ msgstr "Кінцеву точку моделі призупинено. Відн�
 #: packages/i18n/src/run-error.ts
 msgid "The model hit its output limit before finishing its reply."
 msgstr "Модель досягла ліміту вихідних даних, не завершивши відповідь."
+
+#. js-lingui-explicit-id
+#: packages/i18n/src/run-error.ts
+msgid "The model provider blocked this request. Rephrase it or choose another model."
+msgstr "Постачальник моделі заблокував цей запит. Переформулюйте його або виберіть іншу модель."
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/run-error.ts
@@ -18741,8 +19120,7 @@ msgstr "Постачальник отримав забагато запитів,
 msgid "The provider refused the key this bot used for its reply."
 msgstr "Постачальник відхилив ключ, який цей бот використав для відповіді."
 
-#: apps/mobile/lib/bots/grok-bot-import.ts
-#: apps/web/src/lib/bots/agent-import-errors.ts
+#: packages/i18n/src/bots/agent-import-errors.ts
 msgid "The reply looks cut off. Ask the Bot for the rest, then paste both."
 msgstr "Відповідь виглядає обірваною. Попросіть бота про решту, потім вставте обидві частини."
 
@@ -18799,14 +19177,14 @@ msgstr "Ці клієнти задає середовище сервера, до
 msgid "The shared link stops working"
 msgstr "Спільне посилання перестане працювати"
 
-#. js-lingui-explicit-id
-#: packages/i18n/src/run-error.ts
-msgid "The sign-in token expired or was revoked. Connect that model provider again."
-msgstr "Токен входу прострочено або відкликано. Під'єднайте цього постачальника моделей знову."
-
 #: apps/web/src/home/AddTaskDialog.tsx
 msgid "The task did not start. Your words are still here."
 msgstr "Завдання не почалося. Ваш текст досі тут."
+
+#: apps/mobile/app/(settings)/labs.tsx
+#: apps/web/src/pages/settings/LabsSettingsPanel.tsx
+msgid "The town you type is sent from this server to an outside news service, such as Google News. Your AI provider then sees the headlines to shorten them, which uses a little of your AI credit. Shortened headlines can be wrong, so open the story before relying on one."
+msgstr "Введене вами місто надсилається з цього сервера до зовнішньої служби новин, наприклад Google News. Потім ваш постачальник ШІ бачить заголовки, щоб їх скоротити, і на це витрачається трохи вашого ШІ-кредиту. Скорочені заголовки можуть бути неточними, тож відкрийте новину, перш ніж покладатися на неї."
 
 #: apps/mobile/app/meeting-transcript.tsx
 #: apps/web/src/pages/shell/meetings/meeting-transcript.tsx
@@ -18848,8 +19226,7 @@ msgstr "Тут вам більше нічого робити не потрібн
 msgid "These files are too large to import."
 msgstr "Ці файли завеликі для імпорту."
 
-#: apps/mobile/lib/bots/grok-bot-import.ts
-#: apps/web/src/lib/bots/agent-import-errors.ts
+#: packages/i18n/src/bots/agent-import-errors.ts
 msgid "These files or choices no longer match. Choose the files again."
 msgstr "Ці файли або вибори більше не збігаються. Виберіть файли знову."
 
@@ -18921,6 +19298,10 @@ msgstr "Обдумовую…"
 msgid "This account is deactivated"
 msgstr "Цей обліковий запис деактивовано"
 
+#: apps/web/src/pages/shell/bots/bot-panel.tsx
+msgid "This agent can run commands on your server, outside its sandbox, in your own chats and tasks."
+msgstr "Цей агент може виконувати команди на вашому сервері поза своєю пісочницею, у ваших власних чатах і завданнях."
+
 #: apps/mobile/app/routine.tsx
 msgid "This also removes its message filter."
 msgstr "Це також вилучить його фільтр повідомлень."
@@ -18944,8 +19325,7 @@ msgstr "Цю резервну копію не вдалося прочитати.
 msgid "This bot can't use this item. Change it in the Vault, or dismiss the request."
 msgstr "Цей бот не може використати цей елемент. Змініть це в сховищі або відхиліть запит."
 
-#: apps/mobile/lib/bots/grok-bot-import.ts
-#: apps/web/src/lib/bots/agent-import-errors.ts
+#: packages/i18n/src/bots/agent-import-errors.ts
 msgid "This bot has no name. Review it to give it one."
 msgstr "У цього бота немає назви. Перегляньте його, щоб дати назву."
 
@@ -19067,13 +19447,11 @@ msgstr "Цю чернетку буде втрачено, якщо перезап
 msgid "This email already has an account. Sign in the way you did before, then link this sign-in method in settings."
 msgstr "Ця адреса вже має обліковий запис. Увійдіть так, як раніше, потім прив'яжіть цей спосіб входу в налаштуваннях."
 
-#: apps/mobile/lib/bots/grok-bot-import.ts
-#: apps/web/src/lib/bots/agent-import-errors.ts
+#: packages/i18n/src/bots/agent-import-errors.ts
 msgid "This export is newer than privacychad can read. Update privacychad and try again."
 msgstr "Цей експорт новіший, ніж privacychad може прочитати. Оновіть privacychad і спробуйте ще раз."
 
-#: apps/mobile/lib/bots/grok-bot-import.ts
-#: apps/web/src/lib/bots/agent-import-errors.ts
+#: packages/i18n/src/bots/agent-import-errors.ts
 msgid "This export is too large to import."
 msgstr "Цей експорт завеликий для імпорту."
 
@@ -19095,8 +19473,7 @@ msgstr "Цей файл завеликий для імпорту."
 msgid "This file is too large to preview. Share it to open it in another app."
 msgstr "Цей файл завеликий для попереднього перегляду. Поділіться ним, щоб відкрити в іншому застосунку."
 
-#: apps/mobile/lib/bots/grok-bot-import.ts
-#: apps/web/src/lib/bots/agent-import-errors.ts
+#: packages/i18n/src/bots/agent-import-errors.ts
 msgid "This import was already used. Choose the files again."
 msgstr "Цей імпорт уже використано. Виберіть файли знову."
 
@@ -19255,8 +19632,8 @@ msgstr "Мітку буде видалено з усіх листувань. Л�
 
 #: apps/mobile/app/collections/index.tsx
 #: apps/web/src/pages/space/Collections.tsx
-msgid "This removes the list and its records from CRM."
-msgstr "Список і його записи буде видалено з CRM."
+msgid "This removes the list and its records."
+msgstr "Це видалить список і його записи."
 
 #: apps/mobile/lib/collections/crm-sheets.tsx
 #: apps/web/src/pages/space/collection-dialogs.tsx
@@ -19361,8 +19738,8 @@ msgid "This transcript will be sent in multiple messages."
 msgstr "Цей транскрипт буде надіслано кількома повідомленнями."
 
 #: apps/web/src/home/review-answer.ts
-msgid "This was already answered, or it expired. Your press changed nothing."
-msgstr "Відповідь уже надано, або термін дії вичерпано. Ваше натискання нічого не змінило."
+msgid "This was already answered, or it expired."
+msgstr "Відповідь уже надано, або термін запиту минув."
 
 #: apps/mobile/components/home/review/ReviewSheet.tsx
 msgid "This was already answered."
@@ -19443,6 +19820,8 @@ msgid "Title"
 msgstr "Заголовок"
 
 #: apps/mobile/components/cards/OutgoingDraftCard.tsx
+#: apps/mobile/components/thread/email-approval-detail.tsx
+#: apps/web/src/components/messages/AskCard.tsx
 #: apps/web/src/components/messages/OutgoingDraftCard.tsx
 #: apps/web/src/pages/space/ActivityList.tsx
 #: apps/web/src/pages/space/mail/MailViewers.tsx
@@ -19560,6 +19939,12 @@ msgstr "Аргументи інструмента мають бути об'єк�
 msgid "Tool arguments must be JSON"
 msgstr "Аргументи інструмента мають бути JSON"
 
+#. placeholder {0}: item.inputBytes
+#. placeholder {1}: item.outputBytes
+#: apps/web/src/components/messages/CodeModeActivity.tsx
+msgid "Tool data {0} bytes, returned {1} bytes"
+msgstr "Дані інструмента: {0} Б, повернуто: {1} Б"
+
 #: apps/web/src/pages/routines/routine-editor/trigger-cards.tsx
 msgid "Tool name"
 msgstr "Назва інструмента"
@@ -19580,6 +19965,10 @@ msgstr "Інструменти"
 #: apps/web/src/pages/plugins/parts.tsx
 msgid "Tools for your bot."
 msgstr "Інструменти для вашого бота."
+
+#: apps/web/src/pages/routines/routine-editor/trigger-cards.tsx
+msgid "Topic"
+msgstr "Тема"
 
 #: packages/i18n/src/bot-template-copy.ts
 msgid "Topic watch"
@@ -19605,8 +19994,7 @@ msgstr "Місто для місцевих новин"
 msgid "Town or city"
 msgstr "Місто або селище"
 
-#: apps/mobile/app/(settings)/labs.tsx
-#: apps/web/src/pages/settings/LabsSettingsPanel.tsx
+#: packages/i18n/src/workspace-apps.ts
 msgid "Track contacts, deals, projects, and custom lists your bots keep up to date"
 msgstr "Відстежуйте контакти, угоди, проєкти та власні списки, які ваші боти підтримують актуальними"
 
@@ -19778,6 +20166,7 @@ msgstr "Спробувати ще раз"
 #: apps/mobile/components/home/review/ReviewSheet.tsx
 #: apps/mobile/components/home/screens/ScreensTab.tsx
 #: apps/mobile/components/inbox/account-switching.ts
+#: apps/mobile/components/inbox/inbox-list-header.tsx
 #: apps/mobile/components/inbox/organization-menu.tsx
 #: apps/mobile/components/inbox/pinned-pages-section.tsx
 #: apps/mobile/components/media/attachment-file.tsx
@@ -19834,6 +20223,8 @@ msgstr "Увімкнути або вимкнути {0}"
 msgid "Turn off"
 msgstr "Вимкнути"
 
+#: apps/mobile/app/(settings)/labs.tsx
+#: apps/web/src/pages/settings/LabsSettingsPanel.tsx
 #: apps/web/src/pages/settings/VoiceSettingsOverlay.tsx
 msgid "Turn on"
 msgstr "Увімкнути"
@@ -19906,6 +20297,10 @@ msgstr "Введіть свою відповідь"
 #: apps/web/src/pages/shell/sidebar/use-sidebar-view.ts
 msgid "Unassigned"
 msgstr "Без призначення"
+
+#: apps/mobile/components/inbox/account-inboxes.tsx
+msgid "Unavailable"
+msgstr "Недоступно"
 
 #: apps/mobile/components/models/model-role-settings.tsx
 #: apps/web/src/pages/model-settings/ModelRoleSettings.tsx
@@ -20089,8 +20484,7 @@ msgstr "Оновити"
 msgid "Update available"
 msgstr "Доступне оновлення"
 
-#: apps/mobile/components/computers/computer-update-progress.tsx
-#: apps/web/src/components/computers/ComputerUpdateProgress.tsx
+#: packages/i18n/src/computer-usage.ts
 msgid "Update failed"
 msgstr "Оновлення не вдалося"
 
@@ -20148,12 +20542,7 @@ msgstr "Оновлено рутину «{name}»"
 msgid "Updates"
 msgstr "Оновлення"
 
-#. placeholder {0}: update.name
-#: apps/web/src/components/computers/ComputerUpdateProgress.tsx
-msgid "Updating {0}’s Computer"
-msgstr "Оновлюємо комп'ютер {0}"
-
-#: apps/mobile/components/computers/computer-update-progress.tsx
+#: packages/i18n/src/computer-usage.ts
 msgid "Updating {name}’s Computer"
 msgstr "Оновлюємо комп'ютер {name}"
 
@@ -20161,8 +20550,7 @@ msgstr "Оновлюємо комп'ютер {name}"
 msgid "Updating server…"
 msgstr "Оновлення сервера…"
 
-#: apps/mobile/components/computers/computer-update-progress.tsx
-#: apps/web/src/components/computers/ComputerUpdateProgress.tsx
+#: packages/i18n/src/computer-usage.ts
 msgid "Updating Team Computer"
 msgstr "Оновлюємо командний комп'ютер"
 
@@ -20281,6 +20669,10 @@ msgstr "Використовувати налаштування обліково
 msgid "Use an account with the same email address"
 msgstr "Використати обліковий запис із тією самою адресою пошти"
 
+#: apps/mobile/app/paywall.tsx
+msgid "Use an AI subscription or API key."
+msgstr "Скористайтеся підпискою на ШІ або ключем API."
+
 #: apps/mobile/app/meeting-calendar.tsx
 msgid "Use an app password made for privacychad. privacychad reads your upcoming meetings, and you choose which ones your bot joins."
 msgstr "Використовуйте пароль застосунку, створений для privacychad. privacychad читає ваші майбутні зустрічі, а ви вибираєте, до яких із них приєднується ваш бот."
@@ -20332,6 +20724,11 @@ msgstr "Використати основну модель"
 #: apps/web/src/pages/routines/routine-editor/model-settings.tsx
 msgid "Use my computer"
 msgstr "Використати мій комп'ютер"
+
+#: apps/mobile/app/bot-settings.tsx
+#: apps/web/src/pages/shell/bots/bot-panel.tsx
+msgid "Use my server"
+msgstr "Використовувати мій сервер"
 
 #: apps/web/src/components/billing/ModelCredits.tsx
 msgid "Use my subscription or API key"
@@ -20546,8 +20943,7 @@ msgstr "Версії"
 msgid "Via {0}"
 msgstr "Через {0}"
 
-#: apps/mobile/app/(settings)/models.tsx
-#: apps/web/src/pages/model-settings/ModelSettingsOverlay.tsx
+#: packages/i18n/src/model-provider.ts
 msgid "Video"
 msgstr "Відео"
 
@@ -20669,6 +21065,14 @@ msgstr "Очікує допуску"
 msgid "Waiting for an admin to review it."
 msgstr "Очікує на перевірку адміністратором."
 
+#: apps/web/src/pages/settings/SpaceBrowserSyncSetting.tsx
+msgid "Waiting for Chrome to pair"
+msgstr "Очікування на підключення Chrome"
+
+#: apps/web/src/pages/settings/SpaceBrowserSyncSetting.tsx
+msgid "Waiting for Chrome to pair. Paste the connection code in the Chrome extension."
+msgstr "Очікування на підключення Chrome. Вставте код підключення в розширення Chrome."
+
 #. js-lingui-explicit-id
 #: packages/i18n/src/meeting.ts
 msgid "Waiting for microphone audio…"
@@ -20779,9 +21183,8 @@ msgid "Weekends"
 msgstr "Вихідні"
 
 #: apps/mobile/app/(settings)/menu/plan.tsx
-#: apps/mobile/app/(settings)/spending-limit.tsx
 #: apps/web/src/components/billing/PlanUsage.tsx
-#: apps/web/src/components/billing/SpendingLimitSettings.tsx
+#: packages/i18n/src/billing.ts
 msgid "Weekly"
 msgstr "Щотижня"
 
@@ -20795,6 +21198,12 @@ msgstr "З поверненням"
 #: apps/web/src/components/account/SignupSurvey.tsx
 msgid "Welcome to privacychad"
 msgstr "Вітаємо в privacychad"
+
+#. placeholder {0}: person.email
+#: apps/mobile/app/page-share.tsx
+#: apps/web/src/components/pages/PagePeople.tsx
+msgid "What {0} can do"
+msgstr "Що може робити {0}"
 
 #: apps/web/src/pages/shell/create-delete-dialogs.tsx
 msgid "What about its memories?"
@@ -20822,6 +21231,11 @@ msgstr "З чого почнемо?"
 #: apps/web/src/pages/settings/settings-nav.ts
 msgid "What each model request hid from its provider, for the last 7 days."
 msgstr "Що кожен запит до моделі приховав від її постачальника за останні 7 днів."
+
+#: apps/mobile/app/page-share.tsx
+#: apps/web/src/components/pages/SharePopover.tsx
+msgid "What everyone in this Space can do"
+msgstr "Що можуть робити всі в цьому просторі"
 
 #: apps/mobile/app/(settings)/feedback/index.tsx
 #: apps/web/src/components/account/FeedbackDialog.tsx
@@ -21034,8 +21448,7 @@ msgstr "Прокинувся"
 msgid "Won't do"
 msgstr "Не робитиму"
 
-#: apps/mobile/app/(settings)/signup-survey.tsx
-#: apps/web/src/components/account/SignupSurvey.tsx
+#: packages/i18n/src/account/signup-survey.ts
 msgid "Work"
 msgstr "Робота"
 
@@ -21088,10 +21501,6 @@ msgstr "Працює, доки цей телефон і комп’ютер пі
 #: apps/web/src/components/bot-templates/bot-templates-dialog.tsx
 msgid "Works with"
 msgstr "Працює з"
-
-#: apps/mobile/app/paywall.tsx
-msgid "Works with your ChatGPT or Claude plan."
-msgstr "Працює з вашим тарифом ChatGPT або Claude."
 
 #: apps/web/src/components/models/ProviderSettingsForm.tsx
 msgid "Workspace"
@@ -21247,6 +21656,32 @@ msgstr "Усе готово"
 msgid "You're not a server admin"
 msgstr "Ви не адміністратор сервера"
 
+#: apps/mobile/lib/models/model-sign-in.ts
+#: apps/web/src/pages/shell/composer/composer-error.tsx
+msgid "You're signed in again."
+msgstr "Ви знову увійшли в обліковий запис."
+
+#: apps/mobile/lib/models/model-sign-in.ts
+#: apps/web/src/lib/models/sign-in-notice.ts
+msgid "Your {name} sign-in ends in {days} days."
+msgstr "Ваш вхід у {name} завершується через {days} дн."
+
+#: apps/mobile/lib/models/model-sign-in.ts
+#: apps/web/src/lib/models/sign-in-notice.ts
+msgid "Your {name} sign-in ends today."
+msgstr "Ваш вхід у {name} завершується сьогодні."
+
+#: apps/mobile/lib/models/model-sign-in.ts
+#: apps/web/src/lib/models/sign-in-notice.ts
+msgid "Your {name} sign-in ends tomorrow."
+msgstr "Ваш вхід у {name} завершується завтра."
+
+#: apps/mobile/lib/models/model-sign-in.ts
+#: apps/web/src/home/today-sign-in.tsx
+#: apps/web/src/pages/shell/composer/composer-error.tsx
+msgid "Your {name} sign-in expired."
+msgstr "Термін дії вашого входу в {name} минув."
+
 #: apps/mobile/app/(settings)/account.tsx
 #: apps/mobile/app/(settings)/profile.tsx
 msgid "Your account"
@@ -21266,6 +21701,7 @@ msgstr "Ваш обліковий запис створено."
 
 #: apps/mobile/components/home/review/ReviewSheet.tsx
 #: apps/web/src/home/ReviewPanel.tsx
+#: apps/web/src/home/today-review.tsx
 msgid "Your agent"
 msgstr "Ваш агент"
 
@@ -21281,6 +21717,7 @@ msgstr "Ваш агент запитує"
 msgid "Your agent needs you"
 msgstr "Ваш агент чекає на вас"
 
+#: apps/mobile/components/cards/AskActions.tsx
 #: apps/web/src/components/messages/AskCard.tsx
 msgid "Your answer"
 msgstr "Ваша відповідь"
@@ -21293,6 +21730,12 @@ msgstr "Потрібна ваша відповідь"
 #: packages/i18n/src/run-error.ts
 msgid "Your Anthropic"
 msgstr "Ваш Anthropic"
+
+#: apps/mobile/app/(settings)/organization/index.tsx
+#: apps/mobile/components/settings/account-deletion.tsx
+#: apps/web/src/components/billing/StoreCancelNotice.tsx
+msgid "Your App Store subscription keeps billing until you cancel it in the App Store."
+msgstr "Оплата за вашою підпискою App Store надалі стягуватиметься, доки ви не скасуєте її в App Store."
 
 #: apps/web/src/pages/plugins/manage-view.tsx
 msgid "Your apps"
@@ -21375,6 +21818,11 @@ msgstr "Ваш безплатний пробний період почався"
 msgid "Your model provider"
 msgstr "Ваш постачальник моделей"
 
+#. js-lingui-explicit-id
+#: packages/i18n/src/run-error.ts
+msgid "Your model provider signed you out. Sign in again to keep using it."
+msgstr "Постачальник моделі вивів вас із системи. Увійдіть знову, щоб і далі нею користуватися."
+
 #: apps/web/src/pages/auth/Auth.tsx
 msgid "Your name"
 msgstr "Ваше ім'я"
@@ -21449,6 +21897,21 @@ msgstr "Ваші записи надсилаються для транскрип
 #: apps/mobile/components/inbox/inbox-error-state.tsx
 msgid "Your session expired"
 msgstr "Ваш сеанс завершився"
+
+#: apps/mobile/components/models/model-sign-in-action.tsx
+#: apps/web/src/pages/model-settings/connection-controls.tsx
+msgid "Your sign-in ends in {days} days."
+msgstr "Ваш вхід завершується через {days} дн."
+
+#: apps/mobile/components/models/model-sign-in-action.tsx
+#: apps/web/src/pages/model-settings/connection-controls.tsx
+msgid "Your sign-in ends today."
+msgstr "Ваш вхід завершується сьогодні."
+
+#: apps/mobile/components/models/model-sign-in-action.tsx
+#: apps/web/src/pages/model-settings/connection-controls.tsx
+msgid "Your sign-in ends tomorrow."
+msgstr "Ваш вхід завершується завтра."
 
 #: apps/mobile/app/(settings)/network-access.tsx
 msgid "Your sites"

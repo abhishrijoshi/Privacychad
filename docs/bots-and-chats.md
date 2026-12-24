@@ -101,7 +101,7 @@ Under **Advanced**:
   **Instruction history** lets you restore an earlier version.
 - **How other bots see it**: a short description other bots read when deciding whom to ask.
 - **Tools**: **Disable a tool** the bot should never use.
-- **Reply in short texts** (with the **Short texts** lab enabled): the bot replies in brief
+- **Reply in short texts** (on for new bots, unless you turn off short replies): the bot replies in brief
   text-message bubbles and places long deliverables on a saved page with a short summary in chat.
 - **Export** downloads the bot's setup as a file, which [Import an agent](./import-an-agent.md#from-rakazo)
   can read; a space's settings export several bots as one `.zip`. **Clear conversation** empties

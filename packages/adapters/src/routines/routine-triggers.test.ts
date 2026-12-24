@@ -2,6 +2,7 @@ import {
   ROUTINE_EVENT_CONTAINS_MAX,
   ROUTINE_EVENT_PHRASE_MAX_LENGTH,
   RoutineWatchSchema,
+  WAITING_FEATURES,
 } from "@rakazo/contracts";
 import type { PrismaClient } from "@rakazo/db";
 import { JsonColumnMismatchError } from "@rakazo/db";
@@ -53,6 +54,22 @@ describe("toolEventsFromArg", () => {
       ok: true,
       on: { ...none, git: true, email: "domain" },
     });
+  });
+
+  it("takes a Space event topic only once Space events are switched on", () => {
+    const on = { event: "feature.ready" };
+    expect(toolEventsFromArg(on)).toEqual({
+      error: "on takes webhook, git, chat or email, not event.",
+    });
+    WAITING_FEATURES.delete("space_events");
+    try {
+      expect(toolEventsFromArg(on)).toMatchObject({
+        ok: true,
+        on: { spaceEvents: [{ kind: "event", topic: "feature.ready" }] },
+      });
+    } finally {
+      WAITING_FEATURES.add("space_events");
+    }
   });
 
   it("refuses unknown fields and senders the editor does not offer", () => {

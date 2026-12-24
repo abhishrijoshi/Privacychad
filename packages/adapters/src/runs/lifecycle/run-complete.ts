@@ -37,6 +37,7 @@ import {
 } from "../../runtime/context/history-compaction.js";
 import { returnHelperOutcome } from "../../tasks/background-helpers.js";
 import { settleTicketsOfEndedRuns } from "../../tasks/ticket-settle.js";
+import { handbackSaveTarget, replySaveTimeout } from "../assembly/run-computer.js";
 import type { RunContext } from "../assembly/run-context.js";
 import { redactBlocks } from "../assembly/run-messages.js";
 import {
@@ -125,7 +126,10 @@ export async function enqueueConversationRetention(
 }
 
 /** The turn ended: apply a scripted runtime's files and memory, then finalize the reply. */
-export async function completeRun(ctx: RunContext) {
+export async function completeRun(
+  ctx: RunContext,
+  mark?: (stage: "checkpoint_start" | "checkpoint_done") => void,
+) {
   const { deps, run, runId, bot, thread } = ctx;
   const { reply } = ctx.state;
   recordExplicitNoResponse(reply, reply.assistantTurnText);
@@ -137,10 +141,29 @@ export async function completeRun(ctx: RunContext) {
 
   await applyScriptedTurns(ctx);
 
-  await ctx.computer.checkpoint.flush();
-  ctx.state.terminalCheckpointComplete = true;
+  const checkpoint = ctx.computer.checkpoint;
+  const target =
+    ctx.computer.lazy.ready &&
+    checkpoint.hasLocalChanges() &&
+    deps.home.describe?.().id === "object-storage"
+      ? await handbackSaveTarget(ctx)
+      : undefined;
+  const backup = target
+    ? {
+        name: "computer.checkpoint" as const,
+        payload: { computerId: ctx.computer.stored.id, target },
+        replaceKey: `computer.checkpoint:${runId}`,
+        availableAt: new Date(Date.now() + replySaveTimeout(deps.home) + 60_000),
+      }
+    : undefined;
+  if (!backup) {
+    mark?.("checkpoint_start");
+    await checkpoint.flush();
+    mark?.("checkpoint_done");
+    ctx.state.terminalCheckpointComplete = true;
+  }
 
-  const { blocks: replyBlocks, text, silentEnd } = await finalReply(ctx);
+  const { blocks: replyBlocks, text, silentEnd, explicitSilence } = await finalReply(ctx);
   if (!(await renewRunLease(deps, runId, ctx.workerId, ctx.fence))) return;
   const botMessageOutcome =
     run.trigger === "bot_message"
@@ -149,9 +172,7 @@ export async function completeRun(ctx: RunContext) {
   // A request's answer goes to the bot that asked, and the user reads it through that bot. Once
   // it is delivered, the chat keeps only the work; an answer that cannot be delivered stays.
   const quietBlocks =
-    botMessageOutcome?.intent === "result" &&
-    !reply.publishedMidTurnUserMessage &&
-    thread.botId === bot.id
+    botMessageOutcome?.intent === "result" && thread.botId === bot.id
       ? quietDelegatedReplyBlocks(replyBlocks)
       : undefined;
   const quietReturn = quietBlocks
@@ -186,6 +207,10 @@ export async function completeRun(ctx: RunContext) {
     );
   await ctx.settleRunningHelpers();
   const answeredMessageIds = await conversationRetentionMessages(ctx);
+  const routineScript =
+    ctx.state.routineScript && !containsSecret(ctx.state.routineScript, ctx.secrets)
+      ? ctx.state.routineScript
+      : undefined;
   const completed = await deps.events.finalizeRun({
     spaceId: run.spaceId,
     threadId: thread.id,
@@ -197,9 +222,9 @@ export async function completeRun(ctx: RunContext) {
     leaseFence: ctx.fence,
     outcome: "completed",
     blocks: visibleBlocks,
-    ...(ctx.state.routineScript && !containsSecret(ctx.state.routineScript, ctx.secrets)
-      ? { routineScript: ctx.state.routineScript }
-      : {}),
+    explicitSilence,
+    ...(backup && { enqueueWorkspaceSave: (tx) => deps.jobs.enqueueIn(tx, backup) }),
+    ...(routineScript ? { routineScript } : {}),
     routineItemNotes: ctx.state.routineItemNotes?.filter(
       ({ key }) => !containsSecret(key, ctx.secrets),
     ),
@@ -213,6 +238,18 @@ export async function completeRun(ctx: RunContext) {
   ctx.stopHeartbeatAfterCompletion();
   if (isBackgroundRunTrigger(run.trigger))
     await bestEffort("settle the ended task", settleTicketsOfEndedRuns(deps, { id: run.id }));
+  ctx.state.terminalCheckpointComplete = true;
+  if (routineScript) getLogger().info("routine.script_saved", { runId });
+  async function saveWorkspace() {
+    if (!backup) return;
+    mark?.("checkpoint_start");
+    const saved = await bestEffort("run.save_after_reply", checkpoint.flush());
+    mark?.("checkpoint_done");
+    if (saved) await deps.jobs.cancel(backup.replaceKey);
+    else await deps.jobs.enqueue({ ...backup, availableAt: new Date() });
+  }
+  // The fenced reply transaction owns the retry if this process stops mid-export.
+  if (backup) void bestEffort("run.retire_workspace_save", saveWorkspace());
   if (run.trigger === "routine" && run.routineId) {
     await clearRoutineBackoff(deps, { routineId: run.routineId, userId: run.userId });
     await deleteSpentRoutine(deps, {
@@ -389,11 +426,6 @@ async function finalReply(ctx: RunContext) {
   // A member a group message named nobody for may end silently with the sentinel, a placeholder
   // such as a lone dot, or nothing at all, as long as it did no work: tool steps or a posted
   // message are still shown.
-  // A bot whose owner opted it into messages mode (`bot.replyMode === "messages"`, distinct from
-  // the per-run `ctx.replyMode`) may end a confirmed peer result, status, or FYI that answers its
-  // own request silently on an exact NO_RESPONSE when the run did no tool work and has not
-  // interacted with the user. Default chat-mode bots never suppress confirmed request replies, so
-  // peer content cannot steer a normal bot into hiding an answer the owner asked for.
   const groupSilentEnd =
     ctx.groupReplyOptional &&
     !ctx.allowSilentEmptyRun &&
@@ -404,10 +436,15 @@ async function finalReply(ctx: RunContext) {
     !reply.publishedTerminalSubagent &&
     reply.messageSegments.every((block) => block.kind === "text") &&
     (await groupSilenceStillAllowed(ctx));
+  // A bot may end a confirmed peer result, status, or FYI that answers its own request silently
+  // on an exact NO_RESPONSE (with no tool work or user interaction) when the sender already
+  // messaged the user in its own chat, or when the bot opted into messages mode. Default chat-mode
+  // bots never suppress unseen request replies, so peer content cannot steer them into hiding an
+  // answer the user has not seen.
   const peer = ctx.source.peerMessage;
   const peerSilentEnd =
     run.trigger === "bot_message" &&
-    ctx.bot.replyMode === "messages" &&
+    (ctx.bot.replyMode === "messages" || peer?.senderMessagedUser === true) &&
     !ctx.allowSilentEmptyRun &&
     !ctx.groupReplyOptional &&
     peer?.confirmedRequestReply === true &&
@@ -475,7 +512,9 @@ async function finalReply(ctx: RunContext) {
   ) {
     throw new Error(TOOL_STEPS_WITHOUT_RESPONSE);
   }
-  return { blocks, text, silentEnd };
+  // The sentinel itself is stripped before delivery can read the saved messages.
+  const explicitSilence = reply.explicitNoResponse && !silentReply.assembled.trim();
+  return { blocks, text, silentEnd, explicitSilence };
 }
 
 // Last, and never fatal: the run is already finalized, so a failure here must not reach

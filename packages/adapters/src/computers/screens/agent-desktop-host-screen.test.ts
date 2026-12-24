@@ -157,7 +157,7 @@ describe("agent-desktop host screen", () => {
   it("propagates a denied lookup without taking a fallback snapshot", async () => {
     const { screen, calls } = cli({ find: () => refused("PERM_DENIED") });
     await expect(screen.observe(scope, "notepad", { query: "Text editor" })).rejects.toThrow(
-      "doesn't let Rakazo",
+      "doesn't let privacychad",
     );
     expect(calls.map(([command]) => command)).not.toContain("snapshot");
   });
@@ -171,7 +171,7 @@ describe("agent-desktop host screen", () => {
       'No open app is named exactly "note". Open apps with similar names: notepad, notes-sync.',
     );
     await expect(screen.observe(scope, "rakazo")).rejects.toThrow(
-      "Rakazo can't use its own window.",
+      "privacychad can't use its own window.",
     );
     expect(calls.filter(([name]) => name === "launch")).toEqual([
       ["launch", "--", "Photoshop"],

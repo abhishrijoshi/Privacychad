@@ -244,6 +244,12 @@ msgstr "{0}（超过 {1}）"
 msgid "{0} / {1} claimed"
 msgstr "已领取 {0} / {1}"
 
+#. placeholder {0}: site.cookieCount
+#. placeholder {1}: site.storageCount
+#: apps/web/src/pages/settings/SpaceBrowserSyncSetting.tsx
+msgid "{0} cookies, {1} items"
+msgstr "{0} 个 Cookie，{1} 项"
+
 #. placeholder {0}: draft.source
 #: apps/mobile/components/cards/OutgoingDraftCard.tsx
 #: apps/web/src/components/messages/OutgoingDraftCard.tsx
@@ -313,11 +319,6 @@ msgstr "{0} MB"
 msgid "{0} needs you: {title}"
 msgstr "{0} 需要你处理：{title}"
 
-#. placeholder {0}: recurrence.count
-#: apps/mobile/lib/personal-calendar/device-calendar.ts
-msgid "{0} occurrences"
-msgstr "{0} 次"
-
 #. placeholder {0}: usd(media.leftCents / 100)
 #. placeholder {1}: usd(media.limitCents / 100)
 #: apps/web/src/components/billing/PlanUsage.tsx
@@ -346,6 +347,11 @@ msgstr "{0} 的合并间隔（小时）"
 #: apps/web/src/pages/space/Artifacts.tsx
 msgid "{0} selected"
 msgstr "已选择 {0} 项"
+
+#. placeholder {0}: data.sites.length
+#: apps/web/src/pages/settings/SpaceBrowserSyncSetting.tsx
+msgid "{0} sites synced"
+msgstr "已同步 {0} 个网站"
 
 #. placeholder {0}: parts.amount
 #: apps/web/src/components/messages/ArtifactFileCard.tsx
@@ -425,19 +431,19 @@ msgstr "{agents}，{tabs}"
 msgid "{amount} / {period}"
 msgstr "{amount} / {period}"
 
-#: apps/mobile/lib/account/spending-limit.ts
+#: packages/i18n/src/billing.ts
 msgid "{amount} a day"
 msgstr "每天 {amount}"
 
-#: apps/mobile/lib/account/spending-limit.ts
+#: packages/i18n/src/billing.ts
 msgid "{amount} a month"
 msgstr "每月 {amount}"
 
-#: apps/mobile/lib/account/spending-limit.ts
+#: packages/i18n/src/billing.ts
 msgid "{amount} a week"
 msgstr "每周 {amount}"
 
-#: apps/mobile/lib/account/spending-limit.ts
+#: packages/i18n/src/billing.ts
 msgid "{amount} in total"
 msgstr "总计 {amount}"
 
@@ -445,19 +451,19 @@ msgstr "总计 {amount}"
 msgid "{amount} left"
 msgstr "剩余 {amount}"
 
-#: apps/mobile/lib/account/spending-limit.ts
+#: packages/i18n/src/billing.ts
 msgid "{amount} spent"
 msgstr "已花费 {amount}"
 
-#: apps/mobile/lib/account/spending-limit.ts
+#: packages/i18n/src/billing.ts
 msgid "{amount} spent this month"
 msgstr "本月已花费 {amount}"
 
-#: apps/mobile/lib/account/spending-limit.ts
+#: packages/i18n/src/billing.ts
 msgid "{amount} spent this week"
 msgstr "本周已花费 {amount}"
 
-#: apps/mobile/lib/account/spending-limit.ts
+#: packages/i18n/src/billing.ts
 msgid "{amount} spent today"
 msgstr "今天已花费 {amount}"
 
@@ -667,7 +673,12 @@ msgstr "已在此设备上保存 {duration}"
 msgid "{email} on {server}"
 msgstr "{server} 上的 {email}"
 
+#: packages/i18n/src/computer-preview.ts
+msgid "{excess, plural, one {Backup skipped. Move at least # file out of the workspace.} other {Backup skipped. Move at least # files out of the workspace.}}"
+msgstr "{excess, plural, other {已跳过备份。请至少将 # 个文件移出工作区。}}"
+
 #: apps/mobile/components/thread/message-bubble.tsx
+#: apps/web/src/pages/shell/chat/handoff-row.tsx
 msgid "{from} messaged {to}"
 msgstr "{from} 已向 {to} 发消息"
 
@@ -698,6 +709,14 @@ msgstr "每月 {hours} 小时 Bot 电脑时长"
 #: packages/i18n/src/computer-usage.ts
 msgid "{hours} bot computer hours/month at Standard size · Up to {size}"
 msgstr "每月 {hours} 小时 Bot 电脑时长（标准规格）· 最高 {size}"
+
+#: packages/i18n/src/allow-all.ts
+msgid "{hours} h {minutes} min left"
+msgstr "剩余 {hours} 小时 {minutes} 分钟"
+
+#: packages/i18n/src/allow-all.ts
+msgid "{hours} h left"
+msgstr "剩余 {hours} 小时"
 
 #: packages/i18n/src/computer-usage.ts
 msgid "{hours} hours"
@@ -752,6 +771,10 @@ msgstr "{label}，空"
 #: apps/mobile/app/(settings)/menu/plan.tsx
 msgid "{left} of {limit} left"
 msgstr "剩余 {left}（共 {limit}）"
+
+#: packages/i18n/src/allow-all.ts
+msgid "{minutes} min left"
+msgstr "剩余 {minutes} 分钟"
 
 #: apps/web/src/home/calendar/MonthGrid.tsx
 msgid "{more} more"
@@ -855,7 +878,9 @@ msgstr "{name} 正在使用"
 msgid "{name} is working"
 msgstr "{name} 正在工作"
 
+#: apps/mobile/components/home/review/ReviewSheet.tsx
 #: apps/mobile/components/home/today/today-words.ts
+#: apps/web/src/home/today-review.tsx
 msgid "{name} is working on it"
 msgstr "{name} 正在处理"
 
@@ -1002,6 +1027,10 @@ msgstr "开始按每年 {price} 计费"
 msgid "{price} / year. Cancel anytime."
 msgstr "每年 {price}。可随时取消。"
 
+#: apps/mobile/app/paywall.tsx
+msgid "{price} in AI credits each month"
+msgstr "每月 {price} 的 AI 额度"
+
 #: apps/mobile/app/(settings)/billing.tsx
 msgid "{price}, {usage}"
 msgstr "{price}，{usage}"
@@ -1135,14 +1164,6 @@ msgstr "{schedule}，开启前保持暂停"
 msgid "{seats, plural, one {# seat} other {# seats}}"
 msgstr "{seats, plural, one {# 个席位} other {# 个席位}}"
 
-#: packages/i18n/src/computer-preview.ts
-msgid "{selected} files selected"
-msgstr "已选择 {selected} 个文件"
-
-#: packages/i18n/src/computer-preview.ts
-msgid "{selected} selected"
-msgstr "已选择 {selected} 项"
-
 #: apps/mobile/app/(settings)/team-conversation.tsx
 msgid "{sender} rollup hours"
 msgstr "{sender} 合并间隔（小时）"
@@ -1150,38 +1171,6 @@ msgstr "{sender} 合并间隔（小时）"
 #: packages/i18n/src/integration-summary.ts
 msgid "{shared, plural, one {# shared connection} other {# shared connections}}"
 msgstr "{shared, plural, other {# 个共享连接}}"
-
-#: apps/web/src/components/billing/SpendingLimitSettings.tsx
-msgid "{shown} a day"
-msgstr "每天 {shown}"
-
-#: apps/web/src/components/billing/SpendingLimitSettings.tsx
-msgid "{shown} a month"
-msgstr "每月 {shown}"
-
-#: apps/web/src/components/billing/SpendingLimitSettings.tsx
-msgid "{shown} a week"
-msgstr "每周 {shown}"
-
-#: apps/web/src/components/billing/SpendingLimitSettings.tsx
-msgid "{shown} in total"
-msgstr "总计 {shown}"
-
-#: apps/web/src/components/billing/SpendingLimitSettings.tsx
-msgid "{shown} spent"
-msgstr "已花费 {shown}"
-
-#: apps/web/src/components/billing/SpendingLimitSettings.tsx
-msgid "{shown} spent this month"
-msgstr "本月已花费 {shown}"
-
-#: apps/web/src/components/billing/SpendingLimitSettings.tsx
-msgid "{shown} spent this week"
-msgstr "本周已花费 {shown}"
-
-#: apps/web/src/components/billing/SpendingLimitSettings.tsx
-msgid "{shown} spent today"
-msgstr "今天已花费 {shown}"
 
 #: apps/web/src/components/messages/ArtifactFileCard.tsx
 msgid "{size} B"
@@ -1408,6 +1397,10 @@ msgstr "已获得 1 个月免费"
 msgid "1 hour"
 msgstr "1 小时"
 
+#: apps/web/src/pages/settings/SpaceBrowserSyncSetting.tsx
+msgid "1 site synced"
+msgstr "已同步 1 个网站"
+
 #: apps/web/src/components/integrations/space-availability.tsx
 msgid "1 space"
 msgstr "1 个空间"
@@ -1416,7 +1409,7 @@ msgstr "1 个空间"
 msgid "1 unread"
 msgstr "1 条未读"
 
-#: apps/mobile/app/(settings)/model-connection.tsx
+#: apps/mobile/components/models/model-sign-in-action.tsx
 msgid "2. Get a sign-in code"
 msgstr "2. 获取登录码"
 
@@ -1436,11 +1429,6 @@ msgstr "7 天"
 #: apps/web/src/pages/shell/chat/message-cards.tsx
 msgid "A bit of everything"
 msgstr "什么都做一点"
-
-#: apps/mobile/app/(settings)/labs.tsx
-#: apps/web/src/pages/settings/LabsSettingsPanel.tsx
-msgid "A bot setting to reply in a few short messages, like texting, with its working kept out of the chat"
-msgstr "一项 Bot 设置：像发短信一样分几条简短消息回复，处理过程不显示在聊天中"
 
 #: apps/web/src/pages/routines/routine-editor/trigger-cards.tsx
 msgid "A command's output"
@@ -1483,8 +1471,7 @@ msgstr "一条回复最多只能引用 {MAX_REPLY_QUOTES} 段内容。"
 msgid "A sandbox limits access to your computer for added security. Using {hostLabel} lets bots work with your local files and tools."
 msgstr "沙盒会限制对你电脑的访问，以提高安全性。使用 {hostLabel} 可让 Bot 使用你的本地文件和工具。"
 
-#: apps/mobile/lib/bots/grok-bot-import.ts
-#: apps/web/src/lib/bots/agent-import-errors.ts
+#: packages/i18n/src/bots/agent-import-errors.ts
 msgid "A selected workspace file cannot be imported. Untick it and try again."
 msgstr "有一个选中的工作区文件无法导入。取消选中该文件后重试。"
 
@@ -1492,8 +1479,7 @@ msgstr "有一个选中的工作区文件无法导入。取消选中该文件后
 msgid "A Settings page showing what each model request hid from its provider"
 msgstr "一个设置页面，显示每次模型请求向其提供商隐藏了什么"
 
-#: apps/mobile/app/(settings)/labs.tsx
-#: apps/web/src/pages/settings/LabsSettingsPanel.tsx
+#: packages/i18n/src/workspace-apps.ts
 msgid "A shared task list and kanban board your bots can work on"
 msgstr "供你的 Bot 协作处理的共享任务列表和看板"
 
@@ -1501,8 +1487,7 @@ msgstr "供你的 Bot 协作处理的共享任务列表和看板"
 msgid "A subscription is required to use privacychad."
 msgstr "使用 privacychad 需要订阅。"
 
-#: apps/mobile/app/(settings)/labs.tsx
-#: apps/web/src/pages/settings/LabsSettingsPanel.tsx
+#: packages/i18n/src/workspace-apps.ts
 msgid "A unified calendar of dated records, routines, and meetings"
 msgstr "在同一个日历中查看带日期的记录、例行任务和会议"
 
@@ -1701,7 +1686,6 @@ msgstr "操作者"
 #: apps/mobile/app/page-share.tsx
 #: apps/mobile/components/integrations/mcp-server-account-screen.tsx
 #: apps/mobile/lib/calendar/new-event-sheet.tsx
-#: apps/mobile/lib/personal-calendar/device-calendar.ts
 #: apps/web/src/components/integrations/plugin-marketplace.tsx
 #: apps/web/src/components/integrations/skills-dialog.tsx
 #: apps/web/src/components/network/NetworkAccessPanel.tsx
@@ -1837,11 +1821,6 @@ msgstr "添加验证器密钥"
 msgid "Add an HTTPS server URL."
 msgstr "请填写 HTTPS 服务器 URL。"
 
-#: apps/mobile/components/thread/quote-sheet.tsx
-#: apps/web/src/pages/shell/composer/composer-quotes.tsx
-msgid "Add an optional comment…"
-msgstr "添加评论(可选)…"
-
 #: apps/mobile/components/cards/AppConnectCard.tsx
 #: apps/mobile/components/composer/bot-chip-picker.tsx
 #: apps/mobile/components/integrations/integration-detail.tsx
@@ -1859,10 +1838,6 @@ msgstr "再添加一个 {name}"
 #: apps/web/src/pages/shell/sidebar/sidebar-footer.tsx
 msgid "Add another account"
 msgstr "添加其他账户"
-
-#: apps/mobile/lib/personal-calendar/device-calendar.ts
-msgid "Add calendar event?"
-msgstr "添加日历事件？"
 
 #: apps/web/src/components/integrations/McpDefaultClientsSettings.tsx
 msgid "Add client"
@@ -1957,12 +1932,8 @@ msgstr "添加提供商"
 #. placeholder {0}: activeCollection.name
 #: apps/mobile/app/collections/index.tsx
 #: apps/web/src/pages/space/Collections.tsx
-msgid "Add records to the \"{0}\" CRM list: "
-msgstr "向 CRM 列表“{0}”添加记录："
-
-#: apps/mobile/lib/personal-calendar/device-calendar.ts
-msgid "Add reminder?"
-msgstr "添加提醒事项？"
+msgid "Add records to the \"{0}\" list: "
+msgstr "向“{0}”列表添加记录："
 
 #: apps/mobile/app/(settings)/_layout.tsx
 #: apps/mobile/app/(settings)/approvals.tsx
@@ -2107,6 +2078,7 @@ msgstr "将添加"
 #: apps/mobile/app/(settings)/organization/members.tsx
 #: apps/web/src/components/spaces/OrganizationMembersSettings.tsx
 #: apps/web/src/pages/auth/AdminPage.tsx
+#: packages/i18n/src/account/member-usage.ts
 msgid "Admin"
 msgstr "管理员"
 
@@ -2150,6 +2122,11 @@ msgstr "其他应用中的智能体"
 #: apps/mobile/app/(settings)/general.tsx
 msgid "Agent messages"
 msgstr "智能体消息"
+
+#: apps/mobile/app/(settings)/labs.tsx
+#: apps/web/src/pages/settings/LabsSettingsPanel.tsx
+msgid "Agents you choose can run commands on this server, outside the sandbox. They can read, change or delete anything the account that set this up can, including this app's data and passwords. A web page or file could trick an agent into doing harm. Only allow agents you trust, and keep backups."
+msgstr "你选择的智能体可以在沙盒之外、在这台服务器上运行命令。凡是设置此功能的账户能读取、更改或删除的内容，它们都可以，包括本应用的数据和密码。网页或文件可能会诱骗智能体造成损害。请只允许你信任的智能体，并做好备份。"
 
 #: apps/mobile/app/(settings)/_layout.tsx
 #: apps/mobile/app/(settings)/ai-data-sharing.tsx
@@ -2216,7 +2193,6 @@ msgstr "所有浏览器"
 #: apps/mobile/app/calendar/index.tsx
 #: apps/mobile/components/home/calendar/CalendarContent.tsx
 #: apps/mobile/lib/calendar/new-event-sheet.tsx
-#: apps/mobile/lib/personal-calendar/device-calendar.ts
 #: apps/web/src/home/calendar/DayList.tsx
 #: apps/web/src/pages/space/Calendar.tsx
 msgid "All day"
@@ -2270,20 +2246,19 @@ msgstr "全部任务"
 msgid "All time"
 msgstr "全部时间"
 
-#. js-lingui-explicit-id
-#: packages/i18n/src/vault.ts
+#: apps/mobile/app/(settings)/messaging.tsx
+#: apps/mobile/lib/pages/page-widget.tsx
+#: apps/mobile/lib/settings/ai-consent.ts
+#: apps/web/src/components/BotEmailAddressField.tsx
+#: apps/web/src/components/call/AiDataConsentDialog.tsx
+#: apps/web/src/components/settings/ApprovalRulesSettings.tsx
+#: apps/web/src/pages/settings/MessagingSettingsPanel.tsx
+#: packages/i18n/src/approval-action.ts
 msgid "Allow"
 msgstr "允许"
 
-#: apps/mobile/app/(settings)/messaging.tsx
-#: apps/mobile/components/integrations/tool-permissions.tsx
-#: apps/mobile/lib/pages/page-widget.tsx
-#: apps/mobile/lib/personal-calendar/device-calendar.ts
-#: apps/mobile/lib/settings/ai-consent.ts
-#: apps/web/src/components/call/AiDataConsentDialog.tsx
-#: apps/web/src/components/settings/ApprovalRulesSettings.tsx
-#: apps/web/src/pages/plugins/tool-permissions.tsx
-#: apps/web/src/pages/settings/MessagingSettingsPanel.tsx
+#. js-lingui-explicit-id
+#: packages/i18n/src/vault.ts
 msgid "Allow"
 msgstr "允许"
 
@@ -2304,6 +2279,14 @@ msgstr "允许访问"
 msgid "Allow all current and future tools"
 msgstr "允许所有现有及将来的工具"
 
+#: packages/i18n/src/allow-all.ts
+msgid "Allow all for 8 hours"
+msgstr "8 小时内全部允许"
+
+#: packages/i18n/src/allow-all.ts
+msgid "Allow all is on for 8 hours, but this answer did not go through. {reason}"
+msgstr "已开启 8 小时内全部允许，但这次回答没有送达。{reason}"
+
 #: apps/web/src/pages/settings/PointAskSettings.tsx
 msgid "Allow clicks and typing."
 msgstr "允许点击和输入。"
@@ -2320,6 +2303,11 @@ msgstr "允许自定义 API 连接"
 #: packages/i18n/src/approval-action.ts
 msgid "Allow every site"
 msgstr "允许所有网站"
+
+#: apps/mobile/lib/cards/ask-action-label.ts
+#: apps/web/src/components/messages/AskCard.tsx
+msgid "Allow for this agent"
+msgstr "允许此智能体"
 
 #: apps/mobile/lib/cards/ask-action-label.ts
 #: apps/web/src/components/messages/AskCard.tsx
@@ -2390,6 +2378,15 @@ msgstr "允许 privacychad 识别你在其他应用中指向的文字和控件�
 msgid "Allow privacychad to use Speech Recognition and the microphone in System Settings."
 msgstr "请在系统设置中允许 privacychad 使用语音识别和麦克风。"
 
+#: apps/mobile/components/bots/bot-email.tsx
+msgid "Allow recipient"
+msgstr "允许收件人"
+
+#: apps/mobile/components/cards/AskTitle.tsx
+#: packages/i18n/src/approval-action.ts
+msgid "Allow recipients for this bot"
+msgstr "允许此 Bot 使用这些收件人"
+
 #: apps/mobile/lib/calls/call-session.ts
 #: apps/mobile/lib/composer/composer-dictation.ts
 #: apps/mobile/lib/thread/thread-voice.ts
@@ -2434,6 +2431,11 @@ msgstr "允许的域名"
 
 #: apps/mobile/components/cards/SettledApprovalRow.tsx
 #: apps/web/src/components/messages/AskCard.tsx
+msgid "Allowed for this agent"
+msgstr "已允许此智能体"
+
+#: apps/mobile/components/cards/SettledApprovalRow.tsx
+#: apps/web/src/components/messages/AskCard.tsx
 msgid "Allowed in this space"
 msgstr "已在此空间允许"
 
@@ -2447,11 +2449,23 @@ msgstr "允许的市场"
 msgid "Allowed once"
 msgstr "已允许一次"
 
+#: apps/mobile/components/bots/bot-email.tsx
+msgid "Allowed recipient"
+msgstr "已允许的收件人"
+
+#: apps/web/src/components/BotEmailAddressField.tsx
+msgid "Allowed recipients"
+msgstr "已允许的收件人"
+
 #: apps/mobile/app/(settings)/network-access.tsx
 #: apps/web/src/components/network/NetworkAccessPanel.tsx
 #: apps/web/src/pages/settings/settings-nav.ts
 msgid "Allowed sites"
 msgstr "允许的网站"
+
+#: packages/i18n/src/allow-all.ts
+msgid "Allowing all, {timeLeft}"
+msgstr "正在全部允许，{timeLeft}"
 
 #: apps/web/src/home/ReviewPanel.tsx
 msgid "Already answered"
@@ -2555,11 +2569,11 @@ msgstr "外部记忆服务，用于在各个聊天之间存储和读取上下文
 msgid "An HTTPS endpoint"
 msgstr "HTTPS 端点"
 
-#: apps/web/src/lib/bots/agent-import-errors.ts
+#: packages/i18n/src/bots/agent-import-errors.ts
 msgid "An imported API key could not be checked. Try again."
 msgstr "无法检查导入的 API 密钥。请重试。"
 
-#: apps/web/src/lib/bots/agent-import-errors.ts
+#: packages/i18n/src/bots/agent-import-errors.ts
 msgid "An imported API key could not be used. Untick it and try again."
 msgstr "无法使用导入的 API 密钥。取消勾选后重试。"
 
@@ -2920,10 +2934,9 @@ msgstr "产物"
 msgid "Artist"
 msgstr "艺术家"
 
-#: apps/mobile/components/integrations/tool-permissions.tsx
 #: apps/mobile/components/settings/approval-settings-rows.tsx
 #: apps/web/src/components/settings/ApprovalRulesSettings.tsx
-#: apps/web/src/pages/plugins/tool-permissions.tsx
+#: packages/i18n/src/approval-action.ts
 msgid "Ask"
 msgstr "询问"
 
@@ -2953,6 +2966,10 @@ msgstr "在聊天中让此 Bot 设置一个例行任务。"
 #: apps/web/src/pages/shell/sidebar/PointAskOffer.tsx
 msgid "Ask your bot about anything on your screen."
 msgstr "可以向你的机器人询问屏幕上的任何内容。"
+
+#: packages/i18n/src/computer-preview.ts
+msgid "Ask your bot to find files to move. Save a copy elsewhere first."
+msgstr "让你的 Bot 找出要移动的文件。请先在其他位置保存一份副本。"
 
 #: apps/mobile/app/sign-in.tsx
 #: apps/web/src/pages/auth/PasswordResetUnavailable.tsx
@@ -3220,26 +3237,26 @@ msgstr "返回列表"
 msgid "Back to meetings"
 msgstr "返回会议"
 
+#: apps/web/src/pages/auth/Paywall.tsx
+msgid "Back to plans"
+msgstr "返回套餐"
+
 #: apps/mobile/app/sign-in.tsx
 #: apps/web/src/pages/auth/Auth.tsx
 msgid "Back to sign in"
 msgstr "返回登录"
 
 #: packages/i18n/src/computer-preview.ts
-msgid "Backup skipped. Check for large files in the workspace."
-msgstr "已跳过备份。请检查工作区中是否有大文件。"
+msgid "Backup skipped. Check for large files."
+msgstr "已跳过备份。请检查是否有大文件。"
 
 #: packages/i18n/src/computer-preview.ts
-msgid "Backup skipped. Reduce the number of files in the workspace."
-msgstr "已跳过备份。请减少工作区中的文件数量。"
+msgid "Backup skipped. Move at least {size} out of the workspace."
+msgstr "已跳过备份。请至少将 {size} 的内容移出工作区。"
 
 #: packages/i18n/src/computer-preview.ts
-msgid "Backup skipped. Reduce the workspace to {maximum} files or fewer."
-msgstr "已跳过备份。请将工作区减少到 {maximum} 个文件或更少。"
-
-#: packages/i18n/src/computer-preview.ts
-msgid "Backup skipped. Reduce the workspace to {maximum} or less."
-msgstr "已跳过备份。请将工作区减小到 {maximum} 或更小。"
+msgid "Backup skipped. Too many files."
+msgstr "已跳过备份。文件过多。"
 
 #: apps/mobile/app/(settings)/organization/models.tsx
 #: apps/web/src/components/models/ProviderSettingsForm.tsx
@@ -3320,14 +3337,13 @@ msgstr "鸟类"
 msgid "Black glass green"
 msgstr "黑色玻璃绿"
 
-#. js-lingui-explicit-id
-#: packages/i18n/src/vault.ts
+#: apps/web/src/components/settings/ApprovalRulesSettings.tsx
+#: packages/i18n/src/approval-action.ts
 msgid "Block"
 msgstr "阻止"
 
-#: apps/mobile/components/integrations/tool-permissions.tsx
-#: apps/web/src/components/settings/ApprovalRulesSettings.tsx
-#: apps/web/src/pages/plugins/tool-permissions.tsx
+#. js-lingui-explicit-id
+#: packages/i18n/src/vault.ts
 msgid "Block"
 msgstr "阻止"
 
@@ -3478,8 +3494,7 @@ msgstr "要提问的 Bot"
 msgid "Bot's model"
 msgstr "Bot 的模型"
 
-#: apps/mobile/app/(settings)/signup-survey.tsx
-#: apps/web/src/components/account/SignupSurvey.tsx
+#: packages/i18n/src/account/signup-survey.ts
 msgid "Both"
 msgstr "两者"
 
@@ -3508,6 +3523,10 @@ msgstr "依赖此连接的 Bot 和例行任务可能会停止。"
 #: apps/mobile/lib/bots/bot-lifecycle.ts
 msgid "Bots and their own chats stay."
 msgstr "Bot 和它们自己的聊天会保留。"
+
+#: apps/web/src/pages/settings/AccountSettingsOverlay.tsx
+msgid "Bots answer in as few words as they need. Warnings and approvals stay complete."
+msgstr "机器人用尽可能少的话回答。警告和审批内容保持完整。"
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/vault.ts
@@ -3559,6 +3578,10 @@ msgstr "Brain 标签"
 #: packages/i18n/src/routine-event-messages.ts
 msgid "branch"
 msgstr "分支"
+
+#: apps/mobile/app/paywall.tsx
+msgid "Bring your own AI"
+msgstr "使用自己的 AI"
 
 #: apps/web/src/pages/settings/MessagingSettingsPanel.tsx
 msgid "Bring your own Linq account"
@@ -3640,14 +3663,12 @@ msgid "Calendar"
 msgstr "日历"
 
 #: apps/mobile/app/_layout.tsx
-#: apps/mobile/app/(settings)/labs.tsx
 #: apps/mobile/app/calendar/index.tsx
 #: apps/mobile/components/home/calendar/CalendarSheet.tsx
 #: apps/mobile/components/home/calendar/use-home-calendar.ts
 #: apps/mobile/components/home/calendar/use-open-entry.ts
 #: apps/mobile/components/home/wide/HomeRail.tsx
 #: apps/web/src/home/menu.tsx
-#: apps/web/src/pages/settings/LabsSettingsPanel.tsx
 #: apps/web/src/pages/space/Calendar.tsx
 #: apps/web/src/pages/space/Collections.tsx
 #: packages/i18n/src/workspace-apps.ts
@@ -3700,6 +3721,7 @@ msgstr "通话失败"
 msgid "Call greeting"
 msgstr "通话问候语"
 
+#: apps/mobile/app/(settings)/voice.tsx
 #: apps/web/src/pages/settings/voice-call-model-row.tsx
 msgid "Call model"
 msgstr "通话模型"
@@ -3757,7 +3779,9 @@ msgstr "相机"
 msgid "Camera"
 msgstr "相机"
 
+#: apps/mobile/app/page-share.tsx
 #: apps/mobile/components/bots/bot-sharing.tsx
+#: apps/web/src/components/pages/SharePopover.tsx
 #: apps/web/src/pages/shell/bots/bot-access-section.tsx
 msgid "Can edit"
 msgstr "可编辑"
@@ -3766,6 +3790,11 @@ msgstr "可编辑"
 #: apps/web/src/pages/shell/bots/bot-access-section.tsx
 msgid "Can use"
 msgstr "可使用"
+
+#: apps/mobile/app/page-share.tsx
+#: apps/web/src/components/pages/SharePopover.tsx
+msgid "Can view"
+msgstr "可查看"
 
 #: apps/web/src/components/pages/SharePopover.tsx
 msgid "Can view without signing in"
@@ -3788,6 +3817,7 @@ msgstr "无法读取图像"
 #: apps/mobile/app/(settings)/billing.tsx
 #: apps/mobile/app/(settings)/computers.tsx
 #: apps/mobile/app/(settings)/general.tsx
+#: apps/mobile/app/(settings)/labs.tsx
 #: apps/mobile/app/(settings)/mcp-server.tsx
 #: apps/mobile/app/(settings)/memory-note.tsx
 #: apps/mobile/app/(settings)/network-access.tsx
@@ -3820,6 +3850,7 @@ msgstr "无法读取图像"
 #: apps/mobile/app/server.tsx
 #: apps/mobile/app/space-members.tsx
 #: apps/mobile/components/bots/ask-bot-button.tsx
+#: apps/mobile/components/bots/bot-email.tsx
 #: apps/mobile/components/bots/bot-sharing.tsx
 #: apps/mobile/components/bots/profile-edit-dialog.tsx
 #: apps/mobile/components/cards/AppConnectCard.tsx
@@ -3861,7 +3892,6 @@ msgstr "无法读取图像"
 #: apps/mobile/lib/models/model-disconnect.ts
 #: apps/mobile/lib/pages/page-routine-action.tsx
 #: apps/mobile/lib/pages/page-widget.tsx
-#: apps/mobile/lib/personal-calendar/device-calendar.ts
 #: apps/mobile/lib/thread/send/unsent-send-warning.ts
 #: apps/mobile/lib/thread/thread-voice.ts
 #: apps/web/src/components/account/FeedbackDialog.tsx
@@ -3890,12 +3920,14 @@ msgstr "无法读取图像"
 #: apps/web/src/pages/integrations/McpServersOverlay.tsx
 #: apps/web/src/pages/plugins/PluginSubmissionsPanel.tsx
 #: apps/web/src/pages/settings/AccountSettingsOverlay.tsx
+#: apps/web/src/pages/settings/LabsSettingsPanel.tsx
 #: apps/web/src/pages/settings/messaging/DeploymentMessagingSection.tsx
 #: apps/web/src/pages/settings/messaging/PersonalLinqDialog.tsx
 #: apps/web/src/pages/settings/OrganizationModelsSettings.tsx
 #: apps/web/src/pages/settings/OrganizationVaultSettings.tsx
 #: apps/web/src/pages/settings/PaymentWalletSettingsPanel.tsx
 #: apps/web/src/pages/settings/PointShortcut.tsx
+#: apps/web/src/pages/settings/SpaceBrowserSyncSetting.tsx
 #: apps/web/src/pages/shell/bots/create-bot-dialog.tsx
 #: apps/web/src/pages/shell/bots/memory-suggestions-section.tsx
 #: apps/web/src/pages/shell/chat/image-markup.tsx
@@ -4016,6 +4048,8 @@ msgstr "购物车（{count}）"
 msgid "Category"
 msgstr "类别"
 
+#: apps/mobile/components/thread/email-approval-detail.tsx
+#: apps/web/src/components/messages/AskCard.tsx
 #: apps/web/src/pages/space/mail/MailViewers.tsx
 msgid "Cc"
 msgstr "抄送"
@@ -4273,6 +4307,18 @@ msgstr "正在检查…"
 msgid "Checkout"
 msgstr "结账"
 
+#: apps/web/src/pages/integrations/IntegrationCallback.tsx
+msgid "Checkout canceled"
+msgstr "已取消结账"
+
+#: apps/web/src/pages/integrations/IntegrationCallback.tsx
+msgid "Checkout complete"
+msgstr "结账完成"
+
+#: apps/web/src/pages/auth/Paywall.tsx
+msgid "Checkout link"
+msgstr "结账链接"
+
 #: apps/web/src/pages/shell/meetings/meeting-calendar.tsx
 msgid "Choose"
 msgstr "选择"
@@ -4404,6 +4450,10 @@ msgstr "选择“同一网络”，即可在可信的 Wi-Fi 上通过普通 HTTP
 msgid "Choose where you installed privacychad."
 msgstr "请选择你安装 privacychad 的来源。"
 
+#: apps/web/src/pages/settings/SpaceBrowserSyncSetting.tsx
+msgid "Choose which sites to sync from the Chrome extension."
+msgstr "在 Chrome 扩展程序中选择要同步的网站。"
+
 #: apps/web/src/pages/shell/bots/agent-import.tsx
 msgid "Choose your {home} folder, or a backup of it."
 msgstr "选择你的 {home} 文件夹或其备份。"
@@ -4422,6 +4472,14 @@ msgstr "指定的 Bot"
 #: apps/mobile/components/vault/vault-item-editor.tsx
 msgid "Chosen bots"
 msgstr "指定的 Bot"
+
+#: apps/web/src/pages/settings/SpaceBrowserSyncSetting.tsx
+msgid "Chrome extension"
+msgstr "Chrome 扩展程序"
+
+#: apps/web/src/pages/settings/SpaceBrowserSyncSetting.tsx
+msgid "Chrome session sync"
+msgstr "Chrome 会话同步"
 
 #: packages/i18n/src/routine-event-messages.ts
 msgid "CI result"
@@ -4552,6 +4610,7 @@ msgstr "客户端密钥（可选）"
 #: apps/mobile/components/integrations/mcp-oauth-client-setup.tsx
 #: apps/mobile/components/native/sheet-close-button.ios.tsx
 #: apps/mobile/components/native/sheet-close-button.tsx
+#: apps/mobile/lib/thread/send/thread-send.ts
 #: apps/web/src/components/ErrorBoundary.tsx
 #: apps/web/src/components/I18nBootstrap.tsx
 #: apps/web/src/components/integrations/McpOAuthClientSetup.tsx
@@ -4702,6 +4761,10 @@ msgstr "来自 {host} 的验证码"
 msgid "Code gets no network at all."
 msgstr "代码完全无法联网。"
 
+#: apps/web/src/components/messages/CodeModeActivity.tsx
+msgid "Code Mode for this run"
+msgstr "本次运行的代码模式"
+
 #: apps/mobile/app/(settings)/network-access.tsx
 msgid "Code on Limited can no longer reach it."
 msgstr "“受限”模式下的代码将无法再访问它。"
@@ -4802,14 +4865,9 @@ msgid "Compact"
 msgstr "紧凑"
 
 #: apps/mobile/components/bots/bot-context-cards.tsx
-#: apps/mobile/lib/personal-calendar/device-calendar.ts
 #: apps/web/src/pages/space/ScratchpadSection.tsx
 msgid "Complete"
 msgstr "完成"
-
-#: apps/mobile/lib/personal-calendar/device-calendar.ts
-msgid "Complete reminder?"
-msgstr "完成提醒事项？"
 
 #: apps/mobile/components/thread/special-message-card.tsx
 #: apps/web/src/components/messages/SubagentCard.tsx
@@ -4894,8 +4952,7 @@ msgstr "电脑已重启，但屏幕无法刷新。请重新连接后再试。"
 msgid "Computer size"
 msgstr "电脑规格"
 
-#: apps/mobile/app/(settings)/models.tsx
-#: apps/web/src/pages/model-settings/ModelSettingsOverlay.tsx
+#: packages/i18n/src/model-provider.ts
 msgid "Computer-use"
 msgstr "电脑操作"
 
@@ -5072,6 +5129,14 @@ msgstr "连接应用"
 msgid "Connect calendar"
 msgstr "连接日历"
 
+#: apps/web/src/pages/settings/SpaceBrowserSyncSetting.tsx
+msgid "Connect Chrome"
+msgstr "连接 Chrome"
+
+#: apps/web/src/pages/settings/SpaceBrowserSyncSetting.tsx
+msgid "Connect Chrome extension"
+msgstr "连接 Chrome 扩展程序"
+
 #: apps/web/src/pages/settings/messaging/PersonalLinqDialog.tsx
 msgid "Connect iMessage"
 msgstr "连接 iMessage"
@@ -5092,8 +5157,7 @@ msgstr "连接自己的 AI"
 msgid "Connect OAuth"
 msgstr "连接 OAuth"
 
-#: apps/mobile/lib/bots/grok-bot-import.ts
-#: apps/web/src/lib/bots/agent-import-errors.ts
+#: packages/i18n/src/bots/agent-import-errors.ts
 msgid "Connect this model's provider first."
 msgstr "请先连接此模型的提供商。"
 
@@ -5143,6 +5207,10 @@ msgstr "已连接"
 msgid "Connected {0}"
 msgstr "已连接 {0}"
 
+#: apps/web/src/pages/settings/SpaceBrowserSyncSetting.tsx
+msgid "Connected by another owner"
+msgstr "已由其他所有者连接"
+
 #. placeholder {0}: phone.ipAddress
 #: apps/web/src/components/computers/PhonePairingSettings.tsx
 msgid "Connected from {0}"
@@ -5185,6 +5253,7 @@ msgid "Connecting…"
 msgstr "正在连接…"
 
 #: apps/web/src/components/models/ProviderSettingsForm.tsx
+#: apps/web/src/pages/settings/SpaceBrowserSyncSetting.tsx
 msgid "Connection"
 msgstr "连接"
 
@@ -5324,6 +5393,7 @@ msgstr "对话、名称、记忆、搜索内容以及 Bot 和空间 ID 会被发
 #: apps/mobile/components/integrations/mcp-oauth-client-group.tsx
 #: apps/mobile/components/integrations/mcp-oauth-client-setup.tsx
 #: apps/mobile/components/messages/code-copy-button.tsx
+#: apps/mobile/lib/thread/send/thread-send.ts
 #: apps/web/src/components/account/FeedbackDialog.tsx
 #: apps/web/src/components/BotEmailAddressField.tsx
 #: apps/web/src/components/computers/PhonePairingSettings.tsx
@@ -5339,11 +5409,14 @@ msgstr "对话、名称、记忆、搜索内容以及 Bot 和空间 ID 会被发
 #: apps/web/src/components/spaces/InviteDialog.tsx
 #: apps/web/src/components/vault/BotEmailAddresses.tsx
 #: apps/web/src/components/vault/VaultItemDetail.tsx
+#: apps/web/src/pages/auth/Paywall.tsx
 #: apps/web/src/pages/routines/routine-editor/inbound-key-rows.tsx
 #: apps/web/src/pages/settings/ServerAdminRow.tsx
+#: apps/web/src/pages/settings/SpaceBrowserSyncSetting.tsx
 #: apps/web/src/pages/shell/bots/agent-import.tsx
 #: apps/web/src/pages/shell/chat/message-cards.tsx
 #: apps/web/src/pages/shell/chat/message-hover-actions.tsx
+#: apps/web/src/pages/shell/composer/diagnose-reply.tsx
 #: apps/web/src/pages/space/Artifacts.tsx
 msgid "Copied"
 msgstr "已复制"
@@ -5388,10 +5461,15 @@ msgstr "复制 {label}"
 msgid "Copy {name}"
 msgstr "复制 {name}"
 
+#: apps/web/src/pages/auth/Paywall.tsx
+msgid "Copy checkout link"
+msgstr "复制结账链接"
+
 #: apps/mobile/app/(settings)/model-connection.tsx
 #: apps/mobile/components/messages/code-copy-button.tsx
 #: apps/mobile/components/thread/message-row.tsx
 #: apps/web/src/components/messages/markdown-copy.tsx
+#: apps/web/src/pages/settings/SpaceBrowserSyncSetting.tsx
 msgid "Copy code"
 msgstr "复制代码"
 
@@ -5417,6 +5495,11 @@ msgstr "复制图表源代码"
 #: apps/mobile/app/(settings)/agent-import.tsx
 msgid "Copy export prompt"
 msgstr "复制导出提示词"
+
+#: apps/mobile/lib/thread/send/thread-send.ts
+#: apps/web/src/pages/shell/composer/diagnose-reply.tsx
+msgid "Copy failed"
+msgstr "复制失败"
 
 #: apps/mobile/components/thread/message-row.tsx
 #: apps/web/src/pages/shell/chat/message-hover-actions.tsx
@@ -5455,6 +5538,11 @@ msgstr "复制提示词"
 #: apps/web/src/components/integrations/McpOAuthClientSetup.tsx
 msgid "Copy redirect URI"
 msgstr "复制重定向 URI"
+
+#: apps/mobile/lib/thread/send/thread-send.ts
+#: apps/web/src/pages/shell/composer/diagnose-reply.tsx
+msgid "Copy report"
+msgstr "复制报告"
 
 #: apps/mobile/app/page-share.tsx
 #: apps/web/src/components/pages/PagePeople.tsx
@@ -5918,6 +6006,10 @@ msgstr "无法断开连接"
 msgid "Could not disconnect {0}"
 msgstr "无法断开 {0}"
 
+#: apps/web/src/pages/settings/SpaceBrowserSyncSetting.tsx
+msgid "Could not disconnect Chrome"
+msgstr "无法断开 Chrome 连接"
+
 #: apps/web/src/pages/settings/MemorySettingsOverlay.tsx
 msgid "Could not disconnect memory provider"
 msgstr "无法断开记忆提供商"
@@ -6062,6 +6154,7 @@ msgid "Could not load"
 msgstr "无法加载"
 
 #: apps/mobile/components/bots/bot-sharing.tsx
+#: apps/mobile/lib/billing/access-gate.tsx
 msgid "Could not load access"
 msgstr "无法加载访问权限"
 
@@ -6152,9 +6245,10 @@ msgstr "无法加载电脑设置"
 msgid "Could not load credentials."
 msgstr "无法加载凭据。"
 
-#: apps/mobile/app/collections/index.tsx
-msgid "Could not load CRM."
-msgstr "无法加载 CRM。"
+#: apps/mobile/lib/thread/send/thread-send.ts
+#: apps/web/src/pages/shell/composer/diagnose-reply.tsx
+msgid "Could not load diagnostics"
+msgstr "无法加载诊断信息"
 
 #: apps/mobile/lib/thread/thread-paging.ts
 msgid "Could not load earlier messages"
@@ -6181,6 +6275,10 @@ msgstr "无法加载已安装的技能包。"
 #: apps/web/src/pages/plugins/use-plugin-connections.ts
 msgid "Could not load integrations"
 msgstr "无法加载集成"
+
+#: apps/mobile/app/collections/index.tsx
+msgid "Could not load lists."
+msgstr "无法加载列表。"
 
 #: apps/web/src/pages/routines/routine-editor/mcp-event-fields.tsx
 msgid "Could not load MCP events"
@@ -6529,6 +6627,7 @@ msgstr "无法连接到该服务器"
 
 #: apps/mobile/components/inbox/inbox-error-state.tsx
 #: apps/mobile/lib/api/user-error.ts
+#: apps/mobile/lib/billing/access-gate.tsx
 #: apps/mobile/lib/pages/page-load-failure.tsx
 #: apps/web/src/components/account/PasskeyOffer.tsx
 #: apps/web/src/components/account/PasskeySettings.tsx
@@ -6620,6 +6719,10 @@ msgstr "无法移除技能"
 #: apps/mobile/app/(settings)/tool-source.tsx
 msgid "Could not remove source"
 msgstr "无法移除此来源"
+
+#: apps/web/src/pages/settings/SpaceBrowserSyncSetting.tsx
+msgid "Could not remove synced site"
+msgstr "无法移除已同步的网站"
 
 #: apps/web/src/components/integrations/McpDefaultClientsSettings.tsx
 msgid "Could not remove the client"
@@ -6728,6 +6831,7 @@ msgstr "无法运行例行任务"
 #: apps/mobile/app/(settings)/network-access.tsx
 #: apps/mobile/app/(settings)/team-conversation.tsx
 #: apps/mobile/app/(settings)/this-phone.tsx
+#: apps/mobile/components/approvals/allow-all.tsx
 #: apps/mobile/components/home/calendar/use-home-calendar.ts
 #: apps/mobile/components/thread/thread-pins.ts
 #: apps/mobile/components/vault/credential-provider-sheets.tsx
@@ -6835,6 +6939,7 @@ msgstr "无法保存技能"
 msgid "Could not save spending limit"
 msgstr "无法保存支出上限"
 
+#: apps/mobile/app/(settings)/voice.tsx
 #: apps/web/src/pages/settings/VoiceSettingsOverlay.tsx
 msgid "Could not save that call model"
 msgstr "无法保存该通话模型"
@@ -7030,6 +7135,10 @@ msgstr "无法朗读"
 msgid "Could not speak that."
 msgstr "无法朗读。"
 
+#: apps/web/src/pages/settings/SpaceBrowserSyncSetting.tsx
+msgid "Could not start Chrome session sync"
+msgstr "无法启动 Chrome 会话同步"
+
 #: apps/mobile/lib/calls/live-voice-client.ts
 msgid "Could not start live voice audio."
 msgstr "无法启动实时语音音频。"
@@ -7083,6 +7192,10 @@ msgstr "无法开始任务。请重试。"
 #: apps/mobile/components/thread/special-message-card.tsx
 msgid "Could not stop"
 msgstr "无法停止"
+
+#: packages/i18n/src/allow-all.ts
+msgid "Could not stop it. Try again."
+msgstr "无法停止。请重试。"
 
 #: apps/mobile/components/cards/AskActions.tsx
 #: apps/mobile/components/cards/AskTitle.tsx
@@ -7150,6 +7263,10 @@ msgstr "无法转写。"
 msgid "Could not try again"
 msgstr "无法重试"
 
+#: packages/i18n/src/allow-all.ts
+msgid "Could not turn on Allow all. Try again."
+msgstr "无法开启全部允许。请重试。"
+
 #: apps/web/src/pages/space/ScratchpadSection.tsx
 msgid "Could not update"
 msgstr "无法更新"
@@ -7184,6 +7301,10 @@ msgstr "无法更新日历"
 msgid "Could not update chat"
 msgstr "无法更新聊天"
 
+#: apps/web/src/pages/settings/SpaceBrowserSyncSetting.tsx
+msgid "Could not update Chrome session sync"
+msgstr "无法更新 Chrome 会话同步"
+
 #: apps/mobile/components/computers/computer-maintenance-actions.tsx
 #: apps/web/src/components/computers/ComputerMaintenanceActions.tsx
 msgid "Could not update computer"
@@ -7192,6 +7313,11 @@ msgstr "无法更新电脑"
 #: apps/mobile/app/mail/index.tsx
 msgid "Could not update conversation"
 msgstr "无法更新会话"
+
+#: apps/mobile/components/bots/bot-email.tsx
+#: apps/web/src/components/BotEmailAddressField.tsx
+msgid "Could not update email recipients"
+msgstr "无法更新邮件收件人"
 
 #: apps/web/src/pages/space/Calendar.tsx
 msgid "Could not update entry"
@@ -7315,6 +7441,10 @@ msgstr "无法清除 Live 授权。"
 msgid "Couldn't install this app. Try again."
 msgstr "无法安装此应用。请重试。"
 
+#: apps/web/src/components/messages/CodeModeActivity.tsx
+msgid "Couldn’t load activity. Reopen to retry."
+msgstr "无法加载活动。请重新打开以重试。"
+
 #: apps/mobile/app/mail/index.tsx
 #: apps/web/src/pages/space/Mail.tsx
 msgid "Couldn't load conversation"
@@ -7381,6 +7511,10 @@ msgstr "无法打开 {app}。请手动发送配对码。"
 #: apps/web/src/pages/settings/PointAskSettings.tsx
 msgid "Couldn’t open System Settings."
 msgstr "无法打开系统设置。"
+
+#: apps/web/src/pages/auth/Paywall.tsx
+msgid "Couldn’t open your browser"
+msgstr "无法打开浏览器"
 
 #: apps/web/src/pages/settings/messaging/PersonalLinqDialog.tsx
 msgid "Couldn't prepare webhook URL"
@@ -7540,8 +7674,8 @@ msgstr "请先创建 Bot 再分配任务。"
 
 #: apps/mobile/app/collections/index.tsx
 #: apps/web/src/pages/space/Collections.tsx
-msgid "Create a CRM list for "
-msgstr "创建一个 CRM 列表，用于 "
+msgid "Create a list for "
+msgstr "创建列表："
 
 #: apps/mobile/components/cards/AppConnectCard.tsx
 #: apps/mobile/components/integrations/add-custom-integration.tsx
@@ -7650,6 +7784,10 @@ msgstr "已创建"
 msgid "Created routine \"{name}\""
 msgstr "已创建例行任务“{name}”"
 
+#: apps/web/src/pages/settings/SpaceBrowserSyncSetting.tsx
+msgid "Creating a new connection code immediately revokes the current Chrome token and deletes all synced sessions."
+msgstr "创建新的连接码会立即撤销当前的 Chrome token，并删除所有已同步的会话。"
+
 #: apps/mobile/app/(settings)/agent-import.tsx
 #: apps/mobile/app/new-bot.tsx
 #: apps/mobile/app/new-group.tsx
@@ -7702,20 +7840,6 @@ msgstr "额度：已用 {spent}，预算：{limit}"
 #: packages/i18n/src/account/member-usage.ts
 msgid "Credits: {spent}, held: {held}, budget: {limit}"
 msgstr "额度：已用 {spent}，冻结 {held}，预算：{limit}"
-
-#: apps/mobile/app/_layout.tsx
-#: apps/mobile/app/(settings)/labs.tsx
-#: apps/mobile/app/collections/index.tsx
-#: apps/web/src/pages/settings/LabsSettingsPanel.tsx
-#: apps/web/src/pages/space/Collections.tsx
-#: packages/i18n/src/workspace-apps.ts
-msgid "CRM"
-msgstr "CRM"
-
-#. placeholder {0}: activeCollection.name
-#: apps/web/src/pages/space/Collections.tsx
-msgid "CRM list: {0}"
-msgstr "CRM 列表：{0}"
 
 #: packages/i18n/src/cron.ts
 msgid "Cron"
@@ -7797,8 +7921,7 @@ msgstr "自定义 {setting}"
 msgid "Customize bot avatar"
 msgstr "自定义 Bot 头像"
 
-#: apps/mobile/app/(settings)/spending-limit.tsx
-#: apps/web/src/components/billing/SpendingLimitSettings.tsx
+#: packages/i18n/src/billing.ts
 msgid "Daily"
 msgstr "每天"
 
@@ -7878,18 +8001,17 @@ msgstr "拒绝"
 msgid "Declined"
 msgstr "已拒绝"
 
-#: apps/mobile/app/(settings)/voice.tsx
 #: apps/mobile/app/bot-settings.tsx
 #: apps/mobile/components/bots/bot-look-picker.tsx
-#: apps/mobile/components/integrations/tool-permissions.tsx
+#: apps/mobile/components/models/voice-speech-model-field.tsx
 #: apps/mobile/lib/appearance/theme-labels.ts
 #: apps/web/src/components/computers/ComputerProviderSettings.tsx
 #: apps/web/src/pages/model-settings/deployment-model-settings.tsx
 #: apps/web/src/pages/model-settings/models-in-use.tsx
 #: apps/web/src/pages/model-settings/role-model-picker.tsx
-#: apps/web/src/pages/plugins/tool-permissions.tsx
 #: apps/web/src/pages/settings/ColorThemePicker.tsx
 #: apps/web/src/pages/settings/VoiceSpeechModelRow.tsx
+#: packages/i18n/src/approval-action.ts
 #: packages/i18n/src/computer-usage.ts
 msgid "Default"
 msgstr "默认"
@@ -7899,13 +8021,10 @@ msgstr "默认"
 msgid "Default ({0})"
 msgstr "默认（{0}）"
 
+#: apps/mobile/components/models/voice-speech-model-field.tsx
 #: apps/web/src/pages/settings/VoiceSpeechModelRow.tsx
 msgid "Default ({defaultLabel})"
 msgstr "默认（{defaultLabel}）"
-
-#: apps/mobile/app/(settings)/voice.tsx
-msgid "Default ({defaultSpeechModelLabel})"
-msgstr "默认（{defaultSpeechModelLabel}）"
 
 #: packages/i18n/src/import-need.ts
 msgid "Default from Hermes"
@@ -8265,6 +8384,11 @@ msgstr "开发者"
 msgid "Device voice"
 msgstr "设备语音"
 
+#: apps/mobile/components/composer/thread-composer.tsx
+#: apps/web/src/pages/shell/composer/composer-mentions.tsx
+msgid "Diagnose reply"
+msgstr "诊断回复"
+
 #: apps/mobile/components/messages/mermaid-diagram.tsx
 msgid "Diagram"
 msgstr "图表"
@@ -8354,6 +8478,7 @@ msgstr "已丢弃"
 #: apps/web/src/pages/settings/MemorySettingsOverlay.tsx
 #: apps/web/src/pages/settings/MessagingSettingsPanel.tsx
 #: apps/web/src/pages/settings/PaymentWalletSettingsPanel.tsx
+#: apps/web/src/pages/settings/SpaceBrowserSyncSetting.tsx
 #: apps/web/src/pages/settings/SpaceSettingOverrides.tsx
 #: apps/web/src/pages/settings/VoiceSettingsOverlay.tsx
 msgid "Disconnect"
@@ -8437,8 +8562,10 @@ msgstr "正在断开…"
 #: apps/mobile/components/cards/ChoiceCard.tsx
 #: apps/mobile/components/computers/computer-update-progress.tsx
 #: apps/mobile/components/home/review/ReviewSheet.tsx
+#: apps/mobile/components/home/today/SignInNotice.tsx
 #: apps/mobile/components/inbox/onboarding-checklist.tsx
 #: apps/mobile/components/thread/ask-block.tsx
+#: apps/mobile/components/thread/thread-error-notice.tsx
 #: apps/web/src/components/account/OnboardingChecklist.tsx
 #: apps/web/src/components/account/PasskeyOffer.tsx
 #: apps/web/src/components/account/ProductChangelogCard.tsx
@@ -8455,6 +8582,11 @@ msgstr "忽略"
 #: apps/web/src/pages/shell/composer/composer-error.tsx
 msgid "Dismiss error"
 msgstr "关闭错误"
+
+#: apps/web/src/home/today-sign-in.tsx
+#: apps/web/src/pages/shell/composer/composer-error.tsx
+msgid "Dismiss notice"
+msgstr "关闭通知"
 
 #: apps/mobile/components/cards/secret-ask-sheet.tsx
 #: apps/mobile/components/vault/vault-item-editor.tsx
@@ -8554,6 +8686,7 @@ msgstr "已完成"
 #: apps/web/src/home/calendar/DayList.tsx
 #: apps/web/src/home/HomeCalendarPage.tsx
 #: apps/web/src/home/TodayPage.tsx
+#: apps/web/src/pages/settings/SpaceBrowserSyncSetting.tsx
 #: apps/web/src/pages/shell/bots/avatar-studio-popover.tsx
 #: apps/web/src/pages/shell/bots/bot-export-picker.tsx
 #: apps/web/src/pages/shell/bots/import-setup-card.tsx
@@ -8660,6 +8793,10 @@ msgstr "每位成员都会拥有自己的聊天和电脑。"
 #: apps/web/src/pages/integrations/McpServerForm.tsx
 msgid "Each name can be used once."
 msgstr "每个名称只能使用一次。"
+
+#: apps/web/src/lib/routines/routine-draft.ts
+msgid "Each Space event topic can only be added once."
+msgstr "每个空间事件主题只能添加一次。"
 
 #: packages/i18n/src/page-review.ts
 msgid "Earlier revision"
@@ -8913,10 +9050,25 @@ msgstr "{date} 结束"
 msgid "Ends {day}"
 msgstr "将于 {day} 结束"
 
+#: apps/mobile/components/models/model-providers.tsx
+#: apps/web/src/pages/model-settings/providers-section.tsx
+msgid "Ends in {days} days"
+msgstr "{days} 天后结束"
+
 #: apps/mobile/app/(settings)/menu/plan.tsx
 #: apps/web/src/components/billing/PlanUsage.tsx
 msgid "Ends in {reset}"
 msgstr "{reset}后结束"
+
+#: apps/mobile/components/models/model-providers.tsx
+#: apps/web/src/pages/model-settings/providers-section.tsx
+msgid "Ends today"
+msgstr "今天结束"
+
+#: apps/mobile/components/models/model-providers.tsx
+#: apps/web/src/pages/model-settings/providers-section.tsx
+msgid "Ends tomorrow"
+msgstr "明天结束"
 
 #: apps/web/src/pages/shell/composer/github-star-prompt.tsx
 msgid "Enjoying privacychad?"
@@ -8938,6 +9090,14 @@ msgstr "请输入美元金额，最多保留两位小数。"
 #: packages/i18n/src/user-error.ts
 msgid "Enter a valid email"
 msgstr "请输入有效的电子邮件地址"
+
+#: apps/web/src/lib/routines/routine-draft.ts
+msgid "Enter a valid event topic (lowercase letters, numbers, dots, hyphens, or underscores)."
+msgstr "请输入有效的事件主题（小写字母、数字、点、连字符或下划线）。"
+
+#: apps/mobile/app/routine.tsx
+msgid "Enter a valid event topic."
+msgstr "请输入有效的事件主题。"
 
 #: apps/web/src/pages/model-settings/model-settings-panel.tsx
 msgid "Enter a whole number from 1 to {MAX_MODEL_CONTEXT_WINDOW} for the context limit."
@@ -9113,8 +9273,7 @@ msgstr "所有网站"
 msgid "Every version of each file is deleted. This can't be undone."
 msgstr "每个文件的所有版本都会被删除，此操作无法撤销。"
 
-#: apps/mobile/app/(settings)/organization/members.tsx
-#: apps/web/src/components/spaces/OrganizationMembersSettings.tsx
+#: packages/i18n/src/account/member-usage.ts
 msgid "Everyone"
 msgstr "所有人"
 
@@ -9141,6 +9300,12 @@ msgstr "空间内所有人"
 #: apps/web/src/pages/settings/MessagingSettingsPanel.tsx
 msgid "Everyone in this bot's space can read the chats it gets from {app}."
 msgstr "此 Bot 空间中的每个人都能阅读它从 {app} 收到的聊天。"
+
+#: apps/mobile/app/page-share.tsx
+#: apps/web/src/components/pages/SharePopover.tsx
+#: packages/i18n/src/page-review.ts
+msgid "Everyone in this Space"
+msgstr "此空间中的所有人"
 
 #: apps/web/src/components/computers/ComputerProviderSettings.tsx
 msgid "Everyone's computers run on"
@@ -9429,6 +9594,10 @@ msgstr "在聊天中查找"
 msgid "Finding…"
 msgstr "正在查找…"
 
+#: apps/web/src/pages/auth/Paywall.tsx
+msgid "Finish checkout in your browser"
+msgstr "在浏览器中完成结账"
+
 #: apps/mobile/app/(settings)/plugin.tsx
 #: apps/mobile/components/integrations/use-connection-actions.ts
 msgid "Finish connecting in the browser, then refresh this page."
@@ -9674,6 +9843,10 @@ msgstr "生成肖像"
 msgid "Generate a set"
 msgstr "生成一组"
 
+#: apps/web/src/components/messages/CodeModeActivity.tsx
+msgid "Generated"
+msgstr "已生成"
+
 #: apps/mobile/app/(settings)/billing.tsx
 msgid "Get a free month for each friend who starts a trial."
 msgstr "每有一位朋友开始试用，你就能获得一个月免费。"
@@ -9711,8 +9884,7 @@ msgstr "开始使用"
 msgid "Get the mobile app"
 msgstr "获取移动应用"
 
-#: apps/mobile/components/computers/computer-update-progress.tsx
-#: apps/web/src/components/computers/ComputerUpdateProgress.tsx
+#: packages/i18n/src/computer-usage.ts
 msgid "Getting ready"
 msgstr "正在准备"
 
@@ -9843,9 +10015,8 @@ msgid "Groups"
 msgstr "群组"
 
 #: apps/mobile/app/(settings)/agent-import.tsx
-#: apps/mobile/lib/bots/grok-bot-import.ts
-#: apps/web/src/lib/bots/agent-import-errors.ts
 #: apps/web/src/pages/shell/bots/bot-export-picker.tsx
+#: packages/i18n/src/bots/agent-import-errors.ts
 msgid "Groups can have at most 10 bots."
 msgstr "每个群组最多可添加 10 个 Bot。"
 
@@ -9855,6 +10026,7 @@ msgstr "剩余活跃 Bot 少于两个的群组也会被一并删除，包括其�
 
 #: apps/mobile/app/(settings)/organization/members.tsx
 #: apps/web/src/components/spaces/OrganizationMembersSettings.tsx
+#: packages/i18n/src/account/member-usage.ts
 msgid "Guest"
 msgstr "访客"
 
@@ -10137,6 +10309,10 @@ msgstr "频率"
 msgid "How other bots see it"
 msgstr "其他 Bot 如何了解它"
 
+#: apps/mobile/app/computer.tsx
+msgid "How to fix"
+msgstr "如何解决"
+
 #: packages/i18n/src/account/server-admin.ts
 msgid "How to get access"
 msgstr "如何获取访问权限"
@@ -10192,6 +10368,11 @@ msgstr "我已完成"
 msgid "Icon set"
 msgstr "图标集"
 
+#: apps/mobile/components/home/review/ReviewSheet.tsx
+#: apps/web/src/home/today-review.tsx
+msgid "If it needs anything else, it asks right here."
+msgstr "如果还需要什么，它会直接在这里问你。"
+
 #: apps/web/src/components/teach/SkillDraftCard.tsx
 msgid "If something goes wrong"
 msgstr "如果出了问题"
@@ -10217,13 +10398,12 @@ msgstr "如果听到了，说明语音已就绪。"
 msgid "Ignore"
 msgstr "忽略"
 
-#: apps/mobile/app/(settings)/models.tsx
 #: apps/mobile/components/thread/failed-send-bubble.tsx
 #: apps/mobile/components/thread/message-bubble.tsx
 #: apps/mobile/components/thread/thread-composer-dock.tsx
 #: apps/mobile/components/thread/thread-pins.ts
-#: apps/web/src/pages/model-settings/ModelSettingsOverlay.tsx
 #: apps/web/src/pages/shell/chat/message-pins.tsx
+#: packages/i18n/src/model-provider.ts
 msgid "Image"
 msgstr "图片"
 
@@ -10468,9 +10648,8 @@ msgid "Instructions {position}"
 msgstr "指令 {position}"
 
 #: apps/mobile/app/(settings)/agent-import.tsx
-#: apps/mobile/lib/bots/grok-bot-import.ts
-#: apps/web/src/lib/bots/agent-import-errors.ts
 #: apps/web/src/pages/shell/bots/agent-import-plan.tsx
+#: packages/i18n/src/bots/agent-import-errors.ts
 msgid "Instructions are too long. Untick some files."
 msgstr "指令太长。请取消勾选部分文件。"
 
@@ -10572,6 +10751,7 @@ msgstr "邀请成员"
 
 #: apps/mobile/app/(settings)/organization/members.tsx
 #: apps/web/src/components/spaces/OrganizationMembersSettings.tsx
+#: packages/i18n/src/account/member-usage.ts
 msgid "Invited"
 msgstr "已邀请"
 
@@ -10639,7 +10819,7 @@ msgstr "它的对话、文件和例行任务将被永久删除。它创建的 Bo
 msgid "Its conversation, files, and routines will be permanently deleted. What should happen to its memories?"
 msgstr "它的对话、文件和例行任务将被永久删除。记忆要如何处理？"
 
-#: apps/web/src/lib/bots/agent-import-errors.ts
+#: packages/i18n/src/bots/agent-import-errors.ts
 msgid "Its instructions are longer than a bot can have."
 msgstr "它的指令超出了 Bot 允许的长度。"
 
@@ -10757,6 +10937,10 @@ msgstr "保留记忆"
 msgid "Keep recording"
 msgstr "继续录音"
 
+#: apps/web/src/pages/settings/SpaceBrowserSyncSetting.tsx
+msgid "Keep selected signed-in sites available on your personal computers while your laptop sleeps."
+msgstr "即使你的笔记本电脑处于休眠状态，也能在你的个人电脑上继续使用所选的已登录网站。"
+
 #: apps/mobile/app/(settings)/mcp-server.tsx
 #: apps/web/src/pages/integrations/McpServerForm.tsx
 msgid "Keep tool results whole"
@@ -10864,10 +11048,6 @@ msgstr "上次检查 {checkedAt}：有变化"
 msgid "Last check {checkedAt}: no changes"
 msgstr "上次检查 {checkedAt}：无变化"
 
-#: packages/i18n/src/computer-preview.ts
-msgid "Last saved {date}"
-msgstr "上次保存于 {date}"
-
 #: packages/i18n/src/chat/working-label.ts
 msgid "Last step · Command"
 msgstr "上一步 · 命令"
@@ -10944,6 +11124,11 @@ msgstr "正在离开…"
 msgid "Left"
 msgstr "向左"
 
+#: apps/mobile/app/(settings)/labs.tsx
+#: apps/web/src/pages/settings/LabsSettingsPanel.tsx
+msgid "Let agents use your server?"
+msgstr "让智能体使用你的服务器？"
+
 #: apps/mobile/app/(settings)/this-phone.tsx
 msgid "Let bots read app usage"
 msgstr "允许 Bot 读取应用使用情况"
@@ -10956,6 +11141,15 @@ msgstr "允许 Bot 使用这台电脑"
 #: apps/web/src/pages/shell/sidebar/PointAskOffer.tsx
 msgid "Let privacychad include a picture when you select an area. You can still pick text without this permission."
 msgstr "允许 privacychad 在你选择区域时附带图片。即使没有此权限，你仍可选取文字。"
+
+#: apps/mobile/app/(settings)/labs.tsx
+#: apps/web/src/pages/settings/LabsSettingsPanel.tsx
+msgid "Lets agents you choose run commands on your own server, outside the sandbox. Each agent stays off until you turn it on in its settings."
+msgstr "让你选择的智能体在沙盒之外、在你自己的服务器上运行命令。每个智能体默认关闭，直到你在它的设置中开启。"
+
+#: apps/mobile/app/bot-settings.tsx
+msgid "Lets this agent run commands on your server, outside its sandbox, in your own chats and tasks."
+msgstr "让此智能体在你自己的聊天和任务中，于沙盒之外在你的服务器上运行命令。"
 
 #: apps/mobile/app/(settings)/general.tsx
 #: apps/mobile/app/(settings)/theme.tsx
@@ -11038,6 +11232,11 @@ msgstr "列表选项"
 msgid "List view"
 msgstr "列表视图"
 
+#. placeholder {0}: activeCollection.name
+#: apps/web/src/pages/space/Collections.tsx
+msgid "List: {0}"
+msgstr "列表：{0}"
+
 #: apps/mobile/app/(settings)/bot-templates/share.tsx
 #: apps/web/src/components/bot-templates/share-bot-template-dialog.tsx
 msgid "Listed in Bot templates."
@@ -11052,6 +11251,13 @@ msgstr "聆听"
 #: apps/web/src/pages/shell/composer/hold-to-talk.tsx
 msgid "Listening…"
 msgstr "正在聆听…"
+
+#: apps/mobile/app/_layout.tsx
+#: apps/mobile/app/collections/index.tsx
+#: apps/web/src/pages/space/Collections.tsx
+#: packages/i18n/src/workspace-apps.ts
+msgid "Lists"
+msgstr "列表"
 
 #: apps/mobile/components/home/screens/ScreenPicture.tsx
 #: apps/mobile/components/home/screens/ScreenTile.tsx
@@ -11235,6 +11441,7 @@ msgstr "正在加载你的任务"
 #: apps/mobile/app/(settings)/tool-source.tsx
 #: apps/mobile/app/paywall.tsx
 #: apps/mobile/app/sign-in.tsx
+#: apps/mobile/components/inbox/account-inboxes.tsx
 #: apps/mobile/components/integrations/integration-plugins.tsx
 #: apps/mobile/components/thread/thread-list-controls.tsx
 #: apps/mobile/lib/billing/access-gate.tsx
@@ -11243,6 +11450,7 @@ msgstr "正在加载你的任务"
 #: apps/web/src/components/credential-providers/ProviderLogins.tsx
 #: apps/web/src/components/integrations/plugin-marketplace.tsx
 #: apps/web/src/components/integrations/skills-dialog.tsx
+#: apps/web/src/components/messages/CodeModeActivity.tsx
 #: apps/web/src/components/PageLoading.tsx
 #: apps/web/src/components/spaces/OrganizationMembersSettings.tsx
 #: apps/web/src/components/spaces/SpaceMembersSettings.tsx
@@ -11259,6 +11467,7 @@ msgstr "正在加载你的任务"
 #: apps/web/src/pages/settings/PeerMessagesOverlay.tsx
 #: apps/web/src/pages/shell/bots/agent-import.tsx
 #: apps/web/src/pages/shell/chat/transcript.tsx
+#: apps/web/src/pages/shell/composer/diagnose-reply.tsx
 #: apps/web/src/pages/space/artifact-list.tsx
 #: apps/web/src/pages/space/Artifacts.tsx
 #: packages/i18n/src/computer-usage.ts
@@ -11276,6 +11485,11 @@ msgstr "访问本机电脑需要最新版桌面应用。"
 #: apps/mobile/app/pair.tsx
 msgid "Local network (HTTP)"
 msgstr "本地网络 (HTTP)"
+
+#: apps/mobile/app/(settings)/labs.tsx
+#: apps/web/src/pages/settings/LabsSettingsPanel.tsx
+msgid "Local news"
+msgstr "本地新闻"
 
 #: apps/web/src/components/account/AccountMenu.tsx
 #: apps/web/src/pages/shell/sidebar/sidebar-footer.tsx
@@ -11360,9 +11574,7 @@ msgid "Magnifying glass"
 msgstr "放大镜"
 
 #: apps/mobile/app/_layout.tsx
-#: apps/mobile/app/(settings)/labs.tsx
 #: apps/mobile/app/mail/index.tsx
-#: apps/web/src/pages/settings/LabsSettingsPanel.tsx
 #: apps/web/src/pages/space/Mail.tsx
 #: packages/i18n/src/workspace-apps.ts
 msgid "Mail"
@@ -11668,8 +11880,7 @@ msgstr "会议录音"
 msgid "Meetings"
 msgstr "会议"
 
-#: apps/mobile/app/(settings)/organization/members.tsx
-#: apps/web/src/components/spaces/OrganizationMembersSettings.tsx
+#: packages/i18n/src/account/member-usage.ts
 #: packages/i18n/src/identity-display.ts
 msgid "Member"
 msgstr "成员"
@@ -12014,7 +12225,7 @@ msgstr "月"
 #: apps/mobile/app/paywall.tsx
 #: apps/web/src/components/billing/PlanControls.tsx
 #: apps/web/src/components/billing/PlanUsage.tsx
-#: apps/web/src/components/billing/SpendingLimitSettings.tsx
+#: packages/i18n/src/billing.ts
 #: packages/i18n/src/cron.ts
 msgid "Monthly"
 msgstr "每月"
@@ -12241,9 +12452,8 @@ msgid "Needs Android 12 or newer"
 msgstr "需要 Android 12 或更高版本"
 
 #: apps/mobile/app/(settings)/agent-import.tsx
-#: apps/mobile/lib/bots/grok-bot-import.ts
-#: apps/web/src/lib/bots/agent-import-errors.ts
 #: apps/web/src/pages/shell/bots/bot-export-picker.tsx
+#: packages/i18n/src/bots/agent-import-errors.ts
 msgid "Needs at least 2 imported bots."
 msgstr "至少需要导入 2 个 Bot。"
 
@@ -12316,7 +12526,9 @@ msgstr "从不询问"
 msgid "Never used"
 msgstr "从未使用"
 
+#: apps/mobile/components/thread/email-approval-detail.tsx
 #: apps/mobile/components/thread/unread-divider.tsx
+#: apps/web/src/components/messages/AskCard.tsx
 #: apps/web/src/components/vault/VaultSettings.tsx
 #: apps/web/src/pages/shell/chat/chat-context.tsx
 #: apps/web/src/pages/shell/keyboard-shortcuts-dialog.tsx
@@ -12577,7 +12789,6 @@ msgstr "未配置 AI 服务。"
 msgid "No answer"
 msgstr "无人接听"
 
-#: apps/mobile/app/paywall.tsx
 #: apps/web/src/components/billing/CreditChoice.tsx
 msgid "No API key needed. AI usage included."
 msgstr "无需 API 密钥，已含 AI 用量。"
@@ -12640,6 +12851,10 @@ msgstr "还没有浏览器"
 msgid "No chat app connected"
 msgstr "未连接聊天应用"
 
+#: apps/mobile/components/inbox/account-inboxes.tsx
+msgid "No chats"
+msgstr "没有聊天"
+
 #: apps/mobile/lib/pages/page-review-comments.tsx
 msgid "No comments yet."
 msgstr "暂无评论。"
@@ -12657,11 +12872,6 @@ msgstr "没有可配置的工具。"
 #: apps/web/src/pages/space/mail/MailThreadList.tsx
 msgid "No conversations"
 msgstr "没有会话"
-
-#: apps/mobile/app/collections/index.tsx
-#: apps/web/src/pages/space/Collections.tsx
-msgid "No CRM lists yet"
-msgstr "还没有 CRM 列表"
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/avatar-messages.ts
@@ -12681,6 +12891,11 @@ msgstr "还没有条目。"
 #: packages/i18n/src/account/member-usage.ts
 msgid "No limit"
 msgstr "无限制"
+
+#: apps/mobile/app/collections/index.tsx
+#: apps/web/src/pages/space/Collections.tsx
+msgid "No lists yet"
+msgstr "暂无列表"
 
 #: apps/web/src/components/computers/PhonePairingSettings.tsx
 msgid "No local network IP was found. Connect this computer to Wi-Fi or Ethernet."
@@ -12806,10 +13021,6 @@ msgstr "没有已配对的电脑"
 msgid "No password"
 msgstr "没有密码"
 
-#: apps/mobile/app/paywall.tsx
-msgid "No plan yet"
-msgstr "暂无方案"
-
 #: apps/mobile/app/artifact.tsx
 #: apps/mobile/components/media/video-preview.tsx
 msgid "No preview for this file type."
@@ -12835,8 +13046,12 @@ msgstr "没有找到远程 MCP 服务器"
 msgid "No reply"
 msgstr "未回复"
 
-#: apps/mobile/app/(settings)/spending-limit.tsx
-#: apps/web/src/components/billing/SpendingLimitSettings.tsx
+#: apps/mobile/lib/thread/send/thread-send.ts
+#: apps/web/src/pages/shell/composer/diagnose-reply.tsx
+msgid "No reply to diagnose"
+msgstr "没有可诊断的回复"
+
+#: packages/i18n/src/billing.ts
 msgid "No reset"
 msgstr "不重置"
 
@@ -12873,6 +13088,10 @@ msgstr "没有打开的屏幕"
 #: apps/mobile/components/home/screens/ScreensTab.tsx
 msgid "No screens open right now"
 msgstr "目前没有打开的屏幕"
+
+#: apps/web/src/components/messages/CodeModeActivity.tsx
+msgid "No script available."
+msgstr "没有可用的脚本。"
 
 #: apps/web/src/components/views/board-view.tsx
 msgid "No select field for board view"
@@ -12920,6 +13139,10 @@ msgstr "未检测到语音。音频已保存。"
 #: apps/web/src/pages/plugins/PluginSubmissionsPanel.tsx
 msgid "No submissions"
 msgstr "暂无提交"
+
+#: apps/mobile/app/paywall.tsx
+msgid "No subscription found"
+msgstr "未找到订阅"
 
 #: packages/i18n/src/browser-tabs.ts
 msgid "No tabs"
@@ -13038,6 +13261,11 @@ msgstr "未连接"
 #: apps/web/src/components/credential-providers/CredentialProvidersSection.tsx
 msgid "Not connected"
 msgstr "未连接"
+
+#: apps/mobile/app/page-share.tsx
+#: apps/web/src/components/pages/SharePopover.tsx
+msgid "Not for pages that show lists"
+msgstr "不适用于显示列表的页面"
 
 #: apps/mobile/app/(settings)/agent-import.tsx
 #: apps/web/src/pages/shell/bots/agent-import-plan.tsx
@@ -13186,6 +13414,11 @@ msgstr "备注"
 msgid "Notes (optional)"
 msgstr "备注（可选）"
 
+#: apps/mobile/components/home/review/ReviewSheet.tsx
+#: apps/web/src/home/today-review.tsx
+msgid "Nothing else needs you right now."
+msgstr "目前没有其他需要你处理的事。"
+
 #: apps/web/src/components/privacy/PrivacyActivityLog.tsx
 msgid "Nothing hidden"
 msgstr "没有隐藏内容"
@@ -13248,6 +13481,11 @@ msgstr "暂无内容。"
 #: apps/mobile/app/(settings)/general.tsx
 msgid "Notification settings"
 msgstr "通知设置"
+
+#: apps/web/src/pages/settings/AccountSettingsOverlay.tsx
+#: apps/web/src/pages/settings/settings-search.ts
+msgid "Notification sounds"
+msgstr "通知提示音"
 
 #: apps/mobile/app/(settings)/general.tsx
 #: apps/mobile/app/bot-profile.tsx
@@ -13389,6 +13627,7 @@ msgstr "在主屏幕上长按，然后依次选择“编辑”→“添加小组
 msgid "On-device transcription is unavailable. Check your Mac’s speech language or turn off local transcription in Live control."
 msgstr "设备端转写不可用。请检查 Mac 的语音语言,或在实时控制中关闭本地转写。"
 
+#: apps/web/src/components/approvals/allow-all.tsx
 #: apps/web/src/home/review-send.tsx
 msgid "One moment…"
 msgstr "请稍候…"
@@ -13533,7 +13772,9 @@ msgid "Open {title}"
 msgstr "打开 {title}"
 
 #: apps/mobile/app/(settings)/account.tsx
+#: apps/mobile/lib/thread/send/thread-send.ts
 #: apps/web/src/components/account/FeedbackDialog.tsx
+#: apps/web/src/pages/shell/composer/diagnose-reply.tsx
 msgid "Open a GitHub issue"
 msgstr "提交 GitHub issue"
 
@@ -13568,6 +13809,10 @@ msgstr "打开聊天"
 #: apps/web/src/components/call/CallCard.tsx
 msgid "Open chat with {0}"
 msgstr "打开与 {0} 的对话"
+
+#: apps/web/src/pages/auth/Paywall.tsx
+msgid "Open checkout"
+msgstr "打开结账页面"
 
 #: apps/mobile/app/computer.tsx
 #: apps/mobile/components/cards/ComputerCard.tsx
@@ -13604,9 +13849,7 @@ msgstr "打开图片 {name}"
 msgid "Open in browser"
 msgstr "在浏览器中打开"
 
-#: apps/mobile/app/calendar/index.tsx
 #: apps/mobile/components/home/calendar/use-open-entry.ts
-#: apps/web/src/pages/space/Calendar.tsx
 msgid "Open in CRM"
 msgstr "在 CRM 中打开"
 
@@ -13614,6 +13857,11 @@ msgstr "在 CRM 中打开"
 #: apps/web/src/pages/shell/computers/computer-panel.tsx
 msgid "Open in full window"
 msgstr "在完整窗口中打开"
+
+#: apps/mobile/app/calendar/index.tsx
+#: apps/web/src/pages/space/Calendar.tsx
+msgid "Open in Lists"
+msgstr "在“列表”中打开"
 
 #: apps/web/src/pages/shell/sidebar/sidebar-footer.tsx
 msgid "Open in new window"
@@ -13646,6 +13894,7 @@ msgstr "打开第 {0} 张照片，共 {1} 张"
 #: apps/web/src/pages/auth/Invite.tsx
 #: apps/web/src/pages/auth/JoinOrganization.tsx
 #: apps/web/src/pages/auth/Redeem.tsx
+#: apps/web/src/pages/integrations/IntegrationCallback.tsx
 #: apps/web/src/pages/SharedPage.tsx
 msgid "Open privacychad"
 msgstr "打开 privacychad"
@@ -13757,6 +14006,7 @@ msgstr "打开浏览器的打印对话框。目标请选择“另存为 PDF”�
 #: apps/mobile/app/(settings)/model-connection.tsx
 #: apps/mobile/app/(settings)/signup-survey.tsx
 #: apps/mobile/app/(settings)/voice.tsx
+#: apps/mobile/components/models/voice-speech-model-field.tsx
 #: apps/web/src/components/account/SignupSurvey.tsx
 #: apps/web/src/pages/model-settings/connection-controls.tsx
 #: apps/web/src/pages/model-settings/deployment-model-settings.tsx
@@ -13872,8 +14122,7 @@ msgstr "OTA {id}, {date}"
 msgid "Other"
 msgstr "其他"
 
-#: apps/mobile/components/integrations/tool-permissions.tsx
-#: apps/web/src/pages/plugins/tool-permissions.tsx
+#: packages/i18n/src/approval-action.ts
 msgid "Other actions"
 msgstr "其他操作"
 
@@ -13941,6 +14190,7 @@ msgstr "专属形状"
 #: apps/web/src/pages/shell/bots/bot-access-section.tsx
 #: apps/web/src/pages/space/board-views.tsx
 #: apps/web/src/pages/space/Board.tsx
+#: packages/i18n/src/account/member-usage.ts
 #: packages/i18n/src/identity-display.ts
 msgid "Owner"
 msgstr "所有者"
@@ -14201,6 +14451,10 @@ msgstr "粘贴回复"
 msgid "Paste this into your provider's pairing command. It won't be shown again."
 msgstr "将此内容粘贴到提供商的配对命令中。它不会再次显示。"
 
+#: apps/web/src/pages/settings/SpaceBrowserSyncSetting.tsx
+msgid "Paste this secret code in the privacychad Browser Sync extension in Chrome. Nothing is uploaded until you choose sites in Chrome. Synced sessions are available only on your personal privacychad computers."
+msgstr "请将此密码粘贴到 Chrome 中的 privacychad Browser Sync 扩展程序里。在 Chrome 中选择网站之前，不会上传任何内容。已同步的会话仅可在你个人的 privacychad 电脑上使用。"
+
 #: apps/mobile/app/(settings)/voice.tsx
 #: apps/web/src/pages/settings/VoiceSettingsOverlay.tsx
 msgid "Paste your API key"
@@ -14219,6 +14473,7 @@ msgstr "暂停 {name}"
 #: apps/mobile/lib/routines/routine.ts
 #: apps/web/src/pages/routines/RoutineList.tsx
 #: apps/web/src/pages/settings/messaging/DeploymentMessagingSection.tsx
+#: apps/web/src/pages/settings/SpaceBrowserSyncSetting.tsx
 #: packages/i18n/src/import-need.ts
 #: packages/i18n/src/routine-approval.ts
 msgid "Paused"
@@ -14251,6 +14506,10 @@ msgstr "付款失败"
 msgid "Payment turned down."
 msgstr "已拒绝付款。"
 
+#: packages/i18n/src/allow-all.ts
+msgid "Payments, deletes and server commands still ask."
+msgstr "付款、删除和服务器命令仍会询问。"
+
 #: apps/mobile/app/(settings)/messaging.tsx
 #: apps/web/src/pages/auth/AdminAccessPage.tsx
 #: apps/web/src/pages/bot-templates/SharedBotsPanel.tsx
@@ -14259,18 +14518,26 @@ msgstr "已拒绝付款。"
 msgid "Pending"
 msgstr "待处理"
 
+#: apps/mobile/app/page-share.tsx
+#: apps/web/src/components/pages/SharePopover.tsx
+msgid "People you share with see your lists on this page: {lists}"
+msgstr "与你共享的人可在此页面看到你的列表：{lists}"
+
 #: apps/mobile/app/bot-settings.tsx
 #: apps/web/src/pages/settings/settings-search.ts
 msgid "Permissions"
 msgstr "权限"
 
+#: apps/web/src/pages/shell/composer/composer-parts.tsx
+msgid "Person"
+msgstr "成员"
+
 #: apps/web/src/pages/shell/bots/agent-import-plan.tsx
 msgid "Persona"
 msgstr "人设"
 
-#: apps/mobile/app/(settings)/signup-survey.tsx
 #: apps/mobile/app/index.tsx
-#: apps/web/src/components/account/SignupSurvey.tsx
+#: packages/i18n/src/account/signup-survey.ts
 msgid "Personal"
 msgstr "个人"
 
@@ -14435,10 +14702,6 @@ msgstr "方案和用量"
 #: apps/web/src/pages/space/Calendar.tsx
 msgid "Planned"
 msgstr "已安排"
-
-#: apps/mobile/app/paywall.tsx
-msgid "Plans can't be bought in this app."
-msgstr "无法在此应用中购买方案。"
 
 #: apps/mobile/components/calls/voice-player-bar.tsx
 #: apps/mobile/components/media/audio-attachment.tsx
@@ -14919,20 +15182,12 @@ msgstr "表情回应"
 msgid "Read aloud"
 msgstr "朗读"
 
-#: apps/mobile/lib/personal-calendar/device-calendar.ts
-msgid "Read calendar events?"
-msgstr "读取日历事件？"
-
 #: apps/mobile/components/cards/ask-receipt.tsx
 #: apps/mobile/components/home/review/PayReview.tsx
 #: apps/web/src/components/messages/AskCard.tsx
 #: apps/web/src/home/review-pay.tsx
 msgid "Read from the page, not checked"
 msgstr "读取自页面，未核实"
-
-#: apps/mobile/lib/personal-calendar/device-calendar.ts
-msgid "Read reminders?"
-msgstr "读取提醒事项？"
 
 #: apps/mobile/app/bot-settings.tsx
 #: apps/web/src/pages/shell/bots/bot-panel.tsx
@@ -14943,13 +15198,11 @@ msgstr "朗读回复"
 msgid "Read-only files were kept."
 msgstr "只读文件已保留。"
 
-#: apps/mobile/app/(settings)/labs.tsx
-#: apps/web/src/pages/settings/LabsSettingsPanel.tsx
+#: packages/i18n/src/workspace-apps.ts
 msgid "Read, reply to, and approve your bots' email conversations"
 msgstr "阅读、回复和审批你的 Bot 的邮件会话"
 
-#: apps/mobile/components/integrations/tool-permissions.tsx
-#: apps/web/src/pages/plugins/tool-permissions.tsx
+#: packages/i18n/src/approval-action.ts
 msgid "Reads"
 msgstr "读取"
 
@@ -15023,6 +15276,11 @@ msgstr "最近付款"
 msgid "Recent servers"
 msgstr "最近的服务器"
 
+#: apps/mobile/components/bots/bot-email.tsx
+#: apps/web/src/components/BotEmailAddressField.tsx
+msgid "Recipient email"
+msgstr "收件人邮箱"
+
 #: apps/mobile/app/(settings)/labs.tsx
 #: apps/web/src/pages/settings/LabsSettingsPanel.tsx
 msgid "Recommendations"
@@ -15041,6 +15299,7 @@ msgstr "推荐"
 #: apps/mobile/components/integrations/integration-detail.tsx
 #: apps/web/src/components/integrations/plugin-marketplace.tsx
 #: apps/web/src/pages/plugins/connector-detail.tsx
+#: apps/web/src/pages/settings/SpaceBrowserSyncSetting.tsx
 #: apps/web/src/pages/settings/VoiceSettingsOverlay.tsx
 #: apps/web/src/pages/shell/chat/message-cards.tsx
 #: apps/web/src/pages/shell/computers/use-computer-controls.tsx
@@ -15051,9 +15310,8 @@ msgstr "重新连接"
 msgid "Reconnect OAuth"
 msgstr "重新连接 OAuth"
 
-#: apps/mobile/components/computers/computer-update-progress.tsx
 #: apps/web/src/App.tsx
-#: apps/web/src/components/computers/ComputerUpdateProgress.tsx
+#: packages/i18n/src/computer-usage.ts
 msgid "Reconnecting"
 msgstr "正在重新连接"
 
@@ -15122,37 +15380,27 @@ msgstr "录制中：{0}"
 msgid "Recordings"
 msgstr "录音"
 
-#. placeholder {0}: update.name
-#: apps/web/src/components/computers/ComputerUpdateProgress.tsx
-msgid "Recovering {0}’s Computer"
-msgstr "正在恢复 {0} 的电脑"
-
-#: apps/mobile/components/computers/computer-update-progress.tsx
+#: packages/i18n/src/computer-usage.ts
 msgid "Recovering {name}’s Computer"
 msgstr "正在恢复 {name} 的电脑"
 
-#: apps/mobile/components/computers/computer-update-progress.tsx
-#: apps/web/src/components/computers/ComputerUpdateProgress.tsx
+#: packages/i18n/src/computer-usage.ts
 msgid "Recovering Team Computer"
 msgstr "正在恢复团队电脑"
 
-#: apps/mobile/components/computers/computer-update-progress.tsx
-#: apps/web/src/components/computers/ComputerUpdateProgress.tsx
+#: packages/i18n/src/computer-usage.ts
 msgid "Recovery failed"
 msgstr "恢复失败"
 
-#: apps/mobile/components/computers/computer-update-progress.tsx
-#: apps/web/src/components/computers/ComputerUpdateProgress.tsx
+#: packages/i18n/src/computer-usage.ts
 msgid "Recovery is unavailable until the previous operation has stopped."
 msgstr "上一项操作尚未停止，暂无法恢复。"
 
-#: apps/mobile/components/computers/computer-update-progress.tsx
-#: apps/web/src/components/computers/ComputerUpdateProgress.tsx
+#: packages/i18n/src/computer-usage.ts
 msgid "Recovery restores the last saved workspace. Unsaved work may be lost."
 msgstr "恢复操作会还原上次保存的工作区。未保存的工作可能会丢失。"
 
-#: apps/mobile/components/computers/computer-update-progress.tsx
-#: apps/web/src/components/computers/ComputerUpdateProgress.tsx
+#: packages/i18n/src/computer-usage.ts
 msgid "Recreating the computer"
 msgstr "正在重建电脑"
 
@@ -15283,6 +15531,7 @@ msgstr "远程 MCP 服务器"
 #: apps/mobile/app/routine.tsx
 #: apps/mobile/app/server.tsx
 #: apps/mobile/app/space-members.tsx
+#: apps/mobile/components/bots/bot-email.tsx
 #: apps/mobile/components/bots/bot-sharing.tsx
 #: apps/mobile/components/integrations/integration-detail.tsx
 #: apps/mobile/components/models/media-model-settings.tsx
@@ -15317,6 +15566,7 @@ msgstr "移除"
 #: apps/mobile/components/thread/thread-cart.ts
 #: apps/web/src/components/computers/ComputerDeviceSettings.tsx
 #: apps/web/src/pages/plugins/manage-view.tsx
+#: apps/web/src/pages/settings/SpaceBrowserSyncSetting.tsx
 #: apps/web/src/pages/shell/bots/bot-access-section.tsx
 #: apps/web/src/pages/shell/composer/composer-parts.tsx
 msgid "Remove {0}"
@@ -15346,6 +15596,10 @@ msgstr "移除 {0}，{status}"
 #: apps/mobile/app/(settings)/computers.tsx
 msgid "Remove {0}?"
 msgstr "移除 {0}？"
+
+#: apps/web/src/components/BotEmailAddressField.tsx
+msgid "Remove {address}"
+msgstr "移除 {address}"
 
 #: apps/mobile/app/(settings)/organization/members.tsx
 #: apps/web/src/components/spaces/OrganizationMembersSettings.tsx
@@ -15487,6 +15741,10 @@ msgstr "移除照片"
 msgid "Remove quote: {excerpt}"
 msgstr "移除引用：{excerpt}"
 
+#: apps/mobile/components/bots/bot-email.tsx
+msgid "Remove recipient?"
+msgstr "移除收件人？"
+
 #: apps/mobile/components/routines/routine-schedule-editor.tsx
 #: apps/web/src/pages/routines/RoutineSchedule.tsx
 msgid "Remove schedule"
@@ -15505,6 +15763,11 @@ msgstr "移除技能 {name}"
 #: apps/web/src/components/integrations/plugin-marketplace.tsx
 msgid "Remove skills"
 msgstr "移除技能"
+
+#: apps/mobile/app/routine.tsx
+#: apps/web/src/pages/routines/routine-editor/trigger-cards.tsx
+msgid "Remove Space event"
+msgstr "移除空间事件"
 
 #: apps/web/src/pages/routines/routine-editor/trigger-cards.tsx
 msgid "Remove the condition {condition}"
@@ -15599,16 +15862,6 @@ msgstr "调整顺序"
 msgid "Repeated in the file"
 msgstr "文件中重复"
 
-#. placeholder {0}: recurrence.interval
-#: apps/mobile/lib/personal-calendar/device-calendar.ts
-msgid "Repeats every {0} day(s)"
-msgstr "每 {0} 天重复"
-
-#. placeholder {0}: recurrence.interval
-#: apps/mobile/lib/personal-calendar/device-calendar.ts
-msgid "Repeats every {0} week(s)"
-msgstr "每 {0} 周重复"
-
 #: apps/web/src/components/cloud-accounts/CloudAccountSettings.tsx
 msgid "Replace"
 msgstr "替换"
@@ -15618,6 +15871,14 @@ msgstr "替换"
 #: apps/web/src/pages/model-settings/connection-controls.tsx
 msgid "Replace API key"
 msgstr "替换 API 密钥"
+
+#: apps/web/src/pages/settings/SpaceBrowserSyncSetting.tsx
+msgid "Replace Chrome connection?"
+msgstr "要替换 Chrome 连接吗？"
+
+#: apps/web/src/pages/settings/SpaceBrowserSyncSetting.tsx
+msgid "Replace connection"
+msgstr "替换连接"
 
 #: apps/mobile/app/(settings)/voice.tsx
 #: apps/mobile/lib/cards/run-error-presentation.ts
@@ -15656,6 +15917,10 @@ msgstr "替换 {0} 已保存的登录信息"
 msgid "Replaces the login saved for {site}"
 msgstr "替换为 {site} 保存的登录信息"
 
+#: apps/web/src/components/messages/CodeModeActivity.tsx
+msgid "Replay"
+msgstr "重放"
+
 #: apps/mobile/app/(settings)/general.tsx
 msgid "Replies and completed work"
 msgstr "回复和已完成的工作"
@@ -15677,6 +15942,11 @@ msgstr "回复"
 #: apps/web/src/pages/shell/composer/composer.tsx
 msgid "Reply cancelled"
 msgstr "已取消回复"
+
+#: apps/mobile/lib/thread/send/thread-send.ts
+#: apps/web/src/pages/shell/composer/diagnose-reply.tsx
+msgid "Reply diagnostics"
+msgstr "回复诊断"
 
 #: apps/mobile/app/bot-settings.tsx
 #: apps/web/src/pages/shell/bots/bot-panel.tsx
@@ -15875,6 +16145,10 @@ msgstr "恢复上次保存"
 msgid "Restore last save?"
 msgstr "恢复上次保存？"
 
+#: apps/mobile/app/paywall.tsx
+msgid "Restore purchases"
+msgstr "恢复购买"
+
 #: apps/mobile/lib/board/board-list.ios.tsx
 #: apps/mobile/lib/board/board-list.tsx
 #: apps/web/src/pages/space/board-views.tsx
@@ -15886,8 +16160,7 @@ msgstr "恢复任务"
 msgid "Restored"
 msgstr "已恢复"
 
-#: apps/mobile/components/computers/computer-update-progress.tsx
-#: apps/web/src/components/computers/ComputerUpdateProgress.tsx
+#: packages/i18n/src/computer-usage.ts
 msgid "Restoring your workspace"
 msgstr "正在恢复工作区"
 
@@ -15937,6 +16210,7 @@ msgstr "恢复通知"
 #: apps/web/src/pages/settings/MemorySettingsOverlay.tsx
 #: apps/web/src/pages/settings/OrganizationModelsSettings.tsx
 #: apps/web/src/pages/settings/SpaceBrowserSetting.tsx
+#: apps/web/src/pages/settings/SpaceBrowserSyncSetting.tsx
 #: apps/web/src/pages/settings/SpaceSettingOverrides.tsx
 #: apps/web/src/pages/shell/bots/instruction-settings.tsx
 msgid "Retry"
@@ -16453,8 +16727,7 @@ msgstr "已保存，但此服务器只会在登录信息所属的网站上自动
 msgid "Saved."
 msgstr "已保存。"
 
-#: apps/mobile/components/computers/computer-update-progress.tsx
-#: apps/web/src/components/computers/ComputerUpdateProgress.tsx
+#: packages/i18n/src/computer-usage.ts
 msgid "Saving your workspace"
 msgstr "正在保存工作区"
 
@@ -16736,6 +17009,8 @@ msgstr "安全码"
 msgid "See-through bars and panels"
 msgstr "让栏和面板变得透明"
 
+#: apps/mobile/app/new-bot.tsx
+#: apps/mobile/app/new-section.tsx
 #: apps/mobile/lib/collections/crm-sheets.tsx
 #: apps/web/src/pages/space/Artifacts.tsx
 #: apps/web/src/pages/space/collection-dialogs.tsx
@@ -16855,6 +17130,12 @@ msgstr "向 {name} 发送数据？"
 msgid "Send deletion code"
 msgstr "发送删除验证码"
 
+#: apps/mobile/components/cards/AskTitle.tsx
+#: apps/mobile/components/home/review/AskReview.tsx
+#: apps/web/src/components/messages/AskCard.tsx
+msgid "Send email?"
+msgstr "发送邮件？"
+
 #: apps/mobile/app/(settings)/_layout.tsx
 #: apps/mobile/app/(settings)/account.tsx
 #: apps/web/src/components/account/FeedbackDialog.tsx
@@ -16937,7 +17218,6 @@ msgid "Sending when transcription finishes…"
 msgstr "转写完成后发送…"
 
 #: apps/mobile/app/(settings)/feedback/index.tsx
-#: apps/mobile/components/thread/failed-send-bubble.tsx
 #: apps/web/src/components/account/FeedbackDialog.tsx
 #: apps/web/src/components/bot-templates/share-bot-template-dialog.tsx
 #: apps/web/src/components/messages/AskCard.tsx
@@ -16971,6 +17251,11 @@ msgstr "独立于此聊天"
 #: apps/mobile/app/server.tsx
 msgid "Server"
 msgstr "服务器"
+
+#: apps/mobile/app/(settings)/labs.tsx
+#: apps/web/src/pages/settings/LabsSettingsPanel.tsx
+msgid "Server access"
+msgstr "服务器访问"
 
 #: apps/mobile/app/meeting-calendar.tsx
 #: apps/web/src/pages/shell/meetings/meeting-calendar.tsx
@@ -17303,8 +17588,13 @@ msgstr "已与访客共享"
 msgid "Shares its name, description, instructions, routines and skills. Chats, memory, files and connections stay private. An admin reviews it first."
 msgstr "将共享其名称、描述、指令、例行任务和技能。聊天、记忆、文件和连接仍保持私密。需先由管理员审核。"
 
-#: apps/mobile/app/(settings)/labs.tsx
-#: apps/web/src/pages/settings/LabsSettingsPanel.tsx
+#: apps/mobile/app/(settings)/general.tsx
+#: apps/web/src/pages/settings/AccountSettingsOverlay.tsx
+#: apps/web/src/pages/settings/settings-search.ts
+msgid "Short replies"
+msgstr "简短回复"
+
+#: apps/web/src/pages/settings/settings-search.ts
 msgid "Short texts"
 msgstr "简短消息"
 
@@ -17350,6 +17640,10 @@ msgstr "再显示 {more} 项"
 msgid "Show all"
 msgstr "显示全部"
 
+#: apps/mobile/app/(settings)/account.tsx
+msgid "Show all accounts in inbox"
+msgstr "在收件箱中显示所有账户"
+
 #: apps/mobile/app/board.tsx
 #: apps/web/src/pages/space/Board.tsx
 msgid "Show all tasks"
@@ -17367,6 +17661,11 @@ msgstr "显示聊天"
 msgid "Show earlier comments"
 msgstr "显示更早的评论"
 
+#: apps/mobile/components/thread/message-row.tsx
+#: apps/web/src/pages/shell/chat/message-hover-actions.tsx
+msgid "Show formatted"
+msgstr "显示格式化内容"
+
 #: apps/web/src/pages/settings/PointAskSettings.tsx
 msgid "Show in the menu bar"
 msgstr "在菜单栏中显示"
@@ -17383,10 +17682,20 @@ msgstr "显示密钥"
 msgid "Show keyboard"
 msgstr "显示键盘"
 
+#: apps/mobile/components/thread/email-approval-detail.tsx
+#: apps/web/src/components/messages/AskCard.tsx
+msgid "Show less"
+msgstr "收起"
+
 #: apps/mobile/components/swipe/swipe-agents-feed.tsx
 #: apps/web/src/pages/space/Artifacts.tsx
 msgid "Show list"
 msgstr "显示列表"
+
+#: apps/mobile/app/(settings)/labs.tsx
+#: apps/web/src/pages/settings/LabsSettingsPanel.tsx
+msgid "Show local news?"
+msgstr "显示本地新闻？"
 
 #: apps/mobile/app/(settings)/integrations.tsx
 #: apps/mobile/app/pages.tsx
@@ -17394,6 +17703,8 @@ msgstr "显示列表"
 #: apps/mobile/components/bots/bot-context-cards.tsx
 #: apps/mobile/components/integrations/integration-plugins.tsx
 #: apps/mobile/components/models/model-picker-list.tsx
+#: apps/mobile/components/thread/email-approval-detail.tsx
+#: apps/web/src/components/messages/AskCard.tsx
 #: apps/web/src/components/pages/PageReviewHost.tsx
 #: apps/web/src/components/pages/PagesList.tsx
 #: apps/web/src/pages/plugins/plugin-browse.tsx
@@ -17406,6 +17717,11 @@ msgstr "显示更多"
 #: apps/web/src/components/pages/PageAppButton.tsx
 msgid "Show notifications"
 msgstr "显示通知"
+
+#: apps/mobile/components/thread/message-row.tsx
+#: apps/web/src/pages/shell/chat/message-hover-actions.tsx
+msgid "Show original"
+msgstr "显示原文"
 
 #: apps/mobile/app/sign-in.tsx
 #: apps/web/src/components/I18nBootstrap.tsx
@@ -17463,6 +17779,11 @@ msgstr "仅显示最近请求中隐藏的内容。"
 msgid "Showing the last loaded messages."
 msgstr "正在显示最近加载的消息。"
 
+#: apps/mobile/app/(settings)/labs.tsx
+#: apps/web/src/pages/settings/LabsSettingsPanel.tsx
+msgid "Shows short headlines about a town you type on Today"
+msgstr "在“今天”中显示你输入的城市的简短新闻标题"
+
 #: apps/mobile/components/composer/thread-composer.tsx
 #: apps/mobile/components/thread/header/chat-route-header.tsx
 #: apps/mobile/components/thread/side-chats.tsx
@@ -17478,12 +17799,12 @@ msgstr "侧边聊天"
 msgid "Sidebar density"
 msgstr "侧栏密度"
 
-#: apps/mobile/app/(settings)/model-connection.tsx
 #: apps/mobile/app/(settings)/plugin.tsx
 #: apps/mobile/app/sign-in.tsx
 #: apps/mobile/components/cards/AppConnectCard.tsx
 #: apps/mobile/components/inbox/inbox-error-state.tsx
 #: apps/mobile/components/integrations/connected-apps.tsx
+#: apps/mobile/components/models/model-sign-in-action.tsx
 #: apps/web/src/components/integrations/plugin-marketplace.tsx
 #: apps/web/src/lib/models/localized-provider-hint.ts
 #: apps/web/src/pages/auth/Auth.tsx
@@ -17495,16 +17816,21 @@ msgstr "侧栏密度"
 msgid "Sign in"
 msgstr "登录"
 
-#: apps/mobile/app/(settings)/model-connection.tsx
+#: apps/mobile/components/home/today/SignInNotice.tsx
 #: apps/mobile/components/models/model-providers.tsx
+#: apps/mobile/components/models/model-sign-in-action.tsx
 #: apps/mobile/components/settings/account-deletion.tsx
+#: apps/mobile/components/thread/thread-screen.tsx
 #: apps/mobile/components/vault/confirm-identity.tsx
 #: apps/mobile/lib/auth/passkey.ts
+#: apps/mobile/lib/cards/run-error-presentation.ts
 #: apps/web/src/components/account/AccountAccess.tsx
 #: apps/web/src/components/account/ConfirmIdentityDialog.tsx
+#: apps/web/src/home/today-sign-in.tsx
 #: apps/web/src/lib/auth/passkeys.ts
 #: apps/web/src/pages/model-settings/connection-controls.tsx
 #: apps/web/src/pages/model-settings/providers-section.tsx
+#: apps/web/src/pages/shell/composer/composer-error.tsx
 #: packages/i18n/src/user-error.ts
 msgid "Sign in again"
 msgstr "重新登录"
@@ -17833,16 +18159,15 @@ msgstr "出了点问题。请重试。"
 #: apps/web/src/pages/settings/SpacePolicySettings.tsx
 #: apps/web/src/pages/settings/SpaceSettingOverrides.tsx
 #: packages/i18n/src/user-error.ts
+#: packages/i18n/src/voice.ts
 msgid "Something went wrong. Try again."
 msgstr "出了点问题。请重试。"
 
-#: apps/mobile/lib/bots/grok-bot-import.ts
-#: apps/web/src/lib/bots/agent-import-errors.ts
+#: packages/i18n/src/bots/agent-import-errors.ts
 msgid "Something with the same name was just added. Try again."
 msgstr "刚刚添加了同名项目。请重试。"
 
-#: apps/mobile/lib/bots/grok-bot-import.ts
-#: apps/web/src/lib/bots/agent-import-errors.ts
+#: packages/i18n/src/bots/agent-import-errors.ts
 msgid "Something you chose cannot work here. Untick it and try again."
 msgstr "所选的某项在此无法使用。取消勾选后重试。"
 
@@ -17867,14 +18192,16 @@ msgid "Sorts new email and drafts the replies"
 msgstr "分拣新邮件并起草回复"
 
 #: apps/mobile/app/(settings)/general.tsx
-#: apps/web/src/pages/settings/AccountSettingsOverlay.tsx
-#: apps/web/src/pages/settings/settings-search.ts
 msgid "Sound for alerts that need attention"
 msgstr "需要处理的提醒提示音"
 
 #: apps/web/src/pages/routines/routine-editor/mcp-event-fields.tsx
 msgid "Source"
 msgstr "来源"
+
+#: apps/web/src/components/messages/CodeModeActivity.tsx
+msgid "Source withheld for privacy."
+msgstr "出于隐私考虑，源码已隐藏。"
 
 #: apps/mobile/app/(settings)/_layout.tsx
 #: apps/mobile/app/new-bot.tsx
@@ -17894,6 +18221,16 @@ msgstr "{name} 的空间操作"
 #: apps/mobile/app/new-space.tsx
 msgid "Space created"
 msgstr "空间已创建"
+
+#: apps/mobile/app/routine.tsx
+#: apps/web/src/pages/routines/routine-editor/add-trigger-menu.tsx
+#: apps/web/src/pages/routines/routine-editor/trigger-cards.tsx
+msgid "Space event"
+msgstr "空间事件"
+
+#: apps/mobile/app/routine.tsx
+msgid "Space event topic"
+msgstr "空间事件主题"
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/meeting-status.ts
@@ -17939,6 +18276,7 @@ msgid "Specific sender"
 msgstr "特定发送者"
 
 #: apps/mobile/app/(settings)/voice.tsx
+#: apps/mobile/components/models/voice-speech-model-field.tsx
 #: apps/web/src/pages/settings/settings-search.ts
 #: apps/web/src/pages/settings/VoiceSettingsOverlay.tsx
 #: apps/web/src/pages/settings/VoiceSpeechModelRow.tsx
@@ -17992,6 +18330,8 @@ msgstr "各电脑的标准时长"
 msgid "Star on GitHub"
 msgstr "在 GitHub 上点星"
 
+#: apps/mobile/components/approvals/allow-all.tsx
+#: apps/web/src/components/approvals/allow-all.tsx
 #: apps/web/src/pages/shell/computers/computer-overlay.tsx
 msgid "Start"
 msgstr "启动"
@@ -18012,9 +18352,18 @@ msgstr "开始 {0}"
 msgid "Start {trialDays}-day free trial"
 msgstr "开始 {trialDays} 天免费试用"
 
+#: apps/mobile/components/approvals/allow-all.tsx
+#: apps/web/src/components/approvals/allow-all.tsx
+msgid "Start allowing all for 8 hours"
+msgstr "从现在起 8 小时内全部允许"
+
 #: apps/mobile/app/paywall.tsx
 msgid "Start free trial"
 msgstr "开始免费试用"
+
+#: apps/mobile/app/paywall.tsx
+msgid "Start free trial on the web"
+msgstr "在网页端开始免费试用"
 
 #: apps/mobile/app/(settings)/model-connection.tsx
 #: apps/web/src/components/models/SubscriptionSignInSteps.tsx
@@ -18051,6 +18400,10 @@ msgstr "开始使用 privacychad"
 msgid "Start voice chat"
 msgstr "开始语音通话"
 
+#: packages/i18n/src/computer-preview.ts
+msgid "Start with old archives. Back them up elsewhere before removing them."
+msgstr "先从旧的归档文件入手。删除前请先备份到其他位置。"
+
 #: apps/mobile/app/(settings)/billing.tsx
 #: apps/web/src/components/billing/ModelCredits.tsx
 msgid "Start your plan now?"
@@ -18077,7 +18430,7 @@ msgstr "启动中"
 msgid "Starting microphone…"
 msgstr "正在启动麦克风…"
 
-#: apps/mobile/app/(settings)/model-connection.tsx
+#: apps/mobile/components/models/model-sign-in-action.tsx
 #: apps/web/src/components/models/SubscriptionSignInSteps.tsx
 #: apps/web/src/components/teach/TeachComputerOverlay.tsx
 #: apps/web/src/home/AddTaskDialog.tsx
@@ -18114,9 +18467,12 @@ msgstr "步骤"
 msgid "Stock unknown"
 msgstr "库存未知"
 
+#: apps/mobile/components/approvals/allow-all.tsx
 #: apps/mobile/components/calls/voice-player-bar.tsx
 #: apps/mobile/components/home/add/AddTaskSheet.tsx
+#: apps/mobile/components/home/approvals/HomeAllowAll.tsx
 #: apps/mobile/components/thread/special-message-card.tsx
+#: apps/web/src/components/approvals/allow-all.tsx
 #: apps/web/src/components/messages/SubagentCard.tsx
 #: apps/web/src/home/add-talk.tsx
 #: apps/web/src/pages/routines/RoutineList.tsx
@@ -18133,6 +18489,10 @@ msgstr "停止添加"
 #: packages/i18n/src/space-sharing.ts
 msgid "Stop adding new members to {spaceName}?"
 msgstr "要停止向 {spaceName} 添加新成员吗？"
+
+#: packages/i18n/src/allow-all.ts
+msgid "Stop allowing all"
+msgstr "停止全部允许"
 
 #: apps/mobile/components/meetings/in-person-meeting.tsx
 #: apps/web/src/pages/shell/meetings/in-person-meeting.tsx
@@ -18250,6 +18610,10 @@ msgstr "以每年 {annualPrice} 订阅"
 msgid "Subscribe for {price} / month"
 msgstr "以每月 {price} 订阅"
 
+#: apps/mobile/app/paywall.tsx
+msgid "Subscribe on the web"
+msgstr "在网页端订阅"
+
 #. placeholder {0}: offer.name
 #: apps/web/src/components/billing/CreditChoice.tsx
 msgid "Subscribe to {0}"
@@ -18320,7 +18684,7 @@ msgstr "支持 privacychad"
 msgid "Supports images"
 msgstr "支持图片"
 
-#: apps/mobile/app/index.tsx
+#: apps/mobile/components/inbox/inbox-list-header.tsx
 msgid "Swipe through agents"
 msgstr "滑动浏览代理"
 
@@ -18413,6 +18777,10 @@ msgstr "切换服务器将删除未发送的消息。"
 msgid "Switching…"
 msgstr "正在切换…"
 
+#: apps/web/src/pages/settings/SpaceBrowserSyncSetting.tsx
+msgid "Synced sessions"
+msgstr "已同步的会话"
+
 #: apps/mobile/app/(settings)/general.tsx
 #: apps/mobile/app/(settings)/theme.tsx
 #: apps/web/src/pages/settings/AppearancePicker.tsx
@@ -18486,9 +18854,7 @@ msgid "Task actions"
 msgstr "任务操作"
 
 #: apps/mobile/app/_layout.tsx
-#: apps/mobile/app/(settings)/labs.tsx
 #: apps/mobile/app/board.tsx
-#: apps/web/src/pages/settings/LabsSettingsPanel.tsx
 #: apps/web/src/pages/space/Board.tsx
 #: packages/i18n/src/workspace-apps.ts
 msgid "Tasks"
@@ -18581,7 +18947,7 @@ msgstr "该群组正忙。请稍后再试。"
 msgid "That is too long for one task. Shorten it a little."
 msgstr "作为一个任务太长了。请缩短一点。"
 
-#: apps/web/src/lib/bots/agent-import-errors.ts
+#: packages/i18n/src/bots/agent-import-errors.ts
 msgid "That isn't a bot export from privacychad."
 msgstr "这不是 privacychad 的 Bot 导出文件。"
 
@@ -18589,7 +18955,7 @@ msgstr "这不是 privacychad 的 Bot 导出文件。"
 msgid "That isn't a Grok Bot export. Choose the .zip or paste the Bot's whole reply."
 msgstr "这不是 Grok Bot 导出的内容。请选择 .zip 文件或粘贴 Bot 的完整回复。"
 
-#: apps/web/src/lib/bots/agent-import-errors.ts
+#: packages/i18n/src/bots/agent-import-errors.ts
 msgid "That isn't a Grok Bot export. Paste the Bot's whole reply."
 msgstr "这不是 Grok Bot 的导出内容。请粘贴该 Bot 的完整回复。"
 
@@ -18618,6 +18984,10 @@ msgstr "该地址缺少主机名"
 #: apps/web/src/pages/settings/VoiceSettingsOverlay.tsx
 msgid "That voice isn't offered by this server, so it used {served} instead."
 msgstr "此服务器不提供该语音，因此改用了 {served}。"
+
+#: packages/i18n/src/voice.ts
+msgid "The backup model couldn't answer. Check its credits or switch models."
+msgstr "备用模型无法回答。请检查其额度或切换模型。"
 
 #: apps/mobile/components/thread/failed-send-bubble.tsx
 #: apps/web/src/pages/shell/composer/composer-error.tsx
@@ -18693,6 +19063,10 @@ msgstr "群组 {names} 也会被删除，包括其中的消息、文件和页面
 msgid "The microphone is in use. End the call or dictation first."
 msgstr "麦克风正在使用中。请先结束通话或听写。"
 
+#: packages/i18n/src/voice.ts
+msgid "The model couldn't answer. Check your model credits or switch models."
+msgstr "模型无法回答。请检查你的模型额度或切换模型。"
+
 #. js-lingui-explicit-id
 #: packages/i18n/src/run-error.ts
 msgid "The model endpoint is paused. Resume it with your provider or choose another model."
@@ -18702,6 +19076,11 @@ msgstr "模型端点已暂停。请在提供商处恢复它，或选择其他模
 #: packages/i18n/src/run-error.ts
 msgid "The model hit its output limit before finishing its reply."
 msgstr "模型在完成回复前达到了输出上限。"
+
+#. js-lingui-explicit-id
+#: packages/i18n/src/run-error.ts
+msgid "The model provider blocked this request. Rephrase it or choose another model."
+msgstr "模型提供商拦截了此请求。请换种说法，或选择其他模型。"
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/run-error.ts
@@ -18746,8 +19125,7 @@ msgstr "提供商收到的请求过多，暂时无法响应此 Bot。"
 msgid "The provider refused the key this bot used for its reply."
 msgstr "提供商拒绝了此 Bot 用于回复的密钥。"
 
-#: apps/mobile/lib/bots/grok-bot-import.ts
-#: apps/web/src/lib/bots/agent-import-errors.ts
+#: packages/i18n/src/bots/agent-import-errors.ts
 msgid "The reply looks cut off. Ask the Bot for the rest, then paste both."
 msgstr "回复似乎被截断了。请让该 Bot 发送剩余部分，然后把两段都粘贴进来。"
 
@@ -18804,14 +19182,14 @@ msgstr "在你于此处添加客户端之前，这些客户端由服务器的环
 msgid "The shared link stops working"
 msgstr "共享链接将失效"
 
-#. js-lingui-explicit-id
-#: packages/i18n/src/run-error.ts
-msgid "The sign-in token expired or was revoked. Connect that model provider again."
-msgstr "登录令牌已过期或已被撤销。请重新连接该模型提供商。"
-
 #: apps/web/src/home/AddTaskDialog.tsx
 msgid "The task did not start. Your words are still here."
 msgstr "任务没有开始。你写的内容还在这里。"
+
+#: apps/mobile/app/(settings)/labs.tsx
+#: apps/web/src/pages/settings/LabsSettingsPanel.tsx
+msgid "The town you type is sent from this server to an outside news service, such as Google News. Your AI provider then sees the headlines to shorten them, which uses a little of your AI credit. Shortened headlines can be wrong, so open the story before relying on one."
+msgstr "你输入的城市会从这台服务器发送给外部新闻服务，例如 Google News。随后你的 AI 提供商会看到新闻标题并将其缩短，这会用掉你的一点 AI 额度。缩短后的标题可能有误，请先打开报道再决定是否采信。"
 
 #: apps/mobile/app/meeting-transcript.tsx
 #: apps/web/src/pages/shell/meetings/meeting-transcript.tsx
@@ -18853,8 +19231,7 @@ msgstr "这里没有需要你做的事了。"
 msgid "These files are too large to import."
 msgstr "这些文件太大，无法导入。"
 
-#: apps/mobile/lib/bots/grok-bot-import.ts
-#: apps/web/src/lib/bots/agent-import-errors.ts
+#: packages/i18n/src/bots/agent-import-errors.ts
 msgid "These files or choices no longer match. Choose the files again."
 msgstr "这些文件或选择已不再匹配。请重新选择文件。"
 
@@ -18926,6 +19303,10 @@ msgstr "思考中…"
 msgid "This account is deactivated"
 msgstr "此账户已停用"
 
+#: apps/web/src/pages/shell/bots/bot-panel.tsx
+msgid "This agent can run commands on your server, outside its sandbox, in your own chats and tasks."
+msgstr "此智能体可以在你自己的聊天和任务中，于沙盒之外在你的服务器上运行命令。"
+
 #: apps/mobile/app/routine.tsx
 msgid "This also removes its message filter."
 msgstr "这也会移除它的消息筛选器。"
@@ -18949,8 +19330,7 @@ msgstr "无法读取此备份。"
 msgid "This bot can't use this item. Change it in the Vault, or dismiss the request."
 msgstr "此 Bot 无法使用此项目。请在保管库中更改，或忽略此请求。"
 
-#: apps/mobile/lib/bots/grok-bot-import.ts
-#: apps/web/src/lib/bots/agent-import-errors.ts
+#: packages/i18n/src/bots/agent-import-errors.ts
 msgid "This bot has no name. Review it to give it one."
 msgstr "此 Bot 没有名称。请检查并为它命名。"
 
@@ -19072,13 +19452,11 @@ msgstr "如果重启应用，此草稿将会丢失。"
 msgid "This email already has an account. Sign in the way you did before, then link this sign-in method in settings."
 msgstr "此邮箱已有账户。请用之前的方式登录，然后在设置中关联此登录方式。"
 
-#: apps/mobile/lib/bots/grok-bot-import.ts
-#: apps/web/src/lib/bots/agent-import-errors.ts
+#: packages/i18n/src/bots/agent-import-errors.ts
 msgid "This export is newer than privacychad can read. Update privacychad and try again."
 msgstr "此导出内容的版本比 privacychad 能读取的更新。请更新 privacychad 后重试。"
 
-#: apps/mobile/lib/bots/grok-bot-import.ts
-#: apps/web/src/lib/bots/agent-import-errors.ts
+#: packages/i18n/src/bots/agent-import-errors.ts
 msgid "This export is too large to import."
 msgstr "此导出内容太大，无法导入。"
 
@@ -19100,8 +19478,7 @@ msgstr "此文件太大，无法导入。"
 msgid "This file is too large to preview. Share it to open it in another app."
 msgstr "此文件过大，无法预览。请分享后在其他应用中打开。"
 
-#: apps/mobile/lib/bots/grok-bot-import.ts
-#: apps/web/src/lib/bots/agent-import-errors.ts
+#: packages/i18n/src/bots/agent-import-errors.ts
 msgid "This import was already used. Choose the files again."
 msgstr "此导入已使用过。请重新选择文件。"
 
@@ -19260,8 +19637,8 @@ msgstr "这会从所有会话中移除此标签，邮件会保留。"
 
 #: apps/mobile/app/collections/index.tsx
 #: apps/web/src/pages/space/Collections.tsx
-msgid "This removes the list and its records from CRM."
-msgstr "这会从 CRM 中删除该列表及其记录。"
+msgid "This removes the list and its records."
+msgstr "此操作会删除该列表及其记录。"
 
 #: apps/mobile/lib/collections/crm-sheets.tsx
 #: apps/web/src/pages/space/collection-dialogs.tsx
@@ -19366,8 +19743,8 @@ msgid "This transcript will be sent in multiple messages."
 msgstr "此文字记录将分多条消息发送。"
 
 #: apps/web/src/home/review-answer.ts
-msgid "This was already answered, or it expired. Your press changed nothing."
-msgstr "这件事已经回答过，或者已过期。你刚才的操作没有改变任何内容。"
+msgid "This was already answered, or it expired."
+msgstr "这件事已经回答过，或者已过期。"
 
 #: apps/mobile/components/home/review/ReviewSheet.tsx
 msgid "This was already answered."
@@ -19448,6 +19825,8 @@ msgid "Title"
 msgstr "标题"
 
 #: apps/mobile/components/cards/OutgoingDraftCard.tsx
+#: apps/mobile/components/thread/email-approval-detail.tsx
+#: apps/web/src/components/messages/AskCard.tsx
 #: apps/web/src/components/messages/OutgoingDraftCard.tsx
 #: apps/web/src/pages/space/ActivityList.tsx
 #: apps/web/src/pages/space/mail/MailViewers.tsx
@@ -19565,6 +19944,12 @@ msgstr "工具参数必须是 JSON 对象"
 msgid "Tool arguments must be JSON"
 msgstr "工具参数必须是 JSON"
 
+#. placeholder {0}: item.inputBytes
+#. placeholder {1}: item.outputBytes
+#: apps/web/src/components/messages/CodeModeActivity.tsx
+msgid "Tool data {0} bytes, returned {1} bytes"
+msgstr "工具数据 {0} 字节，返回 {1} 字节"
+
 #: apps/web/src/pages/routines/routine-editor/trigger-cards.tsx
 msgid "Tool name"
 msgstr "工具名称"
@@ -19585,6 +19970,10 @@ msgstr "工具"
 #: apps/web/src/pages/plugins/parts.tsx
 msgid "Tools for your bot."
 msgstr "为你的 Bot 提供的工具。"
+
+#: apps/web/src/pages/routines/routine-editor/trigger-cards.tsx
+msgid "Topic"
+msgstr "主题"
 
 #: packages/i18n/src/bot-template-copy.ts
 msgid "Topic watch"
@@ -19610,8 +19999,7 @@ msgstr "本地新闻的城市"
 msgid "Town or city"
 msgstr "城市或城镇"
 
-#: apps/mobile/app/(settings)/labs.tsx
-#: apps/web/src/pages/settings/LabsSettingsPanel.tsx
+#: packages/i18n/src/workspace-apps.ts
 msgid "Track contacts, deals, projects, and custom lists your bots keep up to date"
 msgstr "跟踪联系人、交易、项目以及由 Bot 保持更新的自定义列表"
 
@@ -19783,6 +20171,7 @@ msgstr "重试"
 #: apps/mobile/components/home/review/ReviewSheet.tsx
 #: apps/mobile/components/home/screens/ScreensTab.tsx
 #: apps/mobile/components/inbox/account-switching.ts
+#: apps/mobile/components/inbox/inbox-list-header.tsx
 #: apps/mobile/components/inbox/organization-menu.tsx
 #: apps/mobile/components/inbox/pinned-pages-section.tsx
 #: apps/mobile/components/media/attachment-file.tsx
@@ -19839,6 +20228,8 @@ msgstr "开启或关闭 {0}"
 msgid "Turn off"
 msgstr "关闭"
 
+#: apps/mobile/app/(settings)/labs.tsx
+#: apps/web/src/pages/settings/LabsSettingsPanel.tsx
 #: apps/web/src/pages/settings/VoiceSettingsOverlay.tsx
 msgid "Turn on"
 msgstr "开启"
@@ -19911,6 +20302,10 @@ msgstr "输入你的回答"
 #: apps/web/src/pages/shell/sidebar/use-sidebar-view.ts
 msgid "Unassigned"
 msgstr "未分配"
+
+#: apps/mobile/components/inbox/account-inboxes.tsx
+msgid "Unavailable"
+msgstr "不可用"
 
 #: apps/mobile/components/models/model-role-settings.tsx
 #: apps/web/src/pages/model-settings/ModelRoleSettings.tsx
@@ -20094,8 +20489,7 @@ msgstr "更新"
 msgid "Update available"
 msgstr "有可用更新"
 
-#: apps/mobile/components/computers/computer-update-progress.tsx
-#: apps/web/src/components/computers/ComputerUpdateProgress.tsx
+#: packages/i18n/src/computer-usage.ts
 msgid "Update failed"
 msgstr "更新失败"
 
@@ -20153,12 +20547,7 @@ msgstr "已更新例行任务“{name}”"
 msgid "Updates"
 msgstr "更新"
 
-#. placeholder {0}: update.name
-#: apps/web/src/components/computers/ComputerUpdateProgress.tsx
-msgid "Updating {0}’s Computer"
-msgstr "正在更新 {0} 的电脑"
-
-#: apps/mobile/components/computers/computer-update-progress.tsx
+#: packages/i18n/src/computer-usage.ts
 msgid "Updating {name}’s Computer"
 msgstr "正在更新 {name} 的电脑"
 
@@ -20166,8 +20555,7 @@ msgstr "正在更新 {name} 的电脑"
 msgid "Updating server…"
 msgstr "正在更新服务器…"
 
-#: apps/mobile/components/computers/computer-update-progress.tsx
-#: apps/web/src/components/computers/ComputerUpdateProgress.tsx
+#: packages/i18n/src/computer-usage.ts
 msgid "Updating Team Computer"
 msgstr "正在更新团队电脑"
 
@@ -20286,6 +20674,10 @@ msgstr "为 {label} 使用账户设置"
 msgid "Use an account with the same email address"
 msgstr "请使用相同邮箱地址的账户"
 
+#: apps/mobile/app/paywall.tsx
+msgid "Use an AI subscription or API key."
+msgstr "使用 AI 订阅或 API 密钥。"
+
 #: apps/mobile/app/meeting-calendar.tsx
 msgid "Use an app password made for privacychad. privacychad reads your upcoming meetings, and you choose which ones your bot joins."
 msgstr "请使用为 privacychad 创建的应用专用密码。privacychad 会读取你即将进行的会议，由你选择 Bot 加入哪些会议。"
@@ -20337,6 +20729,11 @@ msgstr "使用主模型"
 #: apps/web/src/pages/routines/routine-editor/model-settings.tsx
 msgid "Use my computer"
 msgstr "使用我的电脑"
+
+#: apps/mobile/app/bot-settings.tsx
+#: apps/web/src/pages/shell/bots/bot-panel.tsx
+msgid "Use my server"
+msgstr "使用我的服务器"
 
 #: apps/web/src/components/billing/ModelCredits.tsx
 msgid "Use my subscription or API key"
@@ -20551,8 +20948,7 @@ msgstr "版本"
 msgid "Via {0}"
 msgstr "通过 {0}"
 
-#: apps/mobile/app/(settings)/models.tsx
-#: apps/web/src/pages/model-settings/ModelSettingsOverlay.tsx
+#: packages/i18n/src/model-provider.ts
 msgid "Video"
 msgstr "视频"
 
@@ -20674,6 +21070,14 @@ msgstr "等待准入"
 msgid "Waiting for an admin to review it."
 msgstr "等待管理员审核。"
 
+#: apps/web/src/pages/settings/SpaceBrowserSyncSetting.tsx
+msgid "Waiting for Chrome to pair"
+msgstr "正在等待 Chrome 配对"
+
+#: apps/web/src/pages/settings/SpaceBrowserSyncSetting.tsx
+msgid "Waiting for Chrome to pair. Paste the connection code in the Chrome extension."
+msgstr "正在等待 Chrome 配对。请将连接码粘贴到 Chrome 扩展程序中。"
+
 #. js-lingui-explicit-id
 #: packages/i18n/src/meeting.ts
 msgid "Waiting for microphone audio…"
@@ -20784,9 +21188,8 @@ msgid "Weekends"
 msgstr "周末"
 
 #: apps/mobile/app/(settings)/menu/plan.tsx
-#: apps/mobile/app/(settings)/spending-limit.tsx
 #: apps/web/src/components/billing/PlanUsage.tsx
-#: apps/web/src/components/billing/SpendingLimitSettings.tsx
+#: packages/i18n/src/billing.ts
 msgid "Weekly"
 msgstr "每周"
 
@@ -20800,6 +21203,12 @@ msgstr "欢迎回来"
 #: apps/web/src/components/account/SignupSurvey.tsx
 msgid "Welcome to privacychad"
 msgstr "欢迎使用 privacychad"
+
+#. placeholder {0}: person.email
+#: apps/mobile/app/page-share.tsx
+#: apps/web/src/components/pages/PagePeople.tsx
+msgid "What {0} can do"
+msgstr "{0} 可执行的操作"
 
 #: apps/web/src/pages/shell/create-delete-dialogs.tsx
 msgid "What about its memories?"
@@ -20827,6 +21236,11 @@ msgstr "你想让我先做什么？"
 #: apps/web/src/pages/settings/settings-nav.ts
 msgid "What each model request hid from its provider, for the last 7 days."
 msgstr "过去 7 天每次模型请求向其提供商隐藏的内容。"
+
+#: apps/mobile/app/page-share.tsx
+#: apps/web/src/components/pages/SharePopover.tsx
+msgid "What everyone in this Space can do"
+msgstr "此空间中的所有人可执行的操作"
 
 #: apps/mobile/app/(settings)/feedback/index.tsx
 #: apps/web/src/components/account/FeedbackDialog.tsx
@@ -21039,8 +21453,7 @@ msgstr "已唤醒"
 msgid "Won't do"
 msgstr "不做"
 
-#: apps/mobile/app/(settings)/signup-survey.tsx
-#: apps/web/src/components/account/SignupSurvey.tsx
+#: packages/i18n/src/account/signup-survey.ts
 msgid "Work"
 msgstr "工作"
 
@@ -21093,10 +21506,6 @@ msgstr "手机和电脑连接到同一 Wi-Fi 网络时可用。"
 #: apps/web/src/components/bot-templates/bot-templates-dialog.tsx
 msgid "Works with"
 msgstr "配合使用的应用"
-
-#: apps/mobile/app/paywall.tsx
-msgid "Works with your ChatGPT or Claude plan."
-msgstr "可使用你的 ChatGPT 或 Claude 套餐。"
 
 #: apps/web/src/components/models/ProviderSettingsForm.tsx
 msgid "Workspace"
@@ -21252,6 +21661,32 @@ msgstr "一切就绪"
 msgid "You're not a server admin"
 msgstr "你不是服务器管理员"
 
+#: apps/mobile/lib/models/model-sign-in.ts
+#: apps/web/src/pages/shell/composer/composer-error.tsx
+msgid "You're signed in again."
+msgstr "你已重新登录。"
+
+#: apps/mobile/lib/models/model-sign-in.ts
+#: apps/web/src/lib/models/sign-in-notice.ts
+msgid "Your {name} sign-in ends in {days} days."
+msgstr "你的 {name} 登录将在 {days} 天后结束。"
+
+#: apps/mobile/lib/models/model-sign-in.ts
+#: apps/web/src/lib/models/sign-in-notice.ts
+msgid "Your {name} sign-in ends today."
+msgstr "你的 {name} 登录将于今天结束。"
+
+#: apps/mobile/lib/models/model-sign-in.ts
+#: apps/web/src/lib/models/sign-in-notice.ts
+msgid "Your {name} sign-in ends tomorrow."
+msgstr "你的 {name} 登录将于明天结束。"
+
+#: apps/mobile/lib/models/model-sign-in.ts
+#: apps/web/src/home/today-sign-in.tsx
+#: apps/web/src/pages/shell/composer/composer-error.tsx
+msgid "Your {name} sign-in expired."
+msgstr "你的 {name} 登录已过期。"
+
 #: apps/mobile/app/(settings)/account.tsx
 #: apps/mobile/app/(settings)/profile.tsx
 msgid "Your account"
@@ -21271,6 +21706,7 @@ msgstr "你的账户已创建。"
 
 #: apps/mobile/components/home/review/ReviewSheet.tsx
 #: apps/web/src/home/ReviewPanel.tsx
+#: apps/web/src/home/today-review.tsx
 msgid "Your agent"
 msgstr "你的智能体"
 
@@ -21286,6 +21722,7 @@ msgstr "你的智能体有问题问你"
 msgid "Your agent needs you"
 msgstr "你的智能体需要你处理"
 
+#: apps/mobile/components/cards/AskActions.tsx
 #: apps/web/src/components/messages/AskCard.tsx
 msgid "Your answer"
 msgstr "你的回答"
@@ -21298,6 +21735,12 @@ msgstr "需要你回答"
 #: packages/i18n/src/run-error.ts
 msgid "Your Anthropic"
 msgstr "你的 Anthropic"
+
+#: apps/mobile/app/(settings)/organization/index.tsx
+#: apps/mobile/components/settings/account-deletion.tsx
+#: apps/web/src/components/billing/StoreCancelNotice.tsx
+msgid "Your App Store subscription keeps billing until you cancel it in the App Store."
+msgstr "在 App Store 中取消之前，您的 App Store 订阅会持续扣费。"
 
 #: apps/web/src/pages/plugins/manage-view.tsx
 msgid "Your apps"
@@ -21380,6 +21823,11 @@ msgstr "你的免费试用已开始"
 msgid "Your model provider"
 msgstr "你的模型提供商"
 
+#. js-lingui-explicit-id
+#: packages/i18n/src/run-error.ts
+msgid "Your model provider signed you out. Sign in again to keep using it."
+msgstr "模型提供商已将你退出登录。请重新登录以继续使用。"
+
 #: apps/web/src/pages/auth/Auth.tsx
 msgid "Your name"
 msgstr "你的名字"
@@ -21454,6 +21902,21 @@ msgstr "你的录音会被发送用于转写，你播放的文本会被发送用
 #: apps/mobile/components/inbox/inbox-error-state.tsx
 msgid "Your session expired"
 msgstr "会话已过期"
+
+#: apps/mobile/components/models/model-sign-in-action.tsx
+#: apps/web/src/pages/model-settings/connection-controls.tsx
+msgid "Your sign-in ends in {days} days."
+msgstr "你的登录将在 {days} 天后结束。"
+
+#: apps/mobile/components/models/model-sign-in-action.tsx
+#: apps/web/src/pages/model-settings/connection-controls.tsx
+msgid "Your sign-in ends today."
+msgstr "你的登录将于今天结束。"
+
+#: apps/mobile/components/models/model-sign-in-action.tsx
+#: apps/web/src/pages/model-settings/connection-controls.tsx
+msgid "Your sign-in ends tomorrow."
+msgstr "你的登录将于明天结束。"
 
 #: apps/mobile/app/(settings)/network-access.tsx
 msgid "Your sites"

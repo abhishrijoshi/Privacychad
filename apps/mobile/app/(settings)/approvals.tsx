@@ -13,6 +13,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import { useCallback, useMemo } from "react";
 import { StyleSheet, Text } from "react-native";
+import { AllowAllSettingsRow } from "../../components/approvals/allow-all";
 import { SettingsGroup, SettingsRow } from "../../components/settings/settings-group";
 import { SettingsScreen } from "../../components/settings/settings-screen";
 import { LoadFailure } from "../../components/ui/load-failure";
@@ -132,6 +133,12 @@ export default function ApprovalRules() {
         <Text accessibilityRole="alert" style={styles.error}>
           {shownError}
         </Text>
+      ) : null}
+      {/* It belongs to the person and covers every Space, so no single Space's page has it. */}
+      {scope === "account" ? (
+        <SettingsGroup>
+          <AllowAllSettingsRow />
+        </SettingsGroup>
       ) : null}
       {groups.map(({ effect, title: groupTitle }) => (
         <SettingsGroup key={effect} label={groupTitle}>

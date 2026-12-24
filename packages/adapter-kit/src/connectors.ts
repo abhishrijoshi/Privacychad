@@ -15,6 +15,8 @@ export interface ConnectorTool {
   outgoingDraft?: OutgoingDraftDescriptor;
   /** Declared effect. `false` forces approval; `true` never relaxes the name-based gate. */
   readOnly?: boolean;
+  /** The tool's source declares that it deletes: an HTTP DELETE, or an MCP destructive hint. */
+  destructive?: boolean;
   /** Set only by the registry for providers that vet tool effects. */
   readOnlyVetted?: boolean;
   /** Set for adapter-owned tool-discovery / schema-lookup helpers that neither read nor change user data. */
@@ -80,6 +82,8 @@ export interface ConnectorRoute {
   connectionId?: string;
   /** Source label for lazy catalog name indexes. Never exposed as a model schema field. */
   catalogGroup?: string;
+  /** Return small argument schemas with search hits when discovery was deferred. */
+  inlineCatalogSchemas?: boolean;
   /** The `ui://` resource that shows this tool's result; see ConnectorApp. */
   appResourceUri?: string;
 }

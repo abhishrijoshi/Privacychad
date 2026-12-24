@@ -1,5 +1,6 @@
 import type { HomeTask } from "@rakazo/core";
 import { createContext, use } from "react";
+import type { SettingsSection } from "../pages/shell/shell-overlay-url";
 
 export const HOME_PATHS = {
   today: "/app/today",
@@ -16,7 +17,8 @@ export type HomeNav = {
   openReview: (task: HomeTask) => void;
   closeReview: () => void;
   reviewing: HomeTask | null;
-  openSettings: () => void;
+  /** Opens Settings on the account page, or on the page and provider named. */
+  openSettings: (at?: { section: SettingsSection; provider?: string }) => void;
 };
 
 export const HomeNavContext = createContext<HomeNav | null>(null);

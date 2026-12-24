@@ -24,6 +24,7 @@ import {
   GROUP_UNADDRESSED_REPLY_GUIDANCE,
   messagesModeReplyGuidance,
   replyGuidanceForOfferedTools,
+  SHORT_REPLY_GUIDANCE,
 } from "../assembly/run-replies.prompt.js";
 import { PEER_NOTHING_NEW_REPLY } from "../assembly/silent-reply.js";
 import type * as RunNotificationsModule from "../lifecycle/run-notifications.js";
@@ -95,6 +96,8 @@ async function runTurn(
     /** The computer has a screen and a page browser, and the model can see. */
     graphical?: boolean;
     replyMode?: "chat" | "messages";
+    /** Short replies in the settings of the bot's owner and of whoever started the run. */
+    shortReplies?: { owner: boolean; person: boolean };
     /** The run belongs to a group chat; `optional` is whether the send named nobody. */
     group?: { optional: boolean; namedWhileRunning?: boolean };
     /** The run already put a message in the chat, such as an ask card answered by its button. */
@@ -107,6 +110,8 @@ async function runTurn(
     repliesToRequest?: boolean;
     /** Whether a request match is confirmed rather than an inconclusive receipt lookup. */
     confirmedRequestReply?: boolean;
+    /** Whether the worker already posted a user-visible message in its own chat. */
+    senderMessagedUser?: boolean;
     /** The run is in the bot's own chat, where a delegated request's answer can stay quiet. */
     ownThread?: boolean;
     /**
@@ -126,6 +131,7 @@ async function runTurn(
     repliesToRequest: options.repliesToRequest ?? false,
     repliesToOwnRequest: options.repliesToRequest ?? false,
     confirmedRequestReply: options.confirmedRequestReply ?? options.repliesToRequest ?? false,
+    ...(options.senderMessagedUser ? { senderMessagedUser: true as const } : {}),
     repliesToOwnUpdate: false,
   });
   const run = {
@@ -206,7 +212,16 @@ async function runTurn(
   const prisma = {
     space: { findUnique: vi.fn(async () => null), findFirst: vi.fn(async () => null) },
     spaceMember: { findUnique: vi.fn(async () => ({ id: "member-1" })) },
-    user: { findUnique: vi.fn(async () => null) },
+    user: {
+      findUnique: vi.fn(async ({ where }: { where: { id?: string } }) =>
+        options.shortReplies
+          ? {
+              shortReplies:
+                where.id === run.userId ? options.shortReplies.person : options.shortReplies.owner,
+            }
+          : null,
+      ),
+    },
     run: {
       findUnique: vi.fn(async () => run),
       findUniqueOrThrow: vi.fn(async () => run),
@@ -228,6 +243,7 @@ async function runTurn(
     bot: {
       findUniqueOrThrow: vi.fn(async () => ({
         id: run.botId,
+        ...(options.shortReplies ? { userId: "owner-1" } : {}),
         name: "Assistant",
         title: "Assistant",
         description: "Test assistant",
@@ -564,6 +580,7 @@ describe.each(["routine", "reaction", "bot_message", "messaging"])(
 
     it("respects an explicit silent final", async () => {
       const { finalizeRun } = await runTurn("NO_RESPONSE", true, undefined, [], "fyi", { trigger });
+      expect(finalizeRun.mock.calls[0]![0]).toMatchObject({ explicitSilence: true });
       expect(finalizeRun.mock.calls[0]![0].blocks.filter((block) => block.kind === "text")).toEqual(
         [],
       );
@@ -766,7 +783,7 @@ describe("quiet teammate updates", () => {
     },
   );
 
-  it("keeps the visible fallback on NO_RESPONSE when a chat-mode bot receives a result for its own request", async () => {
+  it("keeps the visible fallback on NO_RESPONSE when a chat-mode bot receives an unseen result for its own request", async () => {
     const { finalizeRun } = await runTurn("NO_RESPONSE", true, [], [], "result", {
       trigger: "bot_message",
       ownThread: true,
@@ -777,6 +794,18 @@ describe("quiet teammate updates", () => {
       { kind: "text", text: "Update from Caller: Look again" },
     ]);
     expect(finalizeRun.mock.calls[0]![0].markUnread).toBe(true);
+  });
+
+  it("lets a chat-mode bot end silently on NO_RESPONSE when the worker already messaged the user", async () => {
+    const { finalizeRun } = await runTurn("NO_RESPONSE", true, [], [], "result", {
+      trigger: "bot_message",
+      ownThread: true,
+      replyMode: "chat",
+      repliesToRequest: true,
+      senderMessagedUser: true,
+    });
+    expect(savedBlocks(finalizeRun)).toEqual([]);
+    expect(finalizeRun.mock.calls[0]![0].markUnread).toBe(false);
   });
 
   it("keeps the visible fallback when a result for the bot's own request finishes empty instead of NO_RESPONSE", async () => {
@@ -1347,11 +1376,15 @@ describe("notes that can't be posted as messages", () => {
     const headsUp = ["This will take a few minutes."];
     expect(await sent("user", "computer_observe")).toEqual(headsUp);
     expect(await sent("messaging", "browser_snapshot")).toEqual(headsUp);
-    // Other steps, tools this computer lacks, reactions and bot messages keep the fresh-turn rule.
+    // Other steps, tools this computer lacks, and reactions keep the fresh-turn rule.
     expect(await sent("user", "shell")).toEqual([]);
     expect(await sent("user", "browser_snapshot", false)).toEqual([]);
-    for (const trigger of ["reaction", "bot_message"])
-      expect(await sent(trigger, "browser_snapshot")).toEqual([]);
+    expect(await sent("reaction", "browser_snapshot")).toEqual([]);
+    // Delegated bot_message turns can post messages to the user directly.
+    expect(await sent("bot_message", "browser_snapshot")).toEqual([
+      "This will take a few minutes.",
+      "Still going.",
+    ]);
   });
 });
 
@@ -1417,6 +1450,20 @@ describe("messages mode", () => {
     const instructions = (result: typeof chat) => result.runtimeRun.mock.calls[0]![0].instructions;
     expect(instructions(messages)).toContain(messagesModeReplyGuidance());
     expect(instructions(chat)).not.toContain(messagesModeReplyGuidance());
+  });
+
+  it("follows the short replies setting of the person who asked, in either mode", async () => {
+    const instructions = async (person: boolean, replyMode: "chat" | "messages") => {
+      const turn = await runTurn("Done.", false, undefined, [], "fyi", {
+        replyMode,
+        shortReplies: { owner: !person, person },
+      });
+      return turn.runtimeRun.mock.calls[0]![0].instructions;
+    };
+    for (const mode of ["chat", "messages"] as const) {
+      expect(await instructions(true, mode)).toContain(SHORT_REPLY_GUIDANCE);
+      expect(await instructions(false, mode)).not.toContain(SHORT_REPLY_GUIDANCE);
+    }
   });
 
   it("sends long answers as messages when the bot cannot save pages", () => {
@@ -2241,14 +2288,39 @@ describe("streamed text the person reads as the reply", () => {
     for (const payload of status) expect(payload).not.toHaveProperty("shown");
   });
 
-  it("stays unmarked in messages mode, where working text is private", async () => {
+  it("streams in messages mode too, unmarked so a call never speaks working text", async () => {
     const { append } = await runTurn("", false, undefined, [], "fyi", {
       runtimeEvents,
       replyMode: "messages",
     });
     const payloads = progress(append);
-    expect(payloads.some((payload) => payload.streaming === true)).toBe(true);
+    const written = payloads.filter((payload) => payload.streaming === true);
+    expect(written.map((payload) => payload.text ?? payload.delta).join("")).toBe(
+      "Checking the logs. All clear.",
+    );
+    expect(written.length).toBeGreaterThan(1);
+    expect(payloads.some((payload) => payload.activity === true)).toBe(true);
     for (const payload of payloads) expect(payload).not.toHaveProperty("shown");
+  });
+
+  it("takes text written before a step back out of the live reply in messages mode", async () => {
+    const { append } = await runTurn("", false, undefined, [], "fyi", {
+      runtimeEvents: [
+        { type: "text", text: "Checking the logs." },
+        { type: "tool", name: "read_file", args: {}, executionId: "call-1" },
+        { type: "text", text: "All clear." },
+        { type: "done", text: "All clear." },
+      ],
+      replyMode: "messages",
+    });
+    const blocks = progress(append).reduce<MessageBlock[]>(
+      (current, payload) => reduceLiveMessageBlocks(current, { type: "progress", payload }),
+      [],
+    );
+    const shown = blocks.flatMap((block) =>
+      block.kind === "text" || (block.kind === "progress" && !block.activity) ? [block.text] : [],
+    );
+    expect(shown).toEqual(["All clear."]);
   });
 });
 
@@ -2945,13 +3017,13 @@ describe("a group member the message named nobody for", () => {
     expect(result.messages).toEqual([]);
   });
 
-  it("cannot hand off a message every member already received", async () => {
+  it("still offers message_group on an untagged group turn so a bot can hand off the next stage", async () => {
     const offered = async (optional: boolean) =>
       (
         (await turn(optional, [text("NO_RESPONSE"), done])).runtimeRun.mock.calls[0]![0].tools ?? []
       ).map((tool: { name: string }) => tool.name);
-    expect(await offered(true)).not.toContain("handoff_to_bot");
-    expect(await offered(false)).toContain("handoff_to_bot");
+    expect(await offered(true)).toContain("message_group");
+    expect(await offered(false)).toContain("message_group");
   });
 
   it("gets neither the guidance nor a silent ending when the message named it", async () => {
@@ -3099,6 +3171,31 @@ describe("completion pushes", () => {
       repliesToRequest: true,
     });
     expect(completionPushes()).toHaveLength(1);
+  });
+
+  it("sends one for the first message_user of a turn a teammate's update started", async () => {
+    const pushes = async (intent: "fyi" | "request", repliesToRequest = false) => {
+      vi.mocked(notifyRun).mockClear();
+      await runTurn("", true, undefined, [], intent, {
+        trigger: "bot_message",
+        repliesToRequest,
+        runtime: async function* (request) {
+          // A model can send both in one step, so they overlap.
+          await Promise.all(
+            ["The site is down.", "It is back up."].map((message, index) =>
+              request.executeTool!("message_user", { message }, `call-${index}`),
+            ),
+          );
+          yield { type: "text", text: "Told the user." };
+          yield { type: "done", text: "" };
+        },
+      });
+      return completionPushes().map(([, , message]) => message.body);
+    };
+    expect(await pushes("fyi")).toEqual(["The site is down."]);
+    // The answer to the bot's own request notifies when the turn ends, and only then.
+    expect(await pushes("fyi", true)).toEqual(["Told the user."]);
+    expect(await pushes("request")).toEqual([]);
   });
 
   it("sends one for a reply to the user", async () => {

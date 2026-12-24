@@ -171,6 +171,22 @@ export type AgentContextStrategy = "current" | "retrieval" | "snapshots" | "cach
 export const DEFAULT_CONTEXT_STRATEGY: AgentContextStrategy = "retrieval";
 
 export interface AgentRunRequest {
+  onResponseStage?: (
+    stage:
+      | "context_ready"
+      | "model_request"
+      | "prompt_version_ready"
+      | "steering_start"
+      | "steering_done"
+      | "pi_prepared"
+      | "model_fetch"
+      | "first_delta"
+      | "first_text"
+      | "runtime_done"
+      | "checkpoint_start"
+      | "checkpoint_done",
+  ) => void;
+  recordCodeMode?: (entry: import("@rakazo/contracts").CodeModeActivity) => Promise<void>;
   routineScript?: { code?: string; save: (code: string) => void };
   /** Awaited producer-side accounting, independent of event-consumer cancellation. */
   onUsage?: (event: Extract<AgentRuntimeEvent, { type: "usage" }>) => void | Promise<void>;
@@ -204,6 +220,8 @@ export interface AgentRunRequest {
    */
   promptSpeaker?: string;
   instructions: string;
+  /** Fingerprints of dynamic instructions for cache diagnostics. Never sent to the model. */
+  instructionDigests?: Record<string, string>;
   history: Array<{
     id?: string;
     createdAt?: string;
@@ -266,6 +284,8 @@ export interface AgentRunRequest {
   resumeFromCheckpoint?: string;
   /** Opaque runtime transcript, persisted only on the server. */
   turnCheckpoint?: string;
+  /** Offer a checklist scoped to this run. */
+  checklist?: boolean;
   /** Cheap per-call capture; serialize only when persisting that call’s human pause. */
   onCheckpoint?: (capture: () => string, executionId: string) => Promise<void>;
   /**
@@ -352,7 +372,12 @@ export interface ToolSearchHit {
 export interface ScriptedTurn {
   assistant?: string;
   toolCalls?: Array<{ name: string; args: Record<string, unknown> }>;
-  ask?: { text: string; detail?: string; actions?: Array<{ id: string; label: string }> };
+  ask?: {
+    text: string;
+    detail?: string;
+    multiple?: true;
+    actions?: Array<{ id: string; label: string }>;
+  };
   takeover?: { reason: string };
   files?: Array<{ path: string; content: string }>;
   memory?: Array<{ scope: "bot" | "user"; path: string; content: string }>;
@@ -452,6 +477,7 @@ export type AgentRuntimeEvent =
       text: string;
       detail?: string;
       detailMarkdown?: true;
+      multiple?: true;
       actions?: Array<{ id: string; label: string }>;
     }
   | { type: "takeover"; reason: string; executionId?: string }

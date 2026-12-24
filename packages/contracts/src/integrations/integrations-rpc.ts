@@ -2,6 +2,7 @@ import { oc } from "@orpc/contract";
 import * as z from "zod";
 import { hasNoNulByte, Id, NO_NUL_MESSAGE } from "../ids.js";
 import { botId } from "../rpc/inputs.js";
+import { AllowAllStatusSchema } from "../runs/allow-all.js";
 import { settingsScopeInput } from "../settings-scope.js";
 import {
   ActionApprovalRuleSchema,
@@ -517,6 +518,13 @@ export const integrationsRpc = {
     remove: oc
       .input(z.object({ site: z.string().min(1).max(253).refine(hasNoNulByte, NO_NUL_MESSAGE) }))
       .output(z.object({ ok: z.literal(true) })),
+  },
+  /** The signed-in person's own "Allow all for 8 hours". Never reachable by a bot or an API key. */
+  allowAll: {
+    get: oc.output(AllowAllStatusSchema),
+    /** Starts it, or starts the 8 hours again. */
+    start: oc.output(AllowAllStatusSchema),
+    stop: oc.output(AllowAllStatusSchema),
   },
   autoReview: {
     get: oc.input(settingsScopeInput.optional()).output(ActionAutoReviewSettingsSchema),

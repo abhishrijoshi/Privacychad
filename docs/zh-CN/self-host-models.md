@@ -36,7 +36,7 @@ Compose 文件还会把智能体运行时自己读取的标准提供商密钥变
 
 **Settings → Privacy and approvals** 中的审批有三种模式：“从不询问”（Never ask）跳过常规审批提示；“自动”（Auto）由审批模型放行符合请求的操作；“询问”（Ask）在任何更改前请求确认。新空间默认使用自动模式，但在审批模型可用之前，它会像询问模式一样请求确认。每个人在任何模式下都可以允许或阻止单个工具和站点；空间也可以使用独立于账号的审批设置。所有模式仍遵守阻止规则和安全检查。购买始终需要人工批准；无法请求批准的无人值守运行会拒绝购买。
 
-在 **Settings → Advanced → AI models → Approval model** 中，每个用户可以从已有连接选择模型，并按顺序添加备用模型，与主模型分别配置。个人连接使用自己的凭据；托管调用遵循与聊天相同的 Rakazo 额度规则。只有检查器失败时才尝试备用模型。明确要求确认（包括无法确定的判断）仍须由人处理。
+在 **Settings → Advanced → AI models → Approval model** 中，每个用户可以从已有连接选择模型，并按顺序添加备用模型，与主模型分别配置。个人连接使用自己的凭据；托管调用遵循与聊天相同的 privacychad 额度规则。只有检查器失败时才尝试备用模型。明确要求确认（包括无法确定的判断）仍须由人处理。
 
 未选择审批模型时，默认使用部署检查器。使用 OpenRouter Jev 时，设置 `RAKAZO_AUTO_REVIEW_PROVIDER=openrouter` 和 `RAKAZO_AUTO_REVIEW_MODEL=typesafe/jev-1.14`；它使用 `OPENROUTER_API_KEY` 和 Decisions API。直接使用 TypeSafe 时设置 `RAKAZO_AUTO_REVIEW_PROVIDER=jev` 和 `TYPESAFE_API_KEY`。核心功能不依赖这两个托管服务。
 
@@ -77,7 +77,7 @@ Rakazo 在两次调用之间保持运行中较早的消息不变，让服务器�
 
 ## Claude Code CLI
 
-Claude Pro 和 Max 套餐已经可以在任何安装中通过 **Settings → Advanced → AI models** 里的 **Sign in with Claude** 使用（见[模型订阅（英文）](../model-subscriptions.md)）。另一种方式是：只有你自己使用的服务器可以通过官方 Claude Code CLI 运行部署默认模型，并用你自己的账号登录。每个模型回合，Rakazo 都会启动服务器上安装的 `claude` 命令并读取其回复。Rakazo 从不读取、存储、转发或刷新你的 Claude 登录，所有发往 Anthropic 的请求都由 CLI 自己发出。Rakazo 负责对话、工具、记忆和审批：CLI 只作为模型回答，其自身的工具、设置和项目文件都被关闭。每个模型回合都会延续 CLI 上一回合保存的会话，包括同一聊天中新消息的第一个回合，因此其提示词缓存可以延续；Rakazo 在继续之后会删除每个会话。
+Claude Pro 和 Max 套餐已经可以在任何安装中通过 **Settings → Advanced → AI models** 里的 **Sign in with Claude** 使用（见[模型订阅（英文）](../model-subscriptions.md)）。另一种方式是：只有你自己使用的服务器可以通过官方 Claude Code CLI 运行部署默认模型，并用你自己的账号登录。每个模型回合，privacychad 都会启动服务器上安装的 `claude` 命令并读取其回复。privacychad 从不读取、存储、转发或刷新你的 Claude 登录，所有发往 Anthropic 的请求都由 CLI 自己发出。privacychad 负责对话、工具、记忆和审批：CLI 只作为模型回答，其自身的工具、设置和项目文件都被关闭。每个模型回合都会延续 CLI 上一回合保存的会话，包括同一聊天中新消息的第一个回合，因此其提示词缓存可以延续；privacychad 在继续之后会删除每个会话。
 
 需要：
 
@@ -93,7 +93,7 @@ PI_DEFAULT_MODEL=claude-sonnet-5
 
 请使用 CLI 的 `claude --model` 接受的完整模型 ID，这样 Rakazo 才知道该模型的上下文和输出上限。用量计入你自己的 Claude 套餐及其限额，这些限额按普通个人使用设计；Rakazo 不显示这些运行的费用，达到套餐限额后，运行会以限流错误失败，直到额度重置。你对 Claude Code 的使用受 Anthropic 条款约束；见 [Legal and compliance](https://code.claude.com/docs/en/legal-and-compliance)。
 
-CLI 在一个空的私有临时目录中运行，环境变量采用允许列表。API 密钥和其他服务器密钥（包括 `ANTHROPIC_API_KEY`）永远不会传给它，因此它始终使用自己的登录。`RAKAZO_CLAUDE_CODE_SETUP_TOKEN=1` 只会额外传入 `CLAUDE_CODE_OAUTH_TOKEN`，由 CLI 读取，Rakazo 不读取。只有部署默认模型可以运行在 Claude Code 上；它不会作为连接出现在 **Settings → Advanced → AI models** 中。
+CLI 在一个空的私有临时目录中运行，环境变量采用允许列表。API 密钥和其他服务器密钥（包括 `ANTHROPIC_API_KEY`）永远不会传给它，因此它始终使用自己的登录。`RAKAZO_CLAUDE_CODE_SETUP_TOKEN=1` 只会额外传入 `CLAUDE_CODE_OAUTH_TOKEN`，由 CLI 读取，privacychad 不读取。只有部署默认模型可以运行在 Claude Code 上；它不会作为连接出现在 **Settings → Advanced → AI models** 中。
 
 ## OpenCode CLI
 
@@ -160,7 +160,7 @@ PI_DEFAULT_MODEL=<a model the CLI offers>
 
 在 API 和 worker 的部署环境中设置 `RAKAZO_MODEL_PROVIDER_ALLOWLIST=provider1,provider2`，然后重建这些容器，即可限制用户能连接的模型提供商。条目是模型注册表中的提供商 ID（例如 `openrouter`、`anthropic`，以及表示 OpenAI 兼容端点的 `openai-compatible`）。该列表作用于模型目录：不在列表中的提供商不会提供，其密钥在保存和导入时会被拒绝，机器人不能切换到它，其运行会以明确的错误失败。未设置或为空的列表表示允许所有提供商，行为与不设置完全相同。
 
-托管的 OpenAI 兼容预设包括 Ollama Cloud（`ollama-cloud`）、Concentrate AI（`concentrate`）和 DeepInfra（`deepinfra`）。在 **Settings → Advanced → AI models** 中选择其一，填写 API 密钥并选择模型，Rakazo 会自动加载模型列表。即使 `RAKAZO_OPENAI_COMPAT_ALLOW_PUBLIC=0`，它们的 HTTPS 主机仍然可用。设置提供商允许列表时，请包含 `openai-compatible` 以及要保留的预设 ID。省略某个预设 ID 会隐藏它并移除其主机豁免。
+托管的 OpenAI 兼容预设包括 Ollama Cloud（`ollama-cloud`）、Concentrate AI（`concentrate`）和 DeepInfra（`deepinfra`）。在 **Settings → Advanced → AI models** 中选择其一，填写 API 密钥并选择模型，privacychad 会自动加载模型列表。即使 `RAKAZO_OPENAI_COMPAT_ALLOW_PUBLIC=0`，它们的 HTTPS 主机仍然可用。设置提供商允许列表时，请包含 `openai-compatible` 以及要保留的预设 ID。省略某个预设 ID 会隐藏它并移除其主机豁免。
 
 ## 思考能力
 

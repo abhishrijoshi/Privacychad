@@ -1,3 +1,4 @@
+import { labelDeletes } from "@rakazo/core";
 import { getLogger } from "@rakazo/logging";
 import type { FleetCardSummary } from "../approvals/approval-ask.js";
 import { ComputerOutOfMemoryError } from "../computers/screens/computer-screens.js";
@@ -130,6 +131,27 @@ export function purchaseCardSummary(purchase: PurchaseApproval): FleetCardSummar
   };
 }
 
+/** A control a page call presses whose own label says it deletes. Both are page text. */
+export type DeletePress = { label: string; site: string };
+
+/** The delete a stored approval showed, or undefined for a request that carries none. */
+export function deletePressOf(value: unknown): DeletePress | undefined {
+  const press = value as Partial<DeletePress> | null | undefined;
+  return typeof press?.label === "string" && typeof press.site === "string"
+    ? { label: press.label, site: press.site }
+    : undefined;
+}
+
+export function deletePressSummary({ label, site }: DeletePress): FleetCardSummary {
+  return {
+    onceOnly: true,
+    title: site
+      ? `Press “${cardName(label)}” on ${cardName(site)}?`
+      : `Press “${cardName(label)}”?`,
+    lines: ["This looks like it deletes something. The label is read from the page."],
+  };
+}
+
 // Keys that submit a form or press the focused button; the key may carry its modifiers ("ctrl+Return").
 const SUBMITTING_KEY = /^(return|kp_enter|enter|iso_enter|linefeed|space|kp_space)$/i;
 
@@ -237,6 +259,8 @@ export async function detectPurchase(
   ctx: RunContext,
   name: string,
   args: Record<string, unknown>,
+  /** Called with the label of the first control pressed that says it deletes. */
+  onDelete?: (press: DeletePress) => void,
 ): Promise<PurchaseApproval | UncheckedPress | undefined> {
   const probe = purchaseProbe(name, args);
   const { browser } = ctx.providers;
@@ -247,6 +271,8 @@ export async function detectPurchase(
   const { presses, acts, ...request } = probe;
   let found: Awaited<ReturnType<NonNullable<typeof browser.purchaseCheck>>>["purchase"];
   let dialog: string | undefined;
+  let pressed: string[] | undefined;
+  let site: string | undefined;
   let computer: Awaited<ReturnType<RunContext["computer"]["get"]>>;
   try {
     computer = await ctx.computer.get("tool", name);
@@ -256,7 +282,12 @@ export async function detectPurchase(
     return undefined;
   }
   try {
-    ({ purchase: found, dialog } = await browser.purchaseCheck(
+    ({
+      purchase: found,
+      dialog,
+      pressed,
+      site,
+    } = await browser.purchaseCheck(
       computer,
       { ...request, signal: ctx.context.signal },
       ctx.context,
@@ -275,11 +306,15 @@ export async function detectPurchase(
     if (!HARMLESS_DIALOGS.has(dialog)) return "dialog";
     return presses === 1 && acts === 1 ? undefined : "dialog-batch";
   }
-  if (!found) return undefined;
   // Page text is stored with the approval: a value the run must keep secret never goes with it, not even
   // the start of one, so the whole text is redacted before it is cut.
   const shown = (text: string, max: number) =>
     pageText(String(redactConnectorPayload(pageText(text, 1_000), ctx.secrets)), max);
+  if (!found) {
+    const label = pressed?.find((text) => labelDeletes(pageText(text, 1_000)));
+    if (label) onDelete?.({ label: shown(label, 80), site: shown(site ?? "", 253) });
+    return undefined;
+  }
   return {
     steps: found.steps,
     site: found.site,

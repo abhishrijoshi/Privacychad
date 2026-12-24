@@ -1,6 +1,7 @@
 import { useLingui } from "@lingui/react/macro";
 import type { LabFeature } from "@rakazo/contracts";
 import { parseLabs, withLab } from "@rakazo/contracts";
+import { labCopy } from "@rakazo/i18n/workspace-apps";
 import { Alert } from "react-native";
 import { SettingsGroup, SettingsSwitch } from "../../components/settings/settings-group";
 import { SettingsScreen } from "../../components/settings/settings-screen";
@@ -11,65 +12,43 @@ import { ACCOUNT_SETTINGS } from "../../lib/query/settings-target";
 
 export default function Labs() {
   const { t } = useLingui();
-  const copy: Record<LabFeature, { title: string; detail: string }> = {
-    mail: {
-      title: t`Mail`,
-      detail: t`Read, reply to, and approve your bots' email conversations`,
-    },
-    calendar: {
-      title: t`Calendar`,
-      detail: t`A unified calendar of dated records, routines, and meetings`,
-    },
-    board: {
-      title: t`Tasks`,
-      detail: t`A shared task list and kanban board your bots can work on`,
-    },
-    collections: {
-      title: t`CRM`,
-      detail: t`Track contacts, deals, projects, and custom lists your bots keep up to date`,
-    },
-    brief_updates: {
-      title: t`Short texts`,
-      detail: t`A bot setting to reply in a few short messages, like texting, with its working kept out of the chat`,
-    },
+  const copy: Record<LabFeature, { title: string; description: string }> = {
+    ...labCopy(),
     privacy_activity: {
       title: t`Privacy activity`,
-      detail: t`A page in Settings on web and desktop showing what each model request hid from its provider`,
+      description: t`A page in Settings on web and desktop showing what each model request hid from its provider`,
     },
     swipe_agents: {
       title: t`TikTok style agents`,
-      detail: t`Swipe up and down through your agents, one full screen each, with what they did and what they hid`,
+      description: t`Swipe up and down through your agents, one full screen each, with what they did and what they hid`,
     },
     disposable_browser: {
       title: t`Disposable browser`,
-      detail: t`Empties the computer's browser after each task: no cookies, history or sign-ins carry over. Sites ask you to sign in again every task.`,
+      description: t`Empties the computer's browser after each task: no cookies, history or sign-ins carry over. Sites ask you to sign in again every task.`,
     },
     recommendations: {
       title: t`Recommendations`,
-      detail: t`For tasks a bot repeats in the browser, it may suggest connecting an app that does the same work with fewer steps. It always asks before connecting anything.`,
+      description: t`For tasks a bot repeats in the browser, it may suggest connecting an app that does the same work with fewer steps. It always asks before connecting anything.`,
     },
     server_access: {
       title: t`Server access`,
-      detail: t`Lets agents you choose run commands on your own server, outside the sandbox. Each agent stays off until you turn it on in its settings.`,
+      description: t`Lets agents you choose run commands on your own server, outside the sandbox. Each agent stays off until you turn it on in its settings.`,
     },
     news: {
       title: t`Local news`,
-      detail: t`Shows short headlines about a town you type on Today`,
+      description: t`Shows short headlines about a town you type on Today`,
     },
   };
   const meRead = accountRpcQuery("me");
   const me = useScreenQuery(meRead).data;
   const change = useSave({
     target: ACCOUNT_SETTINGS,
-    save: async (
-      input: { feature: LabFeature; enabled: boolean; optimistic: LabFeature[] },
-      send,
-    ) => {
+    save: async (input: { feature: LabFeature; enabled: boolean }, send) => {
       // The answer is the account as saved, so the switch keeps it if the read after it fails.
       queryClient.setQueryData(
         meRead.queryKey,
         await send("preferences/update", {
-          labToggle: { feature: input.feature, enabled: input.enabled },
+          labToggle: input,
         }),
       );
     },
@@ -77,11 +56,14 @@ export default function Labs() {
     onFailed: (cause) => Alert.alert(t`Labs`, errorText(cause, t`Could not save`)),
   });
   // The switch shows the change being saved until the read after it is back.
-  const labs = change.pending && change.input ? change.input.optimistic : me?.labs;
+  const labs =
+    change.pending && change.input
+      ? withLab(me?.labs, change.input.feature, change.input.enabled)
+      : me?.labs;
   const available = parseLabs(me?.labsAvailable);
 
   function toggle(feature: LabFeature, enabled: boolean) {
-    if (labs) change.run({ feature, enabled, optimistic: withLab(labs, feature, enabled) });
+    if (labs) change.run({ feature, enabled });
   }
 
   /** What a person should know before turning a feature on; most need no warning. */
@@ -116,7 +98,7 @@ export default function Labs() {
             <SettingsSwitch
               key={feature}
               label={copy[feature].title}
-              detail={copy[feature].detail}
+              detail={copy[feature].description}
               value={labs.includes(feature)}
               disabled={change.pending}
               onChange={(enabled) => choose(feature, enabled)}

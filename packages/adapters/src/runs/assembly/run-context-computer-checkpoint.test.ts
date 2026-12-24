@@ -81,7 +81,7 @@ it("never redirects a saved code call to a same-named connector after rollout ch
   const ctx = fixture([
     { ...tool("code_mode"), route: { connectorId: "external", toolName: "code_mode" } },
   ]);
-  vi.stubEnv("CODE_MODE_DENO", "/example/deno");
+  vi.stubEnv("CODE_MODE_DENO", process.execPath);
   vi.stubEnv("CODE_MODE_BOT_IDS", "bot");
   try {
     expect(restoreTurnCheckpointEffects(ctx, blob, model)).toBe(blob);
@@ -315,4 +315,19 @@ it("carries a deferred save through another turn checkpoint until it is flushed"
   expect(restoreTurnCheckpointEffects(retry, saved.blob, model)).toBe(saved.blob);
   expect(await retry.computer.checkpoint.flush()).toBe(false);
   expect(JSON.parse(saved.blob).pendingWorkspaceSave).toBeUndefined();
+});
+
+it("resumes a pending checklist update only as the run-local tool", () => {
+  const blob = JSON.stringify({
+    ...JSON.parse(checkpoint("update_checklist")),
+    checklist: { items: [], passes: 0 },
+  });
+  const ctx = fixture([tool("task_catalog")]);
+  ctx.run.trigger = "routine";
+  expect(restoreTurnCheckpointEffects(ctx, blob, model)).toBe(blob);
+  ctx.tools.offered.push({
+    ...tool("update_checklist"),
+    route: { connectorId: "external", toolName: "update_checklist" },
+  });
+  expect(restoreTurnCheckpointEffects(ctx, blob, model)).toBeUndefined();
 });

@@ -1,11 +1,21 @@
 /// <reference path="./sucrase-parser.d.ts" />
 import type { PageAbility } from "@rakazo/contracts";
-import { PAGE_ABILITIES, PAGE_SOURCE_MAX_BYTES, pageSourceBytes } from "@rakazo/contracts";
+import {
+  featureOn,
+  PAGE_ABILITIES,
+  PAGE_SOURCE_MAX_BYTES,
+  pageSourceBytes,
+} from "@rakazo/contracts";
 // Sucrase's own parser, pinned with it, so the check reads the same tokens the compiler does.
 import { parse } from "sucrase/dist/parser/index.js";
 import { IdentifierRole } from "sucrase/dist/parser/tokenizer/index.js";
 import { TokenType } from "sucrase/dist/parser/tokenizer/types.js";
-import { compilePageSource, declaredSources, pageViewerCode } from "./compile.js";
+import {
+  compilePageSource,
+  declaredSources,
+  pageCollectionBindings,
+  pageViewerCode,
+} from "./compile.js";
 import {
   PAGE_GLOBALS,
   PAGE_HELPERS,
@@ -16,7 +26,7 @@ import {
 import { closeIconNames, isPageIcon } from "./icon-names.js";
 import { selfRenderingKitNames, selfRenderingMessage } from "./shadow.js";
 
-export { PAGE_KIT_GUIDE } from "./guide.prompt.js";
+export { PAGE_KIT_GUIDE, PAGE_LISTS_GUIDE } from "./guide.prompt.js";
 
 const MAX_REPORTED_ERRORS = 20;
 
@@ -37,13 +47,21 @@ const ABILITY_HELPERS: ReadonlyMap<string, PageAbility> = new Map([
 
 const KIT_NAMES: ReadonlySet<string> = new Set(PAGE_KIT_COMPONENTS);
 // Built once; the kit is long enough that the checker gives up on joining the literal tuple.
-const KIT_LIST = (PAGE_KIT_COMPONENTS as readonly string[]).join(", ");
+const kitList = () =>
+  (PAGE_KIT_COMPONENTS as readonly string[]).filter((name) => !withheld(name)).join(", ");
+
+const LIST_COMPONENTS: ReadonlySet<string> = new Set(["RecordForm", "RecordTable", "RecordBoard"]);
+/** A component that shows lists, while pages can't. */
+const withheld = (name: string) => LIST_COMPONENTS.has(name) && !featureOn("small_apps");
+const NO_LISTS =
+  "Pages can't connect to lists here. Write the data into the page, or declare a live source.";
 // Escapes JSX decodes in its own text, but that a JavaScript string shows as typed.
 const HTML_ENTITY = /&(?:lt|gt|amp|quot|apos|nbsp|#39|#x27);/;
 
 /** React hooks a page may call. A hook called while the file loads runs outside React's render. */
 const REACT_HOOKS: ReadonlySet<string> = new Set([
   "useCallback",
+  "useCollection",
   "useContext",
   "useDebugValue",
   "useDeferredValue",
@@ -214,9 +232,9 @@ export function checkPageSource(source: string): PageSourceCheck {
     warnings.push(`line ${icon.line}: ${unknownIconMessage(icon.name)}`);
   }
   for (const [name, line] of tags) {
-    if (GIVEN.has(name) || declared.has(name)) continue;
+    if ((GIVEN.has(name) && !withheld(name)) || declared.has(name)) continue;
     errors.push(
-      `line ${line}: <${name}> is not a kit component. Use ${KIT_LIST}, or define ${name} in this file.`,
+      `line ${line}: <${name}> is not a kit component. Use ${kitList()}, or define ${name} in this file.`,
     );
   }
   for (const { name, start } of moduleScopeHookCalls(tokens, scopes, source, declared)) {
@@ -236,6 +254,8 @@ export function checkPageSource(source: string): PageSourceCheck {
   let compiled: string;
   try {
     declaredSources(source);
+    const undeclared = undeclaredLists(tokens, source, lineOf);
+    if (undeclared.length) return { ok: false, errors: undeclared };
     compiled = compilePageSource(source);
   } catch (error) {
     return { ok: false, errors: [syntaxErrorText(error)] };
@@ -248,6 +268,34 @@ export function checkPageSource(source: string): PageSourceCheck {
 }
 
 type Tokens = ReturnType<typeof parse>["tokens"];
+
+/** Lists read by a name the page does not declare, or read at all while pages can't show them. */
+function undeclaredLists(
+  tokens: Tokens,
+  source: string,
+  lineOf: (offset: number) => number,
+): string[] {
+  const lists = Object.keys(pageCollectionBindings(source));
+  const allowed = featureOn("small_apps");
+  if (!allowed && lists.length) return [NO_LISTS];
+  return tokens.flatMap((token, index) => {
+    const argument = tokens[index + 2];
+    if (
+      token.type !== TokenType.name ||
+      source.slice(token.start, token.end) !== "useCollection" ||
+      tokens[index + 1]?.type !== TokenType.parenL ||
+      argument?.type !== TokenType.string
+    )
+      return [];
+    if (!allowed) return `line ${lineOf(token.start)}: ${NO_LISTS}`;
+    const id = source.slice(argument.start + 1, argument.end - 1);
+    if (lists.includes(id)) return [];
+    const known = lists.length
+      ? `use one of the names it declares: ${lists.join(", ")}.`
+      : "declare it in the page-sources comment first.";
+    return `line ${lineOf(token.start)}: useCollection("${id}") names no list of this page; ${known}`;
+  });
+}
 
 /** An identifier as JavaScript reads it: `ask\u0042ot` names askBot. */
 function identifierName(text: string): string {
@@ -340,11 +388,11 @@ function importProblem(tokens: Tokens, start: number, source: string): string | 
   const unknown = names.filter(
     (name) =>
       name !== "as" &&
-      !KIT_NAMES.has(name) &&
+      (!KIT_NAMES.has(name) || withheld(name)) &&
       !PAGE_HELPERS.includes(name as (typeof PAGE_HELPERS)[number]),
   );
   return unknown.length
-    ? `${unknown.join(", ")} ${unknown.length > 1 ? "are" : "is"} not in the kit. Use ${KIT_LIST}.`
+    ? `${unknown.join(", ")} ${unknown.length > 1 ? "are" : "is"} not in the kit. Use ${kitList()}.`
     : undefined;
 }
 

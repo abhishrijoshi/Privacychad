@@ -1,4 +1,5 @@
 import { Trans, useLingui } from "@lingui/react/macro";
+import { featureOn } from "@rakazo/contracts";
 import type { CronFreq, CronPreset } from "@rakazo/core";
 import { CRON_FREQS, cronFromPreset, defaultCronPreset } from "@rakazo/core";
 import { routineMessageTriggerLabel } from "@rakazo/i18n/routine-event";
@@ -12,7 +13,7 @@ import {
   DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from "@rakazo/ui-web";
-import { Clock, Eye, GitBranch, Globe, Mail, MessageSquare, Plus } from "lucide-react";
+import { Clock, Eye, GitBranch, Globe, Mail, MessageSquare, Plus, Radio } from "lucide-react";
 import { cronFreqLabel } from "../../../lib/routines/cron";
 import type { RoutineDraftState } from "../../../lib/routines/routine-draft";
 import { emptyWatchDraft } from "../../../lib/routines/routine-draft";
@@ -137,6 +138,21 @@ export function AddTriggerMenu({
           <Globe />
           <Trans>Webhook</Trans>
         </DropdownMenuItem>
+
+        {featureOn("space_events") ? (
+          <DropdownMenuItem
+            onClick={() =>
+              onChange({
+                ...draft,
+                spaceEvents: [...draft.spaceEvents, { topic: "" }],
+                useComputer: false,
+              })
+            }
+          >
+            <Radio />
+            <Trans>Space event</Trans>
+          </DropdownMenuItem>
+        ) : null}
       </DropdownMenuContent>
     </DropdownMenu>
   );

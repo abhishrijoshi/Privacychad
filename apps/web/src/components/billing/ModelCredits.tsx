@@ -10,6 +10,7 @@ import {
   isCancelledTrial,
   MODEL_CREDIT_AMOUNTS,
   ModelCreditAmountSchema,
+  offeredCreditAmounts,
   PLAN_CURRENCY,
 } from "@rakazo/contracts";
 import {
@@ -485,6 +486,7 @@ export function ModelCreditsSettings({
             <CreditAmountSelect
               monthly
               compact
+              offered={offeredCreditAmounts(status)}
               value={amount}
               held={
                 recurring
@@ -595,6 +597,7 @@ export function ModelCreditsSettings({
             </DialogDescription>
           </DialogHeader>
           <CreditAmountSelect
+            offered={offeredCreditAmounts(status)}
             value={topupAmount}
             onChange={(next) => setTopupAmount(ModelCreditAmountSchema.parse(next))}
           />

@@ -46,18 +46,20 @@ function memoryProviderAdapter(provider: string): MemoryProviderDefinition {
 
 /** Every provider's settings form, in the order a Space picks from; the first is offered first. */
 export function memoryProviderDescriptors(): MemoryProviderDescriptor[] {
-  return Object.entries(memoryProviders).map(
-    ([
-      id,
-      {
-        settings: { displayName, fields },
-      },
-    ]) => ({
-      id,
-      displayName,
-      fields,
-    }),
-  );
+  return Object.entries(memoryProviders)
+    .filter(([id]) => knownMemoryProvider(id))
+    .map(
+      ([
+        id,
+        {
+          settings: { displayName, fields },
+        },
+      ]) => ({
+        id,
+        displayName,
+        fields,
+      }),
+    );
 }
 
 /** One line naming a saved connection, or nothing for a provider this build does not have. */

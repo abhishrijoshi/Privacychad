@@ -12,6 +12,7 @@ import type {
   WorkspaceExportLimits,
 } from "@rakazo/adapter-kit";
 import type { LabFeature } from "@rakazo/contracts";
+import { featureOn } from "@rakazo/contracts";
 import {
   attachmentCountFromEnv,
   availableChatApps,
@@ -129,6 +130,7 @@ export interface RunRuntimeEnv extends PipedreamEnvironmentValues, DigitalOceanE
   deploymentLabs: LabFeature[];
   serverAccess: ServerAccess | undefined;
   phoneCallsEnabled: boolean;
+  browserSyncEnabled?: boolean;
   phoneCallRingSeconds: number;
   phoneCallCooldownMinutes: number;
   maxUploadSizeBytes: number;
@@ -174,6 +176,7 @@ export function runRuntimeEnvFromProcess(source: NodeJS.ProcessEnv): RunRuntimeE
     deploymentLabs: deploymentLabsFromEnv(source),
     serverAccess: serverAccessFromEnv(source),
     ...phoneCallSettings(source),
+    browserSyncEnabled: source.BROWSER_SYNC_ENABLED === "true" && featureOn("browser_sync"),
     maxUploadSizeBytes: uploadSizeFromEnv(source),
     maxAttachmentsPerMessage: attachmentCountFromEnv(source),
     workspaceSaveLimits: workspaceSaveLimits(source),
@@ -306,6 +309,7 @@ type SetByRunRuntime =
   | "deploymentLabs"
   | "serverAccess"
   | "phoneCallsEnabled"
+  | "browserSyncEnabled"
   | "phoneCallRingSeconds"
   | "phoneCallCooldownMinutes"
   | "inboundEmailDomain"
@@ -424,6 +428,7 @@ export function createRunRuntime(
     deploymentLabs: env.deploymentLabs,
     serverAccess: env.serverAccess,
     phoneCallsEnabled: env.phoneCallsEnabled,
+    browserSyncEnabled: env.browserSyncEnabled,
     phoneCallRingSeconds: env.phoneCallRingSeconds,
     phoneCallCooldownMinutes: env.phoneCallCooldownMinutes,
     inboundEmailDomain: env.inboundEmailDomain,
@@ -555,12 +560,9 @@ export function createRunReconciler(
       securityEventRetentionDays(),
     ),
     reconcileAuditLog: createAuditLogReconciler(prisma, auditLogConfig()),
-    reconcileChatHistoryRetention:
-      chatHistoryDays === null
-        ? undefined
-        : createChatHistoryPruner(prisma, chatHistoryDays, {
-            onChange: (spaceId, kind) => deps.events.publishSpaceChange?.(spaceId, kind),
-          }),
+    reconcileChatHistoryRetention: createChatHistoryPruner(prisma, chatHistoryDays, {
+      onChange: (spaceId, kind) => deps.events.publishSpaceChange?.(spaceId, kind),
+    }),
     reconcileNativeCalendarRetention: createRetentionPruner(
       "native_calendar_requests",
       (now) => pruneExpiredNativeCalendarRequests(prisma, now),

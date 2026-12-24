@@ -98,6 +98,28 @@ describe("desktop deep-link events", () => {
     desktop.currentTargetUrl = null;
   });
 
+  it("brings checkout back to the app without navigating the signed-in window", () => {
+    const events = listen();
+    const win = fakeWindow();
+    desktop.mainWindow = win;
+    expect(events.openUrl("privacychad://billing")).toHaveBeenCalled();
+    events.launch("privacychad://billing/");
+    expect(win.focus).toHaveBeenCalledTimes(2);
+    expect(win.webContents.loadURL).not.toHaveBeenCalled();
+  });
+
+  it("reopens a closed window on checkout return without racing startup or an existing open", () => {
+    const events = listen();
+    events.openUrl("privacychad://billing");
+    expect(events.reopen).not.toHaveBeenCalled();
+    events.finishStartup();
+    events.openUrl("privacychad://billing");
+    expect(events.reopen).toHaveBeenCalledOnce();
+    events.isOpening.mockReturnValue(true);
+    events.openUrl("privacychad://billing/");
+    expect(events.reopen).toHaveBeenCalledOnce();
+  });
+
   it("opens a page only in the server window it belongs to", () => {
     const events = listen();
     events.finishStartup();
@@ -224,7 +246,7 @@ describe("desktop deep-link events", () => {
     desktop.mainWindow = win;
 
     events.launch("--regular-launch");
-    expect(events.openUrl("privacychad://billing")).not.toHaveBeenCalled();
+    expect(events.openUrl("privacychad://billing/unknown")).not.toHaveBeenCalled();
     expect(win.focus).toHaveBeenCalledOnce();
     expect(win.webContents.loadURL).not.toHaveBeenCalled();
   });

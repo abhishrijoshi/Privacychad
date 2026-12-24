@@ -5,6 +5,8 @@ import {
   outgoingDraftAnswer,
   outgoingDraftPresentation,
 } from "@rakazo/contracts";
+import { allowAllThenAnswer, isApprovalAskBlock, offersAllowAll } from "@rakazo/core";
+import { allowAllErrorText } from "@rakazo/i18n/allow-all";
 import { typeScale } from "@rakazo/ui-tokens";
 import { useState } from "react";
 import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
@@ -14,9 +16,13 @@ import { useMobileTokens } from "../../lib/native/native";
 import { openExternalUrl } from "../../lib/platform/open-url";
 import { useSave } from "../../lib/query/query";
 import { useThreadReadOnly } from "../../lib/thread/thread-read-only";
+import { AllowAllButton, AllowAllCardStatus } from "../approvals/allow-all";
 import { NativeActionButton } from "../native/native-action-button";
 import { NativeSymbol } from "../native/native-symbol";
 import { ThreadCard, ThreadCardActions } from "./ThreadCard";
+
+/** `start` turns on "Allow all" first; the draft goes only once that worked. */
+type DraftAnswer = { runId: string; answer: string; start?: () => Promise<void> };
 
 export function OutgoingDraftCard({
   block,
@@ -37,8 +43,10 @@ export function OutgoingDraftCard({
   const readOnly = useThreadReadOnly();
   const [values, setValues] = useState(draft.values);
   const answer = useSave({
-    save: (input: { runId: string; answer: string }, send) =>
-      send("threads/answer", { ...target, messageId, ...input }),
+    save: ({ start, ...input }: DraftAnswer, send) => {
+      const post = () => send("threads/answer", { ...target, messageId, ...input });
+      return start ? allowAllThenAnswer(start, post) : post();
+    },
   });
   const { status, shown, isEmail, isPost, isReply } = outgoingDraftPresentation(
     block,
@@ -48,6 +56,7 @@ export function OutgoingDraftCard({
     !answer.pending && !answer.error ? answer.input?.answer : undefined,
   );
   const open = status === "pending";
+  const valid = OutgoingDraftValues.safeParse(values).success;
   const toLabel = t`To`;
   const caption = [typeScale.caption, { color: tokens.mutedForeground }];
   const body = [typeScale.body, { color: tokens.foreground }];
@@ -145,8 +154,8 @@ export function OutgoingDraftCard({
           <NativeActionButton
             label={isPost ? t`Post` : t`Send`}
             fill={false}
-            busy={answer.pending && answer.input?.answer !== "deny"}
-            disabled={answer.pending || !OutgoingDraftValues.safeParse(values).success}
+            busy={answer.pending && answer.input?.answer !== "deny" && !answer.input?.start}
+            disabled={answer.pending || !valid}
             onPress={() => answer.run({ runId, answer: outgoingDraftAnswer(values) })}
           />
           <NativeActionButton
@@ -167,9 +176,17 @@ export function OutgoingDraftCard({
                 : t`No longer active`}
         </Text>
       )}
+      {open && runId && offersAllowAll(block) ? (
+        <AllowAllButton
+          busy={answer.pending && Boolean(answer.input?.start)}
+          disabled={answer.pending || !valid}
+          onPress={(start) => answer.run({ runId, answer: outgoingDraftAnswer(values), start })}
+        />
+      ) : null}
+      {open && isApprovalAskBlock(block) ? <AllowAllCardStatus /> : null}
       {answer.error ? (
         <Text accessibilityRole="alert" style={{ color: tokens.destructive }}>
-          {errorText(answer.error, t`Couldn’t submit the draft`)}
+          {allowAllErrorText(answer.error, errorText, t`Couldn’t submit the draft`)}
         </Text>
       ) : null}
     </ThreadCard>

@@ -325,6 +325,61 @@ describe("model credential persistence", () => {
     });
   });
 
+  it("keeps the date of a subscription sign-in when only its settings are saved", async () => {
+    const { deps, handler } = persistDeps();
+    const signedInAt = new Date("2026-12-01T00:00:00.000Z");
+    const existing = {
+      id: "cred-claude",
+      userId: actor.userId,
+      provider: "anthropic",
+      label: "Claude",
+      secretId: "old-secret",
+      signInExpiryNotifiedSecretId: "old-secret",
+    };
+    const ciphertext = JSON.stringify({
+      type: "oauth",
+      access: "fake-access",
+      refresh: "fake-refresh",
+      expires: Date.now() + 60_000,
+    });
+    const update = vi.fn(async ({ data }: { data: object }) => ({ ...existing, ...data }));
+    Object.assign(deps.prisma.userModelCredential, {
+      findFirst: vi.fn().mockResolvedValue(existing),
+      update,
+      count: vi.fn().mockResolvedValue(0),
+    });
+    const secret = {
+      findFirst: vi.fn().mockResolvedValue({ ciphertext, createdAt: signedInAt }),
+      create: vi.fn().mockResolvedValue({ id: "new-secret" }),
+      deleteMany: vi.fn().mockResolvedValue({ count: 1 }),
+    };
+    vi.mocked(deps.prisma.$transaction).mockImplementation((async (fn: (tx: unknown) => unknown) =>
+      fn(
+        withModelRoles({
+          userModelCredential: deps.prisma.userModelCredential,
+          userVoiceCredential: { count: vi.fn().mockResolvedValue(0) },
+          userModelPreference: deps.prisma.userModelPreference,
+          secret,
+        }),
+      )) as never);
+    Object.assign(deps.prisma, { secret });
+    Object.assign(deps.secrets, { load: vi.fn(async (value: string) => value) });
+
+    const response = await call(handler, "models/connect", {
+      provider: "anthropic",
+      credentialId: existing.id,
+      modelId: "claude-sonnet-4-5",
+      maxTokens: 4000,
+    });
+
+    expect(response.status).toBe(200);
+    expect(secret.create.mock.calls[0]?.[0].data.createdAt).toEqual(signedInAt);
+    expect(update.mock.calls[0]?.[0].data).toMatchObject({
+      secretId: "new-secret",
+      signInExpiryNotifiedSecretId: "new-secret",
+    });
+  });
+
   it("keeps another connection as the space default when makeDefault is false", async () => {
     const { upsert, deps, handler } = persistDeps();
     const preferences = deps.prisma.userModelPreference as unknown as {

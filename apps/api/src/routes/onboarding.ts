@@ -22,7 +22,6 @@ export function onboardingRoutes(ctx: RouterContext) {
   const { deps, onboardingDeps, repos, authed } = ctx;
   const firstBotDeps = {
     prisma: deps.prisma,
-    experiments: deps.experiments,
     createBot: repos.createBot,
     introduce: (actor: Actor, bot: Bot) => enqueueBotIntroRun(deps, actor, bot),
     promptFocus: (actor: Actor, botId: string) => promptFocus(onboardingDeps, actor, botId),
@@ -66,7 +65,7 @@ export function onboardingRoutes(ctx: RouterContext) {
         getOnboardingChecklist(
           {
             prisma: deps.prisma,
-            billingEnabled: Boolean(deps.billing),
+            billingEnabled: deps.billing?.creditPurchasesEnabled === true,
             analytics: deps.analytics,
           },
           context.actor,

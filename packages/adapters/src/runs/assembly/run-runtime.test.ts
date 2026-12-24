@@ -1,3 +1,4 @@
+import { WAITING_FEATURES } from "@rakazo/contracts";
 import { phoneCallSettings, uploadSizeFromEnv } from "@rakazo/core";
 import { resolveEncryptionKey } from "@rakazo/core/node/secrets-guard";
 import { describe, expect, it } from "vitest";
@@ -74,8 +75,26 @@ describe("runRuntimeEnvFromProcess", () => {
     },
     { NODE_ENV: "test", INBOUND_EMAIL_DOMAIN: "  ", PIPEDREAM_ENVIRONMENT: "staging" },
   ])("reads the values the worker read before (%#)", (source) => {
-    const { maxAttachmentsPerMessage: _, ...env } = runRuntimeEnvFromProcess(source);
+    const {
+      maxAttachmentsPerMessage: _,
+      browserSyncEnabled: __,
+      ...env
+    } = runRuntimeEnvFromProcess(source);
     expect(env).toEqual(previousWorkerValues(source));
+  });
+
+  it("syncs browser sessions only with BROWSER_SYNC_ENABLED and the feature switched on", () => {
+    const enabled = (value?: string) =>
+      runRuntimeEnvFromProcess({ NODE_ENV: "test", BROWSER_SYNC_ENABLED: value })
+        .browserSyncEnabled;
+    expect(enabled("true")).toBe(false);
+    WAITING_FEATURES.delete("browser_sync");
+    try {
+      expect(enabled()).toBe(false);
+      expect(enabled("true")).toBe(true);
+    } finally {
+      WAITING_FEATURES.add("browser_sync");
+    }
   });
 
   it("reads the configured attachment count for the worker", () => {

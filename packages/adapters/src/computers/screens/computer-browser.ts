@@ -296,7 +296,16 @@ export class ComputerBrowserProvider implements BrowserProvider {
         }
       | null
       | undefined;
-    if (!found) return { purchase: null };
+    if (!found)
+      return {
+        purchase: null,
+        ...(Array.isArray(live.pressed)
+          ? {
+              pressed: live.pressed.filter((label): label is string => typeof label === "string"),
+              site: typeof live.site === "string" ? live.site : "",
+            }
+          : {}),
+      };
     // A check that ran but could not read even the page's own signals: nothing was checked.
     if (found.reason === UNREADABLE_REASON) unreadable(UNREADABLE_REASON);
     return {

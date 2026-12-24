@@ -313,8 +313,8 @@ describe("resolveContentEncryption", () => {
 
 describe("an example or short auth secret in production", () => {
   it.each(["replace-with-32-plus-character-secret", "short-secret"])("is refused: %s", (secret) => {
-    expect(() =>
-      resolveAuthSecret({ NODE_ENV: "production", BETTER_AUTH_SECRET: secret }),
-    ).toThrow(/example value or shorter than 32/);
+    expect(() => resolveAuthSecret({ NODE_ENV: "production", BETTER_AUTH_SECRET: secret })).toThrow(
+      /example value or shorter than 32/,
+    );
   });
 });

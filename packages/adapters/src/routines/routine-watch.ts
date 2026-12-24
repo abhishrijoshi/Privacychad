@@ -2,6 +2,7 @@ import { posix } from "node:path";
 import type {
   AdapterContext,
   AgentHomeStore,
+  CodeNetworkPolicy,
   ConnectorProvider,
   ConnectorTool,
   JobPublisher,
@@ -45,6 +46,7 @@ import { getLogger } from "@rakazo/logging";
 import { ComputerBusyError, provisionComputer } from "../computers/computer-lifecycle.js";
 import { nativeShellCommandArgv } from "../computers/host/native-shell.js";
 import { privateChatComputer } from "../computers/member-computers.js";
+import { codeNetworkFor } from "../computers/sandbox/code-network.js";
 import { sandboxKindCapabilities } from "../computers/sandbox/sandbox-kind-capabilities.js";
 import {
   resolveBotWorkspaceCwd,
@@ -442,6 +444,10 @@ async function readComputer(
     // The computer is sent the check with its variables here, so each is a use from then on,
     // recorded once the check ends, however it ends; a check refused or stopped before this got
     // none. It has no run or chat, and the audit log never throws, so the check never fails on it.
+    // Settings > Network access covers it like the shell tool; never a person's own computer.
+    const codeNetwork = shellEnvironment
+      ? undefined
+      : await codeNetworkFor(deps.prisma, routine.userId, bot.computer.kind);
     const result = await run(
       deps,
       computer,
@@ -452,6 +458,7 @@ async function readComputer(
         env: Object.keys(commandEnvironment.env).length > 0 ? commandEnvironment.env : undefined,
         unsetEnv: commandEnvironment.unsetEnv,
       },
+      codeNetwork,
     ).finally(async () => {
       for (const item of commandEnvironment?.used ?? [])
         await recordVaultItemUse({
@@ -519,6 +526,7 @@ async function run(
   argv: string[],
   cwd: string | undefined,
   launch?: { env?: Record<string, string>; unsetEnv: string[] },
+  codeNetwork?: CodeNetworkPolicy,
 ): Promise<{ stdout: string; stderr: string; code: number }> {
   let stdout = "";
   let stderr = "";
@@ -534,6 +542,7 @@ async function run(
         timeoutMs: CHECK_TIMEOUT_MS,
         ...(launch?.env ? { env: launch.env } : {}),
         ...(launch ? { unsetEnv: launch.unsetEnv } : {}),
+        ...(codeNetwork ? { codeNetwork } : {}),
       },
       ctx,
     )) {

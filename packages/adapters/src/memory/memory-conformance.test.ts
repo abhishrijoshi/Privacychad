@@ -1,7 +1,15 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { WAITING_FEATURES } from "@rakazo/contracts";
+import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
 import { assertMemoryProviderSettings } from "./memory-provider-factory.js";
 import type { MemoryProviderId } from "./memory-providers.js";
 import { memoryProviders } from "./memory-providers.js";
+
+WAITING_FEATURES.delete("caura_memory");
+WAITING_FEATURES.delete("memory_note_copies");
+afterAll(() => {
+  WAITING_FEATURES.add("caura_memory");
+  WAITING_FEATURES.add("memory_note_copies");
+});
 
 const ctx = {
   operationId: "memory",
@@ -62,6 +70,12 @@ const fixtures: Record<MemoryProviderId, MemoryConformanceFixture> = {
     credentials: key,
     selfHosted: (baseUrl) => ({ mode: "local", baseUrl }),
     elsewhere: { mode: "cloud", baseUrl: OTHER_SERVER, recallBanks: "other-bank" },
+  },
+  caura: {
+    settings: { baseUrl: PUBLIC_SERVER, endpointTrust: "public" },
+    credentials: key,
+    selfHosted: (baseUrl) => ({ baseUrl }),
+    elsewhere: { baseUrl: OTHER_SERVER },
   },
   mnemoverse: {
     settings: {},

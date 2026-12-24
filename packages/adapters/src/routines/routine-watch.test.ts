@@ -1091,6 +1091,26 @@ describe("tickRoutineWatch on a computer", () => {
     expect(JSON.stringify(events)).not.toContain("private-");
   });
 
+  it.each([
+    ["docker", { level: "limited", sites: ["example.com"] }],
+    // Its provider cannot enforce the setting.
+    ["vm", undefined],
+  ])("keeps a check on a %s computer to the person's Network access", async (kind, codeNetwork) => {
+    const { deps, routine, execute } = setupComputer(
+      { kind: "command", command: "curl https://example.org" },
+      { stdout: "new" },
+      { id: "computer-1", scope: "team", kind },
+    );
+    const findUnique = vi.fn(async () => ({
+      networkAccess: "limited",
+      allowedSites: ["example.com"],
+    }));
+    Object.assign(deps.prisma, { user: { findUnique } });
+    await tickRoutineWatch(deps, routine, target, scheduledAt);
+    const [, request] = execute.mock.lastCall as unknown as [unknown, { codeNetwork?: unknown }];
+    expect(request.codeNetwork).toEqual(codeNetwork);
+  });
+
   it.each(["before", "during"])("skips a watch changed %s computer startup", async (when) => {
     const { deps, routine, findUnique, execute, updateMany, messages } = setupComputer({
       kind: "command",

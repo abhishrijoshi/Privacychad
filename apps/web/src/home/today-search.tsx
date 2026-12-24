@@ -80,7 +80,7 @@ function SearchPalette({ bots, onClose }: { bots: Bot[]; onClose: () => void }) 
           icon: Globe,
           onSelect: () => navigate(HOME_PATHS.browsers),
         },
-        { id: "settings", label: t`Settings`, icon: Settings, onSelect: nav.openSettings },
+        { id: "settings", label: t`Settings`, icon: Settings, onSelect: () => nav.openSettings() },
       ]}
     />
   );

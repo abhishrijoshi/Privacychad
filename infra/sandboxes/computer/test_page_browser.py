@@ -558,6 +558,7 @@ class FakePurchases:
     def __init__(self, port, target):
         if FakePurchases.fails:
             raise RuntimeError("CDP unavailable")
+        self.pressed = []
 
     def close(self):
         pass
@@ -575,6 +576,7 @@ class FakePurchases:
                 raise helper.Offscreen()
             if box.get("y", 0) >= 713:
                 return FakePurchases.shows
+        self.pressed += box.get("says", [])
         return box.get("pay")
 
     def signals(self, enter, deadline=float("inf"), frames=True):
@@ -763,6 +765,18 @@ class PurchaseTest(unittest.TestCase):
         self.assertEqual(result["purchase"]["reason"], "payment_page")
         FakePurchases.on_desktop = None
         self.assertIsNone(page(FakeAgentBrowser()).purchase_check({"desktop": True})["purchase"])
+
+    def test_purchase_check_says_what_each_pressed_control_is_called(self):
+        browser = pays(pays(FakeAgentBrowser(), "e7", None), "e8", None)
+        browser.boxes["e7"]["says"] = ["Delete forever", "Delete"]
+        clicks = [{"kind": "click", "ref": "e8"}, {"kind": "click", "ref": "e7"}]
+        with patch.object(helper.time, "sleep"):
+            result = page(browser).purchase_check({"actions": clicks})
+        self.assertIsNone(result["purchase"])
+        self.assertEqual([label for label in result["pressed"] if "Delete" in label], ["Delete forever", "Delete"])
+        # The name the bot saw counts too, as for a control inside a frame, which is not placed on the page.
+        self.assertGreater(len(result["pressed"]), 2)
+        self.assertEqual(browser.actions(), [])
 
     def test_an_approval_applies_only_to_a_click_with_its_site(self):
         for step in ({"kind": "fill", "ref": "e2", "text": "x", "approved": True, "site": "a"},

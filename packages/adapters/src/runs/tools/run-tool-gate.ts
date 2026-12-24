@@ -1,9 +1,11 @@
 import type { AgentToolExecutionObserver, ConnectorCall } from "@rakazo/adapter-kit";
+import type { AllowAllKind } from "@rakazo/core";
 import {
   approvalEffectStatusSources,
   approvalModeFromPreference,
   approvalRuleLabel,
   batchActions,
+  callMayDeleteOrPay,
   clicksBeforeTyping,
   connectorKindFromToolName,
   connectorReadRequiresApproval,
@@ -15,12 +17,12 @@ import {
   outsideRunToolRequiresApproval,
   ownComputerActionNeedsReview,
   planActionGate,
+  planWithAllowAll,
   repeatsDeniedAction,
   resolveActionApprovalForTools,
   SITE_SENDING_TOOLS,
   savedContextWriteNeedsReview,
   textEditsGiven,
-  toolAsksInEveryMode,
   toolRequiresApproval,
   toolRequiresExplicitApproval,
   writesRoutinePrompt,
@@ -30,6 +32,12 @@ import { approvalEffectKey, toolEffectIdempotencyKey } from "@rakazo/core/node/a
 import type { Prisma } from "@rakazo/db";
 import { organizationPolicyForSpace, readJsonColumn, runSecretKind } from "@rakazo/db";
 import { z } from "zod";
+import {
+  ALLOW_ALL_DECISION,
+  allowAllActive,
+  offersAllowAll,
+  startedByItsPerson,
+} from "../../approvals/allow-all.js";
 import type { ApprovalCardOptions } from "../../approvals/approval-ask.js";
 import {
   approvalActionName,
@@ -51,13 +59,18 @@ import {
   resolveAutoReviewChecker,
 } from "../../approvals/auto-review.js";
 import { pagePaymentPrecheck, paysWithWallet } from "../../billing/spending-gate.js";
+import { CONNECT_CREDENTIAL_PROXY } from "../../credential-proxy/credential-proxy.tool-definition.js";
 import { resumeDeviceInvocation } from "../../devices/execution/device-invocations.js";
 import { PHONE_APP_USAGE_TOOL } from "../../devices/tools/phone-app-usage.tool-definition.js";
 import { reportBotMessageWait } from "../../messaging/bot-messages.js";
 import { findConnectedModelCredential } from "../../models/model-selection.js";
 import { paidRequestEffect } from "../../payments/paid-request.js";
 import type { PurchaseApproval } from "../../payments/purchase-gate.js";
-import { PURCHASE_CHECKED_TOOLS, purchaseApprovalOf } from "../../payments/purchase-gate.js";
+import {
+  deletePressSummary,
+  PURCHASE_CHECKED_TOOLS,
+  purchaseApprovalOf,
+} from "../../payments/purchase-gate.js";
 import { recoverNativeWrite } from "../../personal-calendar/recover-native-write.js";
 import { asksRoutineEvents } from "../../routines/routine-triggers.js";
 import { resolveCompletedSecretLeftover } from "../../secrets/run-secret.js";
@@ -86,12 +99,13 @@ import { publishNarrationBeforeAsk } from "../lifecycle/run-progress.js";
 import { locationInputRefusal, refusal } from "../turn/tool-refusal.js";
 import { connectorReads } from "./connector-reads.js";
 import { auditToolCall } from "./run-tool-audit.js";
-import { injectionAskReason } from "./run-tool-injection.js";
+import { injectionAskReason, recallInjection } from "./run-tool-injection.js";
 import type { ToolRequest } from "./run-tool-request.js";
 import { prepareScheduleUpdateApproval } from "./run-tool-request.js";
 import { reviewToolCall } from "./run-tool-review.js";
 import { BUILTIN_AGENT_TOOL_NAMES, READ_ONLY_AGENT_TOOLS } from "./run-tool-selection.js";
 import { SUGGEST_APPROVAL_RULE } from "./run-tools-approval-rules.js";
+import { emailApprovalPreview } from "./run-tools-email.js";
 import { callMediaTool } from "./run-tools-files.js";
 import { callPaidService } from "./run-tools-integrations.js";
 import { SERVER_SHELL_TOOL, serverShellGate } from "./run-tools-server.js";
@@ -126,6 +140,8 @@ export interface ToolCall {
    * the press: the handler records it then, so a call that stops earlier never uses the room.
    */
   readonly spend: PurchaseApproval | undefined;
+  /** Recipients of an email that Allow all let through without the card that approves them. */
+  readonly allowedEmailRecipients: string[] | undefined;
   /** This call moved its effect to executing. request_secret can hand the claim back. */
   claimedEffect: boolean;
   /** Store the result on the effect; false when it could not be stored. */
@@ -159,9 +175,7 @@ export async function gateToolCall(
   const { replayEffectToolName } = request;
   let { args, effectRequest } = request;
   const viaConnector = !BUILTIN_AGENT_TOOL_NAMES.has(name);
-  // Declared effect of the operation this call dispatches (installed API method and
-  // flag). Install config is immutable per route resource, so it cannot drift before
-  // execute; a catalog call uses the tool it was just resolved to.
+  // Install config is immutable per route. Catalog calls use the resolved tool’s effect.
   const connectorTool = viaConnector ? (resolvedTool ?? ctx.tools.connector.get(name)) : undefined;
   // A batch tool names the actions it runs in its arguments, so rules and the read/write
   // check look at each action, never the batch tool. An entry naming no action asks.
@@ -457,10 +471,15 @@ export async function gateToolCall(
   // Content this run read tried to instruct the bot, so its risky actions, and anything on the
   // owner's own computer or server, wait for the owner.
   const onOwnMachine = USER_COMPUTER_TOOLS.has(name) || name === SERVER_SHELL_TOOL;
-  const injected =
-    Boolean(ctx.state.injectionSource) && (requiresApprovalByDefault || onOwnMachine);
+  const risky = requiresApprovalByDefault || onOwnMachine;
+  if (risky) await recallInjection(ctx);
+  const injected = Boolean(ctx.state.injectionSource) && risky;
   const ruledOut = approvalResolved.decision === "deny";
-  const plan = onOwnMachine
+  // An iMessage goes out as the owner, so one that someone else's words may have asked for waits
+  // for them even in Never ask.
+  const speaksForSomeoneElse =
+    name === "send_mac_message" && (!ctx.source.ownerStartedRun || (await isRunTainted(ctx)));
+  const usualPlan = onOwnMachine
     ? injected && !ruledOut
       ? "ask"
       : name === SERVER_SHELL_TOOL
@@ -469,9 +488,11 @@ export async function gateToolCall(
     : planActionGate({
         resolved: approvalResolved,
         // A suggested rule changes what the owner approves, so it waits for them even in Never ask.
-        mode: name === SUGGEST_APPROVAL_RULE && mode === "never" ? "ask" : mode,
+        mode:
+          (name === SUGGEST_APPROVAL_RULE || speaksForSomeoneElse) && mode === "never"
+            ? "ask"
+            : mode,
         mandatory: mandatoryInAnyRun,
-        everyMode: toolAsksInEveryMode(name),
         steerable:
           mode === "never" &&
           (outsideScreenshot ||
@@ -486,6 +507,70 @@ export async function gateToolCall(
         purchase: paying,
         injection: injected,
       });
+  // Changes that outlive the run, and so the 8 hours: Allow all leaves each of them as it is.
+  const outlastsAllowAll =
+    unattendedWatch ||
+    routineWrittenAfterOutside ||
+    savedContextWriteReviewed ||
+    request.settingsChange ||
+    name === "update_bot" ||
+    name === "add_mcp_server" ||
+    name === CONNECT_CREDENTIAL_PROXY;
+  const allowAllKind: AllowAllKind =
+    name === SERVER_SHELL_TOOL || request.deletePress || purchase || cardUse
+      ? "asks"
+      : // An allowed call on the person's own computer or a saved login's own setting stands past the
+        // 8 hours, and a changed connection needs its fresh approval.
+        USER_COMPUTER_TOOLS.has(name) || loginUse || approvalResolved.source === "stale_connection"
+        ? "as_usual"
+        : (requiresApprovalByDefault || usualPlan === "ask") &&
+            callMayDeleteOrPay({
+              names: batch ? batch.actions : [name, approvalName, ...approvalAliases],
+              descriptions: batch
+                ? batch.actions.map((action) => ctx.tools.connector.get(action)?.description)
+                : [connectorTool?.description],
+              // One that only a saved rule holds is known by its name: the bot's own computer runs any
+              // command, and a connector's read changes nothing whatever it is asked for.
+              args: requiresApprovalByDefault ? args : {},
+              opaque: unidentifiedAction,
+              destructive:
+                connectorTool?.destructive === true ||
+                batch?.actions.some(
+                  (action) => ctx.tools.connector.get(action)?.destructive === true,
+                ),
+              builtin: !viaConnector,
+            })
+          ? "asks"
+          : explicitApproval || outlastsAllowAll
+            ? "as_usual"
+            : "covered";
+  // A call that needs no approval, whatever the mode, never looks Allow all up.
+  const allowAllMatters =
+    usualPlan === "ask" ||
+    usualPlan === "judge" ||
+    allowAllKind === "asks" ||
+    name === "send_email";
+  const allowAll = allowAllMatters && usualPlan !== "deny" && (await allowAllActive(ctx));
+  const passesInAllowAll =
+    allowAll &&
+    allowAllKind === "covered" &&
+    !ctx.state.injectionSource &&
+    (await startedByItsPerson(ctx));
+  const { plan, allowedByAllowAll } = planWithAllowAll({
+    plan: usualPlan,
+    kind: allowAllKind,
+    active: allowAll,
+    ownRun: passesInAllowAll,
+    injection: Boolean(ctx.state.injectionSource),
+    // A rule for a whole app or kind of action was no choice about this delete.
+    allowRule:
+      approvalResolved.source === "always_allow" &&
+      approvalResolved.matchingRules.every(
+        ({ matchKind }) => matchKind === "tool" || matchKind === "connection_tool",
+      ) &&
+      !onOwnMachine &&
+      !request.deletePress,
+  });
   if (plan === "deny") {
     await auditToolCall(ctx, name, "denied", {
       reason: approvalResolved.decision === "deny" ? "rule" : "never_asks",
@@ -537,6 +622,18 @@ export async function gateToolCall(
   // Auto Review passing one URL clears that call only; it does not give the run the whole site.
   let passedByReview = false;
   const needsApprovalEarly = plan === "ask" || plan === "judge";
+  if (request.deletePress && plan === "ask") {
+    // One card asks one question.
+    if (cardUse || loginUse)
+      return {
+        result: refusal(
+          "delete_press_combined",
+          "Press the control that deletes in its own browser_act call, without a saved login or card.",
+        ),
+      };
+    request.fleetSummary = deletePressSummary(request.deletePress);
+    effectRequest = { ...args, deleteApproval: request.deletePress };
+  }
   // The save validates an allowed edit directly. A call that can produce a card
   // needs the same validation and its before-values before the effect is stored.
   if (name === "schedule_update" && needsApprovalEarly && nextApprovedTool !== name) {
@@ -612,6 +709,7 @@ export async function gateToolCall(
                   : action,
               )
             : []),
+        ctx.state.effects.freshChat,
       );
 
   if (
@@ -651,9 +749,12 @@ export async function gateToolCall(
       ).flatMap((effect) =>
         effect.result == null &&
         (!pageAction ||
-          purchaseApprovalOf(
+          (purchaseApprovalOf(
             (effect.request as { purchaseApproval?: unknown } | null)?.purchaseApproval,
-          )?.site === purchase?.site)
+          )?.site === purchase?.site &&
+            // Browsing goes on after a denied delete too: it refuses only another delete.
+            (!(effect.request as { deleteApproval?: unknown } | null)?.deleteApproval ||
+              Boolean(request.deletePress))))
           ? [
               boundDirectApprovalDetails(effect.request, CATALOG_APPROVAL_TOOL)?.args ??
                 effect.request,
@@ -711,7 +812,12 @@ export async function gateToolCall(
     passedByReview = judged.decision === "allow";
   };
 
-  if (applied && plan === "judge") {
+  const emailPreview =
+    name === "send_email" && applied?.effect.status === "intended"
+      ? await emailApprovalPreview(ctx, args)
+      : undefined;
+  if (emailPreview && !passesInAllowAll) gateDecision = "ask";
+  else if (applied && plan === "judge") {
     if (!applied.duplicate) {
       await runAutoReview();
     } else {
@@ -733,6 +839,21 @@ export async function gateToolCall(
     gateDecision = "ask";
   }
   if (context.signal.aborted) return { result: pauseForApproval(ctx) };
+  const emailAllowedByAllowAll = emailPreview !== undefined && passesInAllowAll;
+  if (applied && (allowedByAllowAll || emailAllowedByAllowAll)) {
+    // Kept with the effect, so nothing later takes this call for one a person or reviewer approved.
+    await deps.prisma.externalEffect.updateMany({
+      where: { id: applied.effect.id, status: "intended" },
+      data: { reviewDecision: ALLOW_ALL_DECISION },
+    });
+    await auditToolCall(
+      ctx,
+      name,
+      "success",
+      { effectId: applied.effect.id, decision: ALLOW_ALL_DECISION },
+      { action: "approval.auto_reviewed", actor: { type: "system", label: "Allow all" } },
+    );
+  }
 
   const needsApproval = gateDecision === "ask";
   const call = createToolCall(ctx, {
@@ -746,13 +867,18 @@ export async function gateToolCall(
     nextApprovedTool,
     bypassApproval: gateDecision === "allow" && gated,
     spend: spends,
+    allowedEmailRecipients: emailAllowedByAllowAll ? emailPreview.blocked : undefined,
   });
   const card = {
+    ...(emailPreview ? { emailPreview } : {}),
     reviewReason,
     summary: request.fleetSummary,
     batch: connectorTool?.batch,
     // A standing rule from this card would allow attachments without changing screen permissions.
     onceOnly: asksEveryTime || explicitApproval || attachesScreenshot || injected,
+    // While Allow all is on the server asks for each command, so an Allow covers only this one.
+    singleUse: allowAll && name === SERVER_SHELL_TOOL,
+    allowAllKind: allowAll ? undefined : allowAllKind,
     outgoingDraft: connectorTool?.outgoingDraft,
     allowOutgoingDraft:
       Boolean(connectorTool?.outgoingDraft || connectorTool?.batch?.outgoingDrafts) &&
@@ -838,9 +964,9 @@ export async function gateToolCall(
   // Past the gate: this destination is now one the run was given. A search result's exact
   // URL trusts only that URL, never the rest of its site, and a URL Auto Review passed (judged on
   // what that URL carries) trusts nothing beyond itself: the site's next URL is judged again.
-  if (fetchSite && siteGate === "new" && !passedByReview)
+  if (fetchSite && siteGate === "new" && !passedByReview && !allowedByAllowAll)
     (await ctx.trust.loadTrustedSites()).add(fetchSite);
-  if (viaConnector && !toolDiscoveryRead) {
+  if (viaConnector && !toolDiscoveryRead && !allowedByAllowAll) {
     const trusted = await ctx.trust.loadTrustedConnectors();
     for (const trust of connectorTrusts) trusted.add(trust);
   }
@@ -936,8 +1062,11 @@ async function settleToolUncertainty(
   return settleUncertainEffect(ctx.deps.prisma, effectId, toolName, call.args);
 }
 
+/** `allowAllKind`: how Allow all would have treated the call; none while it is on. */
+type GateCard = ApprovalCardOptions & { allowAllKind?: AllowAllKind };
+
 /** Ask the owner through an approval card. Parallel calls share the first call's pause. */
-function requestApproval(ctx: RunContext, call: ToolCall, card: ApprovalCardOptions) {
+function requestApproval(ctx: RunContext, call: ToolCall, card: GateCard) {
   const { approval } = ctx.state;
   // Parallel calls can need approval at once. Only the first saves the turn and shows
   // its card; the others wait for that pause. Otherwise a later call's save could make
@@ -947,7 +1076,7 @@ function requestApproval(ctx: RunContext, call: ToolCall, card: ApprovalCardOpti
   return approval.request;
 }
 
-async function showApprovalCard(ctx: RunContext, call: ToolCall, card: ApprovalCardOptions) {
+async function showApprovalCard(ctx: RunContext, call: ToolCall, card: GateCard) {
   const { deps, run, runId, bot, thread } = ctx;
   const { name, args, executionId, applied } = call;
   if (!(await renewRunLease(deps, runId, ctx.workerId, ctx.fence))) {
@@ -961,6 +1090,8 @@ async function showApprovalCard(ctx: RunContext, call: ToolCall, card: ApprovalC
   await ctx.computer.checkpoint.flush();
   await persistTurnCheckpoint(ctx, executionId);
   await ctx.settleRunningHelpers();
+  const allowAll =
+    card.allowAllKind !== undefined && (await offersAllowAll(ctx, card.allowAllKind));
   const paused = await deps.events.pauseRunForInput({
     spaceId: run.spaceId,
     threadId: run.threadId,
@@ -985,6 +1116,7 @@ async function showApprovalCard(ctx: RunContext, call: ToolCall, card: ApprovalC
         ctx.secrets,
         {
           ...card,
+          allowAll,
           onceOnly:
             card.onceOnly ||
             !(await organizationPolicyForSpace(deps.prisma, run.spaceId)).allowPermanentApprovals,
@@ -992,9 +1124,7 @@ async function showApprovalCard(ctx: RunContext, call: ToolCall, card: ApprovalC
       ),
     ],
   });
-  // pauseRunForInput returning false after a successful renew means the run row no
-  // longer matches this worker. Exiting via pauseForApproval() would leave the run
-  // stuck in "running" with no ask card — fail instead so the user can retry.
+  // Lost the lease. Pausing without a card would strand the run.
   if (!paused) {
     throw new Error("Could not pause this run for approval; try sending again.");
   }

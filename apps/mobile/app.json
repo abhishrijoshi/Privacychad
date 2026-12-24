@@ -3,7 +3,7 @@
     "name": "privacychad",
     "slug": "privacychad",
     "scheme": "privacychad",
-    "version": "1.0.34",
+    "version": "1.0.35",
     "orientation": "default",
     "userInterfaceStyle": "automatic",
     "icon": "./assets/icon.png",
@@ -160,7 +160,7 @@
     "android": {
       "blockedPermissions": ["android.permission.READ_MEDIA_VISUAL_USER_SELECTED"],
       "package": "com.privacychad.app",
-      "versionCode": 11,
+      "versionCode": 12,
       "softwareKeyboardLayoutMode": "resize",
       "icon": "./assets/icon.png",
       "adaptiveIcon": {

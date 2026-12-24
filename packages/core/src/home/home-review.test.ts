@@ -36,6 +36,26 @@ describe("homeReview", () => {
     });
   });
 
+  it("names everyone the agent's own email goes to, copies included", () => {
+    expect(
+      homeReview(
+        ask({
+          ...approval,
+          text: "Send email to ada@example\\.test \\(Cc: sam@example\\.test\\)?",
+          detail: "Hello\n\nHi both",
+          emailEnvelope: { to: ["ada@example.test"], cc: ["sam@example.test"] },
+        }),
+      ),
+    ).toEqual({
+      kind: "send",
+      via: "email",
+      channel: "email",
+      to: "ada@example.test, sam@example.test",
+      subject: "Hello",
+      body: "Hi both",
+    });
+  });
+
   it("names no recipient for a public post", () => {
     const review = homeReview(
       ask({

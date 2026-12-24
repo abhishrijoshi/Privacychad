@@ -12,6 +12,7 @@ import {
   CARD_TITLE_ESCAPED_CHARACTERS,
   connectionToolActionLabel,
   instructionUpdateDiff,
+  markHiddenCharacters,
   messagingProviderName,
   redactSecrets,
   SITE_SENDING_TOOLS,
@@ -67,23 +68,63 @@ function redactReceipt(receipt: AskReceipt, secrets: string[]): AskReceipt {
 }
 
 export type ApprovalCardOptions = {
+  emailPreview?: { blocked: string[]; to: string[]; cc: string[]; subject: string; text: string };
   reviewReason?: string;
   summary?: FleetCardSummary;
   batch?: ToolBatch;
   /** The approval asks every time, so the card never offers Always allow. */
   onceOnly?: boolean;
+  /** This answer covers one command, though an Allow for the tool usually covers later ones. */
+  singleUse?: boolean;
+  /** "Allow all" would have let this call through, so its card offers that. */
+  allowAll?: boolean;
   outgoingDraft?: ConnectorTool["outgoingDraft"];
   allowOutgoingDraft?: boolean;
 };
 
-export function buildApprovalAskBlock(
+// A typed `\u{` shows its backslash as a marker too, so input cannot pass for a marked character.
+const markCardText = (text: string) => markHiddenCharacters(text.replace(/\\(?=u\{)/g, "\\u{5c}"));
+
+/** The card a person reads. Only its title and detail are marked, never the arguments that run. */
+export function buildApprovalAskBlock(...input: Parameters<typeof approvalAskBlock>): MessageBlock {
+  const block = approvalAskBlock(...input);
+  return {
+    ...block,
+    text: markCardText(block.text),
+    detail: block.detail && markCardText(block.detail),
+    ...(input[4]?.allowAll ? { allowAll: true as const } : {}),
+  };
+}
+
+function approvalAskBlock(
   effectId: string,
   toolName: string,
   args: Record<string, unknown>,
   secrets: string[],
   options?: ApprovalCardOptions,
-): MessageBlock {
+): Extract<MessageBlock, { kind: "ask" }> {
   const onceOnly = !toolAllowsStandingApproval(toolName) || Boolean(options?.onceOnly);
+  if (toolName === "send_email" && options?.emailPreview) {
+    const { blocked, to, cc, subject, text } = options.emailPreview;
+    return {
+      kind: "ask",
+      approvalEffectId: effectId,
+      status: "pending",
+      emailRecipients: blocked,
+      emailEnvelope: { to, cc },
+      text: `Send email to ${to.join(", ")}${cc.length ? ` (Cc: ${cc.join(", ")})` : ""}?`.replace(
+        new RegExp(CARD_TITLE_ESCAPED_CHARACTERS, "g"),
+        "\\$&",
+      ),
+      detailFormat: "text",
+      detail: `${subject}\n\n${text}`,
+      actions: [
+        { id: "allow", label: "Allow once" },
+        ...(onceOnly ? [] : [{ id: "always", label: "Allow recipients for this bot" }]),
+        { id: "deny", label: "Deny" },
+      ],
+    };
+  }
   const draft = options?.allowOutgoingDraft
     ? outgoingDraftForApproval(options, args, secrets)
     : undefined;
@@ -234,8 +275,11 @@ export function buildApprovalAskBlock(
       kind: "ask",
       approvalEffectId: effectId,
       text: server
-        ? "Run on your server? Allowing covers this agent's later commands there too."
+        ? options?.singleUse
+          ? "Run on your server?"
+          : "Run on your server? Allowing covers this agent's later commands there too."
         : "Run on your computer?",
+      ...(server && options?.singleUse ? { singleUse: true as const } : {}),
       detail: truncate(
         redactSecrets(`${cwd}${String(args.command ?? "")}`, secrets),
         MAX_APPROVAL_DETAIL_LENGTH,
@@ -243,7 +287,14 @@ export function buildApprovalAskBlock(
       detailFormat: "code",
       status: "pending",
       actions: [
-        { id: "allow", label: server ? "Allow for this agent" : "Allow in this space" },
+        {
+          id: "allow",
+          label: options?.singleUse
+            ? "Allow once"
+            : server
+              ? "Allow for this agent"
+              : "Allow in this space",
+        },
         { id: "deny", label: "Deny" },
       ],
     };

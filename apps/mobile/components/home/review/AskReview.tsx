@@ -1,10 +1,12 @@
 import { useLingui } from "@lingui/react/macro";
 import { ChatMarkdown } from "@rakazo/chat-ui/native";
+import type { CardAnswer } from "@rakazo/contracts";
 import type { AskBlock } from "@rakazo/core";
 import {
   approvalMenuAnswers,
   askDetailIsMarkdown,
   isApprovalAskBlock,
+  offersAllowAll,
   siteHost,
 } from "@rakazo/core";
 import { StyleSheet, TextInput, View } from "react-native";
@@ -14,8 +16,9 @@ import { askOptions } from "../../../lib/messages/message-presentation";
 import { useMobileTokens, useResolvedAppearance } from "../../../lib/native/native";
 import { secretDestinationLabel } from "../../../lib/vault/secret-destination";
 import { AskActions } from "../../cards/AskActions";
-import { AskTitle } from "../../cards/AskTitle";
+import { ApprovalMenu } from "../../cards/AskTitle";
 import { RoutineApprovalDetail } from "../../cards/routine-approval-detail";
+import { EmailApprovalDetail } from "../../thread/email-approval-detail";
 import { HomeText } from "../ui";
 import { CODE_FONT, ReadableBox, ReviewNotice, ReviewTitle } from "./ReviewFrame";
 
@@ -32,7 +35,7 @@ export function AskReview({
   reply: string;
   locked: boolean;
   onReply: (reply: string) => void;
-  onAnswer: (answer: string) => Promise<void>;
+  onAnswer: (answer: CardAnswer["answer"]) => Promise<void>;
 }) {
   const { t } = useLingui();
   const approval = isApprovalAskBlock(block);
@@ -42,18 +45,17 @@ export function AskReview({
       <View style={styles.title}>
         <View style={styles.grow}>
           <ReviewTitle>
-            {block.instructionUpdate ? t`Update instructions?` : plainAskTitle(block.text)}
+            {block.emailEnvelope
+              ? t`Send email?`
+              : block.instructionUpdate
+                ? t`Update instructions?`
+                : plainAskTitle(block.text)}
           </ReviewTitle>
         </View>
-        {approvalMenuAnswers(block).length ? (
-          // Only its menu, which holds the lasting answers: the title is already drawn larger.
+        {approval && !block.instructionUpdate && approvalMenuAnswers(block).length ? (
+          // The lasting answers, beside the title as in the chat.
           <View style={styles.menu}>
-            <AskTitle
-              block={{ ...block, text: "" }}
-              muted={false}
-              textProps={{}}
-              onAnswer={onAnswer}
-            />
+            <ApprovalMenu block={block} onAnswer={onAnswer} />
           </View>
         ) : null}
       </View>
@@ -61,10 +63,13 @@ export function AskReview({
       {actions.length ? (
         <AskActions
           actions={actions}
+          multiple={block.multiple}
           site={block.site}
           approval={approval}
           instructions={block.instructionUpdate?.after}
           routineUpdate={Boolean(block.routineUpdate)}
+          emailEnvelope={Boolean(block.emailEnvelope)}
+          offerAllowAll={offersAllowAll(block)}
           disabled={locked}
           onAnswer={onAnswer}
         />
@@ -88,6 +93,12 @@ function Detail({ block }: { block: AskBlock }) {
     return (
       <ReadableBox>
         <RoutineApprovalDetail review={block.routineUpdate} />
+      </ReadableBox>
+    );
+  if (block.emailEnvelope)
+    return (
+      <ReadableBox>
+        <EmailApprovalDetail block={block} />
       </ReadableBox>
     );
   if (!block.detail) return null;

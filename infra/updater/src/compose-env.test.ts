@@ -49,6 +49,7 @@ const NOT_PASSED: Record<string, string> = {
   STRIPE_SECRET_KEY: "privacychad switches Stripe off; the API refuses to start with it set",
   STRIPE_WEBHOOK_SECRET: "privacychad switches Stripe off; the API refuses to start with it set",
   STRIPE_PRICE_ID: "privacychad switches Stripe off; the API refuses to start with it set",
+  APP_STORE_BILLING_CONFIG: "privacychad bills through Razorpay only, so no App Store plans",
   PRIVACY_CACHE_DEBUG: "logs what changed between cached prompts while debugging; never in Compose",
   OWNER_EMAIL: "bootstrap-owner CLI input, passed on its own command line",
   OWNER_PASSWORD: "bootstrap-owner CLI input, passed on its own command line",

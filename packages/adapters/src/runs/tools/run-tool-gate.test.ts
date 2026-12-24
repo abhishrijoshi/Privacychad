@@ -67,10 +67,11 @@ function gate(options: {
     ignoresAllowRules: false,
     purchase: undefined,
     cardUse: undefined,
+    deletePress: undefined,
     loginUse: options.asks === false ? undefined : loginUse,
   };
   const ctx = {
-    deps: { prisma: {} },
+    deps: { prisma: { $queryRaw: async () => [] } },
     run: { id: "run-1", userId: "user-1", spaceId: "space-1", trigger: options.trigger ?? "user" },
     runId: "run-1",
     bot: { id: "bot-1", name: "Helper" },
@@ -79,6 +80,7 @@ function gate(options: {
     source: { ownerStartedRun: true },
     tools: { connector: new Map(), connectedPlugins: [] },
     state: {
+      earlierAttempt: Promise.resolve(false),
       locationSecrets: options.location ? locationSecrets(options.location) : undefined,
       tainted: false,
       effects: { consumedIds: new Set(), counts: new Map(), occurrences: [] },
@@ -157,7 +159,7 @@ describe("gateToolCall: typing into a page after outside content, in Auto", () =
       ignoresAllowRules: false,
     } as unknown as ToolRequest;
     const ctx = {
-      deps: { prisma: {}, autoReview: {} },
+      deps: { prisma: { $queryRaw: async () => [] }, autoReview: {} },
       run: { id: "run-1", userId: "user-1", spaceId: "space-1", trigger: "user" },
       runId: "run-1",
       bot: { id: "bot-1", name: "Helper" },
@@ -166,6 +168,7 @@ describe("gateToolCall: typing into a page after outside content, in Auto", () =
       source: { ownerStartedRun: true },
       tools: { connector: new Map(), connectedPlugins: [] },
       state: {
+        earlierAttempt: Promise.resolve(false),
         ...state,
         tainted: true,
         taintedBeyondOwnComputer: true,
@@ -243,10 +246,11 @@ describe("MCP resume explicit approval", () => {
         ignoresAllowRules: false,
         purchase: undefined,
         cardUse: undefined,
+        deletePress: undefined,
         loginUse: undefined,
       };
       const ctx = {
-        deps: { prisma: {}, autoReview: autoEnabled ? {} : undefined },
+        deps: { prisma: { $queryRaw: async () => [] }, autoReview: autoEnabled ? {} : undefined },
         run: { id: "run-1", userId: "user-1", spaceId: "space-1", trigger: "user" },
         runId: "run-1",
         bot: { id: "bot-1", name: "Helper" },
@@ -255,6 +259,7 @@ describe("MCP resume explicit approval", () => {
         source: { ownerStartedRun: true },
         tools: { connector: new Map(), connectedPlugins: [] },
         state: {
+          earlierAttempt: Promise.resolve(false),
           tainted: false,
           effects: { consumedIds: new Set(), counts: new Map(), occurrences: [] },
         },

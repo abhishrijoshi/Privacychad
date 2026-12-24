@@ -13,6 +13,7 @@ import { HISTORY_FORMAT_VERSION } from "../../runtime/pi/pi-runtime-history.js";
 import { TASK_CATALOG_GUIDANCE } from "../../tasks/task-catalog.prompt.js";
 import { builtinAgentTools } from "../../tools/builtin.tool-definition.js";
 import { attachFileWithScreenshot } from "../../tools/builtin-computer.tool-definition.js";
+import { messageUserFromDelegatedTurn } from "../../tools/builtin-conversation.tool-definition.js";
 import { searchHistoryThisChat } from "../../tools/builtin-memory.tool-definition.js";
 import { messageToAgentHistoryText } from "./reply-context.js";
 import {
@@ -28,7 +29,11 @@ import {
   VOICE_CALL_RESULT_INSTRUCTION,
   voiceCallInstruction,
 } from "./run-instructions.prompt.js";
-import { GROUP_UNADDRESSED_REPLY_GUIDANCE, runReplyGuidance } from "./run-replies.prompt.js";
+import {
+  GROUP_UNADDRESSED_REPLY_GUIDANCE,
+  runReplyGuidance,
+  shortReplyGuidance,
+} from "./run-replies.prompt.js";
 
 // Replaced by the server bundler; development reads the same authored files once.
 declare const __RAKAZO_PROMPT_SOURCE_VERSION__: string;
@@ -51,11 +56,12 @@ export function promptVersionParts() {
         : promptSourceVersion(fileURLToPath(new URL("../../../../../", import.meta.url))),
     historyFormat: HISTORY_FORMAT_VERSION,
     context: CONTEXT_POLICY_SETTINGS,
-    tools: [...builtinAgentTools, searchHistoryThisChat, attachFileWithScreenshot].map((tool) => [
-      tool.name,
-      tool.description,
-      tool.inputSchema,
-    ]),
+    tools: [
+      ...builtinAgentTools,
+      searchHistoryThisChat,
+      attachFileWithScreenshot,
+      messageUserFromDelegatedTurn,
+    ].map((tool) => [tool.name, tool.description, tool.inputSchema]),
     computerUse: COMPUTER_USE_INSTRUCTION,
     resumableServices: RESUMABLE_SERVICES_INSTRUCTION,
     computers: toolSets.flatMap((disabled) =>
@@ -91,6 +97,8 @@ export function promptVersionParts() {
     replies: [
       ...RUN_TRIGGERS.map((trigger) => runReplyGuidance(trigger)),
       runReplyGuidance("user", "messages"),
+      runReplyGuidance("user", "messages", true),
+      ...RUN_TRIGGERS.map((trigger) => shortReplyGuidance(trigger, true)),
     ],
     replyQuote: messageToAgentHistoryText({
       id: "m2",
@@ -130,6 +138,7 @@ export function promptVersionParts() {
             agentSkillsLine: "Skills.",
             taughtSkillsLine: undefined,
             replyGuidance: runReplyGuidance("user"),
+            shortReplyGuidance: shortReplyGuidance("user", true),
             disabledBuiltinTools,
             offeredFleetTools: FLEET_WRITE_TOOL_NAMES,
             followUpsOffered: true,

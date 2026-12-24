@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { i18n } from "@lingui/core";
-import type { Bot } from "@rakazo/contracts";
+import type { AllowAllStatus, Bot } from "@rakazo/contracts";
 import type { HomeTask, HomeTasks } from "@rakazo/core";
 import { flush } from "@rakazo/core/test-async";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -13,8 +13,14 @@ const mocks = vi.hoisted(() => ({
   messages: vi.fn(async (_input: unknown): Promise<{ messages: unknown[] }> => ({ messages: [] })),
   news: vi.fn(),
   newsOn: true,
+  allowAll: vi.fn<() => Promise<AllowAllStatus>>(async () => ({
+    active: false,
+    until: null,
+    remainingMs: 0,
+  })),
   refresh: vi.fn(async () => {}),
   data: {} as Record<string, unknown>,
+  credentials: [] as Record<string, unknown>[],
   organizations: [] as { id: string; name: string; hasUnread: boolean }[],
   switchOrganization: vi.fn(),
 }));
@@ -28,8 +34,23 @@ vi.mock("./ReviewPanel", () => ({
   ),
 }));
 vi.mock("../lib/query/query", () => ({
+  useSave: () => ({ run: () => undefined, pending: false }),
   useQueryUserId: () => "user-1",
   useSpaceQueries: () => ({
+    models: {
+      credentials: {
+        queryOptions: () => ({
+          queryKey: ["credentials", mocks.credentials],
+          queryFn: async () => mocks.credentials,
+        }),
+      },
+      list: {
+        queryOptions: () => ({
+          queryKey: ["models"],
+          queryFn: async () => [{ provider: "anthropic", providerName: "Claude" }],
+        }),
+      },
+    },
     threads: {
       messages: {
         queryOptions: ({ input }: { input: unknown }) => ({
@@ -39,6 +60,7 @@ vi.mock("../lib/query/query", () => ({
         }),
       },
     },
+    allowAll: { get: { queryKey: () => ["allowAll"], call: mocks.allowAll } },
     home: {
       news: {
         queryOptions: ({ input }: { input: { place: string } }) => ({
@@ -68,6 +90,7 @@ import { HomeMenu } from "./menu";
 import { TodayPage } from "./TodayPage";
 import { homeNewsPlace } from "./today-news-place";
 import { ReviewDialog } from "./today-review";
+import { closedSignInNotice } from "./today-sign-in";
 
 const NONE: HomeTasks = { needsYou: [], working: [], waiting: [], done: [] };
 const task = (over: Partial<HomeTask> & Pick<HomeTask, "key" | "title">): HomeTask => ({
@@ -100,6 +123,8 @@ beforeEach(() => {
   mocks.newsOn = true;
   mocks.refresh.mockClear();
   mocks.organizations = [];
+  mocks.credentials = [];
+  closedSignInNotice.set("");
   show(NONE);
   nav = {
     openAddTask: vi.fn(),
@@ -157,6 +182,27 @@ it("counts what needs the person and shows the first one's review beside the lis
   expect(host.querySelector("aside")?.textContent).toContain("1 of 2");
   await press("Review: Second ask");
   expect(nav.openReview).toHaveBeenCalledWith(second);
+});
+
+it("says when a model sign-in ends soon or has ended, until it is closed", async () => {
+  const connection = { id: "c1", provider: "anthropic", label: "Claude", hasKey: true };
+  const notice = () => host.querySelector('[role="status"]')?.textContent;
+  const day = 24 * 60 * 60 * 1000;
+  mocks.credentials = [
+    { ...connection, signInExpiresAt: new Date(Date.now() + 2.5 * day).toISOString() },
+  ];
+  await render();
+  await act(async () => void (await flush()));
+  expect(notice()).toMatch(/sign-in ends in 2 days\./);
+  await press("Sign in again");
+  expect(nav.openSettings).toHaveBeenCalledWith({ section: "models", provider: "anthropic" });
+  await press("Dismiss notice");
+  expect(notice()).toBeUndefined();
+
+  mocks.credentials = [{ ...connection, reconnectRequired: true }];
+  await render();
+  await act(async () => void (await flush()));
+  expect(notice()).toContain("sign-in expired.");
 });
 
 it("says who a message goes to and what a payment comes to before Review is open", async () => {
@@ -280,6 +326,20 @@ it("shows a percent only when the agent reported one, and opens each task's chat
   expect(host.querySelectorAll("section a")).toHaveLength(9);
 });
 
+it("says how long Allow all still runs, and nothing when it is off", async () => {
+  show({ needsYou: [first] });
+  await render();
+  expect(host.textContent).not.toContain("Allowing all");
+  mocks.allowAll.mockResolvedValueOnce({ active: true, until: "", remainingMs: 372 * 60_000 });
+  await act(async () => queryClient.invalidateQueries({ queryKey: ["allowAll"] }));
+  await act(async () => void (await flush()));
+  expect(host.querySelector("main")?.textContent).toContain("Allowing all, 6 h 12 min left");
+  expect(button("Stop allowing all")).toBeDefined();
+  await act(async () => queryClient.invalidateQueries({ queryKey: ["allowAll"] }));
+  await act(async () => void (await flush()));
+  expect(host.textContent).not.toContain("Allowing all");
+});
+
 it("offers one Add task button on an empty day", async () => {
   await render();
   expect(heading()).toBe("What do you need done?");
@@ -354,7 +414,7 @@ it("lists the menu in order, marks the page and counts what waits", async () => 
     "All browsers",
     "Mail",
     "Tasks",
-    "CRM",
+    "Lists",
     "Settings, Test Person",
   ]);
   const current = host.querySelectorAll('[aria-current="page"]');

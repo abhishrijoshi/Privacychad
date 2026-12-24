@@ -23,7 +23,8 @@ const actor: Actor = {
 function mount(
   parseWebhook: BillingProvider["parseWebhook"],
   options: {
-    store?: Parameters<typeof mountBillingRoutes>[1]["store"];
+    stores?: Parameters<typeof mountBillingRoutes>[1]["stores"];
+    syncStorePurchase?: BillingService["syncStorePurchase"];
     sync?: () => Promise<void>;
     reportPartnerSales?: () => Promise<void>;
     actor?: Actor | null;
@@ -35,8 +36,13 @@ function mount(
   const syncForActor = vi.fn(async () => undefined);
   const app = new Hono();
   mountBillingRoutes(app, {
-    ...(options.store && { store: options.store }),
-    billing: { sync, syncForActor, reportPartnerSales } as unknown as BillingService,
+    stores: options.stores ?? [],
+    billing: {
+      sync,
+      syncForActor,
+      reportPartnerSales,
+      syncStorePurchase: options.syncStorePurchase,
+    } as unknown as BillingService,
     provider: {
       parseWebhook,
       customerForPayment: options.customerForPayment ?? (async () => null),
@@ -171,6 +177,7 @@ describe("provider pages", () => {
     mountBillingRoutes(app, {
       billing: { sync } as unknown as BillingService,
       provider: { parseWebhook: () => "ignored", customerForPayment: async () => null, handlePage },
+      stores: [],
       webOrigin: "https://app.example.com",
       authenticate: async () => null,
     });
@@ -192,7 +199,7 @@ describe("store billing webhook", () => {
     const play = new GooglePlayEmulator();
     const provider = new GooglePlayBillingProvider(play.config());
     const sync = vi.fn().mockRejectedValueOnce(new Error("offline")).mockResolvedValue(undefined);
-    const { app } = mount(() => null, { store: { provider, sync } });
+    const { app } = mount(() => null, { stores: [provider], syncStorePurchase: sync });
     const { raw, headers } = play.push({
       subscriptionNotification: { notificationType: 2, purchaseToken: "purchase" },
     });

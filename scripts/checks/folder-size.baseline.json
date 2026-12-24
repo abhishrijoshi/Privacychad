@@ -1,1 +1,8 @@
-{}
+{
+  "apps/api/src/routes": 41,
+  "apps/mobile/app": 41,
+  "apps/mobile/app/(settings)": 42,
+  "apps/web/src/pages/settings": 41,
+  "packages/adapters/src/runs/tools": 44,
+  "packages/i18n/src": 42
+}

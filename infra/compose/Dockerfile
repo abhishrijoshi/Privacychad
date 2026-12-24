@@ -39,10 +39,13 @@ COPY --chmod=755 infra/updater/package.json infra/updater/
 # largest layer stays byte-identical until the lockfile changes and a deploy downloads only the
 # app's own files.
 FROM manifests AS deps
-RUN --mount=type=cache,id=pnpm-store,target=/pnpm/store pnpm install --frozen-lockfile --prod \
-  --store-dir=/pnpm/store --cpu=current --os=current \
+RUN --mount=type=cache,id=pnpm-runtime-store,target=/pnpm/runtime-store pnpm install --frozen-lockfile --prod \
+  --store-dir=/pnpm/runtime-store --cpu=current --os=current \
   --filter="@rakazo/api..." --filter="@rakazo/worker..." \
   --filter="@rakazo/web..." --filter="@rakazo/sandbox-supervisor..."
+# Production peers pull in TypeScript 7. Keep its declarations, but leave the Go-based
+# compiler and its embedded standard library out of the runtime on both architectures.
+RUN find node_modules -path '*/@typescript/typescript-linux-*/lib/tsc' -type f -delete
 # The ONNX runtime ships every platform's library in one package; keep only this image's.
 RUN arch="$(node -p process.arch)" \
   && for bin in node_modules/.pnpm/onnxruntime-node@*/node_modules/onnxruntime-node/bin/napi-v*; do \
@@ -55,10 +58,6 @@ RUN arch="$(node -p process.arch)" \
 FROM manifests AS privacy-model
 COPY --chmod=755 scripts/privacy-model.mjs scripts/
 RUN node scripts/privacy-model.mjs /opt/privacy-model && chmod -R a+rX /opt/privacy-model
-
-# Production peers pull in TypeScript 7. Keep its declarations, but leave the Go-based
-# compiler and its embedded standard library out of the runtime on both architectures.
-RUN find node_modules -path '*/@typescript/typescript-linux-*/lib/tsc' -type f -delete
 
 FROM manifests AS build
 # Only what the image runs (api, worker, web, supervisor) and the root build tools, with
@@ -112,4 +111,5 @@ EXPOSE 3100 5173 7091
 # deploy-main.sh sends it only to an API whose image names one.
 LABEL org.rakazo.run-drain-signal=SIGUSR2
 USER node
+RUN bash infra/compose/check-native-addons.sh
 CMD ["pnpm", "--filter", "@rakazo/api", "start"]

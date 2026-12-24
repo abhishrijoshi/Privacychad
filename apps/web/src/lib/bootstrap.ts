@@ -4,7 +4,9 @@ import { displayIdentityResult } from "@rakazo/core";
 import { identityLabels } from "@rakazo/i18n/identity-display";
 import { initialBootstrapTarget } from "./bootstrap-target";
 import { markOnce } from "./platform/performance";
+import { uiDesignPreference } from "./preferences/ui-design";
 import { rpc, selectedSpaceId } from "./query/rpc";
+import { reopenLastChat } from "./spaces/last-chat";
 
 let labs: readonly LabFeature[] = [];
 let maxUploadSizeBytes = ATTACHMENT_MAX_BYTES;
@@ -35,8 +37,13 @@ let primedBootstrap: {
   promise: Promise<AppBootstrap>;
   /** What this space showed last time, painted while the fresh bootstrap loads. */
   seed?: AppBootstrap;
+  /** The seed is this load's own answer, not what an earlier visit saw. */
+  seedLoaded?: boolean;
 } | null = null;
 
+// Before the router reads the URL, so the first request already names the chat. The Today design
+// starts on Today, so there only its Chats page reopens one.
+if (window.location.pathname !== "/" || uiDesignPreference.get() === "classic") reopenLastChat();
 const initialTarget = initialBootstrapTarget(
   window.location.pathname,
   Boolean(window.rakazoDesktop),
@@ -69,6 +76,12 @@ export function peekBootstrapSeed(botId?: string): AppBootstrap | undefined {
   return primedFor(botId)?.seed;
 }
 
+/** The seed, when it has just loaded and so needs no newer read before it is used. */
+export function peekLoadedBootstrap(botId?: string): AppBootstrap | undefined {
+  const primed = primedFor(botId);
+  return primed?.seedLoaded ? primed.seed : undefined;
+}
+
 export function takeInitialBootstrap(botId?: string, groupId?: string) {
   const primed = primedFor(botId, groupId);
   primedBootstrap = null;
@@ -76,11 +89,13 @@ export function takeInitialBootstrap(botId?: string, groupId?: string) {
     if (primed.seed) applyCapabilities(primed.seed);
     return (
       primed.spaceId === undefined ? primed.promise : primed.promise.then(applyCapabilities)
-    ).then(
-      (value) => displayIdentityResult(["bootstrap"], value, identityLabels()) as AppBootstrap,
-    );
+    ).then(displayBootstrap);
   }
   return requestBootstrap(botId, undefined, groupId);
+}
+
+function displayBootstrap(bootstrap: AppBootstrap): AppBootstrap {
+  return displayIdentityResult(["bootstrap"], bootstrap, identityLabels()) as AppBootstrap;
 }
 
 /**
@@ -98,6 +113,13 @@ export function primeSpaceBootstrap(
   void promise.catch(() => undefined);
   primedBootstrap = { botId, spaceId, promise, seed };
   return promise;
+}
+
+/** Lets the shell render a bootstrap that has already loaded at once, instead of first rendering empty. */
+export function seedPrimedBootstrap(promise: Promise<AppBootstrap>, loaded: AppBootstrap): void {
+  if (primedBootstrap?.promise !== promise) return;
+  primedBootstrap.seed = displayBootstrap(loaded);
+  primedBootstrap.seedLoaded = true;
 }
 
 /** Drops a primed bootstrap nobody will take, so a later shell cannot take another space's. */

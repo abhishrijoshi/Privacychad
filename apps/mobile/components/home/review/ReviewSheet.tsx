@@ -1,14 +1,16 @@
 import { useLingui } from "@lingui/react/macro";
 import { useTimeout } from "@rakazo/chat-ui/hooks";
-import type { ComputerReleaseReason, OutgoingDraftValues } from "@rakazo/contracts";
+import type { CardAnswer, ComputerReleaseReason, OutgoingDraftValues } from "@rakazo/contracts";
 import { TICKET_COMMENT_MAX_LENGTH } from "@rakazo/contracts";
 import type { HomeTask } from "@rakazo/core";
 import {
   homeReviewId,
   isApprovalAskBlock,
   nextHomeReview,
+  offersAllowAll,
   plainTextFromMarkdown,
 } from "@rakazo/core";
+import { allowAllErrorText } from "@rakazo/i18n/allow-all";
 import { useRouter } from "expo-router";
 import type { ReactNode } from "react";
 import { useEffect, useState } from "react";
@@ -20,6 +22,7 @@ import { useHomePalette } from "../../../lib/home/use-home-look";
 import { useWaitingAsk } from "../../../lib/home/use-waiting-ask";
 import { useSave } from "../../../lib/query/query";
 import { NativeSymbol } from "../../native/native-symbol";
+import { HomeAllowAllButton } from "../approvals/HomeAllowAll";
 import { HomeButton, HomeText } from "../ui";
 import { AskReview, ReplyInput, SecretReview } from "./AskReview";
 import { PayReview } from "./PayReview";
@@ -247,7 +250,7 @@ function Review({
   );
 
   const name = task.botName ?? t`Your agent`;
-  function answeredText(value: string): string {
+  function answeredText(value: CardAnswer["answer"]): string {
     const no = value === "deny" || value === "";
     if (review?.kind === "send")
       return review.channel === "post"
@@ -276,7 +279,7 @@ function Review({
     );
 
   const failure = (error: unknown, fallback: string) =>
-    error ? <ReviewNotice bad>{errorText(error, fallback)}</ReviewNotice> : null;
+    error ? <ReviewNotice bad>{allowAllErrorText(error, errorText, fallback)}</ReviewNotice> : null;
   const busy = answer.pending !== null;
 
   if (waiting.loading || tickets.loading)
@@ -352,11 +355,18 @@ function Review({
             }}
             yes={{
               label: post ? t`Post it` : t`Send it`,
-              busy: busy && answer.pending !== "deny",
+              busy: busy && answer.pending !== "deny" && !answer.allowingAll,
               disabled: locked || problem !== null,
               onPress: () => answer.pressDraft(values),
             }}
           />
+          {offersAllowAll(block) ? (
+            <HomeAllowAllButton
+              busy={answer.allowingAll}
+              disabled={locked || problem !== null}
+              onPress={(start) => answer.pressDraft(values, start)}
+            />
+          ) : null}
           {chatLink}
         </>,
       );

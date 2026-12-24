@@ -5,6 +5,7 @@ import {
   CHANGELOG_URL,
   enabledWorkspaceApps,
   FEEDBACK_ISSUE_URL,
+  featureOn,
   parseLabs,
   SELF_HOST_URL,
   SUPPORT_EMAIL,
@@ -20,6 +21,7 @@ import { NativeActionButton } from "../../components/native/native-action-button
 import {
   SettingsGroup,
   SettingsRow,
+  SettingsSwitch,
   useStackedSettings,
 } from "../../components/settings/settings-group";
 import type { SettingsIcon, SettingsLink } from "../../components/settings/settings-link-row";
@@ -61,6 +63,7 @@ import { formatUpdateLabel, getAppVersionInfo } from "../../lib/platform/app-ver
 import { openExternalUrl, openMailto } from "../../lib/platform/open-url";
 import { openWriteReview, writeReviewUrl } from "../../lib/platform/store-review";
 import { openStoreListing, useStoreUpdateAvailable } from "../../lib/platform/store-update";
+import { allAccounts, useAllAccounts } from "../../lib/preferences/all-accounts";
 import { useRestoreSpaces } from "../../lib/settings/back-to-settings";
 import { createSettingsPageStyles } from "../../lib/settings/settings-page-styles";
 import { confirmUnsentSendLoss } from "../../lib/thread/send/unsent-send-warning";
@@ -87,6 +90,7 @@ export default function Account() {
     currentSessionAccount(current),
   );
   const others = otherAccounts(current, signedIn, parked);
+  const showAll = useAllAccounts();
   const severalAccounts = others.length > 0;
   // A switch lands in the other account's inbox; this page showed the previous one.
   const accountSwitching = useAccountSwitching(current, signedIn, () => router.dismissTo("/"));
@@ -215,6 +219,13 @@ export default function Account() {
               title={other.email}
             />
           ))}
+          {severalAccounts && featureOn("all_accounts_inbox") ? (
+            <SettingsSwitch
+              label={t`Show all accounts in inbox`}
+              value={showAll}
+              onChange={(value) => void allAccounts.set(value)}
+            />
+          ) : null}
         </SettingsGroup>
 
         <SettingsGroup>

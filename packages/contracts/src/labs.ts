@@ -6,7 +6,6 @@ export const LAB_FEATURES = [
   "calendar",
   "board",
   "collections",
-  "brief_updates",
   "privacy_activity",
   "swipe_agents",
   "disposable_browser",

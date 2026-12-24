@@ -169,7 +169,6 @@ it.each([
       "calendar",
       "board",
       "collections",
-      "brief_updates",
       "privacy_activity",
       "swipe_agents",
       "disposable_browser",
@@ -187,7 +186,6 @@ it("reports a feature the deployment turns on as on and not switchable", async (
       "mail",
       "calendar",
       "collections",
-      "brief_updates",
       "privacy_activity",
       "swipe_agents",
       "disposable_browser",
@@ -210,7 +208,7 @@ it("labToggle updates one feature while preserving other and unknown stored lab 
   await expect(
     client.preferences.update({ labToggle: { feature: "board", enabled: true } }),
   ).resolves.toMatchObject({
-    labs: ["board", "brief_updates", "recommendations"],
+    labs: ["board", "recommendations"],
     ticketBoardEnabled: true,
   });
   expect(update).toHaveBeenCalledWith({
@@ -221,7 +219,7 @@ it("labToggle updates one feature while preserving other and unknown stored lab 
   await expect(
     client.preferences.update({ labToggle: { feature: "board", enabled: false } }),
   ).resolves.toMatchObject({
-    labs: ["brief_updates", "recommendations"],
+    labs: ["recommendations"],
     ticketBoardEnabled: false,
   });
   expect(update).toHaveBeenLastCalledWith({

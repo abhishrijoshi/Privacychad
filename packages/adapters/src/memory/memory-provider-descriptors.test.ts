@@ -1,5 +1,5 @@
 import type { MemoryProviderDescriptor, ProviderSettingsField } from "@rakazo/contracts";
-import { MemoryProviderDescriptorSchema } from "@rakazo/contracts";
+import { MemoryProviderDescriptorSchema, WAITING_FEATURES } from "@rakazo/contracts";
 import {
   initialSettingsValues,
   keepsSavedSecrets,
@@ -7,7 +7,7 @@ import {
   settingsSubmission,
   visibleSettingsFields,
 } from "@rakazo/core";
-import { describe, expect, it } from "vitest";
+import { afterAll, describe, expect, it } from "vitest";
 import { isReservedHonchoPeerId } from "../providers/memory/honcho/honcho-memory-provider.js";
 import {
   assertMemoryProviderSettings,
@@ -15,6 +15,13 @@ import {
   memoryProviderConnectionLabel,
   memoryProviderDescriptors,
 } from "./memory-provider-factory.js";
+
+WAITING_FEATURES.delete("caura_memory");
+WAITING_FEATURES.delete("memory_note_copies");
+afterAll(() => {
+  WAITING_FEATURES.add("caura_memory");
+  WAITING_FEATURES.add("memory_note_copies");
+});
 
 const descriptors = memoryProviderDescriptors();
 
@@ -51,6 +58,7 @@ describe("memory provider descriptors", () => {
       "honcho",
       "hindsight",
       "mnemoverse",
+      "caura",
     ]);
     expect(descriptors.map((entry) => entry.displayName)).toEqual([
       "Supermemory",
@@ -58,6 +66,7 @@ describe("memory provider descriptors", () => {
       "Honcho",
       "Hindsight",
       "Mnemoverse",
+      "Caura",
     ]);
   });
 
@@ -289,11 +298,19 @@ describe("memory provider descriptors", () => {
     expect(isReservedHonchoPeerId("user-alex")).toBe(false);
     expect(connecting.ready()).toBe(true);
     expect(connecting.sends()).toEqual({
-      settings: { mode: "cloud", workspaceId: "team-notes", userPeerId: "user-alex" },
+      settings: {
+        mode: "cloud",
+        indexNotes: "false",
+        workspaceId: "team-notes",
+        userPeerId: "user-alex",
+      },
       credentials: { apiKey: "hch-test-key" },
     });
     // Clearing the workspace takes the peer with it.
-    expect(connecting.fill({ workspaceId: "" }).sends().settings).toEqual({ mode: "cloud" });
+    expect(connecting.fill({ workspaceId: "" }).sends().settings).toEqual({
+      mode: "cloud",
+      indexNotes: "false",
+    });
 
     connecting.fill({ mode: "local" });
     expect(connecting.shown("apiKey")?.placeholder).toBeUndefined();

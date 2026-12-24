@@ -33,7 +33,7 @@ install_connector() {
   mv "$DIR/server-connector.new" "$DIR/server-connector.mjs"
   cat > "$UNIT" <<UNIT
 [Unit]
-Description=Lets chosen Rakazo agents run commands on this server
+Description=Lets chosen privacychad agents run commands on this server
 
 [Service]
 ExecStart="$DIR/node" "$DIR/server-connector.mjs" "$DIR"

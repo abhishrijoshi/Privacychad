@@ -117,6 +117,10 @@ vi.mock("../../components/native/native-action-button", () => ({
   NativeActionButton: ({ label, onPress }: { label: string; onPress: () => void }) =>
     createElement("button", { type: "button", onClick: onPress }, label),
 }));
+// Has its own tests; here only that the screen shows it.
+vi.mock("../../components/approvals/allow-all", () => ({
+  AllowAllSettingsRow: () => createElement("aside"),
+}));
 vi.mock("../../components/native/native-segmented-control", () => ({
   NativeSegmentedControl: ({
     options,
@@ -253,6 +257,7 @@ it("lists only the rules, grouped by what they do; the mode is a row in settings
   state.rules = [rule({ id: "tool", matchValue: "send_email" })];
   await render();
   expect(rows()).toEqual(["Always allow: Send email"]);
+  expect(container.querySelector("aside")).not.toBeNull();
   expect(container.querySelector('[role="radiogroup"]')).toBeNull();
   expect(container.querySelector("small")).toBeNull();
   expect(state.rpc.mock.calls.map(([proc]) => proc)).toEqual([

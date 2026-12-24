@@ -146,7 +146,7 @@ const blocksOf = (message: SentMessage) =>
  * Whether a message sent as the owner carries words they may not have written: speech on a call, a
  * meeting's transcript, or text an API key, MCP client or other integration passed on.
  */
-function carriesOthersWords(message: SentMessage): boolean {
+export function carriesOthersWords(message: SentMessage): boolean {
   return (
     isCallClientNonce(message.clientNonce) ||
     Boolean(message.clientNonce?.startsWith(API_CLIENT_NONCE_PREFIX)) ||

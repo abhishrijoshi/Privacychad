@@ -1,6 +1,7 @@
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { WAITING_FEATURES } from "@rakazo/contracts";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import type { AppHandles } from "../app.js";
 import { createApp } from "../app.js";
@@ -24,6 +25,8 @@ describe.skipIf(!databaseUrl)("raw routes", () => {
   beforeEach(stubFeatureEnv);
 
   beforeAll(async () => {
+    // Its webhook stays in the audit even though the owner has not switched it on.
+    WAITING_FEATURES.delete("app_store_billing");
     dataDir = await mkdtemp(join(tmpdir(), "rakazo-raw-routes-"));
     stubFeatureEnv();
     // Every optional feature that mounts a raw route is switched on.
@@ -47,6 +50,12 @@ describe.skipIf(!databaseUrl)("raw routes", () => {
         packageName: "test.example.app",
         pushAudience: "https://billing.example.test",
       }),
+      appStoreBillingConfig: JSON.stringify({
+        issuerId: "issuer",
+        keyId: "key",
+        privateKey: "unused",
+        bundleId: "test.example.app",
+      }),
       userDevicesEnabled: true,
       emailEmulator: true,
       nodeEnv: "development",
@@ -54,6 +63,7 @@ describe.skipIf(!databaseUrl)("raw routes", () => {
   });
 
   afterAll(async () => {
+    WAITING_FEATURES.add("app_store_billing");
     vi.unstubAllEnvs();
     await handles?.stop();
     await rm(dataDir, { recursive: true, force: true });

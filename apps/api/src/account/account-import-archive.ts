@@ -46,7 +46,8 @@ export class AccountImportError extends ClientError {
   }
 }
 
-export const unreadable = () => new AccountImportError("The file is not a readable privacychad export.");
+export const unreadable = () =>
+  new AccountImportError("The file is not a readable privacychad export.");
 export const invalidEntry = () => new AccountImportError("The export contains an unexpected file.");
 export const tooLarge = () => new AccountImportError("The export is too large.", 413);
 

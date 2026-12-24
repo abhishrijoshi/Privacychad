@@ -142,7 +142,7 @@ export function HomeMenu({ apps }: { apps: readonly WorkspaceAppDescriptor[] }) 
       <OrganizationMenu />
       <button
         type="button"
-        onClick={nav.openSettings}
+        onClick={() => nav.openSettings()}
         aria-label={name ? t`Settings, ${name}` : t`Settings`}
         className="h-menu-item w-full max-md:hidden"
       >
@@ -305,7 +305,7 @@ export function PhoneMenu() {
             </PhoneMenuLink>
           );
         })}
-        <DropdownMenuItem className="min-h-11 gap-2.5" onClick={nav.openSettings}>
+        <DropdownMenuItem className="min-h-11 gap-2.5" onClick={() => nav.openSettings()}>
           <Settings strokeWidth={1.75} />
           <Trans>Settings</Trans>
         </DropdownMenuItem>

@@ -1,5 +1,6 @@
 import type { ConnectorTool } from "@rakazo/adapter-kit";
 import {
+  featureOn,
   TICKET_COMMENT_MAX_LENGTH,
   TICKET_DESCRIPTION_MAX_LENGTH,
   TICKET_PRIORITIES,
@@ -113,6 +114,7 @@ const routineEventsSpec = {
     git: {},
     chat: {},
     email: { anyOf: [{ type: "string", enum: ["owner", "domain"] }, { type: "object" }] },
+    ...(featureOn("space_events") ? { event: {} } : {}),
   },
   additionalProperties: false,
 };
@@ -184,8 +186,7 @@ const scheduleCreateInputSchema = {
   oneOf: [...scheduleTimingBranches(), scheduleCreateBranch(["watch"])],
 };
 
-const SCHEDULE_CREATE_USE =
-  "Repeat with cron or every/unit, once with runAt, delayMinutes or delaySeconds. For a limited period use one routine with endAt. Events (on) alone or with repeats/watches: webhook or git true (user adds GitHub webhook with routine URL and key, no app needed), chat app name, email owner/domain. Filter with {contains:[phrases],where:{field:[values]}} alongside app or senders.";
+const SCHEDULE_CREATE_USE = `Repeat with cron or every/unit, once with runAt, delayMinutes or delaySeconds. For a limited period use one routine with endAt. Events (on) alone or with repeats/watches: webhook or git true (user adds GitHub webhook with routine URL and key, no app needed), chat app name, email owner/domain${featureOn("space_events") ? ", or event topic (string or {topic,where,contains})" : ""}. Filter with {contains:[phrases],where:{field:[values]}} alongside app or senders.`;
 
 function scheduleCreateTool(teammates: boolean): ConnectorTool {
   const routing = teammates

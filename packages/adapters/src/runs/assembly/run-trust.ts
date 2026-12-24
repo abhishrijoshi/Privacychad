@@ -21,6 +21,7 @@ import {
   storedBatchActions,
   storedMessageBlocks,
 } from "@rakazo/db";
+import { ALLOW_ALL_DECISION } from "../../approvals/allow-all.js";
 import { approvalRequestRoute } from "../../approvals/approval-effect.js";
 import {
   REVIEW_OWNER_MESSAGES,
@@ -177,17 +178,20 @@ export function createRunTrustLoaders(
       select: { id: true, blocks: true },
     });
     return messages.flatMap((message) =>
-      storedMessageBlocks(message).flatMap((block) =>
-        block.kind === "ask" &&
-        isQuestionAskBlock(block) &&
-        block.status === "answered" &&
-        !block.dismissed &&
-        !block.expired &&
-        block.answer?.trim() &&
-        !resolveAskChoice(block.answer, block.actions)
+      storedMessageBlocks(message).flatMap((block) => {
+        if (
+          block.kind !== "ask" ||
+          !isQuestionAskBlock(block) ||
+          block.status !== "answered" ||
+          block.dismissed ||
+          block.expired
+        )
+          return [];
+        if (block.selectedIds) return block.otherAnswer ? [block.otherAnswer] : [];
+        return block.answer?.trim() && !resolveAskChoice(block.answer, block.actions)
           ? [block.answer]
-          : [],
-      ),
+          : [];
+      }),
     );
   };
   // The owner's own words for this run: the message they sent (in privacychad or their own chat app),
@@ -291,8 +295,9 @@ export function createRunTrustLoaders(
       .then(async (rows) => {
         const sites = sitesInText(await loadOwnerWords());
         for (const row of rows) {
-          // Auto Review passed that one URL on what it carried; the owner never gave the site.
-          if (row.reviewDecision === "pass") continue;
+          // Auto Review passed that one URL on what it carried, or Allow all let it through; the
+          // owner never gave the site.
+          if (row.reviewDecision === "pass" || row.reviewDecision === ALLOW_ALL_DECISION) continue;
           const url = (row.request as { url?: unknown } | null)?.url;
           const site = typeof url === "string" ? urlSite(url) : undefined;
           if (site) sites.add(site);
@@ -314,13 +319,17 @@ export function createRunTrustLoaders(
     trustedConnectorsPromise ??= deps.prisma.externalEffect
       .findMany({
         where: { runId, status: { in: PASSED_EFFECT_STATUSES } },
-        select: { id: true, kind: true, request: true, batchActions: true },
+        select: { id: true, kind: true, request: true, batchActions: true, reviewDecision: true },
       })
       .then(
         (rows) =>
           new Set(
             rows
-              .filter((row) => !BUILTIN_AGENT_TOOL_NAMES.has(row.kind))
+              .filter(
+                (row) =>
+                  !BUILTIN_AGENT_TOOL_NAMES.has(row.kind) &&
+                  row.reviewDecision !== ALLOW_ALL_DECISION,
+              )
               .flatMap((row) => {
                 try {
                   return connectorTrustKeys(

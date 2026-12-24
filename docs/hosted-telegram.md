@@ -126,7 +126,7 @@ link codes, message contents, or unredacted screenshots.
 
 1. Verify the bot's identity and HTTPS ingress; verify an unsigned request and one with an
    incorrect secret are refused without creating an identity or run.
-2. Connect a supported model in Rakazo. In **Settings → Apps and logins → Messaging**, select an owned bot,
+2. Connect a supported model in privacychad. In **Settings → Apps and logins → Messaging**, select an owned bot,
    choose Telegram, and verify the destination discovered from the authenticated bot identity appears. Open that
    bot in Telegram, press **Start**, then send only the displayed code in the private chat
    within ten minutes. `/start` by itself does not link an account.

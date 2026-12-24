@@ -8,6 +8,7 @@ import { describe, expect, it, vi } from "vitest";
 import { helperPrompt, resultPrompt } from "../tasks/background-helpers.prompt.js";
 import { withoutRunningSubagents } from "./scripted-prompt-blocks.js";
 import { inferScript, ScriptedAgentRuntime } from "./scripted-runtime.js";
+import { scriptedTurns } from "./scripted-turns.js";
 
 describe("inferScript ask resumes", () => {
   it.each([
@@ -30,6 +31,15 @@ describe("inferScript ask resumes", () => {
 
   it("still asks when Answer: occurs inline instead of on a resume line", () => {
     expect(inferScript("ask me for the Answer: city")[0]?.ask).toBeDefined();
+  });
+});
+
+describe("scripted questions", () => {
+  it("lets a question that takes several choices take them", () => {
+    const events: AgentRuntimeEvent[] = [];
+    for (const event of scriptedTurns("run", inferScript("tick several choices")))
+      events.push(event);
+    expect(events).toContainEqual(expect.objectContaining({ type: "ask", multiple: true }));
   });
 });
 

@@ -20,7 +20,8 @@ x-hardened: &hardened
 # only sees what it uses instead of the whole .env. A key with no value is passed through
 # when .env (or the shell) sets it and left unset otherwise. Keep in sync with the code:
 # infra/updater/src/compose-env.test.ts fails when a read is missing here or a key is unused.
-x-app-environment: &app-environment # Runtime
+x-app-environment: &app-environment
+  # Runtime
   # Always production here: .env.example's development value is for `pnpm dev`, and in
   # development sign-in has no rate limit and empty secrets fall back to public constants.
   NODE_ENV: production
@@ -136,6 +137,7 @@ x-app-environment: &app-environment # Runtime
   OTEL_SERVICE_NAME:
   OTEL_CAPTURE_CONTENT:
   EXPERIMENTS:
+  BROWSER_SYNC_ENABLED:
   ANALYTICS_PROVIDER:
   ANALYTICS_HOST:
   ANALYTICS_KEY:
@@ -406,6 +408,7 @@ x-app-environment: &app-environment # Runtime
   TELEGRAM_BOT_TOKEN:
   TELEGRAM_WEBHOOK_SECRET_TOKEN:
   TELEGRAM_GROUPS:
+  TELEGRAM_BUSINESS_MODE:
   LARK_APP_ID:
   LARK_APP_SECRET:
   LARK_VERIFICATION_TOKEN:
@@ -610,6 +613,7 @@ services:
       AUTH_BREACHED_PASSWORD_CHECK_ENABLED: ${AUTH_BREACHED_PASSWORD_CHECK_ENABLED:-false}
       PASSKEY_APPLE_APP_IDS:
       PASSKEY_ANDROID_CERT_SHA256:
+      PASSKEY_ANDROID_PACKAGE:
       COMPUTER_SETTINGS_ENABLED:
       # Proxies whose X-Forwarded-For is believed. Unset trusts this stack's own networks: the web
       # proxy and a reverse proxy on the host. See docs/self-host-production.md#client-addresses.
@@ -641,6 +645,7 @@ services:
       RAKAZO_DESKTOP_STACK_TOKEN:
       RAKAZO_DESKTOP_PHONE_PAIRING:
       RAKAZO_GIT_SHA:
+      RELEASE_CHECK_ENABLED:
       SENTRY_BROWSER_DSN: ${SENTRY_BROWSER_DSN:-}
       PRIVACY_POLICY_URL:
       INBOUND_EMAIL_SECRET:
@@ -650,6 +655,7 @@ services:
       RAZORPAY_WEBHOOK_SECRET:
       DUB_API_KEY:
       CRISP_WEBSITE_ID:
+      PLUGIN_REGISTRIES_ENABLED:
       PLUGIN_SHARE_CARDS_URL:
       TEAM_CHAT_BOT_ID:
       SLACK_RAKAZO_BOT_ID:

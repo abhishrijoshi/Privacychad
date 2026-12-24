@@ -48,11 +48,13 @@ export function installPageBrowserFilesCommand(): string {
   const wrapper = computerFile("rakazo-page-browser");
   const secrets = computerFile("page_secrets.py");
   const cover = computerFile("page_cover.py");
+  const hydrate = computerFile("session_hydrate.py");
   // One archive, so the files change together.
   const files = JSON.stringify({
     "rakazo-page-browser": wrapper,
     "page_secrets.py": secrets,
     "page_cover.py": cover,
+    "session_hydrate.py": hydrate,
   });
   const version = createHash("sha256").update(files).digest("hex");
   const archive = gzipSync(files, { level: 9 }).toString("base64");
@@ -62,6 +64,7 @@ export function installPageBrowserFilesCommand(): string {
     "os.makedirs('/usr/local/lib/rakazo', exist_ok=True)",
     "for name, mode, target in (('page_secrets.py', 0o644, '/usr/local/lib/rakazo/page_secrets.py'),",
     "                           ('page_cover.py', 0o644, '/usr/local/lib/rakazo/page_cover.py'),",
+    "                           ('session_hydrate.py', 0o644, '/usr/local/lib/rakazo/session_hydrate.py'),",
     "                           ('rakazo-page-browser', 0o755, '/usr/local/bin/rakazo-page-browser')):",
     "    with open(target + '.new', 'w', encoding='utf-8') as file:",
     "        file.write(files[name])",

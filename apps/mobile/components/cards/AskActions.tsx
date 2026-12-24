@@ -1,23 +1,32 @@
 import { useLingui } from "@lingui/react/macro";
+import type { CardAnswer } from "@rakazo/contracts";
 import { BOT_INSTRUCTIONS_MAX_LENGTH } from "@rakazo/contracts";
 import {
+  allowAllThenAnswer,
   approvalMenuAnswers,
   askOptionLetter,
+  askSelection,
   inlineCustomAskAnswer,
   resolveAskChoice,
+  toggleAskChoice,
 } from "@rakazo/core";
+import { allowAllErrorText } from "@rakazo/i18n/allow-all";
 import { routineApprovalActionLabel } from "@rakazo/i18n/routine-approval";
-import { typeScale } from "@rakazo/ui-tokens";
-import { useState } from "react";
+import { mobileRadius, typeScale } from "@rakazo/ui-tokens";
+import { useRef, useState } from "react";
 import type { ViewProps } from "react-native";
 import { ActivityIndicator, Alert, Pressable, StyleSheet, TextInput, View } from "react-native";
 import { errorText } from "../../lib/api/user-error";
 import type { AskAction } from "../../lib/cards/ask-action-label";
 import { askActionLabel } from "../../lib/cards/ask-action-label";
 import { native, useMobileTokens } from "../../lib/native/native";
+import { AllowAllButton } from "../approvals/allow-all";
 import { NativeActionButton } from "../native/native-action-button";
 import { NativeSymbol } from "../native/native-symbol";
 import { AskOptionRow } from "./AskOptionRow";
+
+/** The pending action while "Allow all for 8 hours" is pressed; never an answer of its own. */
+const ALLOW_ALL = "allow-all";
 
 const styles = StyleSheet.create({
   optionLabel: { ...typeScale.body, flex: 1 },
@@ -29,8 +38,13 @@ export function AskActions({
   approval,
   instructions,
   routineUpdate,
+  emailEnvelope,
+  offerAllowAll,
   disabled,
   selectedAnswer,
+  multiple,
+  selectedIds,
+  otherAnswer,
   answerIsSeparate,
   onAnswer,
   accessibilityActions,
@@ -41,10 +55,16 @@ export function AskActions({
   approval: boolean;
   instructions?: string;
   routineUpdate?: boolean;
+  emailEnvelope?: boolean;
+  /** The card `offersAllowAll`. */
+  offerAllowAll?: boolean;
   disabled?: boolean;
   selectedAnswer?: string;
+  multiple?: boolean;
+  selectedIds?: string[];
+  otherAnswer?: string;
   answerIsSeparate?: boolean;
-  onAnswer: (answer: string) => Promise<void>;
+  onAnswer: (answer: CardAnswer["answer"]) => Promise<void>;
   accessibilityActions?: ViewProps["accessibilityActions"];
   onAccessibilityAction?: ViewProps["onAccessibilityAction"];
 }) {
@@ -55,21 +75,27 @@ export function AskActions({
   const [draft, setDraft] = useState(instructions ?? "");
   const [customOpen, setCustomOpen] = useState(false);
   const [customDraft, setCustomDraft] = useState("");
+  const [picked, setPicked] = useState<string[]>([]);
+  const selection = askSelection(picked, customOpen ? customDraft : undefined);
   const submitting = pendingAction !== null;
+  // State is a render behind; this is what a second press in the same tick is checked against.
+  const inFlight = useRef(false);
   const optionQuestion = !approval && instructions === undefined && actions.length > 0;
+  const choosing = optionQuestion && multiple && !disabled && selectedAnswer === undefined;
   const chosenOption =
     optionQuestion && selectedAnswer !== undefined
       ? resolveAskChoice(selectedAnswer, actions)
       : undefined;
-  const customAnswer = optionQuestion
-    ? inlineCustomAskAnswer(selectedAnswer, actions, answerIsSeparate)
-    : undefined;
+  const customAnswer =
+    optionQuestion && !selectedIds
+      ? inlineCustomAskAnswer(selectedAnswer, actions, answerIsSeparate)
+      : undefined;
   const customLetter = askOptionLetter(actions.length);
   // An approval's answers stack at one width; a phone has no room for three in a row.
-  const stacked = approval && !routineUpdate && instructions === undefined;
+  const stacked = approval && !routineUpdate && !emailEnvelope && instructions === undefined;
   const row = approval && !stacked;
   // These sit in the menu beside the card's title (AskTitle).
-  const menuAnswers = approvalMenuAnswers({ routineUpdate, actions });
+  const menuAnswers = approvalMenuAnswers({ routineUpdate, emailEnvelope, actions });
   const displayActions =
     instructions !== undefined
       ? actions.flatMap((action) =>
@@ -81,14 +107,21 @@ export function AskActions({
 
   const inlineActions = displayActions.filter((action) => !menuAnswers.includes(action.id));
 
-  async function submit(answer: string) {
-    if (disabled || submitting) return;
-    setPendingAction(answer);
+  /** `startAllowAll` turns on "Allow all" first; the card is answered only once that worked. */
+  async function submit(answer: CardAnswer["answer"], startAllowAll?: () => Promise<void>) {
+    if (disabled || submitting || inFlight.current) return;
+    inFlight.current = true;
+    setPendingAction(startAllowAll ? ALLOW_ALL : typeof answer === "string" ? answer : "");
     try {
-      await onAnswer(answer);
+      const send = () => onAnswer(answer);
+      await (startAllowAll ? allowAllThenAnswer(startAllowAll, send) : send());
     } catch (error) {
-      Alert.alert(t`Could not submit answer`, errorText(error, t`Please try again.`));
+      Alert.alert(
+        t`Could not submit answer`,
+        allowAllErrorText(error, errorText, t`Please try again.`),
+      );
     } finally {
+      inFlight.current = false;
       setPendingAction(null);
     }
   }
@@ -132,7 +165,10 @@ export function AskActions({
                 prominence={emphasized ? "primary" : "secondary"}
                 fill={false}
                 disabled={disabled || submitting}
-                busy={pendingAction === action.id || (action.id === "allow" && submitting)}
+                busy={
+                  pendingAction === action.id ||
+                  (action.id === "allow" && submitting && pendingAction !== ALLOW_ALL)
+                }
                 onPress={() =>
                   action.id === "edit"
                     ? setEditing((value) => !value)
@@ -162,14 +198,16 @@ export function AskActions({
               />
             );
           // A question's options read as a list of answers, not a stack of call-to-action pills.
-          const chosen = chosenOption?.id === action.id;
+          const chosen = choosing
+            ? picked.includes(action.id)
+            : (selectedIds?.includes(action.id) ?? chosenOption?.id === action.id);
           // An answered question keeps only the chosen option (or inline custom answer); one closed without a choice keeps all, dimmed.
-          if (customAnswer || (chosenOption && !chosen)) return null;
+          if (customAnswer || ((selectedIds || chosenOption) && !chosen)) return null;
           const inactive = disabled || submitting;
           return (
             <AskOptionRow
               key={action.id}
-              letter={askOptionLetter(actions.indexOf(action))}
+              letter={multiple ? undefined : askOptionLetter(actions.indexOf(action))}
               label={label}
               selected={chosen}
               muted={Boolean(disabled && !chosen)}
@@ -177,12 +215,19 @@ export function AskActions({
               disabled={inactive}
               accessibilityState={{
                 disabled: inactive,
-                // Options carry a selection state only once the question has an answer.
-                ...(selectedAnswer === undefined ? {} : { selected: chosen }),
+                ...(multiple
+                  ? { checked: chosen }
+                  : selectedAnswer !== undefined
+                    ? { selected: chosen }
+                    : {}),
               }}
               accessibilityActions={accessibilityActions}
               onAccessibilityAction={onAccessibilityAction}
-              onPress={() => void submit(action.id)}
+              onPress={() =>
+                choosing
+                  ? setPicked((ids) => toggleAskChoice(ids, action.id))
+                  : void submit(action.id)
+              }
               trailing={
                 pendingAction === action.id ? (
                   <ActivityIndicator size="small" color={tokens.mutedForeground} />
@@ -191,8 +236,56 @@ export function AskActions({
             />
           );
         })}
-        {customAnswer ? (
-          <AskOptionRow letter={customLetter} label={customAnswer} selected />
+        {otherAnswer ? (
+          <AskOptionRow label={otherAnswer} selected />
+        ) : choosing ? (
+          <>
+            <AskOptionRow
+              label={t`Something else`}
+              selected={customOpen}
+              disabled={submitting}
+              accessibilityState={{ checked: customOpen, disabled: submitting }}
+              onPress={() => setCustomOpen((open) => !open)}
+            />
+            {customOpen ? (
+              <TextInput
+                autoFocus
+                accessibilityLabel={t`Your answer`}
+                placeholder={t`Your answer`}
+                placeholderTextColor={tokens.mutedForeground}
+                value={customDraft}
+                onChangeText={setCustomDraft}
+                editable={!submitting}
+                returnKeyType="send"
+                onSubmitEditing={() => {
+                  if (selection) void submit(selection);
+                }}
+                style={[
+                  typeScale.body,
+                  {
+                    borderRadius: mobileRadius.input,
+                    color: tokens.foreground,
+                    backgroundColor: native.fill,
+                    padding: 12,
+                  },
+                ]}
+              />
+            ) : null}
+            <NativeActionButton
+              label={t`Send`}
+              prominence="primary"
+              fill
+              disabled={submitting || !selection}
+              busy={submitting}
+              onPress={() => selection && void submit(selection)}
+            />
+          </>
+        ) : customAnswer ? (
+          <AskOptionRow
+            letter={multiple ? undefined : customLetter}
+            label={customAnswer}
+            selected
+          />
         ) : optionQuestion && !disabled && selectedAnswer === undefined ? (
           customOpen ? (
             <AskOptionRow
@@ -251,6 +344,13 @@ export function AskActions({
           )
         ) : null}
       </View>
+      {offerAllowAll && !editing ? (
+        <AllowAllButton
+          busy={pendingAction === ALLOW_ALL}
+          disabled={Boolean(disabled) || submitting}
+          onPress={(start) => void submit("allow", start)}
+        />
+      ) : null}
     </View>
   );
 }

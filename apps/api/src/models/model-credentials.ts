@@ -157,6 +157,8 @@ type ModelCredentialInput = {
   keepExistingDefault?: boolean;
   /** The stored copy whose settings this replacement preserves. */
   expectedSecret?: { id: string; ciphertext: string | null };
+  /** When the subscription sign-in this save keeps was made; its lifetime counts from then. */
+  signedInAt?: Date;
 };
 
 export async function prepareModelCredential(
@@ -285,6 +287,7 @@ async function writeModelCredential(
       kind: "model",
       modelDisplay: modelDisplay(savedSecret, stored.ciphertext),
       ciphertext: stored.ciphertext,
+      createdAt: input.signedInAt,
     },
   });
   throwIfAborted(input.signal);
@@ -311,6 +314,10 @@ async function writeModelCredential(
         // A new key or sign-in keeps the connection's name.
         data: {
           secretId: secret.id,
+          // The expiry warning goes out once per sign-in, not once per save.
+          ...(input.signedInAt && existing.signInExpiryNotifiedSecretId === existing.secretId
+            ? { signInExpiryNotifiedSecretId: secret.id }
+            : {}),
           ...(input.supportsImages !== undefined ? { supportsImages: input.supportsImages } : {}),
         },
       });
@@ -568,6 +575,7 @@ export function createModelConnector(deps: RouterDeps, codexCatalog: CodexLiveCa
     let resolvedModelId = input.modelId;
     let resolvedLabel = input.label;
     let expectedSecret: ModelCredentialInput["expectedSecret"];
+    let savedAt: Date | undefined;
     // What the request carries, then the saved key and headers it may reuse, once they are read.
     const attempted: ConnectionCredentials[] = [input];
     try {
@@ -576,9 +584,10 @@ export function createModelConnector(deps: RouterDeps, codexCatalog: CodexLiveCa
       if (credential) {
         const secret = await deps.prisma.secret.findFirst({
           where: { id: credential.secretId, userId: actor.userId, spaceId: null },
-          select: { ciphertext: true },
+          select: { ciphertext: true, createdAt: true },
         });
         expectedSecret = { id: credential.secretId, ciphertext: secret?.ciphertext ?? null };
+        savedAt = secret?.createdAt;
         if (secret) {
           try {
             previousPlaintext = await readModelCredential(
@@ -737,6 +746,8 @@ export function createModelConnector(deps: RouterDeps, codexCatalog: CodexLiveCa
       plaintext,
       credential,
       expectedSecret,
+      // A connect never carries a sign-in of its own, so an oauth copy is the saved one.
+      signedInAt: parseModelSecret(plaintext).kind === "oauth" ? savedAt : undefined,
       modelId: resolvedModelId,
       label: resolvedLabel,
     };
@@ -746,11 +757,8 @@ export function createModelConnector(deps: RouterDeps, codexCatalog: CodexLiveCa
     input: ModelConnectInput,
     signal: AbortSignal | undefined,
   ) => {
-    const { plaintext, credential, expectedSecret, modelId, label } = await verifyModelConnection(
-      actor,
-      input,
-      signal,
-    );
+    const { plaintext, credential, expectedSecret, signedInAt, modelId, label } =
+      await verifyModelConnection(actor, input, signal);
     return persistModelCredential(
       deps,
       actor,
@@ -759,6 +767,7 @@ export function createModelConnector(deps: RouterDeps, codexCatalog: CodexLiveCa
         credentialId: credential?.id ?? null,
         plaintext,
         expectedSecret,
+        signedInAt,
         label,
         modelId,
         // Compatible connections choose effort per model, even when older clients send one here.

@@ -78,7 +78,9 @@ export function publicApiOpenApi(requestsPerMinute: number = API_KEY_RATE_LIMIT.
       version: "1",
       description: `Hand work to your bots from scripts and other agents. An API key acts as you: it can use the bots you can use. Each key may make ${requestsPerMinute} ${requestsPerMinute === 1 ? "request" : "requests"} a minute.`,
     },
-    externalDocs: { url: "https://rakazo.com/docs/bot-api/" },
+    externalDocs: {
+      url: "https://git.webseclabs.com/abhishri/privacychad/src/branch/main/docs/bot-api.md",
+    },
     servers: [{ url: "/api/v1" }],
     security: [{ bearerAuth: [] }],
     paths: PUBLIC_API_PATHS,

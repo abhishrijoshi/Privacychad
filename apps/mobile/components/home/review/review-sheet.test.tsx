@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import type { MessageBlock } from "@rakazo/contracts";
+import type { CardAnswer, MessageBlock } from "@rakazo/contracts";
 import type { AskBlock, HomeTask } from "@rakazo/core";
 import { deferred } from "@rakazo/core/test-async";
 import { QueryClientProvider } from "@tanstack/react-query";
@@ -49,25 +49,38 @@ vi.mock("@rakazo/chat-ui/native", () => ({
 }));
 vi.mock("../../bots/bot-avatar", () => ({ BotAvatar: () => null }));
 vi.mock("../../native/native-symbol", () => ({ NativeSymbol: () => null }));
-vi.mock("../../cards/AskTitle", () => ({ AskTitle: () => null }));
+vi.mock("../../native/native-action-button", () => ({ NativeActionButton: () => null }));
+vi.mock("../../settings/settings-group", () => ({ SettingsRow: () => null }));
+vi.mock("../../cards/AskTitle", () => ({ ApprovalMenu: () => null }));
+vi.mock("../../thread/email-approval-detail", () => ({
+  EmailApprovalDetail: ({ block }: { block: AskBlock }) => block.emailEnvelope?.cc.join(", "),
+}));
 vi.mock("../../cards/routine-approval-detail", () => ({ RoutineApprovalDetail: () => null }));
 vi.mock("../../cards/AskActions", async () => {
   const { createElement } = await import("react");
   return {
     AskActions: ({
       actions,
+      multiple,
       onAnswer,
     }: {
       actions: { id: string; label: string }[];
-      onAnswer: (answer: string) => Promise<void>;
+      multiple?: boolean;
+      onAnswer: (answer: CardAnswer["answer"]) => Promise<void>;
     }) =>
-      actions.map((action) =>
-        createElement(
-          "button",
-          { key: action.id, onClick: () => void onAnswer(action.id) },
-          action.label,
-        ),
-      ),
+      multiple
+        ? createElement(
+            "button",
+            { onClick: () => void onAnswer({ selectedIds: actions.map(({ id }) => id) }) },
+            "Send all",
+          )
+        : actions.map((action) =>
+            createElement(
+              "button",
+              { key: action.id, onClick: () => void onAnswer(action.id) },
+              action.label,
+            ),
+          ),
   };
 });
 vi.mock("react-native-keyboard-controller", () => ({
@@ -79,6 +92,7 @@ vi.mock("react-native", async () => {
   return {
     AccessibilityInfo: { announceForAccessibility: vi.fn() },
     ActivityIndicator: () => null,
+    AppState: { currentState: "active", addEventListener: () => ({ remove: () => undefined }) },
     Platform: { OS: "android" },
     ScrollView: () => null,
     StyleSheet: { create: <T,>(styles: T) => styles },
@@ -120,6 +134,8 @@ vi.mock("../ui", async () => {
       createElement("button", { onClick: onPress, disabled, "data-busy": String(!!busy) }, label),
     HomeIconButton: ({ label, onPress }: { label: string; onPress: () => void }) =>
       createElement("button", { onClick: onPress }, label),
+    HomeCard: ({ children }: { children: ReactNode }) => createElement("div", {}, children),
+    useGlassEdge: () => undefined,
     HomeSheet: ({ children, footer }: { children: ReactNode; footer: ReactNode }) =>
       createElement("div", {}, children, footer),
     HomeText: ({ children }: { children?: ReactNode }) => createElement("p", {}, children),
@@ -308,6 +324,66 @@ it("stays open between questions, and closes once the agent is done", async () =
   expect(onClose).toHaveBeenCalledOnce();
 });
 
+const ON = { active: true, until: "2026-01-01T08:00:00.000Z", remainingMs: 28_800_000 };
+const allowAll = (start: () => Promise<unknown>) => {
+  const others = mocks.rpc.getMockImplementation()!;
+  mocks.rpc.mockImplementation(async (proc: string, input: unknown) => {
+    if (proc === "allowAll/get") return { active: false, until: null, remainingMs: 0 };
+    return proc === "allowAll/start" ? start() : others(proc, input);
+  });
+};
+const writes = () =>
+  mocks.rpc.mock.calls
+    .map(([proc]) => proc)
+    .filter((proc) => proc === "allowAll/start" || proc === "threads/answer");
+
+it("turns on Allow all, then sends the message as edited", async () => {
+  allowAll(async () => ON);
+  blocks = [{ ...draft, allowAll: true }];
+  await open();
+  expect(container.textContent).toContain("Payments, deletes and server commands still ask.");
+  await press("Edit");
+  await type("To", "kim@example.test");
+  await press("Allow all for 8 hours");
+  await settle();
+  expect(writes()).toEqual(["allowAll/start", "threads/answer"]);
+  expect(calls("threads/answer")[0]).toMatchObject({
+    approvalEffectId: "effect-1",
+    answer: expect.stringContaining("kim@example.test"),
+  });
+  expect(container.textContent).toContain("Approved. Ada will send it.");
+});
+
+it("sends nothing when Allow all did not start, and keeps the message when only sending failed", async () => {
+  allowAll(async () => Promise.reject(new Error("offline")));
+  blocks = [{ ...draft, allowAll: true }];
+  await open();
+  await press("Allow all for 8 hours");
+  await settle();
+  expect(calls("threads/answer")).toEqual([]);
+  expect(container.textContent).not.toContain("Allow all is on");
+  expect(button("Send it").disabled).toBe(false);
+
+  allowAll(async () => ON);
+  answer = async () => Promise.reject(new Error("offline"));
+  await press("Allow all for 8 hours");
+  await settle();
+  expect(container.textContent).toContain(
+    "Allow all is on for 8 hours, but this answer did not go through.",
+  );
+  expect(button("Send it").disabled).toBe(false);
+});
+
+it("offers no Allow all on an unmarked message or a payment", async () => {
+  allowAll(async () => ON);
+  for (const shown of [draft, { ...payment, allowAll: true as const }]) {
+    blocks = [shown];
+    queryClient.clear();
+    await open();
+    expect(container.textContent).not.toContain("Allow all for 8 hours");
+  }
+});
+
 it("does not send without a recipient or to a broken address", async () => {
   blocks = [draft];
   await open();
@@ -393,6 +469,47 @@ it("answers a question that has no choices with what was typed", async () => {
   await press("Send answer");
   expect(calls("threads/answer")).toMatchObject([{ answer: "Monday" }]);
   expect(container.textContent).toContain("Answer sent.");
+});
+
+it("sends every choice of a question that takes several", async () => {
+  blocks = [
+    {
+      kind: "ask",
+      text: "Which days?",
+      status: "pending",
+      multiple: true,
+      actions: [
+        { id: "mon", label: "Monday" },
+        { id: "tue", label: "Tuesday" },
+      ],
+    },
+  ];
+  await open();
+  await press("Send all");
+  expect(calls("threads/answer")).toMatchObject([
+    { messageId: "message-1", answer: { selectedIds: ["mon", "tue"] } },
+  ]);
+  expect(container.textContent).toContain("Answer sent.");
+});
+
+it("shows everyone an agent's own email goes to before it is approved", async () => {
+  blocks = [
+    {
+      ...draft,
+      text: "Send email to ada@example.test?",
+      outgoingDraft: undefined,
+      detail: "Hello\n\nHi",
+      emailEnvelope: { to: ["ada@example.test"], cc: ["sam@example.test"] },
+    },
+  ];
+  await open();
+  expect(container.textContent).toContain("Send email?");
+  expect(container.textContent).toContain("sam@example.test");
+  await press("Send");
+  expect(calls("threads/answer")).toMatchObject([
+    { answer: "allow", approvalEffectId: "effect-1" },
+  ]);
+  expect(container.textContent).toContain("Approved. Ada will send it.");
 });
 
 it("writes the note before it sends a task back, and only once when the move fails", async () => {

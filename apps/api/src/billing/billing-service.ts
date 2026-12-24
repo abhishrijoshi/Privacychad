@@ -11,6 +11,11 @@ import type { CreditCode } from "./credit-codes.js";
 /** Product-side billing: access rules, checkout, and pull-based sync from the provider. */
 export interface BillingService extends ComputerSizes {
   readonly modelCreditsEnabled: boolean;
+  /**
+   * Whether people can buy credits here. Free ones, such as onboarding rewards, are given only then:
+   * they are spent on the server's own model key.
+   */
+  readonly creditPurchasesEnabled?: boolean;
   readonly referralsEnabled: boolean;
   status(actor: Actor): Promise<BillingStatus>;
   /** Lightweight credit-access check for `me` / `bootstrap`, avoiding full billing status queries. */
@@ -43,6 +48,9 @@ export interface BillingService extends ComputerSizes {
     tier?: ByokTier,
   ): Promise<{ url: string }>;
   startStorePurchase(actor: Actor): Promise<{ accountId: string }>;
+  /** Whether an organization deleted with this user has a store plan only they can cancel. */
+  deletionNeedsStoreCancel(userId: string): Promise<boolean>;
+  abandonStorePurchase(actor: Actor): Promise<void>;
   verifyStorePurchase(actor: Actor, token: string): Promise<void>;
   syncStorePurchase(token: string): Promise<void>;
   portal(actor: Actor, client?: BillingClient): Promise<{ url: string }>;

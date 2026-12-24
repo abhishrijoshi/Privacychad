@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { i18n } from "@lingui/core";
 import type { ModelCatalogEntry, ModelRoleView as Settings } from "@rakazo/contracts";
+import { deferred } from "@rakazo/core/test-async";
 import { notifyManager, QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { ComponentProps } from "react";
 import { act } from "react";
@@ -438,20 +439,15 @@ describe("shared role editor", () => {
     await render();
     await click(trigger("Add fallback"));
     // A reload is still in flight when Mini is picked; it brings Mini in as the main model.
-    let finish = () => {};
-    api.role.mockImplementationOnce(
-      () =>
-        new Promise((resolve) => {
-          finish = () => resolve({ primary: pin(mini), backups: [chat, jev] });
-        }),
-    );
+    const reload = deferred<Settings>();
+    api.role.mockReturnValueOnce(reload.promise);
     await render({ credentials: [...credentials] });
     const option = [...document.querySelectorAll<HTMLElement>('[role="option"]')].find(
       (entry) => optionName(entry) === "Mini",
     );
     expect(option).toBeDefined();
     await act(async () => option?.click());
-    await act(async () => finish());
+    await act(async () => reload.resolve({ primary: pin(mini), backups: [chat, jev] }));
     // Mini stays the main model and is not added a second time as a fallback.
     for (const [patch] of api.setRole.mock.calls) {
       expect(patch.primary?.modelId ?? "mini").toBe("mini");
@@ -769,4 +765,16 @@ it("names a managed OAuth-only role by its catalog name without a credential", a
   expect(rows()).toEqual(["ModelExample"]);
   await click(trigger("Change Model"));
   expect(document.body.textContent).not.toContain("Example subscription");
+});
+
+it("reads again when another view cancels the read it joined", async () => {
+  saved = { primary: pin(chat), backups: [] };
+  let answer: ((value: Settings) => void) | undefined;
+  api.role.mockImplementationOnce(() => new Promise<Settings>((resolve) => (answer = resolve)));
+  await render();
+  expect(answer).toBeDefined();
+  await act(async () => queryClient.cancelQueries());
+  await act(async () => undefined);
+  expect(container.textContent).not.toContain("CancelledError");
+  expect(rows()).toEqual(["ChatOpenRouter"]);
 });

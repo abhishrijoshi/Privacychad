@@ -29,8 +29,9 @@ const FIND_TOOL_LIMIT_PER_SOURCE = 3;
 /**
  * Built-in tools the model always sees with full schemas: everyday work, and every tool the
  * runtime answers itself. Scheduling, routine items and preferences are used in few runs but their
- * schemas are among the largest, so they wait behind find_tool like the rest. Other built-ins offered to a run are reached through find_tool and
- * use_tool, so the listed tools stay small and never change mid-run.
+ * schemas are among the largest, so they wait behind find_tool like the rest. Other built-ins
+ * offered to a run are reached through find_tool and use_tool, so the listed tools stay small and
+ * never change mid-run.
  */
 export const CORE_BUILTIN_TOOL_NAMES: ReadonlySet<string> = new Set([
   "shell",
@@ -57,12 +58,13 @@ export const CORE_BUILTIN_TOOL_NAMES: ReadonlySet<string> = new Set([
   "run_subagent",
   "stop_subagent",
   "message_bot",
-  "handoff_to_bot",
+  "message_group",
   "skill_read",
   "update_bot",
   "remember",
   "save_memory",
   "recall_memory",
+  "task_catalog",
   "search_history",
   "read_history",
   READ_MEETING_TRANSCRIPT,
@@ -76,7 +78,7 @@ const FLEET_NAMES: ReadonlySet<string> = new Set(FLEET_TOOL_NAMES);
 const AREAS: Array<[area: string, matches: (name: string) => boolean]> = [
   ["secrets", (name) => name.includes("secret") || name.includes("credential")],
   ["approvals", (name) => name.includes("approval")],
-  ["bots", (name) => FLEET_NAMES.has(name) || name.endsWith("_bot") || name === "post_to_group"],
+  ["bots", (name) => FLEET_NAMES.has(name) || name.endsWith("_bot") || name === "message_group"],
   [
     "tasks",
     (name) =>
@@ -85,7 +87,7 @@ const AREAS: Array<[area: string, matches: (name: string) => boolean]> = [
   ["skills", (name) => name.startsWith("skill_") || name === "save_script"],
   ["collections", (name) => name.includes("collection")],
   ["calendar", (name) => /calendar|reminder/.test(name)],
-  ["schedules", (name) => name.startsWith("schedule_")],
+  ["schedules", (name) => name.startsWith("schedule_") || name === "emit_event"],
   ["memory", (name) => name.includes("memory")],
   [
     "media",

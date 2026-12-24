@@ -27,6 +27,7 @@ export function* scriptedTurns(
         text: turn.ask.text,
         detail: turn.ask.detail,
         actions: turn.ask.actions,
+        ...(turn.ask.multiple ? { multiple: true as const } : {}),
       };
       return;
     }

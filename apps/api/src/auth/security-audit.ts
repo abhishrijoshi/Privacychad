@@ -135,6 +135,8 @@ export const AUDITED_PROCEDURES: Record<string, AuditedProcedure> = {
   "approvalRules.remove": { type: "approval.policy.changed", fields: ["id"] },
   "models.setRole": { type: "approval.policy.changed", fields: ["role", "scope"] },
   "autoReview.set": { type: "approval.policy.changed", fields: ["enabled", "skipApprovals"] },
+  "allowAll.start": { type: "approval.policy.changed", kind: "allow_all" },
+  "allowAll.stop": { type: "approval.policy.changed", kind: "allow_all" },
   "spendingLimit.set": {
     type: "approval.policy.changed",
     kind: "spending_limit",

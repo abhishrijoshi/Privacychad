@@ -13,12 +13,13 @@ export function mcpToolFields(
     serverName?: string;
     approval?: Parameters<typeof executorApprovalFields>[2];
   },
-): Pick<ConnectorTool, "inputSchema" | "readOnly" | "batch" | "outgoingDraft"> {
+): Pick<ConnectorTool, "inputSchema" | "readOnly" | "destructive" | "batch" | "outgoingDraft"> {
   const composio = composioMcpToolFields(tool.name, endpoint);
   const outgoingDraft = composio.outgoingDraft ?? mcpOutgoingDraft(tool, endpoint, options);
   return {
     inputSchema: tool.inputSchema,
     readOnly: tool.annotations?.destructiveHint ? false : tool.annotations?.readOnlyHint,
+    ...(tool.annotations?.destructiveHint ? { destructive: true } : {}),
     ...composio,
     ...(outgoingDraft ? { outgoingDraft } : {}),
     ...executorApprovalFields(options?.peer, tool, options?.approval),

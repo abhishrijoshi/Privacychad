@@ -1,7 +1,7 @@
 import { useLingui } from "@lingui/react/macro";
-import type { ThreadMessage } from "@rakazo/contracts";
+import type { CardAnswer, ThreadMessage } from "@rakazo/contracts";
 import type { AskBlock, HomeTask } from "@rakazo/core";
-import { errorCode, isApprovalAskBlock } from "@rakazo/core";
+import { allowAllThenAnswer, errorCode, isApprovalAskBlock } from "@rakazo/core";
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import { useSpaceQueries } from "../lib/query/query";
@@ -90,8 +90,13 @@ export function useAnswer({
   const { t } = useLingui();
   const rpc = useSpaceRpc();
   const once = useOnce(onDone);
-  return (answer: string, accepted?: () => void) =>
-    once(async () => {
+  return (
+    answer: CardAnswer["answer"],
+    accepted?: () => void,
+    /** Turns on "Allow all" first; the card is answered only once that worked. */
+    startAllowAll?: () => Promise<void>,
+  ) => {
+    async function send() {
       try {
         await rpc.threads.answer({
           ...chat,
@@ -102,8 +107,12 @@ export function useAnswer({
         });
       } catch (error) {
         if (errorCode(error) !== "CONFLICT") throw error;
-        throw new Error(t`This was already answered, or it expired. Your press changed nothing.`);
+        throw new Error(t`This was already answered, or it expired.`);
       }
+    }
+    return once(async () => {
+      await (startAllowAll ? allowAllThenAnswer(startAllowAll, send) : send());
       accepted?.();
     });
+  };
 }

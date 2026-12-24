@@ -16,8 +16,28 @@ const LONG_AS_PAGE =
 const LONG_AS_MESSAGES =
   "Something long they asked for, such as a draft or a plan, may be longer; send its parts, such as each day of a plan, as separate messages.";
 
-export function messagesModeReplyGuidance(): string {
-  return `Reply like a text message: one to three short sentences, with no headings or bold labels. Leave out what they didn't ask for and offer more instead of writing it. ${LONG_AS_PAGE} To send more than one message, call message_user for each but the last, which is your final text after your last tool call. Never repeat a message. They see only those messages; text you write while working is private. If your answer will take more than a moment, such as a search or a plan to write, first send a quick message with message_user saying you're on it.`;
+const TEAMMATE_PROGRESS_GUIDANCE =
+  "Send progress updates only when the work will take minutes, never to announce that you are starting.";
+
+/** How bots write to someone whose account has short replies on. */
+export const SHORT_REPLY_GUIDANCE =
+  "Answer first, in as few words as the question needs, often one line. Sound like a clever friend texting: warm, casual, plain words, in their language and mood, serious when the matter is, light humour only where it fits. No preamble, recap, closing offer, or headings and lists that don't help. Go longer only when they or your instructions ask, or when the content needs it, such as a draft, code or a list. Never cut warnings, approvals, errors, money, dates, or health and safety facts.";
+
+/** Undefined where no person reads the reply: tickets, helpers and messages between bots. */
+export function shortReplyGuidance(trigger: string, shortReplies: boolean): string | undefined {
+  const readByPerson =
+    trigger !== "bot_message" &&
+    trigger !== BACKGROUND_HELPER_TRIGGER &&
+    !isBackgroundRunTrigger(trigger);
+  return shortReplies && readByPerson ? SHORT_REPLY_GUIDANCE : undefined;
+}
+
+const TEXT_MESSAGE_LENGTH =
+  "Reply like a text message: one to three short sentences, with no headings or bold labels. Leave out what they didn't ask for and offer more instead of writing it. ";
+
+/** With short replies on, SHORT_REPLY_GUIDANCE already says how long and in what tone. */
+export function messagesModeReplyGuidance(shortReplies = false): string {
+  return `${shortReplies ? "" : TEXT_MESSAGE_LENGTH}${LONG_AS_PAGE} To send more than one message, call message_user for each but the last, which is your final text after your last tool call. Never repeat a message. They see only those messages; text you write while working is private. Answer quick questions directly. For a single quick lookup, just do it. For multiple lookups or longer work, make message_user your first tool call. Send one specific sentence about what you’ll check, then stop. Call no other tools until that message has been delivered. Skip generic acknowledgements.`;
 }
 
 export const ROUTINE_SILENT_REPLY_GUIDANCE = `If this routine's prompt, or the instructions it points to, says to stay silent when there is nothing to report, or makes reporting depend on a condition that does not hold, the entire final assistant reply must be exactly ${NO_RESPONSE} — no surrounding prose, no variants, no progress updates, no all-clear, and no meta note that you are staying silent. An instruction to leave the reply empty or write nothing means the same: reply ${NO_RESPONSE}. Do not call message_user unless you have something to report. Carry the owner’s latest answers into the requested work, including partial answers to earlier questions. Ask only for input or action still needed. If ask_user pauses a requested deliverable, include the completed portion in its detail. If that work exceeds the 4,000-character detail limit, do not call ask_user: send the full deliverable and the outstanding question together in your final reply.`;
@@ -74,9 +94,15 @@ export function runReplyMode(
     : "chat";
 }
 
-export function runReplyGuidance(trigger: string, replyMode: ReplyMode = "chat"): string {
-  if (replyMode === "messages") return messagesModeReplyGuidance();
+export function runReplyGuidance(
+  trigger: string,
+  replyMode: ReplyMode = "chat",
+  shortReplies = false,
+): string {
+  if (replyMode === "messages") return messagesModeReplyGuidance(shortReplies);
   if (trigger === "reaction") return REACTION_SILENT_REPLY_GUIDANCE;
+  // The message that woke the bot says where its words go.
+  if (trigger === "bot_message") return TEAMMATE_PROGRESS_GUIDANCE;
   if (isBackgroundRunTrigger(trigger)) return TICKET_SILENT_REPLY_GUIDANCE;
   return runAllowsSilentEmpty(trigger) ? ROUTINE_SILENT_REPLY_GUIDANCE : longWorkProgressGuidance();
 }

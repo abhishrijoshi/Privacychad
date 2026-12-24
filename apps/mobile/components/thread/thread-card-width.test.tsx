@@ -151,6 +151,7 @@ vi.mock("../../lib/native/native", () => ({
 }));
 
 const linkConfirm = vi.hoisted(() => vi.fn());
+const startAllowAll = vi.hoisted(() => vi.fn(async () => undefined));
 const loadedImages = vi.hoisted(() => new Set<string>());
 
 vi.mock("@rakazo/chat-ui/native", () => ({
@@ -169,6 +170,14 @@ vi.mock("../messages/message-caption", () => ({
   MessageCaption: ({ text }: { text: string }) => <span>{text}</span>,
 }));
 vi.mock("../bots/bot-avatar", () => ({ BotAvatar: () => <i /> }));
+vi.mock("../approvals/allow-all", () => ({
+  AllowAllButton: ({ onPress }: { onPress: (start: () => Promise<void>) => void }) => (
+    <button type="button" onClick={() => onPress(startAllowAll)}>
+      Allow all
+    </button>
+  ),
+  AllowAllCardStatus: () => <i data-allow-all-status />,
+}));
 vi.mock("../native/native-symbol", () => ({
   NativeSymbol: ({ ios }: { ios: string }) => <i data-symbol={ios} />,
 }));
@@ -245,7 +254,7 @@ vi.mock("../../lib/api/api", async (original) => ({
 
 import { RemoteImagesContext } from "@rakazo/chat-ui/native";
 import { rpc } from "../../lib/api/api";
-import { subscribeComposerOffer } from "../../lib/composer/composer-offer";
+import { ComposerOfferContext, subscribeComposerOffer } from "../../lib/composer/composer-offer";
 import { ThreadReadOnlyContext } from "../../lib/thread/thread-read-only";
 import { McpApprovalCard } from "../cards/McpApprovalCard";
 import { MessageBubble } from "./message-bubble";
@@ -319,17 +328,20 @@ describe("thread cards", () => {
   };
   const text = (value: string): MessageBlock => ({ kind: "text", text: value });
 
+  const offered = vi.fn();
   function renderBlocks(blocks: MessageBlock[], overrides = {}, role: "bot" | "user" = "bot") {
     act(() =>
       root.render(
-        <Bubble
-          botId="bot-1"
-          bots={[]}
-          message={{ id: "message-1", role, blocks }}
-          canAnswer={false}
-          actionProps={{}}
-          {...overrides}
-        />,
+        <ComposerOfferContext value={offered}>
+          <Bubble
+            botId="bot-1"
+            bots={[]}
+            message={{ id: "message-1", role, blocks }}
+            canAnswer={false}
+            actionProps={{}}
+            {...overrides}
+          />
+        </ComposerOfferContext>,
       ),
     );
   }
@@ -615,8 +627,7 @@ describe("thread cards", () => {
   it("opens a hotel booking draft in the chat without following the link", () => {
     i18n.load("en", {});
     i18n.activate("en");
-    const offered = vi.fn();
-    const stop = subscribeComposerOffer("bot-1", offered);
+    offered.mockClear();
     renderBlocks([
       {
         kind: "products",
@@ -635,7 +646,6 @@ describe("thread cards", () => {
       (button) => button.textContent === "Book",
     );
     act(() => book!.click());
-    stop();
     expect(offered).toHaveBeenCalledExactlyOnceWith(
       expect.stringContaining("May 12–15, two guests"),
     );
@@ -658,8 +668,7 @@ describe("thread cards", () => {
   it("offers a sold-out item's restock watch to the composer, outside its link", () => {
     i18n.load("en", {});
     i18n.activate("en");
-    const offered = vi.fn();
-    const stop = subscribeComposerOffer("bot-1", offered);
+    offered.mockClear();
     renderBlocks([soldOut]);
     const card = container.querySelector('[role="link"]')!;
     expect(card.textContent).toContain("Out of stock");
@@ -669,19 +678,45 @@ describe("thread cards", () => {
     );
     expect(watch?.closest('[role="link"]')).toBeNull();
     act(() => watch!.click());
-    stop();
     expect(offered).toHaveBeenCalledExactlyOnceWith(
       'Notify me when "Kettle" (Matte black) is back in stock: https://shop.example.test/kettle',
     );
     expect(linkConfirm).not.toHaveBeenCalled();
   });
 
+  it("keeps a side chat offer out of the same bot's main draft", () => {
+    i18n.load("en", {});
+    i18n.activate("en");
+    const main = vi.fn();
+    const side = vi.fn();
+    const stop = subscribeComposerOffer("bot-1", main);
+    try {
+      act(() =>
+        root.render(
+          <ComposerOfferContext value={side}>
+            <Bubble message={{ id: "message-1", role: "bot", blocks: [soldOut] }} />
+          </ComposerOfferContext>,
+        ),
+      );
+      const watch = [...container.querySelectorAll("button")].find(
+        (button) => button.textContent === "Notify me",
+      );
+      act(() => watch!.click());
+      expect(main).not.toHaveBeenCalled();
+      expect(side).toHaveBeenCalledExactlyOnceWith(expect.stringContaining("Kettle"));
+    } finally {
+      stop();
+    }
+  });
+
   it("offers no restock watch in a chat the reader cannot write in", () => {
     act(() =>
       root.render(
-        <ThreadReadOnlyContext.Provider value={true}>
-          <Bubble message={{ id: "message-1", role: "bot", blocks: [soldOut] }} />
-        </ThreadReadOnlyContext.Provider>,
+        <ComposerOfferContext value={offered}>
+          <ThreadReadOnlyContext.Provider value={true}>
+            <Bubble message={{ id: "message-1", role: "bot", blocks: [soldOut] }} />
+          </ThreadReadOnlyContext.Provider>
+        </ComposerOfferContext>,
       ),
     );
     expect(container.textContent).toContain("Out of stock");
@@ -1065,6 +1100,40 @@ describe("thread cards", () => {
     expect(card?.textContent).not.toContain("Order ten");
     act(() => previous!.click());
     expect(card?.textContent).toContain("Order ten");
+  });
+
+  it("offers Allow all on a marked approval only while it can be answered", async () => {
+    const ask = {
+      kind: "ask" as const,
+      text: "Allow Update a page?",
+      status: "pending" as const,
+      approvalEffectId: "effect-1",
+      allowAll: true as const,
+      actions: [
+        { id: "allow", label: "Allow once" },
+        { id: "deny", label: "Deny" },
+      ],
+    };
+    const allowAll = () =>
+      [...container.querySelectorAll("button")].find((item) => item.textContent === "Allow all");
+    const time = () => container.querySelector("[data-allow-all-status]");
+    const onAnswer = vi.fn(async () => undefined);
+    const open = { canAnswer: true, onAnswer };
+    renderBlocks([ask], open);
+    expect(time()).not.toBeNull();
+    await act(async () => allowAll()!.click());
+    expect(startAllowAll).toHaveBeenCalledOnce();
+    expect(onAnswer.mock.calls).toEqual([[expect.objectContaining({ id: "message-1" }), "allow"]]);
+
+    renderBlocks([{ ...ask, allowAll: undefined }], open);
+    expect(allowAll()).toBeUndefined();
+    expect(time()).not.toBeNull();
+    renderBlocks([ask]);
+    expect(allowAll()).toBeUndefined();
+    expect(time()).toBeNull();
+    renderBlocks([{ ...ask, status: "answered", answer: "allow" }], open);
+    expect(allowAll()).toBeUndefined();
+    expect(time()).toBeNull();
   });
 
   it("bounds the MCP approval card the same way", () => {

@@ -5,6 +5,7 @@ import { bestEffort } from "@rakazo/logging/best-effort";
 import { useFocusEffect, useRouter } from "expo-router";
 import { useCallback, useSyncExternalStore } from "react";
 import { Alert } from "react-native";
+import { AllowAllSettingsRow } from "../../../components/approvals/allow-all";
 import {
   ApprovalModeRow,
   ApprovalRulesRow,
@@ -78,6 +79,7 @@ export default function PrivacyAndApprovals() {
           approvals={approvals}
           leading={<SettingsRowIcon ios="checkmark.shield" android="shield-checkmark-outline" />}
         />
+        <AllowAllSettingsRow leading={<SettingsRowIcon ios="clock" android="time-outline" />} />
         {approvals.ruleCount ? (
           <ApprovalRulesRow
             count={approvals.ruleCount}

@@ -3,6 +3,7 @@ import { useListSearch } from "@rakazo/chat-ui/hooks";
 import type { LabFeature } from "@rakazo/contracts";
 import { useEffect, useRef, useState } from "react";
 import { desktopBridge } from "../../lib/platform/desktop";
+import { useEventListener } from "../../lib/use-event-listener";
 import type { SettingsSection } from "../shell/shell-overlay-url";
 import { useLabCopy } from "./LabsSettingsPanel";
 import type { SettingsNavItem } from "./settings-nav";
@@ -39,9 +40,10 @@ export function useSettingsSearch(
         add(t`Chat`);
         add(t`Send with Enter`);
         add(t`Model picker in chat`);
+        add(t`Short replies`, t`Short texts`);
         add(t`Stream replies`);
         add(t`Show tool activity and thinking`);
-        if (desktop) add(t`Notifications`, t`Sound for alerts that need attention`);
+        if (desktop) add(t`Notifications`, t`Notification sounds`);
         break;
       case "confirmations":
         add(t`Mode`, t`Approval mode`, t`Permissions`);
@@ -76,9 +78,14 @@ export function useSettingsSearch(
   const searchInput = useRef<HTMLInputElement>(null);
   const [jump, setJump] = useState<{ id: SettingsSection; label?: string } | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
+  useEventListener(jump ? document : null, "focusin", () => setJump(null));
   useEffect(() => {
     const body = scrollRef.current;
     if (!jump || jump.id !== section || !body) return;
+    if (active) {
+      setJump(null);
+      return;
+    }
     body.scrollTop = 0;
     if (!jump.label) {
       setJump(null);
@@ -105,7 +112,7 @@ export function useSettingsSearch(
     });
     observer.observe(body, { childList: true, subtree: true });
     return () => observer.disconnect();
-  }, [jump, section]);
+  }, [active, jump, section]);
 
   function select(id: SettingsSection, label?: string) {
     setJump(active ? { id, label } : null);
