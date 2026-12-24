@@ -37,10 +37,10 @@ function inToolLoop(context: Context): boolean {
 
 /**
  * Whether the steps model may take this call: one that continues a tool loop (the last message is
- * a tool result, and the run made at least two tool steps, or one on a page) and fits its window. Many replies need
- * one tool call: there the steps model would read the whole prompt uncached only for its answer to
- * be dropped, while the main model's prompt is still cached. The first call after a user or steering message, and every
- * call that may write the reply, stay with the main model.
+ * a tool result, and the run made at least two tool steps, or one on a page) and fits its window.
+ * Many replies need one tool call: there the steps model would read the whole prompt uncached only
+ * for its answer to be dropped, while the main model's prompt is still cached. The first call after
+ * a user or steering message, and every call that may write the reply, stay with the main model.
  */
 export function takesToolStep(
   context: Context,

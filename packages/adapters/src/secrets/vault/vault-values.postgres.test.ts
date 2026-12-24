@@ -26,6 +26,7 @@ import {
   storeBotSecret,
 } from "../bot-secrets.js";
 import { EncryptedSecretStore } from "../secrets.js";
+import { readDetails, rememberDetailsSite } from "./vault-details.js";
 import {
   migrateVaultValues,
   openVaultValue,
@@ -155,6 +156,29 @@ describePostgres("vault values under the content keys (PostgreSQL)", () => {
 
   const memberKeys = () => system.spaceKey.findMany({ where: { spaceId: `user:${scope.userId}` } });
   const waiting = async () => (await vaultItemsNotUnderKeys(system)).waiting;
+
+  it("keeps My details encrypted, and a site its owner allowed through a bot's run", async () => {
+    const site = "https://form.example.test";
+    const bot = { ...scope, botId: "bot-1" };
+    await runAsTenant(scope, async () => {
+      await storeBotSecret({
+        prisma: sealing.prisma,
+        secretStore,
+        scope,
+        destination: { name: "my_details", origin: "", auth: { type: "contact" } },
+        plaintext: '{"name":"Asha Rao"}',
+      });
+      await rememberDetailsSite(sealing.prisma, bot, site);
+      await rememberDetailsSite(sealing.prisma, bot, site);
+      expect(await readDetails(sealing.prisma, secretStore, bot)).toMatchObject({
+        values: { name: "Asha Rao", first_name: "Asha", last_name: "Rao" },
+        sites: [site],
+      });
+    });
+    const [row] = await rows();
+    expect(JSON.stringify(row)).not.toContain("Asha");
+    await system.vaultCredential.delete({ where: { id: row!.id } });
+  });
 
   it("moves old rows beside new ones, once, and back for a rollback", async () => {
     await save(plain.prisma, "old", "fake-old-password");
