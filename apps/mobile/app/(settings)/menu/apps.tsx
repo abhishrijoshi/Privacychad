@@ -28,7 +28,7 @@ export default function AppsAndLogins() {
         ) : null}
         <SettingsLinkRow
           title={t`My details`}
-          href="/details"
+          href="/menu/details"
           icon={{ ios: "person.text.rectangle", android: "id-card-outline" }}
         />
         <SettingsLinkRow

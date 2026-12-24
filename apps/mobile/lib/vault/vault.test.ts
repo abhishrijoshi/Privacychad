@@ -10,6 +10,7 @@ import { describe, expect, it } from "vitest";
 import type { VaultDraft, VaultItem } from "./vault";
 import {
   billingChoices,
+  detailsSave,
   draftSave,
   emptyDraft,
   filterVaultItems,
@@ -219,4 +220,15 @@ describe("saving from the editor", () => {
     expect(save?.destination).toEqual({ name: "home", auth: { type: "contact" } });
     expect(decodeContactSecret(save!.value!)).toEqual(home.preview!.contact);
   });
+});
+
+it("saves My details under its one name, titled once", () => {
+  const draft = { ...emptyDraft(), contact: { ...emptyDraft().contact, name: "Asha Rao" } };
+  const details = {
+    destination: { name: "my_details", auth: { type: "contact" } },
+    value: '{"name":"Asha Rao"}',
+  };
+  expect(detailsSave(draft, "My details")).toEqual({ ...details, title: "My details" });
+  expect(detailsSave(draft, "My details", {} as never)).toEqual(details);
+  expect(detailsSave(emptyDraft(), "My details")).toBeUndefined();
 });

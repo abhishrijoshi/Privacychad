@@ -365,8 +365,7 @@ export async function gateToolCall(
     ownComputerActionReviewed ||
     (Boolean(request.settingsChange) && (await isRunTainted(ctx)));
   const { purchase, cardUse, loginUse, detailsUse } = request;
-  // Saved logins that ask first require the owner on every use, like saved cards, and so does the
-  // first use of My details on a site.
+  // Saved logins that ask first and My details on a new site require the owner, like saved cards.
   const paying = Boolean(purchase || cardUse || loginUse || detailsUse);
   // A local (stdio) MCP server is refused before anything runs, so asking to approve it first
   // would only ask the person about a call that cannot happen.
@@ -480,10 +479,6 @@ export async function gateToolCall(
   // for them even in Never ask.
   const speaksForSomeoneElse =
     name === "send_mac_message" && (!ctx.source.ownerStartedRun || (await isRunTainted(ctx)));
-  // Never ask lets My details go to a new site only for the person's own work: anyone else's words
-  // could name a site of their own.
-  const detailsForSomeoneElse =
-    Boolean(detailsUse) && mode === "never" && !(await startedByItsPerson(ctx));
   const usualPlan = onOwnMachine
     ? injected && !ruledOut
       ? "ask"
@@ -501,7 +496,8 @@ export async function gateToolCall(
         steerable:
           mode === "never" &&
           (outsideScreenshot ||
-            detailsForSomeoneElse ||
+            // Anyone else's words could send My details to a site of their own.
+            detailsUse?.ownWork === false ||
             ((name === "respond_agent_connection" || name === "place_call") &&
               (!ctx.source.ownerStartedRun || (await isRunTainted(ctx))))),
         consequential:
@@ -528,8 +524,7 @@ export async function gateToolCall(
       : // An allowed call on the person's own computer or a saved login's own setting stands past the
         // 8 hours, and a changed connection needs its fresh approval.
         USER_COMPUTER_TOOLS.has(name) ||
-          loginUse ||
-          detailsUse ||
+          (loginUse ?? detailsUse) ||
           approvalResolved.source === "stale_connection"
         ? "as_usual"
         : (requiresApprovalByDefault || usualPlan === "ask") &&

@@ -2,7 +2,6 @@ import type * as Core from "@rakazo/core";
 import { locationSecrets } from "@rakazo/core";
 import type * as Db from "@rakazo/db";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { startedByItsPerson } from "../../approvals/allow-all.js";
 import { approvalPausedToolResult } from "../../approvals/approval-effect.js";
 import { gateToolCall } from "./run-tool-gate.js";
 import type { ToolRequest } from "./run-tool-request.js";
@@ -21,10 +20,6 @@ vi.mock("@rakazo/core", async (importOriginal) => {
     },
   };
 });
-vi.mock("../../approvals/allow-all.js", async (importOriginal) => ({
-  ...(await importOriginal<object>()),
-  startedByItsPerson: vi.fn(async () => true),
-}));
 vi.mock("@rakazo/db", async (importOriginal) => ({
   ...(await importOriginal<typeof Db>()),
   recordAuditEvent: vi.fn(async () => {}),
@@ -51,7 +46,7 @@ function gate(options: {
   neverAsk?: boolean;
   rule?: "always_allow" | "deny";
   asks?: boolean;
-  details?: boolean;
+  details?: true | "others";
   location?: string;
 }) {
   const args = { actions: [{ kind: "fill_secret", ref: "e1", secret: "work", field: "Password" }] };
@@ -76,7 +71,12 @@ function gate(options: {
     deletePress: undefined,
     loginUse: options.asks === false || options.details ? undefined : loginUse,
     detailsUse: options.details
-      ? { kind: "details", site: "https://form.example.test", fields: ["name"] }
+      ? {
+          kind: "details",
+          site: "https://form.example.test",
+          fields: ["name"],
+          ownWork: options.details === true,
+        }
       : undefined,
   };
   const ctx = {
@@ -136,10 +136,8 @@ describe("gateToolCall: a login that asks first", () => {
   });
 
   it("in Never ask, types My details on a new site only for the person's own work", async () => {
-    vi.mocked(startedByItsPerson).mockResolvedValueOnce(true);
     await gate({ details: true, neverAsk: true });
-    vi.mocked(startedByItsPerson).mockResolvedValueOnce(false);
-    await gate({ details: true, neverAsk: true });
+    await gate({ details: "others", neverAsk: true });
     expect(plans).toEqual(["allow", "deny"]);
   });
 

@@ -1,17 +1,11 @@
 import { encodeContactSecret, MY_DETAILS_NAME } from "@rakazo/contracts";
-import { beforeEach, expect, it, vi } from "vitest";
-import { startedByItsPerson } from "../../approvals/allow-all.js";
+import { expect, it } from "vitest";
 import { listBotSecrets, storeBotSecret } from "../../secrets/bot-secrets.js";
 import { fakeDatabase } from "../../secrets/bot-secrets.test-support.js";
 import { EncryptedSecretStore } from "../../secrets/secrets.js";
 import { detailsFill, readDetails, vaultDetailsUseOf } from "../../secrets/vault/vault-details.js";
 import type { ToolRequest } from "./run-tool-request.js";
 import { prepareToolRequest } from "./run-tool-request.js";
-
-vi.mock("../../approvals/allow-all.js", async (original) => ({
-  ...(await original<object>()),
-  startedByItsPerson: vi.fn(async () => true),
-}));
 
 const secretStore = new EncryptedSecretStore("test-only-encryption-key");
 const owner = { userId: "user-1", spaceId: "space-1" };
@@ -26,6 +20,18 @@ const use = { kind: "details", site, fields: ["name", "email"] };
 
 async function setup(contact: object | null = { name: "Asha Rao", email: "asha@example.test" }) {
   const db = fakeDatabase();
+  // The owner's own routine, in a chat nobody else is in; a watch reads what others wrote.
+  const routine = { watch: null as object | null };
+  Object.assign(db.prisma, {
+    routine: { findFirst: async () => routine },
+    steeringMessage: {
+      findMany: async () => [],
+      findFirst: async () => null,
+      count: async () => 0,
+    },
+    message: { findFirst: async () => null, findMany: async () => [] },
+    chatGroupMember: { findFirst: async () => null },
+  });
   if (contact)
     await storeBotSecret({
       prisma: db.prisma,
@@ -47,9 +53,16 @@ async function setup(contact: object | null = { name: "Asha Rao", email: "asha@e
     } as unknown as ToolRequest;
     const ctx = {
       deps: { prisma: db.prisma, secretStore },
-      run: { ...owner, botId: "bot-1", id: "run-1", trigger: "user", threadId: "thread-1" },
+      run: {
+        ...owner,
+        botId: "bot-1",
+        id: "run-1",
+        trigger: "routine",
+        routineId: "routine-1",
+        threadId: "thread-1",
+      },
       runId: "run-1",
-      bot: { id: "bot-1" },
+      bot: { id: "bot-1", userId: owner.userId },
       source: { ownerStartedRun: true },
       providers: { browser: {} },
       computer: { pageBrowserAllowed: false, heldForTakeover: false },
@@ -65,16 +78,14 @@ async function setup(contact: object | null = { name: "Asha Rao", email: "asha@e
     return { refused: await prepareToolRequest(ctx as never, request), request };
   };
   const sites = () => db.rows().find((row) => row.name === MY_DETAILS_NAME)!.alsoOn;
-  return { db, prepare, sites };
+  return { db, prepare, sites, routine };
 }
-
-beforeEach(() => vi.mocked(startedByItsPerson).mockResolvedValue(true));
 
 it("asks once for a new site, naming the fields and never a value, then remembers it", async () => {
   const { prepare, sites } = await setup();
   const first = await prepare({ actions, detailsApproval: { ...use, remembered: true } });
   expect(first.refused).toBeUndefined();
-  expect(first.request.detailsUse).toEqual(use);
+  expect(first.request.detailsUse).toEqual({ ...use, ownWork: true });
   expect(first.request.fleetSummary).toEqual({
     onceOnly: true,
     title: "Type your details on form.example.test?",
@@ -99,14 +110,14 @@ it("asks once for a new site, naming the fields and never a value, then remember
 });
 
 it("asks again where a page gave orders or someone else had a say, and remembers neither", async () => {
-  const { db, prepare, sites } = await setup();
+  const { db, prepare, sites, routine } = await setup();
   db.rows()[0]!.alsoOn = [site];
   const steered = { state: { injectionSource: "form.example.test" } };
   const asked = await prepare({ actions }, steered);
-  expect(asked.request.detailsUse).toEqual(use);
+  expect(asked.request.detailsUse).toEqual({ ...use, ownWork: true });
   expect(asked.request.fleetSummary?.lines[0]).toContain("tried to give it orders");
-  vi.mocked(startedByItsPerson).mockResolvedValue(false);
-  expect((await prepare({ actions })).request.detailsUse).toEqual(use);
+  routine.watch = {};
+  expect((await prepare({ actions })).request.detailsUse).toEqual({ ...use, ownWork: false });
   db.rows()[0]!.alsoOn = [];
   await prepare({ actions, detailsApproval: use }, { replay: true });
   await prepare({ actions, detailsApproval: use }, { replay: true, ...steered });
@@ -119,7 +130,7 @@ it("asks every time where one address serves anyone's forms", async () => {
     const shared = { ...use, site: `https://${host}` };
     db.rows()[0]!.alsoOn = [];
     const asked = await prepare({ actions }, { pageUrl: `https://${host}/forms/d/1` });
-    expect(asked.request.detailsUse).toEqual(shared);
+    expect(asked.request.detailsUse).toEqual({ ...shared, ownWork: true });
     expect(asked.request.fleetSummary?.lines).toHaveLength(1);
     await prepare({ actions, detailsApproval: shared }, { replay: true });
     expect(sites()).toEqual([]);

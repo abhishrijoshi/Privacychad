@@ -159,7 +159,7 @@ export default function SettingsLayout() {
         }}
       />
       <Stack.Screen
-        name="details"
+        name="menu/details"
         options={{
           ...glassHeaderOptions(t`My details`),
           contentStyle: { backgroundColor: native.groupedPage },

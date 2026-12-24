@@ -54,7 +54,7 @@ export type PayTokenFillStep = { kind: "fill_pay_token"; purchase: string };
 /** With `secret`, the current code of that saved login's authenticator key. */
 export type CodeFillStep = { kind: "fill_code"; ref: string; secret?: string };
 /** Types one of the user's own details (My details); the model never supplies or sees the value. */
-export type DetailsFillStep = { kind: "fill_details"; ref: string; field: MyDetailsField };
+type DetailsFillStep = { kind: "fill_details"; ref: string; field: MyDetailsField };
 export type BrowserActInput =
   | BrowserActStep
   | DetailsFillStep
@@ -84,7 +84,7 @@ export type ResolveCardFill = (
   step: CardFillStep,
 ) => Promise<{ text: string; origin: string; typed?: () => Promise<void> } | { error: string }>;
 
-export type ResolveDetailsFill = (
+type ResolveDetailsFill = (
   step: DetailsFillStep,
 ) => Promise<{ text: string; origin: string; typed?: () => Promise<void> } | { error: string }>;
 

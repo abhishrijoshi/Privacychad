@@ -131,8 +131,11 @@ export interface ToolRequest {
   deletePress: DeletePress | undefined;
   /** This browser_act call signs in with a saved login that asks first, approved like a card. */
   loginUse: VaultLoginUse | undefined;
-  /** This browser_act call types My details on a site not allowed yet, approved once per site. */
-  detailsUse: VaultDetailsUse | undefined;
+  /**
+   * This browser_act call types My details on a site not allowed yet, approved once per site.
+   * `ownWork`: nobody but the owner had a say in the run.
+   */
+  detailsUse: (VaultDetailsUse & { ownWork: boolean }) | undefined;
 }
 
 type ToolError = { error: string };
@@ -467,7 +470,11 @@ async function wantedDetailsUse(
   /** The user's answer this call replays; its approval for details, if any, is `given`. */
   replay: boolean,
   given: unknown,
-): Promise<{ use: VaultDetailsUse; asks: boolean; steered: boolean } | ToolError | undefined> {
+): Promise<
+  | { use: VaultDetailsUse; asks: boolean; steered: boolean; ownWork: boolean }
+  | ToolError
+  | undefined
+> {
   const { deps, run } = ctx;
   const fields = requestedDetails(actions);
   if (!fields.length) return undefined;
@@ -477,13 +484,14 @@ async function wantedDetailsUse(
   if (missing.length) return { error: detailsMissing(missing) };
   await recallInjection(ctx);
   const steered = Boolean(ctx.state.injectionSource);
-  const mayRemember = !steered && (await startedByItsPerson(ctx));
+  const ownWork = await startedByItsPerson(ctx);
+  const mayRemember = !steered && ownWork;
   const approved = replay ? vaultDetailsUseOf(given) : undefined;
   if (approved && approved.fields.join() !== fields.join()) return { error: DETAILS_NOT_ALLOWED };
   if (approved && !approved.remembered) {
     if (mayRemember && detailsSiteMayStand(approved.site))
       await rememberDetailsSite(deps.prisma, run, approved.site);
-    return { use: approved, asks: true, steered };
+    return { use: approved, asks: true, steered, ownWork };
   }
   if (replay && !approved) return { error: DETAILS_NOT_ALLOWED };
   // A replay is a fresh attempt that has not seen the page yet, so it keeps the site it had.
@@ -493,7 +501,12 @@ async function wantedDetailsUse(
   const remembered = mayRemember && detailsSiteMayStand(site) && details.sites.includes(site);
   if (replay && !remembered) return { error: DETAILS_NOT_ALLOWED };
   const use: VaultDetailsUse = { kind: "details", site, fields };
-  return { use: remembered ? { ...use, remembered: true } : use, asks: !remembered, steered };
+  return {
+    use: remembered ? { ...use, remembered: true } : use,
+    asks: !remembered,
+    steered,
+    ownWork,
+  };
 }
 
 function archivesItself(
@@ -862,7 +875,7 @@ export async function prepareToolRequest(
     if (details) {
       args = { ...args, detailsApproval: details.use };
       if (details.asks) {
-        request.detailsUse = details.use;
+        request.detailsUse = { ...details.use, ownWork: details.ownWork };
         request.fleetSummary = detailsUseSummary(details.use, details.steered);
       }
     }
