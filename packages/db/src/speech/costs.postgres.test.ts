@@ -12,7 +12,8 @@ suite("operator speech costs (PostgreSQL)", () => {
   const suffix = `${process.pid}-${Date.now()}`;
   const organizationId = `speech-organization-${suffix}`;
   const actor = { userId: "speech-test-account", spaceId: `speech-space-${suffix}` };
-  // A $15 plan includes 20%: $3, or three of these reservations.
+  // A $15 credit plan includes 20%: $3, or three of these reservations. Credit plans are priced in
+  // US dollars, so the own-key plans' prices do not move this limit.
   const limit = 3_000_000n;
   const price = {
     model: "speech-model",
@@ -52,9 +53,7 @@ suite("operator speech costs (PostgreSQL)", () => {
         organizationId,
         customerId: `speech-customer-${suffix}`,
         status: "active",
-        byokTier: "standard",
-        byokPriceCents: 1_500,
-        byokInterval: "month",
+        creditAmountCents: 1_500,
         currentPeriodStartsAt: new Date(Date.now() - 86_400_000),
         currentPeriodEndsAt: new Date(Date.now() + 29 * 86_400_000),
       },

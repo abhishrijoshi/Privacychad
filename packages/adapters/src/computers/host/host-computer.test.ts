@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import {
   mkdir,
   mkdtemp,
@@ -548,7 +549,9 @@ function processExists(pid: number) {
   if (!pid) return false;
   try {
     process.kill(pid, 0);
-    return true;
+    if (process.platform !== "linux") return true;
+    // A killed orphan has ended, but keeps its pid as a zombie until init collects it.
+    return !/^State:\s+Z/m.test(readFileSync(`/proc/${pid}/status`, "utf8"));
   } catch {
     return false;
   }

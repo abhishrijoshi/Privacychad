@@ -1,7 +1,7 @@
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
 import type * as Undici from "undici";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { secureFetch } from "./mcp-transport.js";
 import { oauthFetch } from "./oauth/mcp-oauth-network.js";
 import { MCP_HTTP_TIMEOUTS } from "./remote-mcp.js";
@@ -24,7 +24,14 @@ const withLongWaits = (options: unknown) =>
   (options as { headersTimeout?: number } | undefined)?.headersTimeout ===
   MCP_HTTP_TIMEOUTS.headersTimeout;
 
+beforeEach(() => {
+  // A proxy set on the machine would route these through a proxy agent instead.
+  for (const name of ["http_proxy", "HTTP_PROXY", "https_proxy", "HTTPS_PROXY"])
+    vi.stubEnv(name, "");
+});
+
 afterEach(() => {
+  vi.unstubAllEnvs();
   agentOptions.length = 0;
 });
 

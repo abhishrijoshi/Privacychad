@@ -1,4 +1,5 @@
 import type { Actor } from "@rakazo/contracts";
+import { BYOK_TIERS, planPriceUsCents, SPEECH_ALLOWANCE_PERCENT } from "@rakazo/contracts";
 import { asSystem, createDb, runAsTenant } from "@rakazo/db";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { VoiceDeps } from "../calls/voice.js";
@@ -10,18 +11,21 @@ suite("hosted speech dispatch (PostgreSQL, offline adapter)", () => {
   let db: ReturnType<typeof createDb>;
   let deps: VoiceDeps;
   const actor = { userId: "fake-speech-user", spaceId: "fake-speech-space" } as Actor;
+  const standardPrice = BYOK_TIERS.standard.monthlyPriceCents ?? 0;
+  // Two of these reservations use up the Standard plan's speech allowance.
+  const maxRequestMicros = (planPriceUsCents(standardPrice) * SPEECH_ALLOWANCE_PERCENT * 100) / 2;
   const price = {
     model: "fake-model",
     unit: "characters",
     microsPerUnit: 1,
-    maxRequestMicros: 1_500_000,
+    maxRequestMicros,
     source: "https://pricing.example/speech",
     version: "test-v1",
   };
   const suffix = `${process.pid}-${Date.now()}`;
   const organizations: string[] = [];
   let settings: { modelCreditsEnabled: boolean } | null;
-  /** A Space whose organization pays $15 a month, so its speech allowance is $3. */
+  /** A Space whose organization pays for the Standard plan. */
   async function plannedSpace(spaceId: string) {
     const system = asSystem(db.prisma);
     const organizationId = `fake-speech-organization-${spaceId}-${suffix}`;
@@ -41,7 +45,7 @@ suite("hosted speech dispatch (PostgreSQL, offline adapter)", () => {
         customerId: `fake-customer-${organizationId}`,
         status: "active",
         byokTier: "standard",
-        byokPriceCents: 1_500,
+        byokPriceCents: standardPrice,
         byokInterval: "month",
         currentPeriodStartsAt: new Date(Date.now() - 86_400_000),
         currentPeriodEndsAt: new Date(Date.now() + 29 * 86_400_000),
@@ -173,7 +177,12 @@ suite("hosted speech dispatch (PostgreSQL, offline adapter)", () => {
         state: "estimated",
         accountedMicros: BigInt("Synthetic sample".length),
       },
-      { ...owner, operation: "transcribe", state: "unresolved", accountedMicros: 1_500_000n },
+      {
+        ...owner,
+        operation: "transcribe",
+        state: "unresolved",
+        accountedMicros: BigInt(maxRequestMicros),
+      },
     ]);
     expect(await system.modelCreditEntry.count()).toBe(0);
   });

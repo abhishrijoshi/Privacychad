@@ -19,7 +19,10 @@ import {
 import { StoredMcpOAuthProvider } from "./oauth/mcp-oauth.js";
 import { oauthFetch } from "./oauth/mcp-oauth-network.js";
 
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
+});
 
 const TEST_NETWORK = {
   // Read the global per call so a fetch stubbed after construction still wins.
@@ -117,6 +120,9 @@ describe("MCP transport seam", () => {
   });
 
   it("bounds both SDK and dispatcher close, and observes a late cleanup rejection", async () => {
+    // A proxy set on the machine would add its own agents to close.
+    for (const name of ["http_proxy", "HTTP_PROXY", "https_proxy", "HTTPS_PROXY"])
+      vi.stubEnv(name, "");
     const session = new McpSession();
     await session.connectRemote({
       url: "https://mcp.example.test/mcp",
