@@ -41,7 +41,7 @@ SCIM_BEARER_TOKEN=        # lets your identity provider add and remove accounts;
 SANDBOX_PROVIDER=docker   # none, docker, e2b, novita, daytona, createos, boat, boxd, instabox, digitalocean, wuying, incus, local-vm, kubernetes, railway; desktop runs commands on this host; keep fake only for pnpm test. Each provider's own keys are in .env.example.
 AGENT_RUNTIME=pi          # Keep scripted only for pnpm test.
 WAKEUP_DRIVER=graphile
-SANDBOX_IDLE_MS=600000    # pause or stop after 10 minutes idle; 0 disables idle sleep
+SANDBOX_IDLE_MS=1800000   # pause or stop after 30 minutes idle; 0 disables idle sleep
 # Set 0 when self-hosting with Docker, where an idle computer costs nothing, to keep long-running apps and sessions up.
 # E2B, CreateOS and Boat still apply their own timeouts.
 COMPUTER_MAX_ACTIVE_MS=7200000 # uptime cap for providers that bill while running; minimum 60000; 0 disables

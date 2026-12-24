@@ -362,7 +362,7 @@ describe("Railway sandbox lifecycle", () => {
   });
 
   it.each<[string | undefined, number]>([
-    [undefined, 15],
+    [undefined, 45],
     ["30000", 1],
     ["1800000", 45],
     ["4800000", 120],
@@ -379,9 +379,9 @@ describe("Railway sandbox lifecycle", () => {
   });
 
   it.each<[string | undefined, number, string]>([
-    [undefined, 15, "idle timeout must be between 1 and 5 minutes"],
-    [undefined, 15, "Invalid input: value must be between 1 and 5"],
-    [undefined, 15, "Problem processing request"],
+    [undefined, 45, "idle timeout must be between 1 and 5 minutes"],
+    [undefined, 45, "Invalid input: value must be between 1 and 5"],
+    [undefined, 45, "Problem processing request"],
     ["0", 0, "Invalid input: value must be between 1 and 5"],
     ["180000", 5, "Invalid input: value must be between 1 and 5"],
   ])(

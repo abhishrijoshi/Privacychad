@@ -2,7 +2,7 @@ import type { ComputerRef, SandboxProvider } from "@rakazo/adapter-kit";
 import type { PrismaClient } from "@rakazo/db";
 import { sandboxKindCapabilities } from "./sandbox/sandbox-kind-capabilities.js";
 
-export const DEFAULT_SANDBOX_IDLE_MS = 10 * 60 * 1000;
+export const DEFAULT_SANDBOX_IDLE_MS = 30 * 60 * 1000;
 /**
  * Default passive uptime cap for providers that bill while running. A viewer alone
  * cannot extend it. Active work and explicit holds have separate deadlines.

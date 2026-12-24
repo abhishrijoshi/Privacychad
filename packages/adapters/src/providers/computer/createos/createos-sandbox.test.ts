@@ -1309,7 +1309,7 @@ describe("CreateOS sandbox lifecycle", () => {
   });
 
   it.each<{ idleMs?: string; create?: number; patch: Record<string, unknown> }>([
-    { idleMs: undefined, create: 1_200, patch: { auto_pause_after_seconds: 1_200 } },
+    { idleMs: undefined, create: 3_600, patch: { auto_pause_after_seconds: 3_600 } },
     { idleMs: "30000", create: 630, patch: { auto_pause_after_seconds: 630 } },
     { idleMs: "3600000", create: 7_200, patch: { auto_pause_after_seconds: 7_200 } },
     { idleMs: "43200000", create: 86_400, patch: { auto_pause_after_seconds: 86_400 } },

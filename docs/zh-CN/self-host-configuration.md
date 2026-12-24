@@ -41,7 +41,7 @@ SCIM_BEARER_TOKEN=        # 允许身份提供商增删账号；见“登录与�
 SANDBOX_PROVIDER=docker   # none、docker、e2b、novita、daytona、createos、boat、boxd、instabox、digitalocean、wuying、incus、exe、local-vm、kubernetes、railway；desktop 在本主机上运行命令；fake 仅用于 pnpm test。各提供商自己的密钥见 .env.example
 AGENT_RUNTIME=pi          # scripted 仅用于 pnpm test
 WAKEUP_DRIVER=graphile
-SANDBOX_IDLE_MS=600000    # 空闲 10 分钟后暂停或停止；0 表示禁用空闲休眠
+SANDBOX_IDLE_MS=1800000   # 空闲 30 分钟后暂停或停止；0 表示禁用空闲休眠
 # Docker 自托管时可将它设为 0：空闲计算机没有额外成本，可保持长时间运行的应用和会话。
 # E2B、CreateOS 和 Boat 仍会应用自己的超时。
 COMPUTER_MAX_ACTIVE_MS=7200000 # 按运行时长计费的提供商的运行上限；最小 60000；0 表示禁用
