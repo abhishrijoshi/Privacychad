@@ -1,7 +1,7 @@
 import { normalizeResponseStreamingPreference, RESPONSE_STREAMING_STORAGE_KEY } from "@rakazo/core";
 import { createStoredPreference } from "./stored-preference";
 
-/** Saved choice wins. Nothing saved leaves streaming off. */
+/** Saved choice wins. Nothing saved leaves streaming on. */
 export const responseStreamingPreference = createStoredPreference({
   key: RESPONSE_STREAMING_STORAGE_KEY,
   parse: (raw) => normalizeResponseStreamingPreference(raw) === "on",

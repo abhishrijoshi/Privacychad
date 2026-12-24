@@ -28,7 +28,7 @@ const NO_PREFERENCES: Preferences = {
   modelPicker: false,
   shortRepliesOffered: false,
   shortReplies: false,
-  streamReplies: false,
+  streamReplies: true,
   soundsOffered: false,
   sounds: false,
   labs: [],
@@ -132,7 +132,7 @@ function preferencesOf(me: Me, deviceZone: string): Preferences {
     modelPicker: chat?.composerModelPicker === true,
     shortRepliesOffered: chat?.shortReplies !== undefined,
     shortReplies: chat?.shortReplies === true,
-    streamReplies: chat?.streamReplies === true,
+    streamReplies: chat?.streamReplies !== false,
     soundsOffered: chat?.notificationSounds !== undefined,
     sounds: chat?.notificationSounds === true,
     labs: (me.labsAvailable ?? []).flatMap((key) => {

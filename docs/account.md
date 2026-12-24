@@ -10,7 +10,7 @@ Open **Settings** from the account menu (your avatar at the bottom of the sideba
 **Language**, **Timezone** and how chats behave. Routines run on your timezone.
 
 - **Send with Enter**: on by default on desktop, off on touch devices.
-- **Stream replies**: show replies as they're written.
+- **Stream replies**: show replies as they're written. On unless you turn it off.
 - **Show tool activity and thinking**: list the tools a bot used under its reply and show collapsed live thinking while it works. Off by default.
 
 **Settings → Privacy and approvals** holds **Load web images automatically**, which shows images from
