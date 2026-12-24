@@ -34,7 +34,7 @@ import {
   botEmailInstruction,
   currentTurnDataPrompt,
   runIdentityInstruction,
-  userTurnInstructions,
+  splitUserTurnInstructions,
 } from "../assembly/run-instructions.prompt.js";
 import {
   GROUP_UNADDRESSED_REPLY_GUIDANCE,
@@ -561,7 +561,7 @@ async function saveInterruptedWorkspace(ctx: RunContext) {
 }
 
 // Keep only fingerprints of the inputs to the changing parts of the system prompt.
-function turnInstructions(parts: Parameters<typeof userTurnInstructions>[0]) {
+function turnInstructions(parts: Parameters<typeof splitUserTurnInstructions>[0]) {
   const sections = {
     identity: parts.botInstructions,
     group: parts.groupContext,
@@ -577,8 +577,12 @@ function turnInstructions(parts: Parameters<typeof userTurnInstructions>[0]) {
     messaging: [parts.messagingContext, parts.replyGuidance, parts.shortReplyGuidance],
     history: [parts.hasHistoricalContext, parts.historyRetrievalEnabled, parts.historyMyChats],
   };
+  const { shared, scoped } = splitUserTurnInstructions(parts);
+  const sharedText = shared.filter(Boolean).join("\n\n");
+  const scopedText = scoped.filter(Boolean).join("\n\n");
   return {
-    instructions: userTurnInstructions(parts).filter(Boolean).join("\n\n"),
+    instructions: [sharedText, scopedText].filter(Boolean).join("\n\n"),
+    ...(sharedText && scopedText ? { staticInstructionsLength: sharedText.length } : {}),
     instructionDigests: Object.fromEntries(
       Object.entries(sections).map(([name, value]) => [
         name,
