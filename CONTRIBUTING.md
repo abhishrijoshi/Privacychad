@@ -1,10 +1,10 @@
-# Contributing to Rakazo
+# Contributing to privacychad
 
-Thanks for helping improve Rakazo. Keep changes focused and testable.
+Thanks for helping improve privacychad. Keep changes focused and testable.
 
 ## Run locally
 
-Follow the [source checkout setup](README.md#local-development-source-checkout) for prerequisites,
+Follow the [running it guide](README.md#running-it) for prerequisites,
 required secrets, and startup commands.
 
 For a new Git worktree, run `pnpm setup:worktree`. It copies the main checkout's local
@@ -124,14 +124,11 @@ capability config, fixtures, logs, or snapshots; use the encrypted secret store 
 ## Pull requests
 
 - Keep PRs small and easy to review.
-- Target the `main` branch.
+- Target the `development` branch.
 - Title and describe it as [AGENTS.md](AGENTS.md) says: a plain-sentence title, then What, Why, Changes and Tested (the PR template has the headings).
 - Link related issues when applicable.
 
 ## Contact
 
-| Address                                           | Use for                                               |
-| ------------------------------------------------- | ----------------------------------------------------- |
-| [security@rakazo.com](mailto:security@rakazo.com) | Vulnerabilities only — see [SECURITY.md](SECURITY.md) |
-| [support@rakazo.com](mailto:support@rakazo.com)   | User and support questions                            |
-| [elie@rakazo.com](mailto:elie@rakazo.com)         | Maintainer                                            |
+- **Security bugs:** email [abhishri@webseclabs.com](mailto:abhishri@webseclabs.com) only. See [SECURITY.md](SECURITY.md).
+- **Bugs, questions and ideas:** [open an issue](https://git.webseclabs.com/abhishri/privacychad/issues).

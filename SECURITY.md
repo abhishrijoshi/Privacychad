@@ -2,7 +2,7 @@
 
 ## Reporting vulnerabilities
 
-Email **security@rakazo.com** only. Do not open public GitHub issues for security bugs.
+Email **abhishri@webseclabs.com** only. Do not open public issues for security bugs.
 
 Please include:
 
@@ -14,12 +14,12 @@ We will acknowledge your report and work on a fix. Please do not file a public i
 
 ## Other contact
 
-- General support: **support@rakazo.com**
-- Maintainer: **elie@rakazo.com**
+For anything that is not a security bug, [open an issue](https://git.webseclabs.com/abhishri/privacychad/issues).
 
 ## Scope
 
-This policy covers the Rakazo self-hosted product in **this repository**.
+This policy covers the self-hosted privacychad product in **this repository**, including the parts it
+inherits from [Rakazo](https://github.com/elie222/rakazo), which privacychad is a fork of.
 
 Out of scope:
 
