@@ -101,6 +101,7 @@ export async function preparePiTurn(
       request.sourceMessageId,
       offeredToolNames,
       deferredToolNames,
+      request.visibleTurnCache,
     );
   const representedHistoryIds = new Set(
     restored

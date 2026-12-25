@@ -231,6 +231,10 @@ export interface AgentRunRequest {
   staticInstructionsLength?: number;
   /** Fingerprints of dynamic instructions for cache diagnostics. Never sent to the model. */
   instructionDigests?: Record<string, string>;
+  /** Verified visible-history prefix hint (digests only) for non-tool-replaying runs. */
+  visibleTurnCache?: string;
+  /** Called with a visible-history prefix hint after a non-tool-replaying run finishes. */
+  onVisibleTurnCache?: (hint: string) => void;
   history: Array<{
     id?: string;
     createdAt?: string;
