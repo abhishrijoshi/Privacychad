@@ -3,6 +3,7 @@ import type { GenericEndpointContext } from "@better-auth/core";
 import { APIError } from "better-auth/api";
 
 export const SEND_SIGN_IN_CODE_PATH = "/email-otp/send-verification-otp";
+export const CODE_SIGN_IN_PATH = "/sign-in/email-otp";
 
 /**
  * The email OTP plugin also exposes OTP email verification, password reset and
