@@ -5,6 +5,7 @@ import {
   BACKGROUND_HELPER_TRIGGER,
   containsMeetingTranscript,
   isAppConnectionFollowUp,
+  isOwnerStartedRun,
   redactSecrets,
 } from "@rakazo/core";
 import {
@@ -353,7 +354,17 @@ function modelTurnRequest(
             ? disabledBuiltinTools
             : new Set([...disabledBuiltinTools, ...COMPUTER_TOOL_NAMES]),
       offeredFleetTools: offeredFleetTools(strategicBuiltins),
-      followUpsOffered: followUpsOffered(strategicBuiltins, ownerStartedRun, run.trigger),
+      // Check this run's own trigger, not its inherited origin: delegated bot_message and helper
+      // runs never offer self-set follow-ups, keeping their shared system prefix cache-stable.
+      followUpsOffered: followUpsOffered(
+        strategicBuiltins,
+        isOwnerStartedRun(
+          run.trigger,
+          sourceMessage?.role === "user",
+          turn.records.nonOwnerChatRun,
+        ),
+        run.trigger,
+      ),
       backgroundHelpersAllowed: backgroundHelpersAllowed({
         trigger: run.trigger,
       }),
@@ -576,6 +587,16 @@ function turnInstructions(parts: Parameters<typeof splitUserTurnInstructions>[0]
     ],
     messaging: [parts.messagingContext, parts.replyGuidance, parts.shortReplyGuidance],
     history: [parts.hasHistoricalContext, parts.historyRetrievalEnabled, parts.historyMyChats],
+    capabilities: [
+      parts.disabledBuiltinTools ? [...parts.disabledBuiltinTools].sort() : null,
+      parts.pageBrowserAllowed,
+      parts.taskCatalogInstruction,
+      parts.offeredFleetTools,
+      parts.followUpsOffered,
+      parts.backgroundHelpersAllowed,
+      parts.memoryRecallOffered,
+      parts.currentTurnDataInPrompt,
+    ],
   };
   const { shared, scoped } = splitUserTurnInstructions(parts);
   const sharedText = shared.filter(Boolean).join("\n\n");
