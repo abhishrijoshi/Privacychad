@@ -576,7 +576,7 @@ export function createRunReconciler(
     reconcilePrivacyActivityRetention: createRetentionPruner("privacy_activity", (now) =>
       prunePrivacyActivity(prisma, now),
     ),
-    reconcileIdleComputers: createIdleComputerSweeper({ prisma, jobs }),
+    reconcileIdleComputers: createIdleComputerSweeper({ prisma, jobs, events: deps.events }),
     reconcileEndedRoutines: () => deleteStrandedEndedRoutines({ prisma, events: deps.events }),
     reconcileEndedTicketRuns: () =>
       sweepEndedTicketRuns({ prisma, onTicketChange: deps.onTicketChange }),
