@@ -51,6 +51,7 @@ export function ChatMenuItems({
   snoozed,
   onSnooze,
   onReorder,
+  canDelete = true,
 }: ChatMenuProps) {
   const { t, i18n } = useLingui();
   const { leading } = inboxRowActions({ unread, pinned });
@@ -112,7 +113,7 @@ export function ChatMenuItems({
         ) : null}
       </Menu>
       {button("archive")}
-      {button("delete")}
+      {canDelete ? button("delete") : null}
     </>
   );
 }

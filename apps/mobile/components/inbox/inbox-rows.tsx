@@ -312,6 +312,7 @@ export const PinnedTiles = memo(function PinnedTiles({
               onEditSection={(mode) => onEditSection(target.kind, target.chat, mode, sections)}
               onSnooze={onSnooze && ((until) => onSnooze(target.kind, target.chat, until))}
               onReorder={chat.kind === "bot" ? onReorder : undefined}
+              canDelete={chat.kind === "group" ? chat.group.canDelete : undefined}
             >
               <Pressable
                 accessibilityRole="button"
@@ -469,6 +470,7 @@ export function ChatSwipe({
       snoozed={snoozed}
       onSnooze={onSnooze}
       onReorder={onReorder}
+      canDelete={target.kind === "group" ? target.chat.canDelete : undefined}
     >
       {children}
     </InboxSwipeRow>
