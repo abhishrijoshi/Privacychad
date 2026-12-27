@@ -61,8 +61,12 @@ export function textsIn(value: unknown, depth = 0): string[] {
 }
 
 /** `result` with the warning added: a field on an object, a line before text. */
-export function withInjectionNotice(result: unknown, source: string): unknown {
-  const notice = injectionNotice(source);
+export function withInjectionNotice(
+  result: unknown,
+  source: string,
+  words = injectionNotice,
+): unknown {
+  const notice = words(source);
   if (typeof result === "string") return `[${INJECTION_NOTICE_KEY}] ${notice}\n\n${result}`;
   if (result && typeof result === "object" && !Array.isArray(result))
     return { [INJECTION_NOTICE_KEY]: notice, ...result };

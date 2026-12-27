@@ -150,7 +150,7 @@ describe.skipIf(!enabled)("Employee mode (PostgreSQL)", () => {
   const call = async (run: { id: string }, tool: typeof runEmployeePlan, args: object) => {
     const finish = vi.fn(async (result: unknown) => result);
     const ctx = {
-      deps: { prisma, events },
+      deps: { prisma, events, jobs },
       run,
       runId: run.id,
       secrets: ["hunter2-secret"],
@@ -212,7 +212,24 @@ describe.skipIf(!enabled)("Employee mode (PostgreSQL)", () => {
     const long = await runOf(work.id, { createdAt: new Date(Date.now() - 20 * MINUTE) });
     expect(await call(long, runEmployeeReport, good)).toEqual({ ok: true });
     await call(long, runEmployeePlan, { items: [{ id: "1", state: "waiting" }] });
-    expect(await call(await runOf(work.id), runEmployeeReport, idle)).toEqual({ ok: true });
+    // Everything waiting is no reason to stop either: it looks for new work once.
+    const waiting = await runOf(work.id);
+    expect((await call(waiting, runEmployeeReport, idle)).error).toContain("no open work left");
+    expect(await call(waiting, runEmployeeReport, idle)).toEqual({ ok: true });
+  });
+
+  it("starts the next session soon when a review adds work", async () => {
+    await start();
+    await planned([{ title: "One", state: "waiting" }]);
+    const work = await session("employee_work");
+    const later = new Date(Date.now() + 60 * MINUTE);
+    await prisma.routine.update({ where: { id: work.id }, data: { nextRunAt: later } });
+    const review = await runOf((await session("employee_review")).id);
+    await call(review, runEmployeePlan, { items: [{ id: "1", result: "No reply" }] });
+    expect((await session("employee_work")).nextRunAt).toEqual(later);
+    await call(review, runEmployeePlan, { items: [{ title: "Two" }] });
+    const next = (await session("employee_work")).nextRunAt!.getTime();
+    expect(next).toBeLessThanOrEqual(Date.now() + 5 * MINUTE);
   });
 
   it("keeps the plan by piece, without secrets or unknown pieces", async () => {
@@ -316,10 +333,13 @@ describe.skipIf(!enabled)("Employee mode (PostgreSQL)", () => {
     const due = new Date(Date.now() - 1_000);
     await prisma.routine.update({
       where: { id: work.id },
-      data: { prompt: "Old text", nextRunAt: due },
+      data: { prompt: "Old text", crons: ["53 * * * *"], nextRunAt: due },
     });
     await createRunExecutor(deps() as never).wakeRoutine(work.id, due.toISOString());
-    expect((await session("employee_work")).prompt).toContain("You are the owner's employee");
+    expect(await session("employee_work")).toMatchObject({
+      prompt: expect.stringContaining("You are the owner's employee"),
+      crons: ["13,33,53 * * * *"],
+    });
     expect(employeePlan((await employment()).plan)).toBeNull();
   });
 
@@ -369,7 +389,7 @@ describe.skipIf(!enabled)("Employee mode (PostgreSQL)", () => {
     const timer = () => ({ clientNonce: `routine-timer:${work.id}:${randomUUID()}` });
     const busy = await runOf(work.id, { ...timer(), startedAt: new Date() });
     expect(await wake()).toBe(0);
-    // Its hourly schedule stays, so a session that never ends is followed by another.
+    // Its own schedule stays, so a session that never ends is followed by another.
     expect((await session("employee_work")).nextRunAt!.getTime()).toBeGreaterThan(Date.now());
     await prisma.run.update({ where: { id: busy.id }, data: { status: "waiting_input" } });
     expect(await wake()).toBe(1);

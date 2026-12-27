@@ -100,7 +100,7 @@ import { publishNarrationBeforeAsk } from "../lifecycle/run-progress.js";
 import { locationInputRefusal, refusal } from "../turn/tool-refusal.js";
 import { connectorReads } from "./connector-reads.js";
 import { auditToolCall } from "./run-tool-audit.js";
-import { injectionAskReason, recallInjection } from "./run-tool-injection.js";
+import { injectionAskReason, injectionSkipped, recallInjection } from "./run-tool-injection.js";
 import type { ToolRequest } from "./run-tool-request.js";
 import { prepareScheduleUpdateApproval } from "./run-tool-request.js";
 import { reviewToolCall } from "./run-tool-review.js";
@@ -599,6 +599,18 @@ export async function gateToolCall(
             : `${name} needs the owner's approval because it could have been asked for by someone else, and this space never asks. Don't retry; tell the user.`,
       ),
     };
+  }
+  if (
+    employee &&
+    ctx.state.injectionSource &&
+    plan !== "allow" &&
+    allowAllKind === "covered" &&
+    !messagesSpent &&
+    nextApprovedTool !== name &&
+    !approvedEffectKey
+  ) {
+    await auditToolCall(ctx, name, "denied", { reason: "injection" });
+    return { result: refusal("skipped_this_session", injectionSkipped(ctx.state.injectionSource)) };
   }
   // Refused before its card and before any effect, which a later call would count as approval.
   // A resumed approval skips this; the call checks again when it runs.

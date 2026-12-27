@@ -27,6 +27,7 @@ import {
 import {
   EMPLOYEE_PLAN_TOOL,
   EMPLOYEE_REPORT_TOOL,
+  EMPLOYEE_REST_MINUTES,
   employeePlanArgs,
   employeeReportArgs,
 } from "./employee.tool-definition.js";
@@ -89,9 +90,17 @@ const employedBy = (userId: string) =>
     employment: { is: { userId, pausedAt: null } },
   }) satisfies Prisma.BotWhereInput;
 
+/** Every 20 minutes, from this minute of the hour. */
+const workCron = (minute: number) =>
+  `${[0, 20, 40]
+    .map((offset) => (minute + offset) % 60)
+    .sort((a, b) => a - b)
+    .join(",")} * * * *`;
+
 /**
- * The two routines behind Employee mode. Their hourly and six-hourly schedules only catch a session
- * that never came to an end: each one that does sets the next (see `settleEmployeeSession`).
+ * The two routines behind Employee mode. A session that ends sets the next (see
+ * `settleEmployeeSession`); their schedules only follow one that did not, such as one that waits
+ * for the owner's answer.
  */
 export function employeeRoutines(goal: string, now: Date) {
   const minute = randomInt(60);
@@ -100,7 +109,7 @@ export function employeeRoutines(goal: string, now: Date) {
       role: EMPLOYEE_WORK,
       name: "Employee mode",
       prompt: employeeWorkPrompt(goal),
-      crons: [`${minute} * * * *`],
+      crons: [workCron(minute)],
       nextRunAt: now,
     },
     {
@@ -128,11 +137,19 @@ export async function employeeSessionEnded(
       where: { botId: routine.botId },
       select: { goal: true },
     });
+    const { crons } = await prisma.routine.findUniqueOrThrow({
+      where: { id: routine.id },
+      select: { crons: true },
+    });
+    const hourly = /^(\d+) \* \* \* \*$/.exec(crons[0] ?? "")?.[1];
     const text = routine.role === EMPLOYEE_WORK ? employeeWorkPrompt : employeeReviewPrompt;
     if (employment)
       await prisma.routine.updateMany({
         where: { id: routine.id },
-        data: { prompt: text(employment.goal) },
+        data: {
+          prompt: text(employment.goal),
+          ...(hourly ? { crons: [workCron(Number(hourly))] } : {}),
+        },
       });
     return false;
   }
@@ -225,6 +242,18 @@ export async function runEmployeePlan(
       where: { botId: run.botId },
       data: { plan: changed.plan },
     });
+    // The next session was set when there was less to do.
+    if (review && openWork(changed.plan, now).length) {
+      const soon = new Date(now.getTime() + EMPLOYEE_REST_MINUTES.min * MINUTE_MS);
+      const work = await tx.routine.findFirst({
+        where: { botId: run.botId, role: EMPLOYEE_WORK, active: true, nextRunAt: { gt: soon } },
+        select: { id: true },
+      });
+      if (work) {
+        await tx.routine.update({ where: { id: work.id }, data: { nextRunAt: soon } });
+        await ctx.deps.jobs.enqueueIn(tx, routineWakeupJob(work.id, soon));
+      }
+    }
     return { items: changed.plan.items };
   });
   if ("error" in result) return call.finish(result);
@@ -260,7 +289,9 @@ export async function runEmployeeReport(
     !plan ||
     (plan.runId !== ctx.runId &&
       open.length > 0 &&
-      (!parsed.data.progress || worked < SHORT_SESSION_MS));
+      (!parsed.data.progress || worked < SHORT_SESSION_MS)) ||
+    // An employee without open work finds some; that everything waits is no reason to stop.
+    (plan.runId !== ctx.runId && open.length === 0);
   const own = (report: { runId: string } | null) => report?.runId === ctx.runId;
   // Once: a session that has nothing it can do after all still ends.
   if (

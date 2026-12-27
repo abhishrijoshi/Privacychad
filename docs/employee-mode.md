@@ -19,8 +19,9 @@ The agent is told to keep the daily limits you gave it for each site, to use new
 - Payments, deletes and commands on your server, every time, even when approvals are set to **Never ask**.
 - Paid ads, as any other payment.
 - Emails, messages and posts through connected apps after the first 25 in 24 hours. What it types into a website with its own browser is not counted.
-- Everything else that usually asks, once a page, email or file it read tried to give it orders. This lasts for that session.
 - Changes that outlast the session, such as a new routine, when it makes them after reading outside content. It leaves those to its next review.
+
+Once a page or email it read tried to give it orders, its emails, messages through connected apps and fetches of new sites are skipped, not asked about, until that session ends, and it goes on with other work. It can still post on websites with its own browser. Its own Markdown notes do not count, because they hold its rules, so bad text it once copied into them is not caught again.
 
 Block rules always refuse. It may keep 10 routines of its own, at most every 15 minutes each.
 

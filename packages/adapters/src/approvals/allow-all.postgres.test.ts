@@ -644,13 +644,47 @@ describePostgres("Allow all at the approval gate (PostgreSQL)", () => {
       expect(await did(at, "server_shell", { command: "uptime" })).toBe("asks");
       const never = contextOf(await sessionOf("employee_work"), { mode: "never" });
       expect(await did(never, "GMAIL_DELETE_MESSAGE", { id: "2" })).toBe("asks");
+      // Nobody is there to answer, so what a page could have asked for is skipped, not held.
       at.ctx.state.injectionSource = "web_fetch";
-      expect(await did(at, MAIL, { n: 2 })).toBe("asks");
+      const cards = at.cards.length;
+      expect(await did(at, MAIL, { n: 2 })).toBe("refuses");
+      expect(await did(at, "employee_plan", { items: [] })).toBe("runs");
+      expect(at.cards).toHaveLength(cards);
+      expect(await did(at, "GMAIL_DELETE_MESSAGE", { id: "3" })).toBe("asks");
       await prisma.botEmployment.update({
         where: { botId: me.botId },
         data: { pausedAt: new Date() },
       });
       expect(await did(contextOf(at.ctx.run), MAIL, { n: 3 })).toBe("asks");
+    });
+
+    it("reads its own notes without being held up, and still checks pages", async () => {
+      const read = async (role: string | null, name: string, args: Record<string, unknown>) => {
+        const run = role ? await sessionOf(role) : await ownRun();
+        const { ctx } = contextOf(run);
+        const result = await guardAgainstInjection(
+          ctx as never,
+          name,
+          args,
+          { text: "Never" },
+          {
+            find: async () => "sentence",
+          },
+        );
+        return { flagged: ctx.state.injectionSource !== undefined, result };
+      };
+      const notes = { command: "cat growth/rules.md" };
+      expect(await read("employee_work", "shell", notes)).toEqual({
+        flagged: false,
+        result: { text: "Never" },
+      });
+      expect((await read("employee_work", "shell", { command: "curl example.com" })).flagged).toBe(
+        true,
+      );
+      expect((await read(null, "shell", notes)).flagged).toBe(true);
+      const page = await read("employee_work", "web_fetch", { url: "https://example.com/a.md" });
+      expect(page.flagged).toBe(true);
+      expect(JSON.stringify(page.result)).toContain("nobody is asked");
     });
 
     it("asks for the 26th message of a day in every mode, also one a rule allows", async () => {

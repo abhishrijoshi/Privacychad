@@ -31,6 +31,10 @@ import {
   GET_TEAM_CHAT_MESSAGE_LINK,
 } from "../../messaging/team-chat/team-chat-tools.tool-definition.js";
 import { filterImageReturningComputerTools } from "../../models/model-vision.js";
+import {
+  EMPLOYEE_PLAN_TOOL,
+  EMPLOYEE_REPORT_TOOL,
+} from "../../routines/employee/employee.tool-definition.js";
 import { ROUTINE_ITEMS_TOOL } from "../../routines/items/routine-items.tool-definition.js";
 import {
   agentConnectionTools,
@@ -134,7 +138,12 @@ const COLLECTION_TOOL_NAMES = new Set(["collections", "save_collection"]);
 const PURCHASE_TOOL_NAMES = new Set(["request_purchase", "purchase_status", "paid_request"]);
 
 const MAC_APP_NAMES = new Set(macAppTools.map((tool) => tool.name));
-export const BUILTIN_AGENT_TOOL_NAMES = new Set(builtinAgentTools.map((tool) => tool.name));
+export const BUILTIN_AGENT_TOOL_NAMES = new Set([
+  ...builtinAgentTools.map((tool) => tool.name),
+  // Offered only to Employee mode's sessions, and never a connector's.
+  EMPLOYEE_PLAN_TOOL,
+  EMPLOYEE_REPORT_TOOL,
+]);
 
 const CONNECTOR_PREFIX = "connector__";
 

@@ -5,7 +5,8 @@ import { guardAgainstInjection } from "./run-tool-injection.js";
 const context = () =>
   ({
     runId: "run-1",
-    run: { spaceId: "space-1" },
+    run: { spaceId: "space-1", trigger: "user" },
+    deps: {},
     thread: { id: "thread-1" },
     bot: { id: "bot-1", name: "Helper" },
     state: { pageUrl: "https://shop.example.com/item" },
