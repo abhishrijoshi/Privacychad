@@ -612,6 +612,24 @@ export async function gateToolCall(
     await auditToolCall(ctx, name, "denied", { reason: "injection" });
     return { result: refusal("skipped_this_session", injectionSkipped(ctx.state.injectionSource)) };
   }
+  // A card holds the whole session, and many of these only tidy a form the agent is filling in.
+  if (
+    employee &&
+    request.deletePress &&
+    plan === "ask" &&
+    !ctx.state.deleteQuestioned &&
+    nextApprovedTool !== name &&
+    !approvedEffectKey
+  ) {
+    ctx.state.deleteQuestioned = true;
+    await auditToolCall(ctx, name, "denied", { reason: "delete_questioned" });
+    return {
+      result: refusal(
+        "delete_needs_owner",
+        `"${request.deletePress.label}" may delete something, so pressing it stops this session until the owner answers. Nothing was pressed. Do it another way, such as leaving it as it is or starting the form again, or go on with other work. Press it again only if the work cannot be done without it.`,
+      ),
+    };
+  }
   // Refused before its card and before any effect, which a later call would count as approval.
   // A resumed approval skips this; the call checks again when it runs.
   if (

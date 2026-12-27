@@ -16,7 +16,7 @@ The agent is told to keep the daily limits you gave it for each site, to use new
 
 ## What still asks
 
-- Payments, deletes and commands on your server, every time, even when approvals are set to **Never ask**.
+- Payments, deletes and commands on your server, every time, even when approvals are set to **Never ask**. Before you are asked about a delete on a website, the agent is told once per session to look for another way.
 - Paid ads, as any other payment.
 - Emails, messages and posts through connected apps after the first 25 in 24 hours. What it types into a website with its own browser is not counted.
 - Changes that outlast the session, such as a new routine, when it makes them after reading outside content. It leaves those to its next review.

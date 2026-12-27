@@ -658,6 +658,18 @@ describePostgres("Allow all at the approval gate (PostgreSQL)", () => {
       expect(await did(contextOf(at.ctx.run), MAIL, { n: 3 })).toBe("asks");
     });
 
+    it("looks for a way round a delete on a page once before its owner is asked", async () => {
+      const at = contextOf(await sessionOf("employee_work"));
+      const args = { actions: [{ kind: "click", ref: "e1" }] };
+      const remove = () =>
+        did(at, "browser_act", args, {
+          deletePress: { site: "example.com", label: "Remove tag" },
+        } as Partial<ToolRequest>);
+      expect(await remove()).toBe("refuses");
+      expect(at.cards).toHaveLength(0);
+      expect(await remove()).toBe("asks");
+    });
+
     it("reads its own notes without being held up, and still checks pages", async () => {
       const read = async (role: string | null, name: string, args: Record<string, unknown>) => {
         const run = role ? await sessionOf(role) : await ownRun();

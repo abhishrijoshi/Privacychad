@@ -268,6 +268,8 @@ export interface RunState {
    * Until the run ends its risky actions ask the owner, whatever the approval mode.
    */
   injectionSource?: string;
+  /** An employed agent was told once to look for a way round a delete before its owner is asked. */
+  deleteQuestioned?: boolean;
   /**
    * The instructions this attempt's model works from: the attempt-start snapshot its prompt
    * was built with, restored from the turn checkpoint on resume, and advanced only after a
