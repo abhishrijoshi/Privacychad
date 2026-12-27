@@ -13,7 +13,7 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
 const api = vi.hoisted(() => ({
   bots: { list: vi.fn(async () => []) },
-  allowAll: { get: vi.fn(), start: vi.fn() },
+  allowAll: { list: vi.fn(), start: vi.fn() },
   home: { runs: vi.fn(async () => ({ runs: [] })) },
   runs: { list: vi.fn() },
   threads: { messages: vi.fn(), answer: vi.fn(), send: vi.fn() },
@@ -92,7 +92,7 @@ beforeEach(() => {
   vi.stubGlobal("matchMedia", () => ({ addEventListener() {}, removeEventListener() {} }));
   for (const group of [api.threads, api.tickets])
     for (const mock of Object.values(group)) mock.mockReset();
-  api.allowAll.get.mockResolvedValue({ active: false, until: null, remainingMs: 0 });
+  api.allowAll.list.mockResolvedValue([]);
   onDone = vi.fn<() => void>();
 });
 afterEach(async () => {
@@ -178,22 +178,29 @@ it("shows the full address and sends one edited answer however often it is press
 });
 
 it.each([
-  ["an edited message", { ...email, allowAll: true as const }],
+  ["an edited message", { ...email, approvalBotId: "bot-1", allowAll: true as const }],
   [
     "any other approval",
-    { ...payment, text: "Allow Update a page?", receipt: undefined, allowAll: true as const },
+    {
+      ...payment,
+      text: "Allow Update a page?",
+      receipt: undefined,
+      approvalBotId: "bot-1",
+      allowAll: true as const,
+    },
   ],
 ])("turns on Allow all before it approves %s, for that card alone", async (_, block) => {
   const steps: string[] = [];
   api.allowAll.start.mockImplementation(async () => {
     steps.push("start");
-    return { active: true, until: "2026-01-01T08:00:00.000Z", remainingMs: 28_800_000 };
+    return { botId: "bot-1", name: "Ada", remainingMs: 28_800_000 };
   });
   api.threads.answer.mockImplementation(async () => void steps.push("answer"));
   await show([block]);
   await act(async () => button("Allow all for 8 hours").click());
   await settle();
   expect(steps).toEqual(["start", "answer"]);
+  expect(api.allowAll.start.mock.calls).toEqual([[{ botId: "bot-1" }]]);
   const sent = api.threads.answer.mock.calls[0]![0];
   expect(sent).toMatchObject({ messageId: "m1", approvalEffectId: "effect-1" });
   if (block.outgoingDraft)
@@ -203,11 +210,11 @@ it.each([
 });
 
 it("offers no Allow all on a payment, and none that lands too soon counts", async () => {
-  await show([{ ...payment, allowAll: true }]);
+  await show([{ ...payment, approvalBotId: "bot-1", allowAll: true }]);
   expect(button("Allow all for 8 hours")).toBeUndefined();
   await act(async () => root.unmount());
   document.body.replaceChildren();
-  await show([{ ...email, allowAll: true }]);
+  await show([{ ...email, approvalBotId: "bot-1", allowAll: true }]);
   vi.mocked(performance.now).mockRestore();
   await act(async () => button("Allow all for 8 hours").click());
   await settle();

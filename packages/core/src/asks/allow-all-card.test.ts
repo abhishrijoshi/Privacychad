@@ -5,6 +5,7 @@ const card = {
   kind: "ask",
   status: "pending",
   approvalEffectId: "effect-1",
+  approvalBotId: "bot-1",
   allowAll: true,
   actions: [
     { id: "allow", label: "Allow once" },
@@ -21,6 +22,7 @@ it("offers Allow all only on a waiting approval the server marked, and never on 
     { receipt: { items: [] } },
     { actions: [{ id: "allow", label: "Allow once" }] },
     { approvalEffectId: undefined },
+    { approvalBotId: undefined },
   ])
     expect(offersAllowAll({ ...card, ...change })).toBe(false);
 });

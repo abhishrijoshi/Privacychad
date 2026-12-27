@@ -13693,6 +13693,10 @@ msgstr "{codeHost}から送られたコードのみを入力してください�
 msgid "Only enter a code {host} sent you."
 msgstr "{host} から送られたコードだけを入力してください。"
 
+#: packages/i18n/src/allow-all.ts
+msgid "Only for this agent. Payments, deletes and server commands still ask."
+msgstr "このエージェントのみが対象です。支払い、削除、サーバーコマンドは引き続き確認します。"
+
 #: apps/mobile/components/routines/routine-email-trigger.tsx
 #: apps/web/src/pages/routines/routine-editor/trigger-cards.tsx
 msgid "Only me"
@@ -14528,10 +14532,6 @@ msgstr "お支払いに失敗しました"
 #: apps/mobile/components/home/review/ReviewSheet.tsx
 msgid "Payment turned down."
 msgstr "支払いを拒否しました。"
-
-#: packages/i18n/src/allow-all.ts
-msgid "Payments, deletes and server commands still ask."
-msgstr "支払い、削除、サーバーコマンドは引き続き確認します。"
 
 #: apps/mobile/app/(settings)/messaging.tsx
 #: apps/web/src/pages/auth/AdminAccessPage.tsx
@@ -18355,8 +18355,6 @@ msgstr "コンピューター別の標準時間"
 msgid "Star on GitHub"
 msgstr "GitHubでスターを付ける"
 
-#: apps/mobile/components/approvals/allow-all.tsx
-#: apps/web/src/components/approvals/allow-all.tsx
 #: apps/web/src/pages/shell/computers/computer-overlay.tsx
 msgid "Start"
 msgstr "起動"
@@ -18379,8 +18377,8 @@ msgstr "{trialDays}日間の無料トライアルを開始"
 
 #: apps/mobile/components/approvals/allow-all.tsx
 #: apps/web/src/components/approvals/allow-all.tsx
-msgid "Start allowing all for 8 hours"
-msgstr "今から8時間すべて許可する"
+#~ msgid "Start allowing all for 8 hours"
+#~ msgstr "今から8時間すべて許可する"
 
 #: apps/mobile/app/paywall.tsx
 msgid "Start free trial"

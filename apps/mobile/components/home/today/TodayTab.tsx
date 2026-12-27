@@ -11,7 +11,7 @@ import { useHomePalette } from "../../../lib/home/use-home-look";
 import { useDateLocale } from "../../../lib/i18n/i18n";
 import { useInboxDay } from "../../../lib/inbox/use-inbox-day";
 import { NativeSymbol } from "../../native/native-symbol";
-import { HomeAllowAllStrip } from "../approvals/HomeAllowAll";
+import { HomeAllowAllStrips } from "../approvals/HomeAllowAll";
 import {
   HOME_CARD_INSET,
   HOME_GUTTER,
@@ -124,7 +124,7 @@ export function TodayTab({ data, initial }: { data: HomeData; initial: string })
             </HomeText>
             <SignInNotice />
             <TodayNews news={news} />
-            <HomeAllowAllStrip />
+            <HomeAllowAllStrips />
           </View>
         }
         ListEmptyComponent={

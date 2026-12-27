@@ -84,7 +84,7 @@ async function follow(signal: AbortSignal) {
             void refreshRpcQueries("approvalRules/list");
             void refreshRpcQueries("approvalRules/effective");
             void refreshRpcQueries("autoReview/get");
-            void refreshRpcQueries("allowAll/get");
+            void refreshRpcQueries("allowAll/list");
             void refreshRpcQueries("spaceSettings/overrides");
             void refreshRpcQueries("models/organizationConnections/available");
             void refreshRpcQueries("models/credentials");

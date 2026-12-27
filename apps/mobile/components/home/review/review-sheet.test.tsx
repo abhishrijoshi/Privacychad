@@ -324,11 +324,11 @@ it("stays open between questions, and closes once the agent is done", async () =
   expect(onClose).toHaveBeenCalledOnce();
 });
 
-const ON = { active: true, until: "2026-01-01T08:00:00.000Z", remainingMs: 28_800_000 };
+const ON = { botId: "bot-1", name: "Ada", remainingMs: 28_800_000 };
 const allowAll = (start: () => Promise<unknown>) => {
   const others = mocks.rpc.getMockImplementation()!;
   mocks.rpc.mockImplementation(async (proc: string, input: unknown) => {
-    if (proc === "allowAll/get") return { active: false, until: null, remainingMs: 0 };
+    if (proc === "allowAll/list") return [];
     return proc === "allowAll/start" ? start() : others(proc, input);
   });
 };
@@ -339,7 +339,7 @@ const writes = () =>
 
 it("turns on Allow all, then sends the message as edited", async () => {
   allowAll(async () => ON);
-  blocks = [{ ...draft, allowAll: true }];
+  blocks = [{ ...draft, approvalBotId: "bot-1", allowAll: true }];
   await open();
   expect(container.textContent).toContain("Payments, deletes and server commands still ask.");
   await press("Edit");
@@ -347,6 +347,7 @@ it("turns on Allow all, then sends the message as edited", async () => {
   await press("Allow all for 8 hours");
   await settle();
   expect(writes()).toEqual(["allowAll/start", "threads/answer"]);
+  expect(calls("allowAll/start")).toEqual([{ botId: "bot-1" }]);
   expect(calls("threads/answer")[0]).toMatchObject({
     approvalEffectId: "effect-1",
     answer: expect.stringContaining("kim@example.test"),
@@ -356,7 +357,7 @@ it("turns on Allow all, then sends the message as edited", async () => {
 
 it("sends nothing when Allow all did not start, and keeps the message when only sending failed", async () => {
   allowAll(async () => Promise.reject(new Error("offline")));
-  blocks = [{ ...draft, allowAll: true }];
+  blocks = [{ ...draft, approvalBotId: "bot-1", allowAll: true }];
   await open();
   await press("Allow all for 8 hours");
   await settle();
@@ -376,7 +377,7 @@ it("sends nothing when Allow all did not start, and keeps the message when only 
 
 it("offers no Allow all on an unmarked message or a payment", async () => {
   allowAll(async () => ON);
-  for (const shown of [draft, { ...payment, allowAll: true as const }]) {
+  for (const shown of [draft, { ...payment, approvalBotId: "bot-1", allowAll: true as const }]) {
     blocks = [shown];
     queryClient.clear();
     await open();

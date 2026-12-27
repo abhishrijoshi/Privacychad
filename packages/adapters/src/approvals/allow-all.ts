@@ -13,7 +13,7 @@ import { isDelegatedRun, loadRunOrigin } from "../runs/lifecycle/run-origin.js";
 /** An effect Allow all let through, in place of a reviewer's verdict on it. */
 export const ALLOW_ALL_DECISION = "allow_all";
 
-/** Whether Allow all is on now for this run's person. Asked again at every call, never kept. */
+/** Whether this run's person has Allow all on now for this agent. Asked again at every call, never kept. */
 export async function allowAllActive({ deps, run }: RunContext): Promise<boolean> {
   return (await allowAllStatus(deps.prisma, run)).active;
 }

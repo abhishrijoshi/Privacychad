@@ -38,7 +38,7 @@ import { useRef, useState } from "react";
 import { useSave, useSpaceQueries } from "../../lib/query/query";
 import type { RpcClient } from "../../lib/query/rpc";
 import { errorText } from "../../lib/query/user-error";
-import { AllowAllSettingsRow } from "../approvals/allow-all";
+import { AllowAllSettingsRows } from "../approvals/allow-all";
 import { Notice } from "../Notice";
 import { SettingsGroup, SettingsRow } from "./SettingsRows";
 
@@ -157,8 +157,8 @@ export function ApprovalRulesSettings({ scope }: { scope: SettingsScope }) {
             <p className="mt-1 text-body-sm text-muted-foreground">{modeDetail}</p>
           ) : null}
         </SettingsRow>
-        {/* It belongs to the person and covers every Space, so no single Space's page has it. */}
-        {scope === "account" ? <AllowAllSettingsRow /> : null}
+        {/* It is the person's own and lists agents of every Space, so no single Space's page has it. */}
+        {scope === "account" ? <AllowAllSettingsRows /> : null}
       </SettingsGroup>
       <section className="space-y-4">
         <div className="flex items-center justify-between gap-3">

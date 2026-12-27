@@ -31,7 +31,7 @@ vi.mock("@rakazo/chat-ui/web", () => ({
 const { rpc, spaceRpc } = vi.hoisted(() => {
   const client = () => ({
     bots: { update: vi.fn(async () => ({})), restoreInstructions: vi.fn(async () => ({})) },
-    allowAll: { get: vi.fn(async () => ({ active: false, until: null, remainingMs: 0 })) },
+    allowAll: { list: vi.fn(async () => []) },
   });
   return { rpc: client(), spaceRpc: client() };
 });

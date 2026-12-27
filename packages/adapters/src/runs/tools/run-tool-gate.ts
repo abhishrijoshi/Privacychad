@@ -1120,6 +1120,7 @@ async function showApprovalCard(ctx: RunContext, call: ToolCall, card: GateCard)
         ctx.secrets,
         {
           ...card,
+          botId: run.botId,
           allowAll,
           onceOnly:
             card.onceOnly ||

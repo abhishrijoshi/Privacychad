@@ -1,9 +1,9 @@
 import { useLingui } from "@lingui/react/macro";
 import {
   allowAllLabel,
+  allowAllNote,
   allowAllRunning,
   allowAllStartFailed,
-  allowAllStillAsks,
   allowAllStopFailed,
   allowAllStopLabel,
 } from "@rakazo/i18n/allow-all";
@@ -11,13 +11,13 @@ import { typeScale } from "@rakazo/ui-tokens";
 import type { ReactNode } from "react";
 import { Alert, StyleSheet, Text, View } from "react-native";
 import { errorText } from "../../lib/api/user-error";
-import { useAllowAll } from "../../lib/approvals/use-allow-all";
+import { useAllowAll, useAllowAllAgents } from "../../lib/approvals/use-allow-all";
 import { useMobileTokens } from "../../lib/native/native";
 import { useSave } from "../../lib/query/query";
 import { ACCOUNT_SETTINGS } from "../../lib/query/settings-target";
 import { NativeActionButton } from "../native/native-action-button";
 import { NativeSymbol } from "../native/native-symbol";
-import { SettingsRow } from "../settings/settings-group";
+import { SettingsRow, SettingsSwitch } from "../settings/settings-group";
 
 function useSwitch(change: () => Promise<void>, failed: () => string) {
   const { t } = useLingui();
@@ -33,22 +33,24 @@ export function useStopAllowAll(stop: () => Promise<void>) {
 }
 
 /**
- * The quiet third answer on a card that `offersAllowAll`: it turns "Allow all" on and then gives
- * the card's own Allow. Only a press on it does this, never a swipe or a notification.
+ * The quiet third answer on a card that `offersAllowAll`: it turns "Allow all" on for the card's agent
+ * and then gives the card's own Allow. Only a press on it does this, never a swipe or a notification.
  */
 export function AllowAllButton({
+  botId,
   busy,
   disabled,
   onPress,
 }: {
+  botId: string;
   busy: boolean;
   disabled: boolean;
   onPress: (start: () => Promise<void>) => void;
 }) {
   const tokens = useMobileTokens();
-  const { loading, running, start } = useAllowAll();
+  const { loading, running, start } = useAllowAll(botId);
   if (loading || running) return null;
-  const note = allowAllStillAsks();
+  const note = allowAllNote();
   return (
     <View>
       <NativeActionButton
@@ -66,11 +68,11 @@ export function AllowAllButton({
   );
 }
 
-/** On a waiting approval in the chat, while "Allow all" runs. Nothing when it is off. */
-export function AllowAllCardStatus() {
+/** On a waiting approval in the chat, while "Allow all" runs for its agent. Nothing when it is off. */
+export function AllowAllCardStatus({ botId }: { botId: string | undefined }) {
   const { t } = useLingui();
   const tokens = useMobileTokens();
-  const { running, leftMs, stop } = useAllowAll();
+  const { running, leftMs, stop } = useAllowAll(botId);
   const stopping = useStopAllowAll(stop);
   if (!running) return null;
   return (
@@ -98,31 +100,62 @@ export function AllowAllCardStatus() {
   );
 }
 
-/** Settings: start it, or see the time left and stop it. */
-export function AllowAllSettingsRow({ leading }: { leading?: ReactNode }) {
+function RunningRow({
+  botId,
+  name,
+  leading,
+}: {
+  botId: string;
+  name: string;
+  leading?: ReactNode;
+}) {
   const { t } = useLingui();
-  const { loading, running, leftMs, start, stop } = useAllowAll();
-  const starting = useSwitch(start, allowAllStartFailed);
+  const { running, leftMs, stop } = useAllowAll(botId);
   const stopping = useStopAllowAll(stop);
-  const pending = starting.pending || stopping.pending;
+  if (!running) return null;
   return (
     <SettingsRow
       leading={leading}
-      title={running ? allowAllRunning(leftMs) : allowAllLabel()}
-      detail={allowAllStillAsks()}
+      title={name}
+      detail={allowAllRunning(leftMs)}
       trailing={
         <NativeActionButton
-          label={running ? t`Stop` : t`Start`}
-          accessibilityLabel={running ? allowAllStopLabel() : t`Start allowing all for 8 hours`}
+          label={t`Stop`}
+          accessibilityLabel={`${allowAllStopLabel()}: ${name}`}
           prominence="secondary"
           fill={false}
           size="compact"
-          busy={pending}
-          disabled={loading}
-          onPress={() => (running ? stopping.run() : starting.run())}
+          busy={stopping.pending}
+          onPress={() => stopping.run()}
           style={styles.target}
         />
       }
+    />
+  );
+}
+
+/**
+ * Settings: a row for each agent it runs for, so a group with nothing else goes away with them. It
+ * starts on a card or in an agent's own settings.
+ */
+export function useAllowAllSettingsRows(leading?: ReactNode) {
+  return useAllowAllAgents().map(({ botId, name }) => (
+    <RunningRow key={botId} botId={botId} name={name} leading={leading} />
+  ));
+}
+
+/** An agent's own settings: start it, or see the time left and stop it. */
+export function AllowAllSwitch({ botId }: { botId: string }) {
+  const { loading, running, leftMs, start, stop } = useAllowAll(botId);
+  const starting = useSwitch(start, allowAllStartFailed);
+  const stopping = useStopAllowAll(stop);
+  return (
+    <SettingsSwitch
+      label={allowAllLabel()}
+      detail={running ? allowAllRunning(leftMs) : allowAllNote()}
+      value={running}
+      disabled={loading || starting.pending || stopping.pending}
+      onChange={(value) => (value ? starting.run() : stopping.run())}
     />
   );
 }

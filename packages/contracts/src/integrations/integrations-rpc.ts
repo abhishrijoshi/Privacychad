@@ -2,7 +2,7 @@ import { oc } from "@orpc/contract";
 import * as z from "zod";
 import { hasNoNulByte, Id, NO_NUL_MESSAGE } from "../ids.js";
 import { botId } from "../rpc/inputs.js";
-import { AllowAllStatusSchema } from "../runs/allow-all.js";
+import { AllowAllAgentSchema, AllowAllStatusSchema } from "../runs/allow-all.js";
 import { settingsScopeInput } from "../settings-scope.js";
 import {
   ActionApprovalRuleSchema,
@@ -519,12 +519,19 @@ export const integrationsRpc = {
       .input(z.object({ site: z.string().min(1).max(253).refine(hasNoNulByte, NO_NUL_MESSAGE) }))
       .output(z.object({ ok: z.literal(true) })),
   },
-  /** The signed-in person's own "Allow all for 8 hours". Never reachable by a bot or an API key. */
+  /**
+   * The signed-in person's own "Allow all for 8 hours", one for each of their agents. Never
+   * reachable by a bot or an API key.
+   */
   allowAll: {
+    /** The agents it runs for now, in every Space. */
+    list: oc.output(z.array(AllowAllAgentSchema)),
+    // compat-shim(after v0.41.0): apps from before it was for one agent read the longest one,
+    // stop them all, and are refused a start that names no agent.
     get: oc.output(AllowAllStatusSchema),
     /** Starts it, or starts the 8 hours again. */
-    start: oc.output(AllowAllStatusSchema),
-    stop: oc.output(AllowAllStatusSchema),
+    start: oc.input(z.object({ botId: Id }).optional()).output(AllowAllAgentSchema),
+    stop: oc.input(z.object({ botId: Id }).optional()).output(AllowAllStatusSchema),
   },
   autoReview: {
     get: oc.input(settingsScopeInput.optional()).output(ActionAutoReviewSettingsSchema),

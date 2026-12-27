@@ -13693,6 +13693,10 @@ msgstr "Chỉ nhập mã do {codeHost} gửi cho bạn."
 msgid "Only enter a code {host} sent you."
 msgstr "Chỉ nhập mã do {host} gửi cho bạn."
 
+#: packages/i18n/src/allow-all.ts
+msgid "Only for this agent. Payments, deletes and server commands still ask."
+msgstr "Chỉ cho trợ lý này. Thanh toán, xoá và lệnh máy chủ vẫn hỏi bạn."
+
 #: apps/mobile/components/routines/routine-email-trigger.tsx
 #: apps/web/src/pages/routines/routine-editor/trigger-cards.tsx
 msgid "Only me"
@@ -14528,10 +14532,6 @@ msgstr "Thanh toán thất bại"
 #: apps/mobile/components/home/review/ReviewSheet.tsx
 msgid "Payment turned down."
 msgstr "Đã từ chối thanh toán."
-
-#: packages/i18n/src/allow-all.ts
-msgid "Payments, deletes and server commands still ask."
-msgstr "Thanh toán, xoá và lệnh máy chủ vẫn hỏi bạn."
 
 #: apps/mobile/app/(settings)/messaging.tsx
 #: apps/web/src/pages/auth/AdminAccessPage.tsx
@@ -18355,8 +18355,6 @@ msgstr "Số giờ tiêu chuẩn theo máy tính"
 msgid "Star on GitHub"
 msgstr "Gắn sao trên GitHub"
 
-#: apps/mobile/components/approvals/allow-all.tsx
-#: apps/web/src/components/approvals/allow-all.tsx
 #: apps/web/src/pages/shell/computers/computer-overlay.tsx
 msgid "Start"
 msgstr "Bắt đầu"
@@ -18379,8 +18377,8 @@ msgstr "Bắt đầu dùng thử miễn phí {trialDays} ngày"
 
 #: apps/mobile/components/approvals/allow-all.tsx
 #: apps/web/src/components/approvals/allow-all.tsx
-msgid "Start allowing all for 8 hours"
-msgstr "Bắt đầu cho phép tất cả trong 8 giờ"
+#~ msgid "Start allowing all for 8 hours"
+#~ msgstr "Bắt đầu cho phép tất cả trong 8 giờ"
 
 #: apps/mobile/app/paywall.tsx
 msgid "Start free trial"

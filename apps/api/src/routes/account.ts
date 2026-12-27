@@ -27,7 +27,6 @@ import {
 import { urlSite } from "@rakazo/core/egress";
 import {
   accountPreferencesChangesScope,
-  allowAllStatus,
   auditLogAccess,
   auditLogScope,
   commitBotUpdate,
@@ -37,9 +36,11 @@ import {
   findModelCredentialById,
   integrationInventoryScope,
   isRecordNotFound,
+  listAllowAll,
   listApprovalRules,
   listAuditEvents,
   listVoicePreferences,
+  longestAllowAll,
   newestVoiceCredentialOrder,
   pageChangesScope,
   personalModelIn,
@@ -527,16 +528,26 @@ export function accountRoutes(ctx: RouterContext) {
       }),
     },
     allowAll: {
-      get: ownSession.allowAll.get.handler(({ context }) =>
-        allowAllStatus(deps.prisma, context.actor),
+      list: ownSession.allowAll.list.handler(({ context }) =>
+        runAsSystem("list a person's own Allow all in every Space", () =>
+          listAllowAll(deps.prisma, context.actor.userId),
+        ),
       ),
-      start: ownSession.allowAll.start.handler(async ({ context }) => {
-        const status = await startAllowAll(deps.prisma, context.actor);
+      get: ownSession.allowAll.get.handler(({ context }) =>
+        runAsSystem("read a person's own Allow all in every Space", () =>
+          longestAllowAll(deps.prisma, context.actor.userId),
+        ),
+      ),
+      start: ownSession.allowAll.start.handler(async ({ context, input }) => {
+        if (!input) throw new ClientError("BAD_REQUEST", "Update the app to allow all.");
+        const started = await runAsSystem("start Allow all for a person's own agent", () =>
+          startAllowAll(deps.prisma, { userId: context.actor.userId, botId: input.botId }),
+        );
         await preferencesChanged(context.actor.userId);
-        return status;
+        return started;
       }),
-      stop: ownSession.allowAll.stop.handler(async ({ context }) => {
-        const status = await stopAllowAll(deps.prisma, context.actor.userId);
+      stop: ownSession.allowAll.stop.handler(async ({ context, input }) => {
+        const status = await stopAllowAll(deps.prisma, context.actor.userId, input?.botId);
         await preferencesChanged(context.actor.userId);
         return status;
       }),

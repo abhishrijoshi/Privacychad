@@ -1,4 +1,4 @@
-import { useAllowAllTimeLeft } from "@rakazo/chat-ui/allow-all";
+import { useAgentAllowAll } from "@rakazo/chat-ui/allow-all";
 import type { AllowAllReading } from "@rakazo/core";
 import { allowAllReading } from "@rakazo/core";
 import { writeSaved } from "@rakazo/core/query";
@@ -6,39 +6,38 @@ import type { DataTag, QueryKey } from "@tanstack/react-query";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useSpaceQueries } from "../../lib/query/query";
 
-/**
- * The person's own "Allow all for 8 hours". It covers every Space, so all of them share one read,
- * taken again on the server's change signal, on focus, on reconnect and when the time is up.
- */
-export function useAllowAll() {
-  const client = useQueryClient();
+type Agents = AllowAllReading[];
+
+function useAllowAllQuery() {
   const { allowAll } = useSpaceQueries(null);
-  const queryKey = allowAll.get.queryKey() as QueryKey as DataTag<QueryKey, AllowAllReading, Error>;
-  const { data, isPending, refetch } = useQuery({
+  const queryKey = allowAll.list.queryKey() as QueryKey as DataTag<QueryKey, Agents, Error>;
+  const query = useQuery({
     queryKey,
-    queryFn: async ({ signal }) => allowAllReading(await allowAll.get.call(undefined, { signal })),
+    queryFn: async ({ signal }) =>
+      (await allowAll.list.call(undefined, { signal })).map((agent) => allowAllReading(agent)),
     refetchOnMount: true,
     refetchOnWindowFocus: "always",
     refetchOnReconnect: "always",
   });
-  const leftMs = useAllowAllTimeLeft(data?.endsAt ?? null, () => void refetch());
+  return { ...query, allowAll, queryKey };
+}
 
-  async function change(action: "start" | "stop"): Promise<void> {
-    try {
-      const reading = allowAllReading(await allowAll[action].call());
-      await writeSaved(client, queryKey, () => reading);
-    } catch (error) {
-      // The server may have done it before the answer was lost.
-      void refetch();
-      throw error;
-    }
-  }
-  return {
-    /** Nothing has said yet whether it is on. */
-    loading: isPending,
-    running: leftMs > 0,
-    leftMs,
-    start: () => change("start"),
-    stop: () => change("stop"),
-  };
+/** The agents "Allow all" was on for when last read; each one's own `useAllowAll` says if it still is. */
+export function useAllowAllAgents(): Agents {
+  return useAllowAllQuery().data ?? [];
+}
+
+/**
+ * The person's own "Allow all for 8 hours" for one agent. Their agents in every Space share one
+ * read, taken again on the server's change signal, on focus, on reconnect and when the time is up.
+ */
+export function useAllowAll(botId: string | undefined) {
+  const client = useQueryClient();
+  const { allowAll, queryKey, ...read } = useAllowAllQuery();
+  return useAgentAllowAll(
+    botId,
+    read,
+    { start: (input) => allowAll.start.call(input), stop: (input) => allowAll.stop.call(input) },
+    (update) => writeSaved(client, queryKey, update),
+  );
 }

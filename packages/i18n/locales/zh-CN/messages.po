@@ -13693,6 +13693,10 @@ msgstr "仅输入 {codeHost} 发给你的验证码。"
 msgid "Only enter a code {host} sent you."
 msgstr "仅输入 {host} 发给你的验证码。"
 
+#: packages/i18n/src/allow-all.ts
+msgid "Only for this agent. Payments, deletes and server commands still ask."
+msgstr "仅适用于此智能体。付款、删除和服务器命令仍会询问。"
+
 #: apps/mobile/components/routines/routine-email-trigger.tsx
 #: apps/web/src/pages/routines/routine-editor/trigger-cards.tsx
 msgid "Only me"
@@ -14528,10 +14532,6 @@ msgstr "付款失败"
 #: apps/mobile/components/home/review/ReviewSheet.tsx
 msgid "Payment turned down."
 msgstr "已拒绝付款。"
-
-#: packages/i18n/src/allow-all.ts
-msgid "Payments, deletes and server commands still ask."
-msgstr "付款、删除和服务器命令仍会询问。"
 
 #: apps/mobile/app/(settings)/messaging.tsx
 #: apps/web/src/pages/auth/AdminAccessPage.tsx
@@ -18355,8 +18355,6 @@ msgstr "各电脑的标准时长"
 msgid "Star on GitHub"
 msgstr "在 GitHub 上点星"
 
-#: apps/mobile/components/approvals/allow-all.tsx
-#: apps/web/src/components/approvals/allow-all.tsx
 #: apps/web/src/pages/shell/computers/computer-overlay.tsx
 msgid "Start"
 msgstr "启动"
@@ -18379,8 +18377,8 @@ msgstr "开始 {trialDays} 天免费试用"
 
 #: apps/mobile/components/approvals/allow-all.tsx
 #: apps/web/src/components/approvals/allow-all.tsx
-msgid "Start allowing all for 8 hours"
-msgstr "从现在起 8 小时内全部允许"
+#~ msgid "Start allowing all for 8 hours"
+#~ msgstr "从现在起 8 小时内全部允许"
 
 #: apps/mobile/app/paywall.tsx
 msgid "Start free trial"

@@ -171,8 +171,13 @@ export function ReviewSend({
         }
         onNo={() => sending.run({ choice: "deny" })}
         onYes={() => sending.run({ choice: "send" })}
-        onAllowAll={
-          offersAllowAll(block) ? (start) => sending.run({ choice: "allow-all", start }) : undefined
+        allowAll={
+          offersAllowAll(block)
+            ? {
+                botId: block.approvalBotId,
+                onPress: (start) => sending.run({ choice: "allow-all", start }),
+              }
+            : undefined
         }
       />
     </>
@@ -190,7 +195,7 @@ export function ReviewButtons({
   hint,
   onNo,
   onYes,
-  onAllowAll,
+  allowAll,
 }: {
   pending: string | null;
   no: string;
@@ -201,8 +206,8 @@ export function ReviewButtons({
   hint: string;
   onNo: () => void;
   onYes: () => void;
-  /** For a card that offers "Allow all": gets what turns it on, to run before the answer. */
-  onAllowAll?: (start: () => Promise<void>) => void;
+  /** For a card that offers "Allow all": its agent, and what gets the start to run before the answer. */
+  allowAll?: { botId: string; onPress: (start: () => Promise<void>) => void };
 }) {
   const { t } = useLingui();
   const hintId = useId();
@@ -242,12 +247,13 @@ export function ReviewButtons({
         <MousePointerClick size={16} aria-hidden="true" className="shrink-0" />
         {hint}
       </p>
-      {onAllowAll ? (
+      {allowAll ? (
         <AllowAllButton
           home
           busy={pending === "allow-all"}
           disabled={pending !== null || disabled}
-          onPress={onAllowAll}
+          botId={allowAll.botId}
+          onPress={allowAll.onPress}
         />
       ) : null}
     </div>

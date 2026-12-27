@@ -6,9 +6,9 @@ export function allowAllLabel(): string {
   return t`Allow all for 8 hours`;
 }
 
-/** What still asks while it is on. */
-export function allowAllStillAsks(): string {
-  return t`Payments, deletes and server commands still ask.`;
+/** Whom it is for, and what still asks while it is on. */
+export function allowAllNote(): string {
+  return t`Only for this agent. Payments, deletes and server commands still ask.`;
 }
 
 /** Rounded up to whole minutes, so it never says there is no time left while there is some. */

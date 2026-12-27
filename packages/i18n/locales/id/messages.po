@@ -13687,6 +13687,10 @@ msgstr "Hanya masukkan kode yang dikirimkan {codeHost} kepada Anda."
 msgid "Only enter a code {host} sent you."
 msgstr "Hanya masukkan kode yang dikirimkan {host} kepada Anda."
 
+#: packages/i18n/src/allow-all.ts
+msgid "Only for this agent. Payments, deletes and server commands still ask."
+msgstr "Hanya untuk agen ini. Pembayaran, penghapusan, dan perintah server tetap meminta izin."
+
 #: apps/mobile/components/routines/routine-email-trigger.tsx
 #: apps/web/src/pages/routines/routine-editor/trigger-cards.tsx
 msgid "Only me"
@@ -14522,10 +14526,6 @@ msgstr "Pembayaran gagal"
 #: apps/mobile/components/home/review/ReviewSheet.tsx
 msgid "Payment turned down."
 msgstr "Pembayaran ditolak."
-
-#: packages/i18n/src/allow-all.ts
-msgid "Payments, deletes and server commands still ask."
-msgstr "Pembayaran, penghapusan, dan perintah server tetap meminta izin."
 
 #: apps/mobile/app/(settings)/messaging.tsx
 #: apps/web/src/pages/auth/AdminAccessPage.tsx
@@ -18349,8 +18349,6 @@ msgstr "Jam standar menurut komputer"
 msgid "Star on GitHub"
 msgstr "Beri bintang di GitHub"
 
-#: apps/mobile/components/approvals/allow-all.tsx
-#: apps/web/src/components/approvals/allow-all.tsx
 #: apps/web/src/pages/shell/computers/computer-overlay.tsx
 msgid "Start"
 msgstr "Mulai"
@@ -18373,8 +18371,8 @@ msgstr "Mulai uji coba gratis {trialDays} hari"
 
 #: apps/mobile/components/approvals/allow-all.tsx
 #: apps/web/src/components/approvals/allow-all.tsx
-msgid "Start allowing all for 8 hours"
-msgstr "Mulai izinkan semua selama 8 jam"
+#~ msgid "Start allowing all for 8 hours"
+#~ msgstr "Mulai izinkan semua selama 8 jam"
 
 #: apps/mobile/app/paywall.tsx
 msgid "Start free trial"

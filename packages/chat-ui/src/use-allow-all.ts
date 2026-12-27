@@ -1,4 +1,6 @@
-import { steadyNow } from "@rakazo/core";
+import type { AllowAllAgent } from "@rakazo/contracts";
+import type { AllowAllReading } from "@rakazo/core";
+import { allowAllReading, steadyNow, withAllowAllChange } from "@rakazo/core";
 import { useEffect, useEffectEvent, useState } from "react";
 import { useTimeout } from "./hooks.js";
 
@@ -25,4 +27,45 @@ export function useAllowAllTimeLeft(endsAt: number | null, onEnded: () => void):
     if (ended) end();
   }, [ended, endsAt]);
   return left;
+}
+
+type Agents = AllowAllReading[];
+
+/**
+ * "Allow all" for one agent, from the shared read of all of them. `server` sends the change and
+ * `write` puts its outcome into that read.
+ */
+export function useAgentAllowAll(
+  botId: string | undefined,
+  read: { data: Agents | undefined; isPending: boolean; refetch: () => Promise<unknown> },
+  server: {
+    start: (input: { botId: string }) => Promise<AllowAllAgent>;
+    stop: (input: { botId: string }) => Promise<unknown>;
+  },
+  write: (update: (agents: Agents | undefined) => Agents) => Promise<unknown>,
+) {
+  const endsAt = read.data?.find((agent) => agent.botId === botId)?.endsAt ?? null;
+  const leftMs = useAllowAllTimeLeft(endsAt, () => void read.refetch());
+
+  async function change(action: "start" | "stop"): Promise<void> {
+    if (!botId) return;
+    try {
+      const started =
+        action === "start" ? allowAllReading(await server.start({ botId })) : undefined;
+      if (!started) await server.stop({ botId });
+      await write((agents) => withAllowAllChange(agents, botId, started));
+    } catch (error) {
+      // The server may have done it before the answer was lost.
+      void read.refetch();
+      throw error;
+    }
+  }
+  return {
+    /** Nothing has said yet whether it is on. */
+    loading: read.isPending,
+    running: leftMs > 0,
+    leftMs,
+    start: () => change("start"),
+    stop: () => change("stop"),
+  };
 }

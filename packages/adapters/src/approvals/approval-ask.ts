@@ -76,6 +76,8 @@ export type ApprovalCardOptions = {
   onceOnly?: boolean;
   /** This answer covers one command, though an Allow for the tool usually covers later ones. */
   singleUse?: boolean;
+  /** The agent whose call this is, which "Allow all" on the card is for. */
+  botId?: string;
   /** "Allow all" would have let this call through, so its card offers that. */
   allowAll?: boolean;
   outgoingDraft?: ConnectorTool["outgoingDraft"];
@@ -92,6 +94,7 @@ export function buildApprovalAskBlock(...input: Parameters<typeof approvalAskBlo
     ...block,
     text: markCardText(block.text),
     detail: block.detail && markCardText(block.detail),
+    ...(input[4]?.botId ? { approvalBotId: input[4].botId } : {}),
     ...(input[4]?.allowAll ? { allowAll: true as const } : {}),
   };
 }

@@ -13693,6 +13693,10 @@ msgstr "केवल वही कोड दर्ज करें जो {codeH
 msgid "Only enter a code {host} sent you."
 msgstr "केवल वही कोड दर्ज करें जो {host} ने आपको भेजा है।"
 
+#: packages/i18n/src/allow-all.ts
+msgid "Only for this agent. Payments, deletes and server commands still ask."
+msgstr "सिर्फ़ इस एजेंट के लिए। पेमेंट, डिलीट और सर्वर कमांड के लिए अब भी पूछा जाएगा।"
+
 #: apps/mobile/components/routines/routine-email-trigger.tsx
 #: apps/web/src/pages/routines/routine-editor/trigger-cards.tsx
 msgid "Only me"
@@ -14528,10 +14532,6 @@ msgstr "भुगतान विफल रहा"
 #: apps/mobile/components/home/review/ReviewSheet.tsx
 msgid "Payment turned down."
 msgstr "भुगतान के लिए मना कर दिया गया।"
-
-#: packages/i18n/src/allow-all.ts
-msgid "Payments, deletes and server commands still ask."
-msgstr "पेमेंट, डिलीट और सर्वर कमांड के लिए अब भी पूछा जाएगा।"
 
 #: apps/mobile/app/(settings)/messaging.tsx
 #: apps/web/src/pages/auth/AdminAccessPage.tsx
@@ -18355,8 +18355,6 @@ msgstr "कंप्यूटर के हिसाब से स्टैं�
 msgid "Star on GitHub"
 msgstr "GitHub पर स्टार करें"
 
-#: apps/mobile/components/approvals/allow-all.tsx
-#: apps/web/src/components/approvals/allow-all.tsx
 #: apps/web/src/pages/shell/computers/computer-overlay.tsx
 msgid "Start"
 msgstr "शुरू करें"
@@ -18379,8 +18377,8 @@ msgstr "{trialDays} दिन का मुफ़्त ट्रायल श�
 
 #: apps/mobile/components/approvals/allow-all.tsx
 #: apps/web/src/components/approvals/allow-all.tsx
-msgid "Start allowing all for 8 hours"
-msgstr "अब से 8 घंटे तक सब कुछ की अनुमति दें"
+#~ msgid "Start allowing all for 8 hours"
+#~ msgstr "अब से 8 घंटे तक सब कुछ की अनुमति दें"
 
 #: apps/mobile/app/paywall.tsx
 msgid "Start free trial"

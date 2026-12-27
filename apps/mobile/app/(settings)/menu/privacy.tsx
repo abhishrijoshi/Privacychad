@@ -5,7 +5,7 @@ import { bestEffort } from "@rakazo/logging/best-effort";
 import { useFocusEffect, useRouter } from "expo-router";
 import { useCallback, useSyncExternalStore } from "react";
 import { Alert } from "react-native";
-import { AllowAllSettingsRow } from "../../../components/approvals/allow-all";
+import { useAllowAllSettingsRows } from "../../../components/approvals/allow-all";
 import {
   ApprovalModeRow,
   ApprovalRulesRow,
@@ -40,6 +40,9 @@ export default function PrivacyAndApprovals() {
   const router = useRouter();
   const colorScheme = useResolvedAppearance();
   const approvals = useApprovalSettings(ACCOUNT_SETTINGS);
+  const allowAllRows = useAllowAllSettingsRows(
+    <SettingsRowIcon ios="clock" android="time-outline" />,
+  );
   const meRead = accountRpcQuery("me");
   const { data: me, isLoading: loadingAccount } = useScreenQuery(meRead);
   const chatSave = useSave({
@@ -79,7 +82,7 @@ export default function PrivacyAndApprovals() {
           approvals={approvals}
           leading={<SettingsRowIcon ios="checkmark.shield" android="shield-checkmark-outline" />}
         />
-        <AllowAllSettingsRow leading={<SettingsRowIcon ios="clock" android="time-outline" />} />
+        {allowAllRows}
         {approvals.ruleCount ? (
           <ApprovalRulesRow
             count={approvals.ruleCount}

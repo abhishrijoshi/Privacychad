@@ -876,6 +876,7 @@ function PromptAskCard({
       ) : null}
       {canAnswer && !answered && !editing && offersAllowAll(block) ? (
         <AllowAllButton
+          botId={block.approvalBotId}
           home={inReview}
           busy={pendingAction === ALLOW_ALL}
           disabled={submitting}
@@ -883,7 +884,7 @@ function PromptAskCard({
         />
       ) : null}
       {canAnswer && !answered && approvalActions && !inReview ? (
-        <AllowAllStrip className="mt-3" />
+        <AllowAllStrip botId={block.approvalBotId} className="mt-3" />
       ) : null}
 
       {error ? (

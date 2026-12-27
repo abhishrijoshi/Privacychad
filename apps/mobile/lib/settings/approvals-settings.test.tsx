@@ -119,7 +119,7 @@ vi.mock("../../components/native/native-action-button", () => ({
 }));
 // Has its own tests; here only that the screen shows it.
 vi.mock("../../components/approvals/allow-all", () => ({
-  AllowAllSettingsRow: () => createElement("aside"),
+  useAllowAllSettingsRows: () => [createElement("aside", { key: "bot-1" })],
 }));
 vi.mock("../../components/native/native-segmented-control", () => ({
   NativeSegmentedControl: ({

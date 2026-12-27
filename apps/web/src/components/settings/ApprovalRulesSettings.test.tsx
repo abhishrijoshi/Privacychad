@@ -11,7 +11,7 @@ import { beforeEach, expect, it, vi } from "vitest";
 const rpcMock = vi.hoisted(() => ({
   approvalRules: { list: vi.fn(), set: vi.fn(), remove: vi.fn() },
   autoReview: { get: vi.fn(), set: vi.fn() },
-  allowAll: { get: vi.fn() },
+  allowAll: { list: vi.fn() },
   spendingLimit: { get: vi.fn(), set: vi.fn(), payments: vi.fn() },
 }));
 const toastError = vi.hoisted(() => vi.fn());
@@ -122,7 +122,7 @@ beforeEach(() => {
   vi.resetAllMocks();
   wrote.length = 0;
   // Nothing to pay with yet, so the spending limit stays out of the way.
-  rpcMock.allowAll.get.mockResolvedValue({ active: false, until: null, remainingMs: 0 });
+  rpcMock.allowAll.list.mockResolvedValue([]);
   rpcMock.spendingLimit.get.mockResolvedValue({ limit: null, spent: 0, shown: false });
 });
 

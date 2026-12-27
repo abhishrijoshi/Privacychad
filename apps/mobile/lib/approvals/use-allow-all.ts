@@ -1,4 +1,4 @@
-import { useAllowAllTimeLeft } from "@rakazo/chat-ui/allow-all";
+import { useAgentAllowAll } from "@rakazo/chat-ui/allow-all";
 import type { AllowAllReading } from "@rakazo/core";
 import { allowAllReading } from "@rakazo/core";
 import { writeSaved } from "@rakazo/core/query";
@@ -8,38 +8,33 @@ import { accountRpcQuery, queryClient, taggedQueryKey } from "../query/query";
 import { useScreenQuery } from "../query/screen-query";
 
 function allowAllQuery() {
-  const { queryKey, queryFn } = accountRpcQuery("allowAll/get");
+  const { queryKey, queryFn } = accountRpcQuery("allowAll/list");
   return {
-    queryKey: taggedQueryKey<AllowAllReading>(queryKey),
-    queryFn: async (context: QueryFunctionContext) => allowAllReading(await queryFn(context)),
+    queryKey: taggedQueryKey<AllowAllReading[]>(queryKey),
+    queryFn: async (context: QueryFunctionContext) =>
+      (await queryFn(context)).map((agent) => allowAllReading(agent)),
   };
 }
 
-/**
- * The person's own "Allow all for 8 hours", read once for every card and screen, and again on the
- * server's change signal, on focus, when the app comes back and when the time is up.
- */
-export function useAllowAll() {
-  const read = allowAllQuery();
-  const { data, isPending, refetch } = useScreenQuery(read);
-  const leftMs = useAllowAllTimeLeft(data?.endsAt ?? null, () => void refetch());
+/** The agents "Allow all" was on for when last read; each one's own `useAllowAll` says if it still is. */
+export function useAllowAllAgents(): AllowAllReading[] {
+  return useScreenQuery(allowAllQuery()).data ?? [];
+}
 
-  async function change(proc: "allowAll/start" | "allowAll/stop"): Promise<void> {
-    try {
-      const reading = allowAllReading(await rpc(proc));
-      await writeSaved(queryClient, read.queryKey, () => reading);
-    } catch (error) {
-      // The server may have done it before the answer was lost.
-      void refetch();
-      throw error;
-    }
-  }
-  return {
-    /** Nothing has said yet whether it is on. */
-    loading: isPending,
-    running: leftMs > 0,
-    leftMs,
-    start: () => change("allowAll/start"),
-    stop: () => change("allowAll/stop"),
-  };
+/**
+ * The person's own "Allow all for 8 hours" for one agent. Every card and screen shares one read,
+ * taken again on the server's change signal, on focus, when the app comes back and when the time
+ * is up.
+ */
+export function useAllowAll(botId: string | undefined) {
+  const read = allowAllQuery();
+  return useAgentAllowAll(
+    botId,
+    useScreenQuery(read),
+    {
+      start: (input) => rpc("allowAll/start", input),
+      stop: (input) => rpc("allowAll/stop", input),
+    },
+    (update) => writeSaved(queryClient, read.queryKey, update),
+  );
 }

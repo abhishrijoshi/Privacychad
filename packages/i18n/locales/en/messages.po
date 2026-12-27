@@ -13693,6 +13693,10 @@ msgstr "Only enter a code {codeHost} sent you."
 msgid "Only enter a code {host} sent you."
 msgstr "Only enter a code {host} sent you."
 
+#: packages/i18n/src/allow-all.ts
+msgid "Only for this agent. Payments, deletes and server commands still ask."
+msgstr "Only for this agent. Payments, deletes and server commands still ask."
+
 #: apps/mobile/components/routines/routine-email-trigger.tsx
 #: apps/web/src/pages/routines/routine-editor/trigger-cards.tsx
 msgid "Only me"
@@ -14528,10 +14532,6 @@ msgstr "Payment failed"
 #: apps/mobile/components/home/review/ReviewSheet.tsx
 msgid "Payment turned down."
 msgstr "Payment turned down."
-
-#: packages/i18n/src/allow-all.ts
-msgid "Payments, deletes and server commands still ask."
-msgstr "Payments, deletes and server commands still ask."
 
 #: apps/mobile/app/(settings)/messaging.tsx
 #: apps/web/src/pages/auth/AdminAccessPage.tsx
@@ -18355,8 +18355,6 @@ msgstr "Standard hours by computer"
 msgid "Star on GitHub"
 msgstr "Star on GitHub"
 
-#: apps/mobile/components/approvals/allow-all.tsx
-#: apps/web/src/components/approvals/allow-all.tsx
 #: apps/web/src/pages/shell/computers/computer-overlay.tsx
 msgid "Start"
 msgstr "Start"
@@ -18379,8 +18377,8 @@ msgstr "Start {trialDays}-day free trial"
 
 #: apps/mobile/components/approvals/allow-all.tsx
 #: apps/web/src/components/approvals/allow-all.tsx
-msgid "Start allowing all for 8 hours"
-msgstr "Start allowing all for 8 hours"
+#~ msgid "Start allowing all for 8 hours"
+#~ msgstr "Start allowing all for 8 hours"
 
 #: apps/mobile/app/paywall.tsx
 msgid "Start free trial"

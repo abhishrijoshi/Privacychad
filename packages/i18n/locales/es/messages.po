@@ -13693,6 +13693,10 @@ msgstr "Introduce solo un código que te haya enviado {codeHost}."
 msgid "Only enter a code {host} sent you."
 msgstr "Introduce solo un código que te haya enviado {host}."
 
+#: packages/i18n/src/allow-all.ts
+msgid "Only for this agent. Payments, deletes and server commands still ask."
+msgstr "Solo para este agente. Los pagos, las eliminaciones y los comandos del servidor siguen pidiendo permiso."
+
 #: apps/mobile/components/routines/routine-email-trigger.tsx
 #: apps/web/src/pages/routines/routine-editor/trigger-cards.tsx
 msgid "Only me"
@@ -14528,10 +14532,6 @@ msgstr "El pago falló"
 #: apps/mobile/components/home/review/ReviewSheet.tsx
 msgid "Payment turned down."
 msgstr "Rechazaste el pago."
-
-#: packages/i18n/src/allow-all.ts
-msgid "Payments, deletes and server commands still ask."
-msgstr "Los pagos, las eliminaciones y los comandos del servidor siguen pidiendo permiso."
 
 #: apps/mobile/app/(settings)/messaging.tsx
 #: apps/web/src/pages/auth/AdminAccessPage.tsx
@@ -18355,8 +18355,6 @@ msgstr "Horas estándar por computadora"
 msgid "Star on GitHub"
 msgstr "Dar una estrella en GitHub"
 
-#: apps/mobile/components/approvals/allow-all.tsx
-#: apps/web/src/components/approvals/allow-all.tsx
 #: apps/web/src/pages/shell/computers/computer-overlay.tsx
 msgid "Start"
 msgstr "Iniciar"
@@ -18379,8 +18377,8 @@ msgstr "Empezar prueba gratuita de {trialDays} días"
 
 #: apps/mobile/components/approvals/allow-all.tsx
 #: apps/web/src/components/approvals/allow-all.tsx
-msgid "Start allowing all for 8 hours"
-msgstr "Empezar a permitir todo durante 8 horas"
+#~ msgid "Start allowing all for 8 hours"
+#~ msgstr "Empezar a permitir todo durante 8 horas"
 
 #: apps/mobile/app/paywall.tsx
 msgid "Start free trial"

@@ -13,7 +13,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import { useCallback, useMemo } from "react";
 import { StyleSheet, Text } from "react-native";
-import { AllowAllSettingsRow } from "../../components/approvals/allow-all";
+import { useAllowAllSettingsRows } from "../../components/approvals/allow-all";
 import { SettingsGroup, SettingsRow } from "../../components/settings/settings-group";
 import { SettingsScreen } from "../../components/settings/settings-screen";
 import { LoadFailure } from "../../components/ui/load-failure";
@@ -115,6 +115,7 @@ export default function ApprovalRules() {
   };
   const groups = APPROVAL_RULE_EFFECTS.map((effect) => ({ effect, title: groupTitles[effect] }));
 
+  const allowAllRows = useAllowAllSettingsRows();
   const failure = error ?? loadError;
   const shownError = error ?? (rules ? loadError : null);
 
@@ -134,12 +135,8 @@ export default function ApprovalRules() {
           {shownError}
         </Text>
       ) : null}
-      {/* It belongs to the person and covers every Space, so no single Space's page has it. */}
-      {scope === "account" ? (
-        <SettingsGroup>
-          <AllowAllSettingsRow />
-        </SettingsGroup>
-      ) : null}
+      {/* It is the person's own and lists agents of every Space, so no single Space's page has it. */}
+      {scope === "account" ? <SettingsGroup>{allowAllRows}</SettingsGroup> : null}
       {groups.map(({ effect, title: groupTitle }) => (
         <SettingsGroup key={effect} label={groupTitle}>
           {rules

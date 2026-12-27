@@ -1229,7 +1229,7 @@ it("shows the approval mode as the Approvals row's value, with Rules only once t
   account.rules = [{ id: "rule-1" }, { id: "rule-2" }];
   view = await renderAccount(Privacy);
   const titles = Array.from(view.screen.querySelectorAll("[data-row]"), (row) => row.textContent);
-  expect(titles.slice(0, 3)).toEqual(["Approvals", "Allow all for 8 hours", "Rules"]);
+  expect(titles.slice(0, 2)).toEqual(["Approvals", "Rules"]);
   expect(view.button("Rules")!.dataset.value).toBe("2");
   await view.press("Rules");
   expect(account.push).toHaveBeenCalledWith("/approvals");

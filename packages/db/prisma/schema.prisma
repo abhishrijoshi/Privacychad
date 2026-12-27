@@ -4094,7 +4094,7 @@ model ApprovalGrant {
   id        String   @id @default(cuid())
   userId    String
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  /// "allow_all": the 8 hours of "Allow all".
+  /// "allow_all:<bot id>": the 8 hours of "Allow all" for that agent.
   kind      String
   startedAt DateTime @db.Timestamptz(3)
   expiresAt DateTime @db.Timestamptz(3)

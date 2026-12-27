@@ -28,6 +28,7 @@ import type { Dispatch, SetStateAction } from "react";
 import { useCallback, useContext, useEffect, useRef, useState } from "react";
 import type { ScrollViewInstance } from "react-native";
 import { Alert, Modal, Pressable, ScrollView, Share, StyleSheet, Text, View } from "react-native";
+import { AllowAllSwitch } from "../components/approvals/allow-all";
 import { AvatarPackPicker } from "../components/bots/avatar-pack-picker";
 import { BotAvatar } from "../components/bots/bot-avatar";
 import { BotContextCards } from "../components/bots/bot-context-cards";
@@ -818,6 +819,7 @@ function BotSettings() {
                   value={fleet.value}
                   disabled={saving.pending || !canEdit}
                 />
+                {me && bot.ownerId === me.userId ? <AllowAllSwitch botId={bot.id} /> : null}
                 {hasLab(me?.labs, "server_access") ? (
                   <SettingsSwitch
                     label={t`Use my server`}

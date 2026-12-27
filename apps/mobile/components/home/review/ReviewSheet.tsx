@@ -362,6 +362,7 @@ function Review({
           />
           {offersAllowAll(block) ? (
             <HomeAllowAllButton
+              botId={block.approvalBotId}
               busy={answer.allowingAll}
               disabled={locked || problem !== null}
               onPress={(start) => answer.pressDraft(values, start)}

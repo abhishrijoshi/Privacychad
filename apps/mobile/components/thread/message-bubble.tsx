@@ -618,12 +618,14 @@ const MessageBubbleContent = memo(function MessageBubbleContent({
                       instructions={askBlock.instructionUpdate?.after}
                       routineUpdate={Boolean(askBlock.routineUpdate)}
                       emailEnvelope={Boolean(askBlock.emailEnvelope)}
-                      offerAllowAll={offersAllowAll(askBlock)}
+                      allowAllBotId={offersAllowAll(askBlock) ? askBlock.approvalBotId : undefined}
                       accessibilityActions={actionProps.accessibilityActions}
                       onAccessibilityAction={actionProps.onAccessibilityAction}
                       onAnswer={(answer) => onAnswer(message, answer)}
                     />
-                    {isApprovalAskBlock(askBlock) ? <AllowAllCardStatus /> : null}
+                    {isApprovalAskBlock(askBlock) ? (
+                      <AllowAllCardStatus botId={askBlock.approvalBotId} />
+                    ) : null}
                   </>
                 ) : (
                   <Text

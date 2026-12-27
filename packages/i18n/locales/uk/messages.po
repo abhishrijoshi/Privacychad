@@ -13688,6 +13688,10 @@ msgstr "Вводьте лише код, який надіслав {codeHost}."
 msgid "Only enter a code {host} sent you."
 msgstr "Вводьте лише код, який надіслав {host}."
 
+#: packages/i18n/src/allow-all.ts
+msgid "Only for this agent. Payments, deletes and server commands still ask."
+msgstr "Лише для цього агента. На платежі, видалення й команди сервера дозвіл усе одно запитується."
+
 #: apps/mobile/components/routines/routine-email-trigger.tsx
 #: apps/web/src/pages/routines/routine-editor/trigger-cards.tsx
 msgid "Only me"
@@ -14523,10 +14527,6 @@ msgstr "Платіж не вдався"
 #: apps/mobile/components/home/review/ReviewSheet.tsx
 msgid "Payment turned down."
 msgstr "Оплату відхилено."
-
-#: packages/i18n/src/allow-all.ts
-msgid "Payments, deletes and server commands still ask."
-msgstr "На платежі, видалення й команди сервера дозвіл усе одно запитується."
 
 #: apps/mobile/app/(settings)/messaging.tsx
 #: apps/web/src/pages/auth/AdminAccessPage.tsx
@@ -18350,8 +18350,6 @@ msgstr "Стандартні години за комп'ютером"
 msgid "Star on GitHub"
 msgstr "Зірка на GitHub"
 
-#: apps/mobile/components/approvals/allow-all.tsx
-#: apps/web/src/components/approvals/allow-all.tsx
 #: apps/web/src/pages/shell/computers/computer-overlay.tsx
 msgid "Start"
 msgstr "Почати"
@@ -18374,8 +18372,8 @@ msgstr "Почати {trialDays}-денний безплатний пробни�
 
 #: apps/mobile/components/approvals/allow-all.tsx
 #: apps/web/src/components/approvals/allow-all.tsx
-msgid "Start allowing all for 8 hours"
-msgstr "Почати дозволяти все на 8 годин"
+#~ msgid "Start allowing all for 8 hours"
+#~ msgstr "Почати дозволяти все на 8 годин"
 
 #: apps/mobile/app/paywall.tsx
 msgid "Start free trial"

@@ -69,7 +69,7 @@ export function AskReview({
           instructions={block.instructionUpdate?.after}
           routineUpdate={Boolean(block.routineUpdate)}
           emailEnvelope={Boolean(block.emailEnvelope)}
-          offerAllowAll={offersAllowAll(block)}
+          allowAllBotId={offersAllowAll(block) ? block.approvalBotId : undefined}
           disabled={locked}
           onAnswer={onAnswer}
         />

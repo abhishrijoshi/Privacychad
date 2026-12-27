@@ -1108,6 +1108,7 @@ describe("thread cards", () => {
       text: "Allow Update a page?",
       status: "pending" as const,
       approvalEffectId: "effect-1",
+      approvalBotId: "bot-1",
       allowAll: true as const,
       actions: [
         { id: "allow", label: "Allow once" },

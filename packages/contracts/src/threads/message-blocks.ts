@@ -211,6 +211,8 @@ export const MessageBlock = z.discriminatedUnion("kind", [
       .optional(),
     emailRecipients: z.array(BotEmailRecipientSchema).min(1).max(10).optional(),
     anySite: z.literal(true).optional(),
+    /** The agent whose call an approval holds; absent on older cards. */
+    approvalBotId: z.string().optional(),
     /** An approval "Allow all for 8 hours" would have let through, so its card offers that. */
     allowAll: z.literal(true).optional(),
     /** An Allow here covers one command, though one for this tool usually covers later ones. */

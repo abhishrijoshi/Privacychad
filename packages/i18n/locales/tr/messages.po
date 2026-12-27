@@ -13693,6 +13693,10 @@ msgstr "Yalnızca {codeHost} tarafından gönderilen kodu gir."
 msgid "Only enter a code {host} sent you."
 msgstr "Yalnızca {host} tarafından gönderilen bir kodu gir."
 
+#: packages/i18n/src/allow-all.ts
+msgid "Only for this agent. Payments, deletes and server commands still ask."
+msgstr "Yalnızca bu agent için. Ödemeler, silmeler ve sunucu komutları için yine sorulur."
+
 #: apps/mobile/components/routines/routine-email-trigger.tsx
 #: apps/web/src/pages/routines/routine-editor/trigger-cards.tsx
 msgid "Only me"
@@ -14528,10 +14532,6 @@ msgstr "Ödeme başarısız"
 #: apps/mobile/components/home/review/ReviewSheet.tsx
 msgid "Payment turned down."
 msgstr "Ödeme reddedildi."
-
-#: packages/i18n/src/allow-all.ts
-msgid "Payments, deletes and server commands still ask."
-msgstr "Ödemeler, silmeler ve sunucu komutları için yine sorulur."
 
 #: apps/mobile/app/(settings)/messaging.tsx
 #: apps/web/src/pages/auth/AdminAccessPage.tsx
@@ -18355,8 +18355,6 @@ msgstr "Bilgisayara göre Standart saatler"
 msgid "Star on GitHub"
 msgstr "GitHub'da yıldızla"
 
-#: apps/mobile/components/approvals/allow-all.tsx
-#: apps/web/src/components/approvals/allow-all.tsx
 #: apps/web/src/pages/shell/computers/computer-overlay.tsx
 msgid "Start"
 msgstr "Başlat"
@@ -18379,8 +18377,8 @@ msgstr "{trialDays} günlük ücretsiz denemeyi başlat"
 
 #: apps/mobile/components/approvals/allow-all.tsx
 #: apps/web/src/components/approvals/allow-all.tsx
-msgid "Start allowing all for 8 hours"
-msgstr "8 saat boyunca hepsine izin vermeye başla"
+#~ msgid "Start allowing all for 8 hours"
+#~ msgstr "8 saat boyunca hepsine izin vermeye başla"
 
 #: apps/mobile/app/paywall.tsx
 msgid "Start free trial"

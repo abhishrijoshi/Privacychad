@@ -15,6 +15,7 @@ import { subscribeComposerOffer } from "../../../lib/composer/composer-draft";
 const updateSpeech = vi.fn(async (_input: unknown) => ({}));
 vi.mock("../../../lib/query/rpc", () => {
   const rpc = {
+    allowAll: { list: vi.fn(async () => []) },
     // No earlier versions of the computer's files to restore.
     computer: {
       status: vi.fn(async () => ({ state: "stopped" })),

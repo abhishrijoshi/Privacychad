@@ -38,7 +38,7 @@ const mocks = vi.hoisted(() => {
   };
   const api = {
     bots: { list: nothing },
-    allowAll: { get: async () => ({ active: false, until: null, remainingMs: 0 }), start: vi.fn() },
+    allowAll: { list: async () => [], start: vi.fn() },
     home: { runs: async () => ({ runs: [] }) },
     models: { credentials: nothing, list: nothing },
     runs: { list: async () => ({ runs: [] }) },

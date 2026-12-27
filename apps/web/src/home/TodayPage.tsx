@@ -8,7 +8,7 @@ import { ChevronRight, Plus } from "lucide-react";
 import type { ComponentProps } from "react";
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { AllowAllStrip } from "../components/approvals/allow-all";
+import { AllowAllStrips } from "../components/approvals/allow-all";
 import { Notice } from "../components/Notice";
 import { errorText } from "../lib/query/user-error";
 import { HOME_PATHS, useHomeNav } from "./home-nav";
@@ -49,7 +49,7 @@ export function TodayPage() {
       <main className="rk-scroll min-w-0 flex-1 overflow-y-auto">
         <div className="@container relative mx-auto w-full max-w-[760px] px-4 pt-3 pb-10 sm:px-8 md:pt-8">
           <TodayHeader data={data} />
-          <AllowAllStrip home className="mb-3" />
+          <AllowAllStrips className="mb-3" />
           <TodayTasks data={data} reviewing={shown ?? null} onReview={openReview} />
         </div>
       </main>

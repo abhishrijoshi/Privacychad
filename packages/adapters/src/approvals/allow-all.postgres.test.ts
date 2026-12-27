@@ -5,6 +5,7 @@ import {
   asSystem,
   createDb,
   installAuditEventStore,
+  listAllowAll,
   provisionMessagingIdentity,
   runAsSystem,
   startAllowAll,
@@ -42,7 +43,12 @@ const url = process.env.DATABASE_URL;
 const describePostgres = process.env.VERIFY_DATABASE === "1" && url ? describe : describe.skip;
 
 type Rule = { effect: string; matchKind: string; matchValue: string };
-type Card = { allowAll?: boolean; singleUse?: boolean; approvalEffectId?: string };
+type Card = {
+  allowAll?: boolean;
+  approvalBotId?: string;
+  singleUse?: boolean;
+  approvalEffectId?: string;
+};
 
 describePostgres("Allow all at the approval gate (PostgreSQL)", () => {
   let db: ReturnType<typeof createDb>;
@@ -231,6 +237,26 @@ describePostgres("Allow all at the approval gate (PostgreSQL)", () => {
     expect(await did(at, MAIL, { n: 3 })).toBe("runs");
     await prisma.$executeRaw`UPDATE "approval_grants" SET "expiresAt" = clock_timestamp() WHERE "userId" = ${me.userId}`;
     expect(await did(at, MAIL, { n: 4 })).toBe("asks");
+  });
+
+  it("lets only the agent it was started for go on, and stops for that one alone", async () => {
+    const { spaceId, userId } = me;
+    const second = await prisma.bot.create({
+      data: { spaceId, userId, name: "Second", color: "#000000" },
+    });
+    await startAllowAll(prisma, { userId, botId: second.id });
+    const at = contextOf(await ownRun());
+    const pressed = await press(at, MAIL, { n: "other agent's" });
+    expect([pressed.did, pressed.card]).toMatchObject([
+      "asks",
+      { allowAll: true, approvalBotId: me.botId },
+    ]);
+    await start();
+    expect(await did(at, MAIL, { n: "its own" })).toBe("runs");
+    await stopAllowAll(prisma, userId, second.id);
+    expect(await listAllowAll(prisma, userId)).toMatchObject([{ botId: me.botId }]);
+    expect(await did(at, MAIL, { n: "still its own" })).toBe("runs");
+    await prisma.bot.delete({ where: { id: second.id } });
   });
 
   it("asks for deletes, payments and server commands, in Never ask too", async () => {
@@ -538,7 +564,8 @@ describePostgres("Allow all at the approval gate (PostgreSQL)", () => {
     const eightHours = 8 * 60 * 60 * 1000;
     vi.useFakeTimers({ now: Date.now() + 100 * eightHours, toFake: ["Date"] });
     try {
-      const status = await start();
+      await start();
+      const status = await allowAllStatus(prisma, me);
       expect(status.active).toBe(true);
       expect(status.remainingMs).toBeGreaterThan(eightHours - 60_000);
       expect(status.remainingMs).toBeLessThanOrEqual(eightHours);
@@ -547,6 +574,7 @@ describePostgres("Allow all at the approval gate (PostgreSQL)", () => {
       vi.useRealTimers();
     }
     expect(await allowAllStatus(prisma, { ...me, userId: other })).toMatchObject({ active: false });
+    expect(await listAllowAll(prisma, other)).toEqual([]);
     await start();
     expect(await prisma.approvalGrant.count({ where: { userId: me.userId } })).toBe(1);
     expect(await stopAllowAll(prisma, me.userId)).toEqual({
@@ -557,15 +585,18 @@ describePostgres("Allow all at the approval gate (PostgreSQL)", () => {
     expect(await allowAllStatus(prisma, me)).toMatchObject({ active: false });
   });
 
-  it("is refused to a guest, a stranger and where the organization makes everyone ask", async () => {
+  it("is refused to a guest, for someone else's agent and where the organization makes everyone ask", async () => {
     const { organizationId } = await prisma.space.findUniqueOrThrow({ where: { id: me.spaceId } });
     const policy = (allowNeverAsk: boolean) =>
       prisma.organization.update({ where: { id: organizationId }, data: { allowNeverAsk } });
-    await expect(startAllowAll(prisma, { ...me, userId: other })).rejects.toThrow("Guests");
+    await expect(startAllowAll(prisma, { ...me, userId: other })).rejects.toThrow(
+      "your own agents",
+    );
     await start();
     await policy(false);
     try {
       expect(await allowAllStatus(prisma, me)).toMatchObject({ active: false });
+      expect(await listAllowAll(prisma, me.userId)).toEqual([]);
       await expect(start()).rejects.toThrow("asks for approvals");
       const at = contextOf(await ownRun());
       expect((await press(at, MAIL)).card?.allowAll).toBeUndefined();

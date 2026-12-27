@@ -205,12 +205,15 @@ export function OutgoingDraftCard({
       )}
       {open && offersAllowAll(block) ? (
         <AllowAllButton
+          botId={block.approvalBotId}
           busy={answer.pending && Boolean(answer.input?.start)}
           disabled={answer.pending || !valid}
           onPress={(start) => answer.run({ answer: outgoingDraftAnswer(values), start })}
         />
       ) : null}
-      {open && isApprovalAskBlock(block) ? <AllowAllStrip className="mt-3" /> : null}
+      {open && isApprovalAskBlock(block) ? (
+        <AllowAllStrip botId={block.approvalBotId} className="mt-3" />
+      ) : null}
       {answer.error ? (
         <Notice tone="error" className="mt-3">
           {allowAllErrorText(answer.error, errorText, t`Couldn’t submit the draft`)}

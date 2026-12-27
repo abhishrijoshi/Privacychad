@@ -23,6 +23,7 @@ import { useQuery } from "@tanstack/react-query";
 import { ChevronDown, ChevronLeft, ChevronRight, MoreHorizontal, Plus, X } from "lucide-react";
 import type { ComponentProps, ReactNode } from "react";
 import { Suspense, useEffect, useId, useRef, useState } from "react";
+import { AllowAllSwitch } from "../../../components/approvals/allow-all";
 import { BotEmailAddressField, BotEmailRecipients } from "../../../components/BotEmailAddressField";
 import { ComputerAwake } from "../../../components/computers/ComputerAwake";
 import { ComputerHomeVersions } from "../../../components/computers/ComputerHomeVersions";
@@ -896,6 +897,9 @@ export function BotSettings({
                   void enqueueSave({ fleetManagement: checked });
                 }}
               />
+              {me && bot.ownerId === me.userId ? (
+                <AllowAllSwitch id={`${ids}-allow-all`} botId={bot.id} />
+              ) : null}
               {serverAccessLab ? (
                 <>
                   <SwitchRow

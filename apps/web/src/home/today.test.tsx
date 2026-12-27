@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { i18n } from "@lingui/core";
-import type { AllowAllStatus, Bot } from "@rakazo/contracts";
+import type { AllowAllAgent, Bot } from "@rakazo/contracts";
 import type { HomeTask, HomeTasks } from "@rakazo/core";
 import { flush } from "@rakazo/core/test-async";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -13,11 +13,7 @@ const mocks = vi.hoisted(() => ({
   messages: vi.fn(async (_input: unknown): Promise<{ messages: unknown[] }> => ({ messages: [] })),
   news: vi.fn(),
   newsOn: true,
-  allowAll: vi.fn<() => Promise<AllowAllStatus>>(async () => ({
-    active: false,
-    until: null,
-    remainingMs: 0,
-  })),
+  allowAll: vi.fn<() => Promise<AllowAllAgent[]>>(async () => []),
   refresh: vi.fn(async () => {}),
   data: {} as Record<string, unknown>,
   credentials: [] as Record<string, unknown>[],
@@ -60,7 +56,7 @@ vi.mock("../lib/query/query", () => ({
         }),
       },
     },
-    allowAll: { get: { queryKey: () => ["allowAll"], call: mocks.allowAll } },
+    allowAll: { list: { queryKey: () => ["allowAll"], call: mocks.allowAll } },
     home: {
       news: {
         queryOptions: ({ input }: { input: { place: string } }) => ({
@@ -330,11 +326,12 @@ it("says how long Allow all still runs, and nothing when it is off", async () =>
   show({ needsYou: [first] });
   await render();
   expect(host.textContent).not.toContain("Allowing all");
-  mocks.allowAll.mockResolvedValueOnce({ active: true, until: "", remainingMs: 372 * 60_000 });
+  mocks.allowAll.mockResolvedValue([{ botId: "bot-1", name: "Ada", remainingMs: 372 * 60_000 }]);
   await act(async () => queryClient.invalidateQueries({ queryKey: ["allowAll"] }));
   await act(async () => void (await flush()));
-  expect(host.querySelector("main")?.textContent).toContain("Allowing all, 6 h 12 min left");
-  expect(button("Stop allowing all")).toBeDefined();
+  expect(host.querySelector("main")?.textContent).toContain("AdaAllowing all, 6 h 12 min left");
+  expect(button("Stop allowing all: Ada")).toBeDefined();
+  mocks.allowAll.mockResolvedValue([]);
   await act(async () => queryClient.invalidateQueries({ queryKey: ["allowAll"] }));
   await act(async () => void (await flush()));
   expect(host.textContent).not.toContain("Allowing all");

@@ -39,7 +39,7 @@ export function AskActions({
   instructions,
   routineUpdate,
   emailEnvelope,
-  offerAllowAll,
+  allowAllBotId,
   disabled,
   selectedAnswer,
   multiple,
@@ -56,8 +56,8 @@ export function AskActions({
   instructions?: string;
   routineUpdate?: boolean;
   emailEnvelope?: boolean;
-  /** The card `offersAllowAll`. */
-  offerAllowAll?: boolean;
+  /** The agent of a card that `offersAllowAll`. */
+  allowAllBotId?: string;
   disabled?: boolean;
   selectedAnswer?: string;
   multiple?: boolean;
@@ -344,8 +344,9 @@ export function AskActions({
           )
         ) : null}
       </View>
-      {offerAllowAll && !editing ? (
+      {allowAllBotId && !editing ? (
         <AllowAllButton
+          botId={allowAllBotId}
           busy={pendingAction === ALLOW_ALL}
           disabled={Boolean(disabled) || submitting}
           onPress={(start) => void submit("allow", start)}

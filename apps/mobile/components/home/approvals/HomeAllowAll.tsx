@@ -1,12 +1,12 @@
 import { useLingui } from "@lingui/react/macro";
 import {
   allowAllLabel,
+  allowAllNote,
   allowAllRunning,
-  allowAllStillAsks,
   allowAllStopLabel,
 } from "@rakazo/i18n/allow-all";
 import { StyleSheet, View } from "react-native";
-import { useAllowAll } from "../../../lib/approvals/use-allow-all";
+import { useAllowAll, useAllowAllAgents } from "../../../lib/approvals/use-allow-all";
 import { useHomePalette } from "../../../lib/home/use-home-look";
 import { useStopAllowAll } from "../../approvals/allow-all";
 import { NativeSymbol } from "../../native/native-symbol";
@@ -14,18 +14,20 @@ import { HomeButton, HomeCard, HomeText, useGlassEdge } from "../ui";
 
 /** The same third answer as `AllowAllButton`, drawn for Review's own buttons. */
 export function HomeAllowAllButton({
+  botId,
   busy,
   disabled,
   onPress,
 }: {
+  botId: string;
   busy: boolean;
   disabled: boolean;
   onPress: (start: () => Promise<void>) => void;
 }) {
   const palette = useHomePalette();
-  const { loading, running, start } = useAllowAll();
+  const { loading, running, start } = useAllowAll(botId);
   if (loading || running) return null;
-  const note = allowAllStillAsks();
+  const note = allowAllNote();
   return (
     <View>
       <HomeButton
@@ -45,12 +47,18 @@ export function HomeAllowAllButton({
   );
 }
 
-/** On Today while "Allow all" runs: the time left and the way to end it. */
-export function HomeAllowAllStrip() {
+/** On Today: every agent "Allow all" runs for, each with its own time left and Stop. */
+export function HomeAllowAllStrips() {
+  return useAllowAllAgents().map(({ botId, name }) => (
+    <HomeAllowAllStrip key={botId} botId={botId} name={name} />
+  ));
+}
+
+function HomeAllowAllStrip({ botId, name }: { botId: string; name: string }) {
   const { t } = useLingui();
   const palette = useHomePalette();
   const edge = useGlassEdge();
-  const { running, leftMs, stop } = useAllowAll();
+  const { running, leftMs, stop } = useAllowAll(botId);
   const stopping = useStopAllowAll(stop);
   if (!running) return null;
   return (
@@ -61,14 +69,17 @@ export function HomeAllowAllStrip() {
         size={18}
         color={palette.soft}
       />
-      <HomeText variant="small" style={styles.words}>
-        {allowAllRunning(leftMs)}
-      </HomeText>
+      <View style={styles.words}>
+        <HomeText variant="small">{name}</HomeText>
+        <HomeText variant="small" color={palette.soft}>
+          {allowAllRunning(leftMs)}
+        </HomeText>
+      </View>
       <HomeButton
         size="small"
         tone="quiet"
         label={t`Stop`}
-        accessibilityHint={allowAllStopLabel()}
+        accessibilityHint={`${allowAllStopLabel()}: ${name}`}
         busy={stopping.pending}
         onPress={() => stopping.run()}
       />

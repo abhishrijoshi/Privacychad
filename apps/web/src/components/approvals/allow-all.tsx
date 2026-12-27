@@ -1,9 +1,9 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import {
   allowAllLabel,
+  allowAllNote,
   allowAllRunning,
   allowAllStartFailed,
-  allowAllStillAsks,
   allowAllStopFailed,
   allowAllStopLabel,
 } from "@rakazo/i18n/allow-all";
@@ -12,8 +12,9 @@ import { ShieldCheck } from "lucide-react";
 import { useId } from "react";
 import { useReadFirst } from "../../home/review-answer";
 import { useSave } from "../../lib/query/query";
+import { SwitchRow } from "../../pages/shell/bots/bot-settings-sections";
 import { SettingsRow } from "../settings/SettingsRows";
-import { useAllowAll } from "./use-allow-all";
+import { useAllowAll, useAllowAllAgents } from "./use-allow-all";
 
 /** A finger gets 44px to hit while the button keeps the height of its size. */
 const TOUCH_AREA =
@@ -23,16 +24,21 @@ function useStop(stop: () => Promise<void>) {
   return useSave({ save: stop, failed: allowAllStopFailed() });
 }
 
+const stopLabel = (name?: string) =>
+  name ? `${allowAllStopLabel()}: ${name}` : allowAllStopLabel();
+
 /**
- * The quiet third answer on a card that `offersAllowAll`: it turns "Allow all" on and then gives
- * the card's own Allow. Only a press on it does this, never a shortcut.
+ * The quiet third answer on a card that `offersAllowAll`: it turns "Allow all" on for the card's agent
+ * and then gives the card's own Allow. Only a press on it does this, never a shortcut.
  */
 export function AllowAllButton({
+  botId,
   home = false,
   busy,
   disabled,
   onPress,
 }: {
+  botId: string;
   /** Drawn for the Today design's Review instead of a chat card. */
   home?: boolean;
   busy: boolean;
@@ -41,11 +47,11 @@ export function AllowAllButton({
 }) {
   const { t } = useLingui();
   const noteId = useId();
-  const { loading, running, start } = useAllowAll();
+  const { loading, running, start } = useAllowAll(botId);
   const readFirst = useReadFirst();
   if (loading || running) return null;
   const label = busy ? t`One moment…` : allowAllLabel();
-  const note = allowAllStillAsks();
+  const note = allowAllNote();
   return home ? (
     <div className="mt-2.5 text-center">
       <button
@@ -81,14 +87,25 @@ export function AllowAllButton({
   );
 }
 
-/** While "Allow all" runs: how long it still does, and the way to end it. Nothing when it is off. */
-export function AllowAllStrip({ home = false, className }: { home?: boolean; className?: string }) {
-  const { running, leftMs, stop } = useAllowAll();
+/** On a waiting approval, while "Allow all" runs for its agent. Nothing when it is off. */
+export function AllowAllStrip({
+  botId,
+  name,
+  home = false,
+  className,
+}: {
+  botId: string | undefined;
+  /** Said where the strip is not on a card of that agent. */
+  name?: string;
+  home?: boolean;
+  className?: string;
+}) {
+  const { running, leftMs, stop } = useAllowAll(botId);
   const stopping = useStop(stop);
   if (!running) return null;
   const button = {
     type: "button" as const,
-    "aria-label": allowAllStopLabel(),
+    "aria-label": stopLabel(name),
     disabled: stopping.pending,
     onClick: () => stopping.run(),
   };
@@ -109,6 +126,7 @@ export function AllowAllStrip({ home = false, className }: { home?: boolean; cla
       <span
         className={cn("min-w-0 flex-1 basis-32 tabular-nums", home ? "" : "text-muted-foreground")}
       >
+        {name ? <span className="block wrap-anywhere font-semibold">{name}</span> : null}
         {allowAllRunning(leftMs)}
       </span>
       {home ? (
@@ -124,32 +142,62 @@ export function AllowAllStrip({ home = false, className }: { home?: boolean; cla
   );
 }
 
-/** Approval settings: start it, or see the time left and stop it. */
-export function AllowAllSettingsRow() {
-  const { t } = useLingui();
-  const { loading, running, leftMs, start, stop } = useAllowAll();
-  const starting = useSave({ save: start, failed: allowAllStartFailed() });
+/** On Today: every agent it runs for, each with its own time left and Stop. */
+export function AllowAllStrips({ className }: { className?: string }) {
+  return useAllowAllAgents().map(({ botId, name }) => (
+    <AllowAllStrip key={botId} home botId={botId} name={name} className={className} />
+  ));
+}
+
+function RunningRow({ botId, name }: { botId: string; name: string }) {
+  const { running, leftMs, stop } = useAllowAll(botId);
   const stopping = useStop(stop);
-  const pending = starting.pending || stopping.pending;
+  if (!running) return null;
   return (
     <SettingsRow
-      label={
-        <span className="tabular-nums">{running ? allowAllRunning(leftMs) : allowAllLabel()}</span>
-      }
-      description={allowAllStillAsks()}
+      label={name}
+      description={<span className="tabular-nums">{allowAllRunning(leftMs)}</span>}
       control={
         <Button
           type="button"
           variant="secondary"
           size="sm"
           className={TOUCH_AREA}
-          aria-label={running ? allowAllStopLabel() : t`Start allowing all for 8 hours`}
-          disabled={loading || pending}
-          onClick={() => (running ? stopping.run() : starting.run())}
+          aria-label={stopLabel(name)}
+          disabled={stopping.pending}
+          onClick={() => stopping.run()}
         >
-          {running ? <Trans>Stop</Trans> : <Trans>Start</Trans>}
+          <Trans>Stop</Trans>
         </Button>
       }
     />
+  );
+}
+
+/** Approval settings: the agents it runs for. It starts on a card or in an agent's own settings. */
+export function AllowAllSettingsRows() {
+  return useAllowAllAgents().map(({ botId, name }) => (
+    <RunningRow key={botId} botId={botId} name={name} />
+  ));
+}
+
+/** An agent's own settings: start it, or see the time left and stop it. */
+export function AllowAllSwitch({ id, botId }: { id: string; botId: string }) {
+  const { loading, running, leftMs, start, stop } = useAllowAll(botId);
+  const starting = useSave({ save: start, failed: allowAllStartFailed() });
+  const stopping = useStop(stop);
+  return (
+    <>
+      <SwitchRow
+        id={id}
+        label={allowAllLabel()}
+        checked={running}
+        disabled={loading || starting.pending || stopping.pending}
+        onChange={(checked) => (checked ? starting.run() : stopping.run())}
+      />
+      <p className="pb-3 text-caption text-muted-foreground tabular-nums">
+        {running ? allowAllRunning(leftMs) : allowAllNote()}
+      </p>
+    </>
   );
 }

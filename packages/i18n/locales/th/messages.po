@@ -13687,6 +13687,10 @@ msgstr "กรอกเฉพาะรหัสที่ {codeHost} ส่งใ
 msgid "Only enter a code {host} sent you."
 msgstr "กรอกเฉพาะรหัสที่ {host} ส่งให้เท่านั้น"
 
+#: packages/i18n/src/allow-all.ts
+msgid "Only for this agent. Payments, deletes and server commands still ask."
+msgstr "เฉพาะเอเจนต์นี้เท่านั้น การชำระเงิน การลบ และคำสั่งเซิร์ฟเวอร์ยังต้องถามก่อน"
+
 #: apps/mobile/components/routines/routine-email-trigger.tsx
 #: apps/web/src/pages/routines/routine-editor/trigger-cards.tsx
 msgid "Only me"
@@ -14522,10 +14526,6 @@ msgstr "ชำระเงินไม่สำเร็จ"
 #: apps/mobile/components/home/review/ReviewSheet.tsx
 msgid "Payment turned down."
 msgstr "ปฏิเสธการจ่ายเงินแล้ว"
-
-#: packages/i18n/src/allow-all.ts
-msgid "Payments, deletes and server commands still ask."
-msgstr "การชำระเงิน การลบ และคำสั่งเซิร์ฟเวอร์ยังต้องถามก่อน"
 
 #: apps/mobile/app/(settings)/messaging.tsx
 #: apps/web/src/pages/auth/AdminAccessPage.tsx
@@ -18349,8 +18349,6 @@ msgstr "ชั่วโมงมาตรฐานแยกตามคอมพ
 msgid "Star on GitHub"
 msgstr "ให้ดาวบน GitHub"
 
-#: apps/mobile/components/approvals/allow-all.tsx
-#: apps/web/src/components/approvals/allow-all.tsx
 #: apps/web/src/pages/shell/computers/computer-overlay.tsx
 msgid "Start"
 msgstr "เริ่ม"
@@ -18373,8 +18371,8 @@ msgstr "เริ่มทดลองใช้ฟรี {trialDays} วัน"
 
 #: apps/mobile/components/approvals/allow-all.tsx
 #: apps/web/src/components/approvals/allow-all.tsx
-msgid "Start allowing all for 8 hours"
-msgstr "เริ่มอนุญาตทั้งหมดเป็นเวลา 8 ชั่วโมง"
+#~ msgid "Start allowing all for 8 hours"
+#~ msgstr "เริ่มอนุญาตทั้งหมดเป็นเวลา 8 ชั่วโมง"
 
 #: apps/mobile/app/paywall.tsx
 msgid "Start free trial"

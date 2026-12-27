@@ -13693,6 +13693,10 @@ msgstr "יש להזין רק קוד ש-{codeHost} שלח לך."
 msgid "Only enter a code {host} sent you."
 msgstr "יש להזין רק קוד ש-{host} שלח לך."
 
+#: packages/i18n/src/allow-all.ts
+msgid "Only for this agent. Payments, deletes and server commands still ask."
+msgstr "רק לסוכן הזה. תשלומים, מחיקות ופקודות שרת עדיין ידרשו אישור."
+
 #: apps/mobile/components/routines/routine-email-trigger.tsx
 #: apps/web/src/pages/routines/routine-editor/trigger-cards.tsx
 msgid "Only me"
@@ -14528,10 +14532,6 @@ msgstr "התשלום נכשל"
 #: apps/mobile/components/home/review/ReviewSheet.tsx
 msgid "Payment turned down."
 msgstr "התשלום נדחה."
-
-#: packages/i18n/src/allow-all.ts
-msgid "Payments, deletes and server commands still ask."
-msgstr "תשלומים, מחיקות ופקודות שרת עדיין ידרשו אישור."
 
 #: apps/mobile/app/(settings)/messaging.tsx
 #: apps/web/src/pages/auth/AdminAccessPage.tsx
@@ -18355,8 +18355,6 @@ msgstr "שעות רגילות לפי מחשב"
 msgid "Star on GitHub"
 msgstr "כוכב ב-GitHub"
 
-#: apps/mobile/components/approvals/allow-all.tsx
-#: apps/web/src/components/approvals/allow-all.tsx
 #: apps/web/src/pages/shell/computers/computer-overlay.tsx
 msgid "Start"
 msgstr "הפעלה"
@@ -18379,8 +18377,8 @@ msgstr "התחלת תקופת ניסיון חינם של {trialDays} ימים"
 
 #: apps/mobile/components/approvals/allow-all.tsx
 #: apps/web/src/components/approvals/allow-all.tsx
-msgid "Start allowing all for 8 hours"
-msgstr "להתחיל לאפשר הכול ל-8 שעות"
+#~ msgid "Start allowing all for 8 hours"
+#~ msgstr "להתחיל לאפשר הכול ל-8 שעות"
 
 #: apps/mobile/app/paywall.tsx
 msgid "Start free trial"

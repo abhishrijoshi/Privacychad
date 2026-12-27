@@ -13693,6 +13693,10 @@ msgstr "{codeHost}에서 보낸 코드만 입력하세요."
 msgid "Only enter a code {host} sent you."
 msgstr "{host}에서 보낸 코드만 입력하세요."
 
+#: packages/i18n/src/allow-all.ts
+msgid "Only for this agent. Payments, deletes and server commands still ask."
+msgstr "이 에이전트에만 적용됩니다. 결제, 삭제, 서버 명령은 계속 확인을 요청합니다."
+
 #: apps/mobile/components/routines/routine-email-trigger.tsx
 #: apps/web/src/pages/routines/routine-editor/trigger-cards.tsx
 msgid "Only me"
@@ -14528,10 +14532,6 @@ msgstr "결제에 실패했습니다"
 #: apps/mobile/components/home/review/ReviewSheet.tsx
 msgid "Payment turned down."
 msgstr "결제를 거부했습니다."
-
-#: packages/i18n/src/allow-all.ts
-msgid "Payments, deletes and server commands still ask."
-msgstr "결제, 삭제, 서버 명령은 계속 확인을 요청합니다."
 
 #: apps/mobile/app/(settings)/messaging.tsx
 #: apps/web/src/pages/auth/AdminAccessPage.tsx
@@ -18355,8 +18355,6 @@ msgstr "컴퓨터별 표준 시간"
 msgid "Star on GitHub"
 msgstr "GitHub에서 스타 주기"
 
-#: apps/mobile/components/approvals/allow-all.tsx
-#: apps/web/src/components/approvals/allow-all.tsx
 #: apps/web/src/pages/shell/computers/computer-overlay.tsx
 msgid "Start"
 msgstr "시작"
@@ -18379,8 +18377,8 @@ msgstr "{trialDays}일 무료 체험 시작"
 
 #: apps/mobile/components/approvals/allow-all.tsx
 #: apps/web/src/components/approvals/allow-all.tsx
-msgid "Start allowing all for 8 hours"
-msgstr "지금부터 8시간 동안 모두 허용"
+#~ msgid "Start allowing all for 8 hours"
+#~ msgstr "지금부터 8시간 동안 모두 허용"
 
 #: apps/mobile/app/paywall.tsx
 msgid "Start free trial"
