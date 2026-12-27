@@ -277,6 +277,20 @@ export class BillingEmulator implements BillingProvider {
     return { ...snapshot };
   }
 
+  async listPlanPayments(customerId: string, since: Date) {
+    return this.forCustomer(customerId).flatMap((s) =>
+      s.byokPlan && s.paidAt && s.paidAt >= since
+        ? {
+            invoiceId: `in_${s.subscriptionId}`,
+            amountCents: s.byokPriceCents ?? 0,
+            currency: "inr",
+            createdAt: s.paidAt,
+            reversed: false,
+          }
+        : [],
+    );
+  }
+
   async updateSeats(customerId: string, seats: number, beforeWrite?: () => Promise<void>) {
     const chosen = pickBillingSubscription(this.forCustomer(customerId));
     if (chosen && chosen.priceId !== BYOK_PRICE_ID && holdsBillingSubscription(chosen.status)) {

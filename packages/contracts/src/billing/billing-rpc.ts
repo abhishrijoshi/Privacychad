@@ -16,6 +16,7 @@ import {
   HeldCreditAmountSchema,
   ModelCreditAmountSchema,
 } from "./billing.js";
+import { CreatorInputSchema, CreatorSchema } from "./creators.js";
 import {
   PaymentWalletStatusSchema,
   SpendingLimitSchema,
@@ -144,6 +145,19 @@ export const billingRpc = {
     codes: oc.output(z.array(CreditCodeSummarySchema)),
     create: oc.input(AccessGrantInputSchema).output(AccessGrantSchema),
     revoke: oc.input(z.object({ id: Id })).output(AccessGrantSchema),
+  },
+  /** Admins only, where plans are billed: creators paid by hand for the customers they bring. */
+  creators: {
+    list: oc.output(z.array(CreatorSchema)),
+    save: oc.input(CreatorInputSchema).output(z.object({ ok: z.literal(true) })),
+    /** Adds the customer with this email to a creator, for someone who joined without the link. */
+    attach: oc
+      .input(z.object({ id: Id, email: z.string().trim().toLowerCase().max(254).email() }))
+      .output(z.object({ ok: z.literal(true) })),
+    /** Records that the amount owed was sent; refused when it is no longer that amount. */
+    markPaid: oc
+      .input(z.object({ id: Id, amountMinor: z.number().int().positive() }))
+      .output(z.object({ ok: z.literal(true) })),
   },
   usage: {
     list: oc.output(z.array(UsageRecordSchema)),

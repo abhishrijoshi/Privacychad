@@ -135,7 +135,7 @@ export function createBillingService(deps: {
   const creditPurchasesEnabled =
     Boolean(provider.createCreditCheckout) && (deps.managedModelsAvailable ?? true);
   const referrals = createReferrals(deps);
-  const partnerSales = createPartnerSales({ ...deps, program: deps.partnerProgram });
+  const sales = createPartnerSales({ ...deps, program: deps.partnerProgram }, referrals.creators);
   const supportsComputerSizing = () =>
     deps.sandbox && sandboxKindCapabilities(deps.sandbox.describe().id).sizedUsage === true;
   let cachedPrice: { value: BillingPrice; expiresAt: number } | undefined;
@@ -583,7 +583,7 @@ export function createBillingService(deps: {
   return {
     modelCreditsEnabled: modelCredits,
     creditPurchasesEnabled: modelCredits && creditPurchasesEnabled,
-    referralsEnabled: referrals.enabled,
+    ...referrals.service,
     ...storeBilling,
     async selectFunding(actor, funding, client, interval, tier) {
       const { organizationId } = await managedOrganization(actor);
@@ -958,7 +958,7 @@ export function createBillingService(deps: {
         where: { customerId },
         select: { organizationId: true },
       });
-      await partnerSales.report(customerId, account?.organizationId ?? null);
+      await sales.report(customerId, account?.organizationId ?? null);
     },
 
     async syncForActor(actor) {

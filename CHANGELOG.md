@@ -10,6 +10,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Added
 
 - **Allow all for 8 hours** on an approval card stops one agent asking for a while: until it ends, only its payments, deletes and commands on your own server ask first, and your other agents ask as before. You can also start it in that agent's settings. Block rules still refuse, and a page or email that tries to give the bot orders still makes it ask. Stop it at any time in Settings.
+- **Self-hosting:** Pay creators a share of what the customers they bring pay. Admins set each creator's code, percent and months under **Admin → Creators**, see what is owed, and mark it as paid after sending the money.
 - Everything in Rakazo 0.39.0 to 0.41.0 below, except what the next list names.
 - **Self-hosting:** Let agents you choose run commands on your own Linux server, outside the sandbox. Install the connector, turn on **Server access** in Settings → Labs, then **Use my server** on each agent you trust. It is off for every agent until you do. See [the guide](docs/self-host-server-access.md).
 - Long headlines on Today are shortened to fit, by your own model.

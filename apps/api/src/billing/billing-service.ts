@@ -7,6 +7,7 @@ import type {
   ByokTier,
 } from "@rakazo/contracts";
 import type { ComputerSizes, readComputerUsage } from "./computer-usage.js";
+import type { CreatorCodes } from "./creator-codes.js";
 import type { CreditCode } from "./credit-codes.js";
 /** Product-side billing: access rules, checkout, and pull-based sync from the provider. */
 export interface BillingService extends ComputerSizes {
@@ -17,6 +18,8 @@ export interface BillingService extends ComputerSizes {
    */
   readonly creditPurchasesEnabled?: boolean;
   readonly referralsEnabled: boolean;
+  /** Absent when the provider cannot list what a customer paid. */
+  readonly creators?: CreatorCodes;
   status(actor: Actor): Promise<BillingStatus>;
   /** Lightweight credit-access check for `me` / `bootstrap`, avoiding full billing status queries. */
   modelFundingAccess?(actor: Actor): Promise<{
@@ -68,7 +71,7 @@ export interface BillingService extends ComputerSizes {
   /** Re-fetches the customer's subscription and bills the member count if it drifted. */
   sync(customerId: string): Promise<void>;
   /**
-   * Reports the customer's plan payments to the partner program and withdraws reversed ones, also
+   * Records creators' shares, then reports the customer's plan payments to the partner program and withdraws reversed ones, also
    * for a customer whose organization was deleted. Rejects when a withdrawal failed or the
    * payments could not be read; a failed sale report is left for the next event.
    */

@@ -68,6 +68,7 @@ import {
 } from "../auth/access-grants.js";
 import { requireAdmin } from "../auth/admins.js";
 import type { BillingService } from "../billing/billing.js";
+import { creatorRoutes } from "../billing/creator-routes.js";
 import { declineIncomingCall, incomingCallStream } from "../calls/incoming-call-stream.js";
 import { selectVoice } from "../calls/select-voice.js";
 import {
@@ -309,6 +310,7 @@ export function accountRoutes(ctx: RouterContext) {
         return revokeAccessGrant(deps.prisma, input.id);
       }),
     },
+    creators: creatorRoutes(ctx),
     preferences: {
       update: authed.preferences.update.handler(async ({ context, input }): Promise<Me> => {
         const userId = context.actor.userId;

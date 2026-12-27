@@ -67,8 +67,8 @@ export function mountBillingRoutes(
     try {
       await deps.billing.reportPartnerSales(customerId);
     } catch (error) {
-      // Withdrawing a partner payout on a refunded payment must not be dropped, so the delivery is
-      // retried, as it is when its payments could not be read.
+      // A creator's share, or withdrawing a partner payout on a refunded payment, must not be
+      // dropped, so the delivery is retried, as it is when its payments could not be read.
       getLogger().error("partner program reconciliation failed", error);
       return c.json({ error: "Partner program sync failed" }, 500);
     }

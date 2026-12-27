@@ -13,6 +13,7 @@ import {
   reconcileCreditPurchase,
 } from "@rakazo/db";
 import { getLogger } from "@rakazo/logging";
+import { createCreatorCodes } from "./creator-codes.js";
 
 const CODE_ALPHABET = "abcdefghjkmnpqrstuvwxyz23456789";
 const CODE_LENGTH = 8;
@@ -21,7 +22,7 @@ type Outcome = "declined" | "balance" | "credits" | "free_period";
 
 /**
  * Each owner earns a free month for every invited organization that subscribes with a card no
- * other referral has used.
+ * other referral has used. A code can also be a creator's, who is paid by the admin instead.
  */
 export function createReferrals(deps: {
   prisma: PrismaClient;
@@ -30,6 +31,7 @@ export function createReferrals(deps: {
 }) {
   const { prisma, provider } = deps;
   const rewardCents = BYOK_TIERS.standard.monthlyPriceCents;
+  const creators = provider.listPlanPayments ? createCreatorCodes(deps) : undefined;
   const enabled = rewardCents !== null && Boolean(provider.grantBalanceCredit);
 
   async function codeFor(organizationId: string): Promise<string> {
@@ -82,7 +84,9 @@ export function createReferrals(deps: {
   }
 
   return {
-    enabled,
+    creators,
+    /** What the billing service exposes of this. */
+    service: { referralsEnabled: enabled, creators },
     async status(organizationId: string, isOwner: boolean): Promise<BillingStatus["referral"]> {
       if (!enabled || !isOwner) return null;
       const [code, rewards] = await Promise.all([
@@ -103,6 +107,7 @@ export function createReferrals(deps: {
 
     /** Only before the organization's first subscription, so nobody claims after paying. */
     async claim(organizationId: string, code: string, userId: string) {
+      if (await creators?.claim(organizationId, code)) return;
       if (!enabled) return;
       const [referrer, account] = await Promise.all([
         prisma.referralCode.findUnique({ where: { code } }),

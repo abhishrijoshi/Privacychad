@@ -2,6 +2,7 @@ import { createHmac, randomUUID, timingSafeEqual } from "node:crypto";
 import type {
   BillingByokCheckoutRequest,
   BillingCheckoutRequest,
+  BillingPlanPayment,
   BillingPrice,
   BillingProvider,
   BillingSubscriptionSnapshot,
@@ -91,6 +92,13 @@ const invoiceSchema = z.object({
   amount_paid: z.number().nullish(),
   paid_at: z.number().nullish(),
   billing_end: z.number().nullish(),
+  payment_id: z.string().nullish(),
+  subscription_id: z.string().nullish(),
+});
+
+const paymentSchema = z.object({
+  amount_refunded: z.number().nullish(),
+  invoice_id: z.string().nullish(),
 });
 
 const errorSchema = z.object({
@@ -297,8 +305,40 @@ export class RazorpayBillingProvider implements BillingProvider {
     }
   }
 
-  async customerForPayment(_paymentId: string): Promise<string | null> {
-    return null;
+  async customerForPayment(paymentId: string): Promise<string | null> {
+    const { invoice_id: invoiceId } = await this.payment(paymentId);
+    if (!invoiceId) return null;
+    const invoice = invoiceSchema.parse(
+      await this.request("GET", `/v1/invoices/${encodeURIComponent(invoiceId)}`),
+    );
+    const subscription =
+      invoice.subscription_id && (await this.fetchSubscription(invoice.subscription_id));
+    const customerId = subscription ? subscription.notes[NOTE.customer] : null;
+    return typeof customerId === "string" && customerId ? customerId : null;
+  }
+
+  async listPlanPayments(customerId: string, since: Date): Promise<BillingPlanPayment[]> {
+    const payments: BillingPlanPayment[] = [];
+    for (const subscription of await this.listSubscriptions(customerId))
+      for (const invoice of await this.paidInvoices(subscription.id)) {
+        if (!invoice.paid_at || invoice.paid_at * 1000 < since.getTime()) continue;
+        const refunded = invoice.payment_id
+          ? ((await this.payment(invoice.payment_id)).amount_refunded ?? 0)
+          : 0;
+        const left = (invoice.amount_paid ?? 0) - refunded;
+        payments.push({
+          invoiceId: invoice.id,
+          amountCents: Math.max(0, left),
+          currency: PLAN_CURRENCY,
+          createdAt: new Date(invoice.paid_at * 1000),
+          reversed: left <= 0,
+        });
+      }
+    return payments;
+  }
+
+  private async payment(id: string) {
+    return paymentSchema.parse(await this.request("GET", `/v1/payments/${encodeURIComponent(id)}`));
   }
 
   parseWebhook(rawBody: string, headers: Headers) {
@@ -310,11 +350,16 @@ export class RazorpayBillingProvider implements BillingProvider {
         payload: z
           .object({
             subscription: z.object({ entity: z.object({ notes: notesSchema }) }).optional(),
+            refund: z.object({ entity: z.object({ payment_id: z.string() }) }).optional(),
           })
           .optional(),
       })
       .safeParse(parseJson(rawBody));
-    if (!event.success || !event.data.event.startsWith("subscription.")) return "ignored";
+    if (!event.success) return "ignored";
+    const refund = event.data.payload?.refund;
+    if (event.data.event === "refund.processed" && refund)
+      return { paymentId: refund.entity.payment_id };
+    if (!event.data.event.startsWith("subscription.")) return "ignored";
     const customerId = event.data.payload?.subscription?.entity.notes[NOTE.customer];
     return typeof customerId === "string" && customerId ? { customerId } : "ignored";
   }

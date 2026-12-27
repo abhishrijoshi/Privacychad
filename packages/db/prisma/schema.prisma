@@ -894,6 +894,69 @@ model PartnerSale {
   @@map("partner_sales")
 }
 
+/// A creator who earns a share of what the customers they bring pay. The admin pays them by hand.
+model CreatorCode {
+  id         String   @id @default(cuid())
+  /// Lowercase; what a sign-up link's `ref` names.
+  code       String   @unique
+  name       String
+  /// Share of each payment in hundredths of a percent.
+  shareBps   Int
+  /// Months each customer earns for, from their first payment.
+  months     Int
+  payoutNote String   @default("")
+  active     Boolean  @default(true)
+  createdAt  DateTime @default(now())
+  customers  CreatorCustomer[]
+  earnings   CreatorEarning[]
+  payouts    CreatorPayout[]
+
+  @@map("creator_codes")
+}
+
+/// Who a creator brought. No relation to the organization, so it outlives a deleted account.
+model CreatorCustomer {
+  organizationId String      @id
+  creatorId      String
+  creator        CreatorCode @relation(fields: [creatorId], references: [id], onDelete: Restrict)
+  /// The code's months when the customer joined.
+  months         Int
+  firstPaidAt    DateTime?
+  createdAt      DateTime    @default(now())
+
+  @@index([creatorId])
+  @@map("creator_customers")
+}
+
+/// One paid invoice's share, less refunds, in minor units of the plan currency.
+model CreatorEarning {
+  invoiceId      String      @id
+  creatorId      String
+  creator        CreatorCode @relation(fields: [creatorId], references: [id], onDelete: Restrict)
+  organizationId String
+  amountMinor    Int
+  shareBps       Int
+  shareMinor     Int
+  paidAt         DateTime
+
+  @@index([creatorId])
+  @@index([organizationId])
+  @@map("creator_earnings")
+}
+
+/// Money the admin says they sent.
+model CreatorPayout {
+  id          String      @id @default(cuid())
+  creatorId   String
+  creator     CreatorCode @relation(fields: [creatorId], references: [id], onDelete: Restrict)
+  amountMinor Int
+  createdById String
+  createdAt   DateTime    @default(now())
+
+  @@index([creatorId])
+  @@map("creator_payouts")
+}
+
 model AccessGrant {
   id             String    @id @default(cuid())
   email          String

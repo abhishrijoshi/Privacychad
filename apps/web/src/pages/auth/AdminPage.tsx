@@ -65,6 +65,13 @@ export function AdminPage() {
                     className="text-muted-foreground rtl:rotate-180"
                   />
                 </Link>
+                <Link to="/admin/creators" className={linkClass}>
+                  Creators
+                  <ChevronRight
+                    aria-hidden="true"
+                    className="text-muted-foreground rtl:rotate-180"
+                  />
+                </Link>
                 <Link to="/admin/plugins" className={linkClass}>
                   <Trans>Plugin submissions</Trans>
                   <ChevronRight

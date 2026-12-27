@@ -3,6 +3,7 @@ import { BillingCustomerNotFoundError } from "@rakazo/adapter-kit";
 import type { PrismaClient } from "@rakazo/db";
 import { isOwnerRole } from "@rakazo/db";
 import { bestEffort, getLogger } from "@rakazo/logging";
+import type { CreatorCodes } from "./creator-codes.js";
 
 /** A founding owner joins as signup creates the organization; anyone later did not create it. */
 const FOUNDING_WINDOW_MS = 60_000;
@@ -17,16 +18,21 @@ const EARNINGS_SETTLE_MS = 86_400_000;
  * Reporting a sale is best effort. Withdrawing one is not: `report` rejects when any withdrawal
  * failed, so the caller can have the payment provider deliver the event again.
  */
-export function createPartnerSales(deps: {
-  prisma: PrismaClient;
-  provider: Pick<BillingProvider, "listPlanPayments">;
-  program?: PartnerProgram;
-}) {
+export function createPartnerSales(
+  deps: {
+    prisma: PrismaClient;
+    provider: Pick<BillingProvider, "listPlanPayments">;
+    program?: PartnerProgram;
+  },
+  /** Creators paid by hand; their shares are recorded from the same event. */
+  creators?: CreatorCodes,
+) {
   const { prisma, provider, program } = deps;
 
   return {
     /** `organizationId` is null when the customer's organization was deleted. */
     async report(customerId: string, organizationId: string | null): Promise<void> {
+      if (organizationId) await creators?.record(organizationId);
       if (!program || !provider.listPlanPayments) return;
       const organization = organizationId
         ? await prisma.organization.findUnique({

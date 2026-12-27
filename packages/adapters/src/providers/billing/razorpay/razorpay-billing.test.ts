@@ -23,6 +23,7 @@ type Invoice = {
   subscription_id: string;
   status: string;
   amount_paid: number;
+  payment_id: string;
   paid_at: number | null;
   billing_end: number | null;
 };
@@ -38,6 +39,7 @@ function fakeRazorpay(nowSeconds: () => number) {
   }> = [];
   const subscriptions: Subscription[] = [];
   const invoices: Invoice[] = [];
+  const refunds = new Map<string, number>();
   const calls: string[] = [];
   let sequence = 0;
   const json = (body: unknown, status = 200) =>
@@ -90,6 +92,19 @@ function fakeRazorpay(nowSeconds: () => number) {
       subscription.ended_at = nowSeconds();
       return json(subscription);
     }
+    const record = /^\/v1\/(payments|invoices)\/([^/]+)$/.exec(url.pathname);
+    if (record) {
+      const invoice = invoices.find(
+        (i) => (record[1] === "payments" ? i.payment_id : i.id) === record[2],
+      );
+      if (!invoice) return json({ error: { description: "Not found" } }, 400);
+      if (record[1] === "invoices") return json(invoice);
+      return json({
+        id: record[2],
+        invoice_id: invoice.id,
+        amount_refunded: refunds.get(invoice.payment_id) ?? 0,
+      });
+    }
     if (url.pathname === "/v1/invoices")
       return page(
         invoices.filter((i) => i.subscription_id === url.searchParams.get("subscription_id")),
@@ -108,11 +123,12 @@ function fakeRazorpay(nowSeconds: () => number) {
       subscription_id: id,
       status: "paid",
       amount_paid: 50_000,
+      payment_id: `pay_${sequence}`,
       paid_at: nowSeconds(),
       billing_end: subscription.current_end,
     });
   };
-  return { fetch, plans, subscriptions, invoices, calls, pay };
+  return { fetch, plans, subscriptions, invoices, refunds, calls, pay };
 }
 
 function setup() {
@@ -265,6 +281,33 @@ describe("Razorpay billing", () => {
     expect(provider.parseWebhook(body, new Headers())).toBeNull();
     const payment = JSON.stringify({ event: "payment.captured", payload: {} });
     expect(provider.parseWebhook(payment, sign("test-webhook-secret", payment))).toBe("ignored");
+  });
+
+  it("lists what a customer paid less refunds, and finds the customer a refund belongs to", async () => {
+    const { api, provider, advance } = setup();
+    const { id } = await checkout(provider, "pcus_1");
+    api.pay(id);
+    advance(30);
+    api.pay(id);
+    const [first, second] = api.invoices;
+    api.refunds.set(first!.payment_id, 20_000);
+    api.refunds.set(second!.payment_id, 50_000);
+    expect(await provider.listPlanPayments("pcus_1", new Date(0))).toMatchObject([
+      { invoiceId: first!.id, amountCents: 30_000, currency: "inr", reversed: false },
+      { invoiceId: second!.id, amountCents: 0, reversed: true },
+    ]);
+    expect(
+      await provider.listPlanPayments("pcus_1", new Date(second!.paid_at! * 1000)),
+    ).toHaveLength(1);
+    const body = JSON.stringify({
+      event: "refund.processed",
+      payload: { refund: { entity: { payment_id: first!.payment_id } } },
+    });
+    const signature = createHmac("sha256", "test-webhook-secret").update(body).digest("hex");
+    expect(provider.parseWebhook(body, new Headers({ "x-razorpay-signature": signature }))).toEqual(
+      { paymentId: first!.payment_id },
+    );
+    expect(await provider.customerForPayment(first!.payment_id)).toBe("pcus_1");
   });
 
   it("serves checkout only for the customer's newest unpaid subscription", async () => {

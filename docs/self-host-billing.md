@@ -172,7 +172,7 @@ RAZORPAY_WEBHOOK_SECRET=replace-me
 2. Add a webhook to `<WEB_ORIGIN>/api/v1/billing/webhook` with a secret of your own and these
    events: `subscription.authenticated`, `subscription.activated`, `subscription.charged`,
    `subscription.pending`, `subscription.halted`, `subscription.cancelled`,
-   `subscription.completed`, `subscription.paused` and `subscription.resumed`.
+   `subscription.completed`, `subscription.paused`, `subscription.resumed` and `refund.processed`.
 3. Restart the API. Plans are created in Razorpay the first time someone checks out at each tier.
 
 Razorpay has no hosted checkout redirect or billing portal, so the API serves both under
@@ -180,6 +180,16 @@ Razorpay has no hosted checkout redirect or billing portal, so the API serves bo
 is charged, and the plan keeps access until the end of the period its paid invoices cover. Plans
 bill monthly with no free trial; to move to another tier, cancel and subscribe again once the
 period ends.
+
+## Creators
+
+Admins can pay creators a share of what the customers they bring pay, under **Admin → Creators**.
+Each creator has a code, a percent and a number of months. A customer who signs up on the web from
+`<WEB_ORIGIN>/sign-up?ref=<code>` belongs to that creator, if they have not paid yet. Every paid
+Razorpay invoice then adds the creator's percent of the amount paid, for that many months from the
+customer's first payment. Refunds are taken off. Someone who joined another way, such as in the
+phone app, can be added by email. The app never sends money: pay the creator yourself, then press
+**Mark as paid**. App store purchases do not count.
 
 ## Support chat
 
