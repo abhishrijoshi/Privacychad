@@ -391,6 +391,23 @@ it("keeps verified chat visible during a failed session refresh but honors a rej
   expect(container.textContent).toBe("chat");
 });
 
+it("keeps the open screen when switching Space cannot reach the server", async () => {
+  mocks.rpc.mockResolvedValue({ billingEnabled: false });
+  await act(async () => root.render(<ProtectedRoute />));
+  expect(container.textContent).toBe("chat");
+  vi.useFakeTimers();
+  try {
+    mocks.rpc.mockRejectedValue(new TypeError("Network request failed"));
+    mocks.selectedSpace = "other";
+    await act(async () => root.render(<ProtectedRoute />));
+    expect(container.textContent).toBe("chat");
+    await act(async () => vi.advanceTimersByTimeAsync(1_000));
+    expect(container.textContent).toBe("chat");
+  } finally {
+    vi.useRealTimers();
+  }
+});
+
 it("opens self-hosted chats without requesting billing", async () => {
   mocks.rpc.mockResolvedValue({ billingEnabled: false });
   await act(async () => root.render(<ProtectedRoute />));

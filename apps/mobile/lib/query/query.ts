@@ -2,6 +2,7 @@ import { t } from "@lingui/core/macro";
 import { useScopedSave } from "@rakazo/chat-ui/scoped-save";
 import type { RpcInput, RpcOutput, RpcPath } from "@rakazo/contracts";
 import {
+  isNetworkFailure,
   isServerUnreachable,
   refreshQueriesAfterInFlight,
   refreshQueriesAfterSignal,
@@ -24,6 +25,14 @@ import type { RpcReadMeta } from "./saved-reads";
 import type { SettingsTarget } from "./settings-target";
 
 /**
+ * A dropped connection is read again quietly before the screen says so. A timeout has already
+ * waited its full limit, so it gets one more try. An answer from the server is never repeated.
+ */
+function retryUnreachableRead(failures: number, error: Error): boolean {
+  return isServerUnreachable(error) && failures < (isNetworkFailure(error) ? 2 : 1);
+}
+
+/**
  * Screens paint what they last saw and refresh it in the background, so reopening a settings
  * screen does not wait on the network again. The reads `saved-reads.ts` lists also keep their
  * last answer on disk, so a cold launch paints it too; the rest stay in memory. A form's read
@@ -34,9 +43,10 @@ export const queryClient = new QueryClient({
     queries: {
       staleTime: 30_000,
       gcTime: 30 * 60_000,
-      // Screens refresh when they gain focus, and rpc already bounds each request.
+      // Screens refresh when they gain focus.
       refetchOnWindowFocus: false,
-      retry: false,
+      retry: retryUnreachableRead,
+      retryDelay: (failures) => 250 * 2 ** failures,
     },
   },
 });

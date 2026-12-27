@@ -165,6 +165,26 @@ it("refreshes completed runs when a notification overtakes the first read", asyn
   }
 });
 
+it("reads again after a dropped connection, but never after the server's own answer", async () => {
+  vi.useFakeTimers();
+  try {
+    const attempts = async (error: Error) => {
+      scope.rpc.mockReset().mockRejectedValue(error);
+      const read = queryClient.fetchQuery(rpcQuery("voice/status")).catch(() => undefined);
+      await vi.advanceTimersByTimeAsync(5_000);
+      await read;
+      return scope.rpc.mock.calls.length;
+    };
+    expect(await attempts(new TypeError("Network request failed"))).toBe(3);
+    expect(
+      await attempts(Object.assign(new Error("Request timed out"), { name: "TimeoutError" })),
+    ).toBe(2);
+    expect(await attempts(Object.assign(new Error("Forbidden"), { status: 403 }))).toBe(1);
+  } finally {
+    vi.useRealTimers();
+  }
+});
+
 describe("retryUnreachableQueries", () => {
   it("retries active queries that failed while unreachable once the server answers again", async () => {
     const offline = new TypeError("Network request failed");

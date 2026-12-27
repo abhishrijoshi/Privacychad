@@ -99,6 +99,11 @@ const fixture = {
 };
 let container: HTMLDivElement;
 let root: Root;
+// A failed read reports itself at once here; the quiet retries are covered in query.test.ts.
+queryClient.setDefaultOptions({
+  queries: { ...queryClient.getDefaultOptions().queries, retry: false },
+});
+
 beforeEach(() => {
   i18n.activate("en");
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);

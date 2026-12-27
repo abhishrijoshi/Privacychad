@@ -1,5 +1,5 @@
 import { useLingui } from "@lingui/react/macro";
-import { isRetryableError } from "@rakazo/core";
+import { isRetryableError, isServerUnreachable } from "@rakazo/core";
 import { useIsFocused, useLocalSearchParams, useRouter } from "expo-router";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { ActivityIndicator, Alert, Pressable, Text, View } from "react-native";
@@ -126,8 +126,11 @@ function ThreadContent({ focused }: { focused: boolean }) {
         })
         .catch((error) => {
           if (!isCurrent()) return;
-          if (!notified) Alert.alert(t`Could not continue`, errorText(error));
-          notified = true;
+          // Nobody asked for this check, and it runs again by itself once the connection is back.
+          if (!notified && !isServerUnreachable(error)) {
+            Alert.alert(t`Could not continue`, errorText(error));
+            notified = true;
+          }
           if (isRetryableError(error)) timer = setTimeout(verify, 5_000);
         });
     verify();

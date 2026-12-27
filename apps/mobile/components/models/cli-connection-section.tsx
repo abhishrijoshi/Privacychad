@@ -37,6 +37,7 @@ export function CliConnectionSection({
   const probe = useQuery(
     {
       ...accountRpcQuery("models/probeCli", { provider }, { timeoutMs: MODEL_CONNECT_TIMEOUT_MS }),
+      retry: false,
       enabled: Boolean(provider),
       staleTime: 0,
       gcTime: 0,

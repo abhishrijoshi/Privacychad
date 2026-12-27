@@ -3,11 +3,18 @@ import { isServerUnreachable } from "@rakazo/core";
 import { useQuery } from "@tanstack/react-query";
 import { useFocusEffect, useRouter } from "expo-router";
 import type { ReactNode } from "react";
-import { createContext, useCallback, useContext, useEffect, useSyncExternalStore } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import { View } from "react-native";
 import { LoadFailure } from "../../components/ui/load-failure";
 import { LoadingIndicator } from "../../components/ui/loading-indicator";
-import { selectedSpaceId, subscribeSpaceSelection } from "../api/api";
+import { currentApiBase, selectedSpaceId, subscribeSpaceSelection } from "../api/api";
 import {
   currentReadySessionGeneration,
   currentSessionGeneration,
@@ -29,7 +36,24 @@ const accessRetry = {
   retryDelay: 250,
 };
 
+/**
+ * Once this session has been let in, a check that is still running or cannot reach the server
+ * leaves the open screen alone; the server still enforces access on every request. Only an answer
+ * (signed out, blocked, rejected) replaces the screen.
+ */
 export function useAppAccess() {
+  const access = useAccessCheck();
+  const session = `${currentApiBase()}:${currentSessionGeneration()}`;
+  const [admitted, setAdmitted] = useState<string | null>(null);
+  const unanswered = access.state === "loading" || (access.state === "error" && access.offline);
+  const allowed = access.state === "allowed";
+  useEffect(() => {
+    if (!unanswered) setAdmitted(allowed ? session : null);
+  }, [unanswered, allowed, session]);
+  return unanswered && admitted === session ? ({ state: "allowed" } as const) : access;
+}
+
+function useAccessCheck() {
   useSyncExternalStore(subscribeSessionGeneration, currentSessionGeneration);
   // A session reads as signed out until its token is saved. Asking again once it is ready keeps
   // that answer from sending a signed-in user back to sign-in, which returns them here.

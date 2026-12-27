@@ -117,6 +117,10 @@ vi.mock("../api/api", () => ({
 }));
 
 const { queryClient, rpcQuery } = await import("../query/query");
+// A failed read reports itself at once here; the quiet retries are covered in query.test.ts.
+queryClient.setDefaultOptions({
+  queries: { ...queryClient.getDefaultOptions().queries, retry: false },
+});
 const { default: PageShareScreen } = await import("../../app/page-share");
 
 async function sheet() {

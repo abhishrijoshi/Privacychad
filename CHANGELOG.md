@@ -18,6 +18,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Changed
 
 - These parts of Rakazo 0.41.0 are switched off for now, on every screen and on the server: pages that read and change lists or are shared with a whole Space, Chrome session sync, Space events, reopening the last chat at start, all accounts in one phone inbox, Telegram Business mode, Caura memory, copies of saved notes in an outside memory service, tagging teammates in a shared single-bot chat, and Apple in-app purchases.
+- The phone app reads again quietly after a dropped connection, and keeps the open screen instead of replacing it with "Could not reach the server".
 - Notification sounds for every message, and the owner's approval for new recipients of a bot's email, stay off unless you turn them on.
 - Answering what an agent asked on Today no longer closes the question. It stays open while the agent works and shows its next question in the same place, until nothing else needs you.
 - Local news on Today is off until you turn on **Local news** in Settings → Labs.
