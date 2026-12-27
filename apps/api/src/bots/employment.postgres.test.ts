@@ -222,6 +222,43 @@ describe.skipIf(!enabled)("Employee mode (PostgreSQL)", () => {
     expect(await call(waiting, runEmployeeReport, idle)).toEqual({ ok: true });
   });
 
+  it("keeps the report of a session that ends after being sent back", async () => {
+    await start();
+    await planned([{ title: "Write to partners" }]);
+    const run = await runOf((await session("employee_work")).id);
+    const report = { progress: true, important: true, done: "Wrote to one", note: "Two left" };
+    expect((await call(run, runEmployeeReport, report)).error).toContain("Too early");
+    expect(await employeeEndsQuietly(prisma, run)).toBe(false);
+    await settle(run);
+    const { activity } = (await client().get({ botId: me.botId }))!;
+    expect(activity).toMatchObject([{ done: "Wrote to one" }]);
+    expect((await employment()).stalled).toBe(0);
+  });
+
+  it("rests briefly after a suspicious page held a session back", async () => {
+    await start();
+    await planned([{ title: "One", state: "waiting", needsOwner: true }]);
+    const work = await session("employee_work");
+    const restAfter = async (run: object) => {
+      const now = new Date();
+      await settle(run, now);
+      return ((await session("employee_work")).nextRunAt!.getTime() - now.getTime()) / MINUTE;
+    };
+    expect(await restAfter(await runOf(work.id))).toBe(60);
+    const held = await runOf(work.id);
+    await prisma.auditEvent.create({
+      data: {
+        organizationId: me.spaceId,
+        spaceId: me.spaceId,
+        actorType: "system",
+        action: "security.injection_detected",
+        outcome: "success",
+        runId: held.id,
+      },
+    });
+    expect(await restAfter(held)).toBe(5);
+  });
+
   it("starts the next session soon when a review adds work", async () => {
     await start();
     await planned([{ title: "One", state: "waiting", needsOwner: true }]);

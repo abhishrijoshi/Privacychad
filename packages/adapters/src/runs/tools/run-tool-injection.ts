@@ -1,6 +1,7 @@
 import { humanizeToolName } from "@rakazo/core";
 import { urlSite } from "@rakazo/core/egress";
 import { runAsSystem } from "@rakazo/db";
+import { INJECTION_DETECTED } from "../../privacy/injection-detected.js";
 import type { InjectionDetector } from "../../privacy/injection-guard.js";
 import {
   privacyInjectionDetector,
@@ -16,7 +17,6 @@ import { isDelegatedRun } from "../lifecycle/run-origin.js";
 import { auditToolCall } from "./run-tool-audit.js";
 import { PAGE_BROWSER_TOOL_NAMES } from "./run-tool-selection.js";
 
-const INJECTION_DETECTED = "security.injection_detected";
 /** Helpers start helpers, and each hands its result to a new turn. */
 const MAX_HANDOFFS = 20;
 

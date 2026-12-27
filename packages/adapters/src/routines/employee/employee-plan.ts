@@ -73,14 +73,16 @@ export function changedPlan(
 export function employeeRestMinutes(input: {
   stalled: number;
   asked: number | undefined;
+  /** A suspicious page kept this session from some of its work. */
+  blocked: boolean;
   plan: EmployeePlan | null;
   now: Date;
 }): number {
   const { min, max } = EMPLOYEE_REST_MINUTES;
-  const { stalled, asked, plan, now } = input;
+  const { stalled, asked, blocked, plan, now } = input;
   const slowed = stalled >= STALLED_AFTER ? 15 * 2 ** Math.min(stalled - STALLED_AFTER, 8) : min;
   const waiting = (plan?.items ?? []).filter(({ state }) => state === "waiting");
-  const idle = waiting.length > 0 && openWork(plan, now).length === 0;
+  const idle = !blocked && waiting.length > 0 && openWork(plan, now).length === 0;
   const due = waiting.flatMap(({ until }) =>
     until ? [Math.ceil((new Date(until).getTime() - now.getTime()) / MINUTE_MS)] : [],
   );

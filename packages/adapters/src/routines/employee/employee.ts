@@ -9,10 +9,11 @@ import {
   reachesPeople,
 } from "@rakazo/core";
 import type { Prisma, PrismaClient, ThreadEvents } from "@rakazo/db";
-import { allowAllRefusal } from "@rakazo/db";
+import { allowAllRefusal, runAsSystem } from "@rakazo/db";
 import { getLogger } from "@rakazo/logging";
 import { z } from "zod";
 import { ALLOW_ALL_DECISION } from "../../approvals/allow-all.js";
+import { INJECTION_DETECTED } from "../../privacy/injection-detected.js";
 import type { RunContext } from "../../runs/assembly/run-context.js";
 import { isSubagentToolExecution } from "../../runs/lifecycle/run-effects.js";
 import { isDelegatedRun, loadRunOrigin } from "../../runs/lifecycle/run-origin.js";
@@ -67,8 +68,23 @@ const reportSchema = employeeReportArgs
   .extend({ runId: z.string() })
   .nullable()
   .catch(null);
-/** In place of a report: the session was sent back to work and has not reported since. */
-const sentBackSchema = z.object({ runId: z.string(), sentBack: z.number() }).nullable().catch(null);
+/** In place of a report: the session was sent back to work, with what it had reported by then. */
+const sentBackSchema = z
+  .object({
+    runId: z.string(),
+    sentBack: z.number(),
+    refused: employeeReportArgs.partial({ done: true }).optional(),
+  })
+  .nullable()
+  .catch(null);
+
+/** What this session reported last. One that ended after being sent back still did its work. */
+function sessionReport(stored: unknown, runId: string) {
+  const report = reportSchema.parse(stored ?? null);
+  if (report?.runId === runId) return report;
+  const back = sentBackSchema.parse(stored ?? null);
+  return back?.runId === runId ? back.refused : undefined;
+}
 
 export function employeeNotes(log: unknown) {
   return notesSchema.parse(log);
@@ -297,7 +313,7 @@ export async function runEmployeeReport(
   if (early && !reported && sentBack < MAX_SENT_BACK) {
     await ctx.deps.prisma.botEmployment.updateMany({
       where: { botId: ctx.run.botId, userId: ctx.run.userId },
-      data: { report: { runId: ctx.runId, sentBack: sentBack + 1 } },
+      data: { report: { runId: ctx.runId, sentBack: sentBack + 1, refused: parsed.data } },
     });
     return call.finish({
       error: plan ? employeeKeepWorking(Math.round(worked / MINUTE_MS), open) : EMPLOYEE_NEEDS_PLAN,
@@ -321,9 +337,8 @@ export async function employeeEndsQuietly(
     prisma.routine.findUnique({ where: { id: run.routineId }, select: { timezone: true } }),
   ]);
   if (!employment || !routine) return true;
-  const report = reportSchema.parse(employment.report);
   return !(
-    (report?.runId === run.id && report.important) ||
+    sessionReport(employment.report, run.id)?.important ||
     employeePlan(employment.plan)?.runId === run.id ||
     summaryDue(employment.summaryAt, run.createdAt, routine.timezone)
   );
@@ -342,6 +357,12 @@ export async function settleEmployeeSession(
   const { routineId } = run;
   if (!employeeWorkSession(run) || !routineId) return;
   try {
+    // What a suspicious page kept this session from doing, the next one can do right away.
+    const blocked = await runAsSystem("see whether an employee session was held back", () =>
+      deps.prisma.auditEvent.count({
+        where: { createdAt: { gte: run.createdAt }, runId: run.id, action: INJECTION_DETECTED },
+      }),
+    );
     await deps.prisma.$transaction(async (tx) => {
       await tx.$queryRaw`SELECT "botId" FROM bot_employments WHERE "botId" = ${run.botId} FOR UPDATE`;
       const [employment, routine] = await Promise.all([
@@ -349,8 +370,7 @@ export async function settleEmployeeSession(
         tx.routine.findUnique({ where: { id: routineId }, select: { timezone: true } }),
       ]);
       if (!employment || !routine || employment.userId !== run.userId) return;
-      const own = reportSchema.parse(employment.report);
-      const report = own?.runId === run.id ? own : null;
+      const report = sessionReport(employment.report, run.id);
       const notes = employeeNotes(employment.log);
       const known = notes.some(({ runId }) => runId === run.id);
       const progress = report?.progress === true;
@@ -378,7 +398,13 @@ export async function settleEmployeeSession(
         },
       });
       const plan = employeePlan(employment.plan);
-      const rest = employeeRestMinutes({ stalled, asked: report?.restMinutes, plan, now });
+      const rest = employeeRestMinutes({
+        stalled,
+        asked: report?.restMinutes,
+        blocked: blocked > 0,
+        plan,
+        now,
+      });
       const nextRunAt = new Date(now.getTime() + rest * MINUTE_MS);
       const { count } = await tx.routine.updateMany({
         where: { id: routineId, active: true },
