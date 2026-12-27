@@ -67,6 +67,9 @@ import {
   desktopGuardRefusalMessage,
   protectedComputerLifecycleRefusal,
 } from "../../providers/computer/desktop/desktop-command-guard.js";
+import { employeeActs } from "../../routines/employee/employee.js";
+import { EMPLOYEE_KEEPS_FILES } from "../../routines/employee/employee.prompt.js";
+import { deletesOwnFiles } from "../../routines/employee/own-files.js";
 import {
   findSiteLogins,
   LOGIN_CODE_CHANGED,
@@ -665,6 +668,8 @@ export const computerTools: ToolHandlers = {
     if (desktopGuardApplies(ctx.computer) && refusal) {
       return call.finish({ error: desktopGuardRefusalMessage() });
     }
+    if (deletesOwnFiles(command) && (await employeeActs(ctx)))
+      return call.finish({ error: EMPLOYEE_KEEPS_FILES });
     const cwd = resolveBotWorkspaceCwd(
       ctx.computer.mode,
       bot.id,

@@ -70,7 +70,12 @@ const WORKING = `Work for up to about 45 minutes, on several pieces of the plan.
 
 Publish and send what you make yourself. Never leave a draft for the owner to approve, and do not ask which way to go: decide, and change course if it brings nothing. When a call is refused or skipped, do not ask about it either; do something else.`;
 
-const CONDUCT = `Keep the owner's accounts safe: stay within their limits per site, use one account per site, never fake people, reviews or numbers, write each text anew for its place, and skip places whose rules forbid promotion. After a warning or block, leave that site for the day and use others.`;
+const CONDUCT = `Keep the owner's accounts safe: stay within their limits per site, use one account per site, never fake people, reviews or numbers, write each text anew for its place, and skip places whose rules forbid promotion. After a warning or block, leave that site for the day and use others.
+
+Never delete files, caches or browser profiles, not to free disk space either: a full disk is for the owner to solve. Put files you will not need again in a folder named tmp; only what is in there may be deleted.`;
+
+export const EMPLOYEE_KEEPS_FILES =
+  "Not run: an employee session deletes files only inside a folder named tmp. Leave the others where they are and go on with your work. If disk space is the problem, tell the owner in your report.";
 
 /** What changes from session to session, beside the saved text. */
 export function employeeSessionNote(input: {
