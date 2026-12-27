@@ -446,45 +446,45 @@ describe("tickRoutineWatch", () => {
           retrying: true,
           fingerprint: "last-known",
           detail: "HTTPS check returned status 503.",
-        },
-      },
-    });
-    const saved = (
-      updateMany.mock.calls[0] as unknown as [
-        {
-          data: {
-            nextRunAt: Date;
-            watchState: {
-              checkedAt: string;
-              outcome: "failed";
-              fingerprint: string;
-              detail: string;
-            };
-          };
-        },
-      ]
-    )[0].data;
-    const retry = saved.nextRunAt;
-    expect(retry.getTime()).toBeGreaterThanOrEqual(before + 5 * 60_000);
-    expect(retry.getTime()).toBeLessThanOrEqual(Date.now() + 5 * 60_000);
-    expect(messages).toHaveLength(1);
-    expect(JSON.stringify(messages[0])).toContain("HTTPS check returned status 503.");
-    expect(messages[0]?.role).toBe("system");
-    expect(deps.jobs.enqueue).toHaveBeenCalledWith(expect.objectContaining({ availableAt: retry }));
-    expect(new Date(saved.watchState.checkedAt).getTime()).toBeGreaterThanOrEqual(before);
-    // A continuing outage refreshes failure state without another thread notice.
-    await tickRoutineWatch(deps, { ...routine, watchState: saved.watchState }, target, new Date());
-    expect(messages).toHaveLength(1);
-    deps.http.fetch = async () => new Response("ready");
-    const recovered = await tickRoutineWatch(
-      deps,
-      { ...routine, watchState: saved.watchState },
-      target,
-      new Date(),
-    );
-    expect(recovered).toMatchObject({ run: true, state: { outcome: "changed", detail: null } });
-    if (recovered.run) expect(recovered.state).not.toHaveProperty("retrying");
-  });
+        });
+        expect(deps.jobs.enqueue).toHaveBeenLastCalledWith(
+          expect.objectContaining({ availableAt: nextRunAt }),
+        );
+        watchState = saved;
+      }
+      expect(updateMany).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: {
+            id: routine.id,
+            userId: routine.userId,
+            active: true,
+            nextRunAt: scheduledAt,
+            watch: { equals: expect.any(Object) },
+            spaceId: routine.spaceId,
+            botId: routine.botId,
+          },
+        }),
+      );
+      expect(messages).toHaveLength(1);
+      expect(JSON.stringify(messages[0])).toContain("HTTPS check returned status 503.");
+      expect(messages[0]?.role).toBe("system");
+      deps.http.fetch = async () => new Response("ready");
+      const recovered = await tickRoutineWatch(
+        deps,
+        { ...routine, watchState },
+        target,
+        scheduledAt,
+      );
+      expect(recovered).toMatchObject({ run: true, state: { outcome: "changed", detail: null } });
+      if (recovered.run) {
+        expect(recovered.state).not.toHaveProperty("retrying");
+        expect(recovered.state).not.toHaveProperty("retryMinutes");
+        expect(recovered.nextRunAt.getTime() - Date.parse(recovered.state.checkedAt)).toBe(
+          everyMinutes * 60_000,
+        );
+      }
+    },
+  );
 
   it("announces an HTTP outage after a permanently paused watch is resumed", async () => {
     const { deps, routine, updateMany, messages } = setup(
