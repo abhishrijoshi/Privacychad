@@ -23,7 +23,7 @@ import {
   desktopGuardRefusalMessage,
   protectedComputerLifecycleRefusal,
 } from "../../providers/computer/desktop/desktop-command-guard.js";
-import { employeeRoutineLimits } from "../../routines/employee/employee.js";
+import { employeeRoutineChange, employeeRoutineLimits } from "../../routines/employee/employee.js";
 import { firstBotEarlyTurn } from "../../routines/first-routine-offer.js";
 import { findRoutinesTarget } from "../../routines/routine-target.js";
 import {
@@ -369,8 +369,8 @@ export const taskTools: ToolHandlers = {
     return call.finish(created);
   },
   async schedule_update(ctx, call) {
-    const saved = await onScheduleUpdateCall(ctx, call.args, (deps, input) =>
-      updateScheduleFromTool(deps, input),
+    const saved = await employeeRoutineChange(ctx, call.args, () =>
+      onScheduleUpdateCall(ctx, call.args, (deps, input) => updateScheduleFromTool(deps, input)),
     );
     if ("error" in saved) return call.finish(saved);
     const prompt = saved.changes.prompt?.after;

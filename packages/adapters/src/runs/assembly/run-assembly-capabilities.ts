@@ -55,10 +55,14 @@ import { macAppsAvailable } from "../../personal-calendar/native-calendar.js";
 import { phoneCallToolAccess } from "../../phone-calls/phone-call-tool-access.js";
 import {
   employeeReviewSession,
+  employeeThinkingLevel,
   employeeToolAllowed,
   employeeWorkSession,
 } from "../../routines/employee/employee.js";
-import { employeeReportTool } from "../../routines/employee/employee.tool-definition.js";
+import {
+  employeePlanTool,
+  employeeReportTool,
+} from "../../routines/employee/employee.tool-definition.js";
 import { backOffRoutineAfterAccountError } from "../../routines/routine-backoff.js";
 import { pauseRoutineAfterRepeatedFailures } from "../../routines/routine-failure-pause.js";
 import {
@@ -220,7 +224,7 @@ export async function startTurnModel(
       connectionId: selected.connectionId,
       fixedPersonalConnection: selected.fixedPersonalConnection,
       adminSettings: settings,
-      thinkingLevel: selected.thinkingLevel,
+      thinkingLevel: await employeeThinkingLevel(deps.prisma, run, selected.thinkingLevel),
     },
     pinnedTurnModels,
     backups,
@@ -836,6 +840,7 @@ export async function selectRunTools(
       ? agentConnectionTools.filter((tool) => !disabledBuiltinTools.has(tool.name))
       : []),
     ...(employeeWorkSession(run) ? [employeeReportTool] : []),
+    ...(employeeWorkSession(run) || employeeReviewSession(run) ? [employeePlanTool] : []),
     // Other routine runs never edit routines; a review is there to.
     ...(employeeReviewSession(run) && !disabledBuiltinTools.has("schedule_update")
       ? builtinAgentTools.filter((tool) => tool.name === "schedule_update")

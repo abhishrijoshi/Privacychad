@@ -33,8 +33,15 @@ import { calendarTool } from "../../personal-calendar/run-calendar-tool.js";
 import { macAppTool } from "../../personal-calendar/run-mac-app-tool.js";
 import { leftoverFakeKinds } from "../../privacy/leftover-fakes.js";
 import { leftoverFakeRefusal } from "../../privacy/leftover-fakes.prompt.js";
-import { employeeToolAllowed, runEmployeeReport } from "../../routines/employee/employee.js";
-import { EMPLOYEE_REPORT_TOOL } from "../../routines/employee/employee.tool-definition.js";
+import {
+  employeeToolAllowed,
+  runEmployeePlan,
+  runEmployeeReport,
+} from "../../routines/employee/employee.js";
+import {
+  EMPLOYEE_PLAN_TOOL,
+  EMPLOYEE_REPORT_TOOL,
+} from "../../routines/employee/employee.tool-definition.js";
 import {
   replayRoutineItemResult,
   runRoutineItemsTool,
@@ -102,6 +109,7 @@ const TOOL_HANDLERS = new Map<string, ToolHandler>([
   ...Object.entries(memoryTools),
   [ROUTINE_ITEMS_TOOL, runRoutineItemsTool],
   [EMPLOYEE_REPORT_TOOL, runEmployeeReport],
+  [EMPLOYEE_PLAN_TOOL, runEmployeePlan],
   [
     READ_MEETING_TRANSCRIPT,
     async (ctx, call) => {

@@ -2281,6 +2281,10 @@ model BotEmployment {
   report     Json?
   /// The latest sessions' notes, newest last.
   log        Json      @default("[]")
+  /// The pieces of work toward the goal, and the session that first wrote them. Null until it plans.
+  plan       Json?
+  /// The owner's routines it changed, each as it was before and as the agent last left it.
+  takenOver  Json      @default("[]")
   summaryAt  DateTime
   createdAt  DateTime  @default(now())
   updatedAt  DateTime  @updatedAt

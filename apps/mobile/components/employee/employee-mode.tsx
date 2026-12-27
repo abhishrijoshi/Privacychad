@@ -35,6 +35,7 @@ import { AllowAllSwitch } from "../approvals/allow-all";
 import { NativeActionButton } from "../native/native-action-button";
 import { SheetBar, SheetBarClose } from "../native/sheet-bar";
 import { SettingsRow, SettingsSwitch } from "../settings/settings-group";
+import { EmployeeWork } from "./employee-work";
 
 /** What only an agent's own owner may let it do by itself. */
 export function OwnerModes({
@@ -95,13 +96,13 @@ function EmployeeMode({ botId, serverAccess }: { botId: string; serverAccess: bo
             chevron="right"
             onPress={() => setEditing(true)}
           />
-          {on.lastNote ? <SettingsRow title={t`Latest update`} detail={on.lastNote} /> : null}
           <SettingsRow
             title={paused ? t`Resume` : t`Pause`}
             tinted
             disabled={pause.pending}
             onPress={() => pause.run(!paused)}
           />
+          <EmployeeWork on={on} />
         </>
       ) : null}
       {editing ? (

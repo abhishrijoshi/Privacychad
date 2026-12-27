@@ -8719,6 +8719,7 @@ msgstr "完了"
 #: apps/web/src/pages/space/Calendar.tsx
 #: apps/web/src/pages/space/collection-dialogs.tsx
 #: apps/web/src/pages/space/ticket-status.ts
+#: packages/i18n/src/bots/employee.ts
 msgid "Done"
 msgstr "完了"
 
@@ -8800,6 +8801,10 @@ msgstr "画像をドラッグ＆ドロップまたは貼り付け"
 #: apps/web/src/pages/shell/chat/image-markup.tsx
 msgid "Draw"
 msgstr "描画"
+
+#: packages/i18n/src/bots/employee.ts
+msgid "Dropped"
+msgstr "中止"
 
 #: apps/mobile/components/bots/bot-profile-menu.tsx
 #: apps/web/src/pages/shell/chat/bot-context-menu.tsx
@@ -9006,6 +9011,10 @@ msgstr "メールアドレスをカンマ区切りで入力"
 #: apps/mobile/lib/platform/app-version.ts
 msgid "Embedded"
 msgstr "組み込み"
+
+#: packages/i18n/src/bots/employee.ts
+msgid "Employee"
+msgstr "従業員"
 
 #: packages/i18n/src/bots/employee.ts
 msgid "Employee mode"
@@ -9266,8 +9275,8 @@ msgid "Every {n} hours at :{minute}"
 msgstr "{n}時間ごと、{minute}分"
 
 #: packages/i18n/src/bots/employee.ts
-msgid "Every 6 hours it can rewrite its instructions, skills and routines. You can restore older instructions."
-msgstr "6時間ごとに、指示、スキル、ルーティンを書き換えることがあります。以前の指示は復元できます。"
+msgid "Every 6 hours it can rewrite its instructions and skills, and change your routines. Your routines come back when you turn it off."
+msgstr "6時間ごとに、指示とスキルを書き換えたり、あなたのルーティンを変更したりすることがあります。オフにすると、ルーティンは元に戻ります。"
 
 #: apps/web/src/pages/settings/SharedNotesSettings.tsx
 msgid "Every bot in a space reads its memory and keeps it up to date."
@@ -10870,6 +10879,10 @@ msgid "It could not be opened. Try again from the sidebar."
 msgstr "開けませんでした。サイドバーからもう一度お試しください。"
 
 #: packages/i18n/src/bots/employee.ts
+msgid "It is making a plan. You'll get it in the chat."
+msgstr "計画を立てています。チャットに届きます。"
+
+#: packages/i18n/src/bots/employee.ts
 msgid "It makes mistakes."
 msgstr "間違えることがあります。"
 
@@ -11177,10 +11190,6 @@ msgstr "前回使用"
 #: apps/web/src/components/DesktopUpdates.tsx
 msgid "Later"
 msgstr "後で"
-
-#: apps/mobile/components/employee/employee-mode.tsx
-msgid "Latest update"
-msgstr "最新の状況"
 
 #: apps/web/src/pages/space/Mail.tsx
 msgid "Layout"
@@ -17791,6 +17800,10 @@ msgstr "さらに{more}件を表示"
 msgid "Show all"
 msgstr "すべて表示"
 
+#: packages/i18n/src/bots/employee.ts
+msgid "Show all ({count})"
+msgstr "すべて表示 ({count})"
+
 #: apps/mobile/app/(settings)/account.tsx
 msgid "Show all accounts in inbox"
 msgstr "すべてのアカウントを受信トレイに表示"
@@ -18985,6 +18998,10 @@ msgstr "タップして開く"
 #: apps/web/src/components/computers/ComputerProviderSettings.tsx
 msgid "Target"
 msgstr "ターゲット"
+
+#: packages/i18n/src/bots/employee.ts
+msgid "Target: {target}"
+msgstr "目標: {target}"
 
 #: apps/mobile/components/home/calendar/CalendarContent.tsx
 #: apps/web/src/home/calendar/DayList.tsx
@@ -21237,6 +21254,10 @@ msgstr "マイクの音声を待機中…"
 msgid "Waiting for this bot’s response."
 msgstr "このボットの応答を待っています。"
 
+#: packages/i18n/src/bots/employee.ts
+msgid "Waiting for you"
+msgstr "あなたの返答待ち"
+
 #: apps/web/src/components/models/SubscriptionSignInSteps.tsx
 msgid "Waiting for you to sign in"
 msgstr "ログインを待っています"
@@ -21261,6 +21282,10 @@ msgstr "順番待ち…"
 #: apps/mobile/app/(settings)/voice.tsx
 msgid "Waiting sound"
 msgstr "待機音"
+
+#: packages/i18n/src/bots/employee.ts
+msgid "Waiting until {time}"
+msgstr "{time}まで待機"
 
 #: apps/mobile/lib/cards/app-connect.ts
 #: apps/web/src/pages/shell/chat/message-cards.tsx
@@ -21402,6 +21427,7 @@ msgid "What it adds"
 msgstr "追加される内容"
 
 #: apps/mobile/components/swipe/swipe-agents-feed.tsx
+#: packages/i18n/src/bots/employee.ts
 msgid "What it did"
 msgstr "やったこと"
 
@@ -21606,6 +21632,10 @@ msgstr "対応しない"
 #: packages/i18n/src/account/signup-survey.ts
 msgid "Work"
 msgstr "仕事"
+
+#: packages/i18n/src/bots/employee.ts
+msgid "Work plan"
+msgstr "作業計画"
 
 #: apps/mobile/components/bots/bot-avatar.tsx
 #: apps/mobile/components/inbox/inbox-activity.tsx

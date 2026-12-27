@@ -8719,6 +8719,7 @@ msgstr "已完成"
 #: apps/web/src/pages/space/Calendar.tsx
 #: apps/web/src/pages/space/collection-dialogs.tsx
 #: apps/web/src/pages/space/ticket-status.ts
+#: packages/i18n/src/bots/employee.ts
 msgid "Done"
 msgstr "完成"
 
@@ -8800,6 +8801,10 @@ msgstr "拖放或粘贴图片"
 #: apps/web/src/pages/shell/chat/image-markup.tsx
 msgid "Draw"
 msgstr "画笔"
+
+#: packages/i18n/src/bots/employee.ts
+msgid "Dropped"
+msgstr "已放弃"
 
 #: apps/mobile/components/bots/bot-profile-menu.tsx
 #: apps/web/src/pages/shell/chat/bot-context-menu.tsx
@@ -9006,6 +9011,10 @@ msgstr "多个邮箱用逗号分隔"
 #: apps/mobile/lib/platform/app-version.ts
 msgid "Embedded"
 msgstr "内置"
+
+#: packages/i18n/src/bots/employee.ts
+msgid "Employee"
+msgstr "员工"
 
 #: packages/i18n/src/bots/employee.ts
 msgid "Employee mode"
@@ -9266,8 +9275,8 @@ msgid "Every {n} hours at :{minute}"
 msgstr "每{n}小时{minute}分"
 
 #: packages/i18n/src/bots/employee.ts
-msgid "Every 6 hours it can rewrite its instructions, skills and routines. You can restore older instructions."
-msgstr "它每 6 小时可以改写自己的指令、技能和例行任务。你可以恢复旧的指令。"
+msgid "Every 6 hours it can rewrite its instructions and skills, and change your routines. Your routines come back when you turn it off."
+msgstr "它每 6 小时可以改写自己的指令和技能，并更改你的例行任务。关闭后，你的例行任务会恢复原样。"
 
 #: apps/web/src/pages/settings/SharedNotesSettings.tsx
 msgid "Every bot in a space reads its memory and keeps it up to date."
@@ -10870,6 +10879,10 @@ msgid "It could not be opened. Try again from the sidebar."
 msgstr "无法打开。请从侧边栏重试。"
 
 #: packages/i18n/src/bots/employee.ts
+msgid "It is making a plan. You'll get it in the chat."
+msgstr "它正在制定计划，会在聊天中发给你。"
+
+#: packages/i18n/src/bots/employee.ts
 msgid "It makes mistakes."
 msgstr "它会犯错。"
 
@@ -11177,10 +11190,6 @@ msgstr "上次使用"
 #: apps/web/src/components/DesktopUpdates.tsx
 msgid "Later"
 msgstr "稍后"
-
-#: apps/mobile/components/employee/employee-mode.tsx
-msgid "Latest update"
-msgstr "最新进展"
 
 #: apps/web/src/pages/space/Mail.tsx
 msgid "Layout"
@@ -17791,6 +17800,10 @@ msgstr "再显示 {more} 项"
 msgid "Show all"
 msgstr "显示全部"
 
+#: packages/i18n/src/bots/employee.ts
+msgid "Show all ({count})"
+msgstr "显示全部（{count}）"
+
 #: apps/mobile/app/(settings)/account.tsx
 msgid "Show all accounts in inbox"
 msgstr "在收件箱中显示所有账户"
@@ -18985,6 +18998,10 @@ msgstr "点按打开"
 #: apps/web/src/components/computers/ComputerProviderSettings.tsx
 msgid "Target"
 msgstr "目标"
+
+#: packages/i18n/src/bots/employee.ts
+msgid "Target: {target}"
+msgstr "目标：{target}"
 
 #: apps/mobile/components/home/calendar/CalendarContent.tsx
 #: apps/web/src/home/calendar/DayList.tsx
@@ -21237,6 +21254,10 @@ msgstr "正在等待麦克风音频…"
 msgid "Waiting for this bot’s response."
 msgstr "正在等待这个 Bot 的回复。"
 
+#: packages/i18n/src/bots/employee.ts
+msgid "Waiting for you"
+msgstr "等待你"
+
 #: apps/web/src/components/models/SubscriptionSignInSteps.tsx
 msgid "Waiting for you to sign in"
 msgstr "等待你登录"
@@ -21261,6 +21282,10 @@ msgstr "排队等候…"
 #: apps/mobile/app/(settings)/voice.tsx
 msgid "Waiting sound"
 msgstr "等待提示音"
+
+#: packages/i18n/src/bots/employee.ts
+msgid "Waiting until {time}"
+msgstr "等待至 {time}"
 
 #: apps/mobile/lib/cards/app-connect.ts
 #: apps/web/src/pages/shell/chat/message-cards.tsx
@@ -21402,6 +21427,7 @@ msgid "What it adds"
 msgstr "新增内容"
 
 #: apps/mobile/components/swipe/swipe-agents-feed.tsx
+#: packages/i18n/src/bots/employee.ts
 msgid "What it did"
 msgstr "它做了什么"
 
@@ -21606,6 +21632,10 @@ msgstr "不做"
 #: packages/i18n/src/account/signup-survey.ts
 msgid "Work"
 msgstr "工作"
+
+#: packages/i18n/src/bots/employee.ts
+msgid "Work plan"
+msgstr "工作计划"
 
 #: apps/mobile/components/bots/bot-avatar.tsx
 #: apps/mobile/components/inbox/inbox-activity.tsx

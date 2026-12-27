@@ -6,6 +6,10 @@ import {
   employeeEndsQuietly,
   employeeMessagesSpent,
   employeeNote,
+  employeePlan,
+  employeeRoutineChange,
+  employeeThinkingLevel,
+  runEmployeePlan,
   runEmployeeReport,
   settleEmployeeSession,
 } from "@rakazo/adapters";
@@ -143,49 +147,200 @@ describe.skipIf(!enabled)("Employee mode (PostgreSQL)", () => {
     }
   });
 
-  it("starts the next session 5 minutes after one ends, rests as asked and slows down when stuck", async () => {
+  const call = async (run: { id: string }, tool: typeof runEmployeePlan, args: object) => {
+    const finish = vi.fn(async (result: unknown) => result);
+    const ctx = {
+      deps: { prisma, events },
+      run,
+      runId: run.id,
+      secrets: ["hunter2-secret"],
+    };
+    return (await tool(ctx as never, { args, finish, executionId: "call" } as never)) as {
+      error?: string;
+      plan?: Array<{ id: string; state: string; title: string }>;
+    };
+  };
+  const settle = (run: object, now = new Date()) =>
+    settleEmployeeSession({ prisma, jobs, events } as never, run as never, now);
+  const planned = async (items: object[]) => {
+    const first = await runOf((await session("employee_work")).id);
+    expect(await call(first, runEmployeePlan, { items })).not.toHaveProperty("error");
+    return first;
+  };
+
+  it("plans first, posts the plan, and reviews the older routines right after", async () => {
     await start();
+    const work = await session("employee_work");
+    const first = await runOf(work.id);
+    const review = await runOf((await session("employee_review")).id);
+    expect(await employeeNote(prisma, first)).toContain("You have no plan yet");
+    expect(await employeeThinkingLevel(prisma, first, "low")).toBe("high");
+    const report = { progress: true, done: "Looked around", note: "Go on" };
+    expect((await call(first, runEmployeeReport, report)).error).toContain("no plan yet");
+    const items = [{ title: "List it in 15 directories", target: "15 listings live" }];
+    expect((await call(review, runEmployeePlan, { items })).error).toContain("work session");
+    expect((await call(first, runEmployeePlan, { items })).plan).toMatchObject([
+      { id: "1", state: "open" },
+    ]);
+    expect(await call(first, runEmployeeReport, report)).toEqual({ ok: true });
+    expect(await employeeEndsQuietly(prisma, first)).toBe(false);
+    await settle(first);
+    expect((await session("employee_review")).nextRunAt!.getTime()).toBeLessThanOrEqual(Date.now());
+    expect(await employeeNote(prisma, review)).toContain("your first review");
+
+    const next = await runOf(work.id);
+    expect(await employeeNote(prisma, next)).toContain("List it in 15 directories");
+    expect(await employeeThinkingLevel(prisma, next, "low")).toBe("low");
+    expect(await employeeEndsQuietly(prisma, next)).toBe(true);
+    expect(await client().get({ botId: me.botId })).toMatchObject({
+      plan: [{ title: "List it in 15 directories", target: "15 listings live" }],
+      activity: [{ done: "Looked around" }],
+    });
+  });
+
+  it("is sent back once when it stops early with work left", async () => {
+    await start();
+    await planned([{ title: "Write to partners" }]);
+    const work = await session("employee_work");
+    const idle = { progress: false, done: "Checked for replies", note: "None" };
+    const run = await runOf(work.id);
+    expect((await call(run, runEmployeeReport, idle)).error).toContain("Write to partners");
+    expect(await call(run, runEmployeeReport, idle)).toEqual({ ok: true });
+    const short = await runOf(work.id);
+    const good = { ...idle, progress: true };
+    expect((await call(short, runEmployeeReport, good)).error).toContain("Too early");
+    const long = await runOf(work.id, { createdAt: new Date(Date.now() - 20 * MINUTE) });
+    expect(await call(long, runEmployeeReport, good)).toEqual({ ok: true });
+    await call(long, runEmployeePlan, { items: [{ id: "1", state: "waiting" }] });
+    expect(await call(await runOf(work.id), runEmployeeReport, idle)).toEqual({ ok: true });
+  });
+
+  it("keeps the plan by piece, without secrets or unknown pieces", async () => {
+    await start();
+    const run = await planned([{ title: "One" }, { title: "Two" }]);
+    const change = (item: object) => call(run, runEmployeePlan, { items: [item] });
+    expect((await change({ id: "9", state: "done" })).error).toContain("no piece 9");
+    expect((await change({ target: "3" })).error).toContain("title");
+    expect((await change({ title: "hunter2-secret" })).error).toContain("secrets");
+    expect((await change({ id: "1", link: "javascript:alert(1)" })).error).toBeTruthy();
+    await change({ id: "1", state: "done", result: "Live", link: "https://example.com/a" });
+    expect((await change({ title: "Three" })).plan).toMatchObject([
+      { id: "1", title: "One", state: "done", result: "Live" },
+      { id: "2", state: "open" },
+      { id: "3", title: "Three" },
+    ]);
+  });
+
+  it("starts again after 5 minutes, rests only while everything waits, and slows down when stuck", async () => {
+    await start();
+    await settle(await planned([{ title: "One" }]));
     const work = await session("employee_work");
     const end = async (report?: { progress: boolean; restMinutes?: number }) => {
       const run = await runOf(work.id);
       if (report)
         await prisma.botEmployment.update({
           where: { botId: me.botId },
-          data: { report: { ...report, note: "Did a step", runId: run.id } },
+          data: { report: { ...report, note: "Go on", done: "Did a step", runId: run.id } },
         });
       const now = new Date();
-      await settleEmployeeSession({ prisma, jobs, events } as never, run, now);
+      await settle(run, now);
       const next = (await session("employee_work")).nextRunAt!;
       return (next.getTime() - now.getTime()) / MINUTE;
     };
+    const change = async (item: object) =>
+      call(await runOf(work.id), runEmployeePlan, { items: [{ id: "1", ...item }] });
     expect(await end({ progress: true })).toBe(5);
-    expect(await end({ progress: true, restMinutes: 90 })).toBe(90);
+    expect(await end({ progress: true, restMinutes: 60 })).toBe(5);
+    await change({ state: "waiting", waitMinutes: 20 });
+    expect(await end({ progress: true })).toBe(20);
+    await change({ state: "waiting" });
+    expect(await end({ progress: true, restMinutes: 40 })).toBe(40);
+    expect(await end({ progress: true })).toBe(60);
+    await change({ state: "open" });
     expect(await end()).toBe(5);
     expect(await end({ progress: false })).toBe(5);
     expect(await end({ progress: false })).toBe(15);
     expect(await end({ progress: false })).toBe(30);
-    for (let session = 0; session < 5; session++) await end();
-    expect(await end()).toBe(180);
+    expect(await end()).toBe(60);
+    expect(await end()).toBe(60);
     expect(await end({ progress: true })).toBe(5);
     expect(await client().get({ botId: me.botId })).toMatchObject({ lastNote: "Did a step" });
   });
 
-  it("keeps to itself what is not important, until the morning summary is due", async () => {
+  it("changes the owner's routines for its goal and puts them back when it is turned off", async () => {
+    await start();
+    const make = (name: string, data: object = {}) =>
+      prisma.routine.create({ data: { ...ownRoutine(), name, ...data } });
+    const [changed, edited, paused, untouched] = await Promise.all(
+      ["Changed", "Edited", "Paused", "Untouched"].map((name) => make(name)),
+    );
+    const theirs = await make("Theirs", { userId: other });
+    const review = await runOf((await session("employee_review")).id);
+    const change = (id: string, data: object, run = review) =>
+      employeeRoutineChange(ctxOf(run), { routineId: id }, async () => {
+        await prisma.routine.update({ where: { id }, data });
+        return { ok: true };
+      });
+    const now = (id: string) => prisma.routine.findUniqueOrThrow({ where: { id } });
+    await change(changed!.id, { prompt: "Better", crons: ["0 7 * * *"] });
+    await change(changed!.id, { prompt: "Best" });
+    await change(edited!.id, { prompt: "Better" });
+    await change(paused!.id, { active: false, nextRunAt: null });
+    expect(await change(theirs.id, { prompt: "Mine" })).toHaveProperty("error");
+    expect(await now(theirs.id)).toMatchObject({ prompt: "Do it", role: null });
+    expect(await now(changed!.id)).toMatchObject({ prompt: "Best", role: "employee_taken" });
+    expect(await employeeActs(ctxOf(await runOf(changed!.id)))).toBe(true);
+    // A run of the owner's own chat changes a routine for good.
+    const chat = await runOf(null, { trigger: "user" });
+    await change(untouched!.id, { prompt: "Asked for" }, chat);
+
+    await client().setPaused({ botId: me.botId, paused: true });
+    expect((await now(changed!.id)).active).toBe(false);
+    await client().setPaused({ botId: me.botId, paused: false });
+    expect((await now(changed!.id)).active).toBe(true);
+    await prisma.routine.update({ where: { id: edited!.id }, data: { prompt: "The owner's" } });
+
+    await client().stop({ botId: me.botId });
+    const original = { prompt: "Do it", crons: ["0 9 * * *"], active: true, role: null };
+    expect(await now(changed!.id)).toMatchObject(original);
+    expect(await now(paused!.id)).toMatchObject(original);
+    expect((await now(paused!.id)).nextRunAt!.getTime()).toBeGreaterThan(Date.now());
+    expect(await now(edited!.id)).toMatchObject({ ...original, prompt: "The owner's" });
+    expect(await now(untouched!.id)).toMatchObject({ prompt: "Asked for", role: null });
+    await prisma.routine.deleteMany({ where: { id: theirs.id } });
+  });
+
+  it("gives an agent employed before an update the new instructions", async () => {
     await start();
     const work = await session("employee_work");
-    const run = await runOf(work.id);
-    const report = async (args: object, of = run) => {
-      const finish = vi.fn(async (result: unknown) => result);
-      const ctx = { ...(ctxOf(of) as object), runId: of.id, secrets: ["hunter2-secret"] };
-      return runEmployeeReport(ctx as never, { args, finish, executionId: "call" } as never);
-    };
+    const due = new Date(Date.now() - 1_000);
+    await prisma.routine.update({
+      where: { id: work.id },
+      data: { prompt: "Old text", nextRunAt: due },
+    });
+    await createRunExecutor(deps() as never).wakeRoutine(work.id, due.toISOString());
+    expect((await session("employee_work")).prompt).toContain("You are the owner's employee");
+    expect(employeePlan((await employment()).plan)).toBeNull();
+  });
+
+  it("keeps to itself what is not important, until the morning summary is due", async () => {
+    await start();
+    await planned([{ title: "Find suppliers" }]);
+    const work = await session("employee_work");
+    const longAgo = { createdAt: new Date(Date.now() - 20 * MINUTE) };
+    const run = await runOf(work.id, longAgo);
+    const report = (args: object, of = run) =>
+      call(of, runEmployeeReport, { done: "Did a step", ...args });
     const quiet = () => employeeEndsQuietly(prisma, run);
     expect(await quiet()).toBe(true);
     await report({ progress: true, note: "Found two suppliers" });
     expect(await quiet()).toBe(true);
     expect(await report({ progress: true, note: "It is hunter2-secret" })).toHaveProperty("error");
     // Another session's report says nothing about this one.
-    await report({ progress: true, note: "Sold out", important: true }, await runOf(work.id));
+    await report(
+      { progress: true, note: "Sold out", important: true },
+      await runOf(work.id, longAgo),
+    );
     expect(await quiet()).toBe(true);
     await report({ progress: true, note: "Sold out", important: true });
     expect(await quiet()).toBe(false);

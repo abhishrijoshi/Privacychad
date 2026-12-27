@@ -8719,6 +8719,7 @@ msgstr "تم"
 #: apps/web/src/pages/space/Calendar.tsx
 #: apps/web/src/pages/space/collection-dialogs.tsx
 #: apps/web/src/pages/space/ticket-status.ts
+#: packages/i18n/src/bots/employee.ts
 msgid "Done"
 msgstr "تم"
 
@@ -8800,6 +8801,10 @@ msgstr "اسحب صورة وأفلتها أو الصقها"
 #: apps/web/src/pages/shell/chat/image-markup.tsx
 msgid "Draw"
 msgstr "رسم"
+
+#: packages/i18n/src/bots/employee.ts
+msgid "Dropped"
+msgstr "تم التخلي عنه"
 
 #: apps/mobile/components/bots/bot-profile-menu.tsx
 #: apps/web/src/pages/shell/chat/bot-context-menu.tsx
@@ -9006,6 +9011,10 @@ msgstr "عناوين البريد الإلكتروني مفصولة بفواصل
 #: apps/mobile/lib/platform/app-version.ts
 msgid "Embedded"
 msgstr "مضمّن"
+
+#: packages/i18n/src/bots/employee.ts
+msgid "Employee"
+msgstr "موظف"
 
 #: packages/i18n/src/bots/employee.ts
 msgid "Employee mode"
@@ -9266,8 +9275,8 @@ msgid "Every {n} hours at :{minute}"
 msgstr "كل {n} ساعات عند الدقيقة :{minute}"
 
 #: packages/i18n/src/bots/employee.ts
-msgid "Every 6 hours it can rewrite its instructions, skills and routines. You can restore older instructions."
-msgstr "يمكنه كل 6 ساعات إعادة كتابة تعليماته ومهاراته وروتيناته. يمكنك استعادة التعليمات الأقدم."
+msgid "Every 6 hours it can rewrite its instructions and skills, and change your routines. Your routines come back when you turn it off."
+msgstr "كل 6 ساعات يمكنه إعادة كتابة تعليماته ومهاراته وتغيير روتيناتك. تعود روتيناتك كما كانت عند إيقاف الوضع."
 
 #: apps/web/src/pages/settings/SharedNotesSettings.tsx
 msgid "Every bot in a space reads its memory and keeps it up to date."
@@ -10870,6 +10879,10 @@ msgid "It could not be opened. Try again from the sidebar."
 msgstr "تعذّر فتحه. حاول مرة أخرى من الشريط الجانبي."
 
 #: packages/i18n/src/bots/employee.ts
+msgid "It is making a plan. You'll get it in the chat."
+msgstr "يضع خطة الآن. ستصلك في الدردشة."
+
+#: packages/i18n/src/bots/employee.ts
 msgid "It makes mistakes."
 msgstr "يرتكب أخطاء."
 
@@ -11177,10 +11190,6 @@ msgstr "آخر استخدام"
 #: apps/web/src/components/DesktopUpdates.tsx
 msgid "Later"
 msgstr "لاحقًا"
-
-#: apps/mobile/components/employee/employee-mode.tsx
-msgid "Latest update"
-msgstr "آخر تحديث"
 
 #: apps/web/src/pages/space/Mail.tsx
 msgid "Layout"
@@ -17791,6 +17800,10 @@ msgstr "عرض {more} أخرى"
 msgid "Show all"
 msgstr "إظهار الكل"
 
+#: packages/i18n/src/bots/employee.ts
+msgid "Show all ({count})"
+msgstr "عرض الكل ({count})"
+
 #: apps/mobile/app/(settings)/account.tsx
 msgid "Show all accounts in inbox"
 msgstr "إظهار كل الحسابات في البريد الوارد"
@@ -18985,6 +18998,10 @@ msgstr "اضغط للفتح"
 #: apps/web/src/components/computers/ComputerProviderSettings.tsx
 msgid "Target"
 msgstr "الهدف"
+
+#: packages/i18n/src/bots/employee.ts
+msgid "Target: {target}"
+msgstr "الهدف: {target}"
 
 #: apps/mobile/components/home/calendar/CalendarContent.tsx
 #: apps/web/src/home/calendar/DayList.tsx
@@ -21237,6 +21254,10 @@ msgstr "في انتظار صوت الميكروفون…"
 msgid "Waiting for this bot’s response."
 msgstr "في انتظار رد هذا البوت."
 
+#: packages/i18n/src/bots/employee.ts
+msgid "Waiting for you"
+msgstr "في انتظارك"
+
 #: apps/web/src/components/models/SubscriptionSignInSteps.tsx
 msgid "Waiting for you to sign in"
 msgstr "في انتظار تسجيل دخولك"
@@ -21261,6 +21282,10 @@ msgstr "في قائمة الانتظار…"
 #: apps/mobile/app/(settings)/voice.tsx
 msgid "Waiting sound"
 msgstr "صوت الانتظار"
+
+#: packages/i18n/src/bots/employee.ts
+msgid "Waiting until {time}"
+msgstr "في الانتظار حتى {time}"
 
 #: apps/mobile/lib/cards/app-connect.ts
 #: apps/web/src/pages/shell/chat/message-cards.tsx
@@ -21402,6 +21427,7 @@ msgid "What it adds"
 msgstr "ما يضيفه"
 
 #: apps/mobile/components/swipe/swipe-agents-feed.tsx
+#: packages/i18n/src/bots/employee.ts
 msgid "What it did"
 msgstr "ما فعله"
 
@@ -21606,6 +21632,10 @@ msgstr "لن يُنفَّذ"
 #: packages/i18n/src/account/signup-survey.ts
 msgid "Work"
 msgstr "العمل"
+
+#: packages/i18n/src/bots/employee.ts
+msgid "Work plan"
+msgstr "خطة العمل"
 
 #: apps/mobile/components/bots/bot-avatar.tsx
 #: apps/mobile/components/inbox/inbox-activity.tsx

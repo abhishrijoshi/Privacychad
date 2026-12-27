@@ -8719,6 +8719,7 @@ msgstr "Xong"
 #: apps/web/src/pages/space/Calendar.tsx
 #: apps/web/src/pages/space/collection-dialogs.tsx
 #: apps/web/src/pages/space/ticket-status.ts
+#: packages/i18n/src/bots/employee.ts
 msgid "Done"
 msgstr "Xong"
 
@@ -8800,6 +8801,10 @@ msgstr "Kéo thả hoặc dán một ảnh"
 #: apps/web/src/pages/shell/chat/image-markup.tsx
 msgid "Draw"
 msgstr "Vẽ"
+
+#: packages/i18n/src/bots/employee.ts
+msgid "Dropped"
+msgstr "Đã bỏ"
 
 #: apps/mobile/components/bots/bot-profile-menu.tsx
 #: apps/web/src/pages/shell/chat/bot-context-menu.tsx
@@ -9006,6 +9011,10 @@ msgstr "Các email, phân tách bằng dấu phẩy"
 #: apps/mobile/lib/platform/app-version.ts
 msgid "Embedded"
 msgstr "Nhúng"
+
+#: packages/i18n/src/bots/employee.ts
+msgid "Employee"
+msgstr "Nhân viên"
 
 #: packages/i18n/src/bots/employee.ts
 msgid "Employee mode"
@@ -9266,8 +9275,8 @@ msgid "Every {n} hours at :{minute}"
 msgstr "Mỗi {n} giờ vào phút :{minute}"
 
 #: packages/i18n/src/bots/employee.ts
-msgid "Every 6 hours it can rewrite its instructions, skills and routines. You can restore older instructions."
-msgstr "Cứ 6 giờ, trợ lý có thể viết lại hướng dẫn, kỹ năng và tác vụ định kỳ của mình. Bạn có thể khôi phục hướng dẫn cũ."
+msgid "Every 6 hours it can rewrite its instructions and skills, and change your routines. Your routines come back when you turn it off."
+msgstr "Cứ 6 giờ, trợ lý có thể viết lại hướng dẫn, kỹ năng của mình và thay đổi các tác vụ định kỳ của bạn. Tác vụ của bạn trở lại như cũ khi bạn tắt chế độ này."
 
 #: apps/web/src/pages/settings/SharedNotesSettings.tsx
 msgid "Every bot in a space reads its memory and keeps it up to date."
@@ -10870,6 +10879,10 @@ msgid "It could not be opened. Try again from the sidebar."
 msgstr "Không mở được. Thử lại từ thanh bên."
 
 #: packages/i18n/src/bots/employee.ts
+msgid "It is making a plan. You'll get it in the chat."
+msgstr "Trợ lý đang lập kế hoạch. Bạn sẽ nhận được trong cuộc trò chuyện."
+
+#: packages/i18n/src/bots/employee.ts
 msgid "It makes mistakes."
 msgstr "Trợ lý có thể mắc lỗi."
 
@@ -11177,10 +11190,6 @@ msgstr "Dùng lần cuối"
 #: apps/web/src/components/DesktopUpdates.tsx
 msgid "Later"
 msgstr "Để sau"
-
-#: apps/mobile/components/employee/employee-mode.tsx
-msgid "Latest update"
-msgstr "Cập nhật mới nhất"
 
 #: apps/web/src/pages/space/Mail.tsx
 msgid "Layout"
@@ -17791,6 +17800,10 @@ msgstr "Hiện thêm {more}"
 msgid "Show all"
 msgstr "Hiện tất cả"
 
+#: packages/i18n/src/bots/employee.ts
+msgid "Show all ({count})"
+msgstr "Hiện tất cả ({count})"
+
 #: apps/mobile/app/(settings)/account.tsx
 msgid "Show all accounts in inbox"
 msgstr "Hiện tất cả tài khoản trong hộp thư đến"
@@ -18985,6 +18998,10 @@ msgstr "Chạm để mở"
 #: apps/web/src/components/computers/ComputerProviderSettings.tsx
 msgid "Target"
 msgstr "Đích"
+
+#: packages/i18n/src/bots/employee.ts
+msgid "Target: {target}"
+msgstr "Mục tiêu: {target}"
 
 #: apps/mobile/components/home/calendar/CalendarContent.tsx
 #: apps/web/src/home/calendar/DayList.tsx
@@ -21237,6 +21254,10 @@ msgstr "Đang chờ âm thanh từ micro…"
 msgid "Waiting for this bot’s response."
 msgstr "Đang chờ trợ lý này phản hồi."
 
+#: packages/i18n/src/bots/employee.ts
+msgid "Waiting for you"
+msgstr "Đang chờ bạn"
+
 #: apps/web/src/components/models/SubscriptionSignInSteps.tsx
 msgid "Waiting for you to sign in"
 msgstr "Đang chờ bạn đăng nhập"
@@ -21261,6 +21282,10 @@ msgstr "Đang xếp hàng…"
 #: apps/mobile/app/(settings)/voice.tsx
 msgid "Waiting sound"
 msgstr "Âm thanh chờ"
+
+#: packages/i18n/src/bots/employee.ts
+msgid "Waiting until {time}"
+msgstr "Chờ đến {time}"
 
 #: apps/mobile/lib/cards/app-connect.ts
 #: apps/web/src/pages/shell/chat/message-cards.tsx
@@ -21402,6 +21427,7 @@ msgid "What it adds"
 msgstr "Những gì được thêm"
 
 #: apps/mobile/components/swipe/swipe-agents-feed.tsx
+#: packages/i18n/src/bots/employee.ts
 msgid "What it did"
 msgstr "Những gì nó đã làm"
 
@@ -21606,6 +21632,10 @@ msgstr "Sẽ không làm"
 #: packages/i18n/src/account/signup-survey.ts
 msgid "Work"
 msgstr "Công việc"
+
+#: packages/i18n/src/bots/employee.ts
+msgid "Work plan"
+msgstr "Kế hoạch làm việc"
 
 #: apps/mobile/components/bots/bot-avatar.tsx
 #: apps/mobile/components/inbox/inbox-activity.tsx

@@ -8719,6 +8719,7 @@ msgstr "पूर्ण"
 #: apps/web/src/pages/space/Calendar.tsx
 #: apps/web/src/pages/space/collection-dialogs.tsx
 #: apps/web/src/pages/space/ticket-status.ts
+#: packages/i18n/src/bots/employee.ts
 msgid "Done"
 msgstr "पूर्ण"
 
@@ -8800,6 +8801,10 @@ msgstr "छवि खींचें, छोड़ें या पेस्ट 
 #: apps/web/src/pages/shell/chat/image-markup.tsx
 msgid "Draw"
 msgstr "ड्रॉ करें"
+
+#: packages/i18n/src/bots/employee.ts
+msgid "Dropped"
+msgstr "छोड़ा गया"
 
 #: apps/mobile/components/bots/bot-profile-menu.tsx
 #: apps/web/src/pages/shell/chat/bot-context-menu.tsx
@@ -9006,6 +9011,10 @@ msgstr "ईमेल, कॉमा से अलग किए हुए"
 #: apps/mobile/lib/platform/app-version.ts
 msgid "Embedded"
 msgstr "एम्बेडेड"
+
+#: packages/i18n/src/bots/employee.ts
+msgid "Employee"
+msgstr "कर्मचारी"
 
 #: packages/i18n/src/bots/employee.ts
 msgid "Employee mode"
@@ -9266,8 +9275,8 @@ msgid "Every {n} hours at :{minute}"
 msgstr "हर {n} घंटे :{minute} मिनट पर"
 
 #: packages/i18n/src/bots/employee.ts
-msgid "Every 6 hours it can rewrite its instructions, skills and routines. You can restore older instructions."
-msgstr "हर 6 घंटे में यह अपने निर्देश, स्किल्स और रूटीन्स दोबारा लिख सकता है। आप पुराने निर्देश वापस ला सकते हैं।"
+msgid "Every 6 hours it can rewrite its instructions and skills, and change your routines. Your routines come back when you turn it off."
+msgstr "हर 6 घंटे में यह अपने निर्देश और स्किल्स दोबारा लिख सकता है और आपके रूटीन्स बदल सकता है। इसे बंद करने पर आपके रूटीन्स पहले जैसे हो जाते हैं।"
 
 #: apps/web/src/pages/settings/SharedNotesSettings.tsx
 msgid "Every bot in a space reads its memory and keeps it up to date."
@@ -10870,6 +10879,10 @@ msgid "It could not be opened. Try again from the sidebar."
 msgstr "इसे खोला नहीं जा सका। साइडबार से फिर कोशिश करें।"
 
 #: packages/i18n/src/bots/employee.ts
+msgid "It is making a plan. You'll get it in the chat."
+msgstr "यह योजना बना रहा है। वह आपको चैट में मिलेगी।"
+
+#: packages/i18n/src/bots/employee.ts
 msgid "It makes mistakes."
 msgstr "यह गलतियाँ करता है।"
 
@@ -11177,10 +11190,6 @@ msgstr "पिछली बार इस्तेमाल किया"
 #: apps/web/src/components/DesktopUpdates.tsx
 msgid "Later"
 msgstr "बाद में"
-
-#: apps/mobile/components/employee/employee-mode.tsx
-msgid "Latest update"
-msgstr "ताज़ा अपडेट"
 
 #: apps/web/src/pages/space/Mail.tsx
 msgid "Layout"
@@ -17791,6 +17800,10 @@ msgstr "{more} और दिखाएँ"
 msgid "Show all"
 msgstr "सभी दिखाएँ"
 
+#: packages/i18n/src/bots/employee.ts
+msgid "Show all ({count})"
+msgstr "सभी दिखाएँ ({count})"
+
 #: apps/mobile/app/(settings)/account.tsx
 msgid "Show all accounts in inbox"
 msgstr "इनबॉक्स में सभी खाते दिखाएँ"
@@ -18985,6 +18998,10 @@ msgstr "खोलने के लिए टैप करें"
 #: apps/web/src/components/computers/ComputerProviderSettings.tsx
 msgid "Target"
 msgstr "लक्ष्य"
+
+#: packages/i18n/src/bots/employee.ts
+msgid "Target: {target}"
+msgstr "लक्ष्य: {target}"
 
 #: apps/mobile/components/home/calendar/CalendarContent.tsx
 #: apps/web/src/home/calendar/DayList.tsx
@@ -21237,6 +21254,10 @@ msgstr "माइक्रोफ़ोन ऑडियो का इंतज़
 msgid "Waiting for this bot’s response."
 msgstr "इस बॉट के जवाब की प्रतीक्षा है।"
 
+#: packages/i18n/src/bots/employee.ts
+msgid "Waiting for you"
+msgstr "आपका इंतज़ार है"
+
 #: apps/web/src/components/models/SubscriptionSignInSteps.tsx
 msgid "Waiting for you to sign in"
 msgstr "आपके साइन इन करने की प्रतीक्षा है"
@@ -21261,6 +21282,10 @@ msgstr "कतार में प्रतीक्षा…"
 #: apps/mobile/app/(settings)/voice.tsx
 msgid "Waiting sound"
 msgstr "प्रतीक्षा ध्वनि"
+
+#: packages/i18n/src/bots/employee.ts
+msgid "Waiting until {time}"
+msgstr "{time} तक इंतज़ार"
 
 #: apps/mobile/lib/cards/app-connect.ts
 #: apps/web/src/pages/shell/chat/message-cards.tsx
@@ -21402,6 +21427,7 @@ msgid "What it adds"
 msgstr "यह क्या जोड़ता है"
 
 #: apps/mobile/components/swipe/swipe-agents-feed.tsx
+#: packages/i18n/src/bots/employee.ts
 msgid "What it did"
 msgstr "इसने क्या किया"
 
@@ -21606,6 +21632,10 @@ msgstr "नहीं करेंगे"
 #: packages/i18n/src/account/signup-survey.ts
 msgid "Work"
 msgstr "काम"
+
+#: packages/i18n/src/bots/employee.ts
+msgid "Work plan"
+msgstr "काम की योजना"
 
 #: apps/mobile/components/bots/bot-avatar.tsx
 #: apps/mobile/components/inbox/inbox-activity.tsx

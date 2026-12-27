@@ -8719,6 +8719,7 @@ msgstr "Fertig"
 #: apps/web/src/pages/space/Calendar.tsx
 #: apps/web/src/pages/space/collection-dialogs.tsx
 #: apps/web/src/pages/space/ticket-status.ts
+#: packages/i18n/src/bots/employee.ts
 msgid "Done"
 msgstr "Fertig"
 
@@ -8800,6 +8801,10 @@ msgstr "Bild ziehen, ablegen oder einfügen"
 #: apps/web/src/pages/shell/chat/image-markup.tsx
 msgid "Draw"
 msgstr "Zeichnen"
+
+#: packages/i18n/src/bots/employee.ts
+msgid "Dropped"
+msgstr "Verworfen"
 
 #: apps/mobile/components/bots/bot-profile-menu.tsx
 #: apps/web/src/pages/shell/chat/bot-context-menu.tsx
@@ -9006,6 +9011,10 @@ msgstr "E-Mail-Adressen, durch Kommas getrennt"
 #: apps/mobile/lib/platform/app-version.ts
 msgid "Embedded"
 msgstr "Eingebettet"
+
+#: packages/i18n/src/bots/employee.ts
+msgid "Employee"
+msgstr "Mitarbeiter"
 
 #: packages/i18n/src/bots/employee.ts
 msgid "Employee mode"
@@ -9266,8 +9275,8 @@ msgid "Every {n} hours at :{minute}"
 msgstr "Alle {n} Stunden um :{minute}"
 
 #: packages/i18n/src/bots/employee.ts
-msgid "Every 6 hours it can rewrite its instructions, skills and routines. You can restore older instructions."
-msgstr "Alle 6 Stunden kann er seine Anweisungen, Skills und Routinen umschreiben. Ältere Anweisungen kannst du wiederherstellen."
+msgid "Every 6 hours it can rewrite its instructions and skills, and change your routines. Your routines come back when you turn it off."
+msgstr "Alle 6 Stunden kann er seine Anweisungen und Skills umschreiben und deine Routinen ändern. Deine Routinen kommen zurück, wenn du den Modus ausschaltest."
 
 #: apps/web/src/pages/settings/SharedNotesSettings.tsx
 msgid "Every bot in a space reads its memory and keeps it up to date."
@@ -10870,6 +10879,10 @@ msgid "It could not be opened. Try again from the sidebar."
 msgstr "Er konnte nicht geöffnet werden. Versuche es erneut über die Seitenleiste."
 
 #: packages/i18n/src/bots/employee.ts
+msgid "It is making a plan. You'll get it in the chat."
+msgstr "Er macht gerade einen Plan. Du bekommst ihn im Chat."
+
+#: packages/i18n/src/bots/employee.ts
 msgid "It makes mistakes."
 msgstr "Er macht Fehler."
 
@@ -11177,10 +11190,6 @@ msgstr "Zuletzt verwendet"
 #: apps/web/src/components/DesktopUpdates.tsx
 msgid "Later"
 msgstr "Später"
-
-#: apps/mobile/components/employee/employee-mode.tsx
-msgid "Latest update"
-msgstr "Letzter Stand"
 
 #: apps/web/src/pages/space/Mail.tsx
 msgid "Layout"
@@ -17791,6 +17800,10 @@ msgstr "{more} weitere anzeigen"
 msgid "Show all"
 msgstr "Alle anzeigen"
 
+#: packages/i18n/src/bots/employee.ts
+msgid "Show all ({count})"
+msgstr "Alle anzeigen ({count})"
+
 #: apps/mobile/app/(settings)/account.tsx
 msgid "Show all accounts in inbox"
 msgstr "Alle Konten im Posteingang anzeigen"
@@ -18985,6 +18998,10 @@ msgstr "Zum Öffnen tippen"
 #: apps/web/src/components/computers/ComputerProviderSettings.tsx
 msgid "Target"
 msgstr "Ziel"
+
+#: packages/i18n/src/bots/employee.ts
+msgid "Target: {target}"
+msgstr "Ziel: {target}"
 
 #: apps/mobile/components/home/calendar/CalendarContent.tsx
 #: apps/web/src/home/calendar/DayList.tsx
@@ -21237,6 +21254,10 @@ msgstr "Warte auf Mikrofon-Audio…"
 msgid "Waiting for this bot’s response."
 msgstr "Warten auf die Antwort dieses Bots."
 
+#: packages/i18n/src/bots/employee.ts
+msgid "Waiting for you"
+msgstr "Wartet auf dich"
+
 #: apps/web/src/components/models/SubscriptionSignInSteps.tsx
 msgid "Waiting for you to sign in"
 msgstr "Warte auf deine Anmeldung"
@@ -21261,6 +21282,10 @@ msgstr "Wartet in der Warteschlange…"
 #: apps/mobile/app/(settings)/voice.tsx
 msgid "Waiting sound"
 msgstr "Wartegeräusch"
+
+#: packages/i18n/src/bots/employee.ts
+msgid "Waiting until {time}"
+msgstr "Wartet bis {time}"
 
 #: apps/mobile/lib/cards/app-connect.ts
 #: apps/web/src/pages/shell/chat/message-cards.tsx
@@ -21402,6 +21427,7 @@ msgid "What it adds"
 msgstr "Was er mitbringt"
 
 #: apps/mobile/components/swipe/swipe-agents-feed.tsx
+#: packages/i18n/src/bots/employee.ts
 msgid "What it did"
 msgstr "Was er getan hat"
 
@@ -21606,6 +21632,10 @@ msgstr "Wird nicht erledigt"
 #: packages/i18n/src/account/signup-survey.ts
 msgid "Work"
 msgstr "Arbeit"
+
+#: packages/i18n/src/bots/employee.ts
+msgid "Work plan"
+msgstr "Arbeitsplan"
 
 #: apps/mobile/components/bots/bot-avatar.tsx
 #: apps/mobile/components/inbox/inbox-activity.tsx

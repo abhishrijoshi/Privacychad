@@ -1,8 +1,13 @@
 import { randomInt } from "node:crypto";
 import type { JobPublisher } from "@rakazo/adapter-kit";
-import { routineWakeupJob } from "@rakazo/adapter-kit";
+import { routineJobKey, routineWakeupJob } from "@rakazo/adapter-kit";
 import { EMPLOYEE_MESSAGES_PER_DAY } from "@rakazo/contracts";
-import { containsSecret, reachesPeople } from "@rakazo/core";
+import {
+  containsSecret,
+  isOneShotRoutineCrons,
+  nextCronDateAcross,
+  reachesPeople,
+} from "@rakazo/core";
 import type { Prisma, PrismaClient, ThreadEvents } from "@rakazo/db";
 import { allowAllRefusal } from "@rakazo/db";
 import { getLogger } from "@rakazo/logging";
@@ -13,26 +18,32 @@ import { isSubagentToolExecution } from "../../runs/lifecycle/run-effects.js";
 import { isDelegatedRun, loadRunOrigin } from "../../runs/lifecycle/run-origin.js";
 import type { ToolCall } from "../../runs/tools/run-tool-gate.js";
 import {
+  EMPLOYEE_NEEDS_PLAN,
+  employeeKeepWorking,
   employeeReviewPrompt,
   employeeSessionNote,
   employeeWorkPrompt,
 } from "./employee.prompt.js";
 import {
+  EMPLOYEE_PLAN_TOOL,
   EMPLOYEE_REPORT_TOOL,
-  EMPLOYEE_REST_MINUTES,
+  employeePlanArgs,
   employeeReportArgs,
 } from "./employee.tool-definition.js";
+import { changedPlan, employeePlan, employeeRestMinutes, openWork } from "./employee-plan.js";
 
 export const EMPLOYEE_WORK = "employee_work";
 export const EMPLOYEE_REVIEW = "employee_review";
 /** A routine the agent made for itself while employed: turning Employee mode off pauses it. */
 export const EMPLOYEE_MADE = "employee_made";
+/** The owner's own routine, changed by the employed agent: turning Employee mode off puts it back. */
+export const EMPLOYEE_TAKEN = "employee_taken";
 
 const DAY_MS = 24 * 60 * 60_000;
 const MINUTE_MS = 60_000;
 export const EMPLOYEE_REVIEW_EVERY_MS = 6 * 60 * 60_000;
-/** Sessions in a row without progress before its rests grow by themselves. */
-const STALLED_AFTER = 3;
+/** A session that ends sooner, with work left in its plan, is sent back once. */
+const SHORT_SESSION_MS = 15 * MINUTE_MS;
 const NOTES_KEPT = 60;
 /** Questions that may wait for the owner while sessions go on. */
 const OPEN_QUESTIONS = 3;
@@ -46,9 +57,19 @@ const noteSchema = z.object({
   at: z.string(),
   progress: z.boolean(),
   note: z.string(),
+  done: z.string().optional(),
 });
 const notesSchema = z.array(noteSchema).catch([]);
-const reportSchema = employeeReportArgs.extend({ runId: z.string() }).nullable().catch(null);
+const reportSchema = employeeReportArgs
+  .partial({ done: true })
+  .extend({ runId: z.string() })
+  .nullable()
+  .catch(null);
+/** In place of a report: the session was sent back to work and has not reported since. */
+const sentBackSchema = z
+  .object({ runId: z.string(), sentBack: z.literal(true) })
+  .nullable()
+  .catch(null);
 
 export function employeeNotes(log: unknown) {
   return notesSchema.parse(log);
@@ -101,7 +122,20 @@ export async function employeeSessionEnded(
   const employed = await prisma.bot.count({
     where: { id: routine.botId, ...employedBy(routine.userId) },
   });
-  if (employed) return false;
+  if (employed) {
+    // The saved text follows the app's version, so an update reaches agents already employed.
+    const employment = await prisma.botEmployment.findUnique({
+      where: { botId: routine.botId },
+      select: { goal: true },
+    });
+    const text = routine.role === EMPLOYEE_WORK ? employeeWorkPrompt : employeeReviewPrompt;
+    if (employment)
+      await prisma.routine.updateMany({
+        where: { id: routine.id },
+        data: { prompt: text(employment.goal) },
+      });
+    return false;
+  }
   await prisma.routine.updateMany({
     where: { id: routine.id },
     data: { active: false, nextRunAt: null },
@@ -142,11 +176,63 @@ export async function employeeNote(
     openQuestions(prisma, run.routineId),
   ]);
   if (!employment || !routine) return undefined;
+  const plan = employeePlan(employment.plan);
+  const review = employeeReviewSession(run);
   return employeeSessionNote({
-    review: employeeReviewSession(run),
+    review,
+    firstReview:
+      review &&
+      plan !== null &&
+      (await prisma.run.count({
+        where: {
+          routineId: run.routineId,
+          status: "completed",
+          createdAt: { gt: new Date(plan.at) },
+        },
+      })) === 0,
+    plan: plan?.items ?? [],
     notes: employeeNotes(employment.log),
     openQuestions: waiting,
     summaryDue: summaryDue(employment.summaryAt, run.createdAt, routine.timezone),
+  });
+}
+
+/** `employee_plan`: its work sessions and reviews keep the plan; the first session writes it. */
+export async function runEmployeePlan(
+  ctx: RunContext,
+  call: Pick<ToolCall, "executionId" | "args" | "finish">,
+) {
+  const { run } = ctx;
+  const review = employeeReviewSession(run);
+  if (!(employeeWorkSession(run) || review) || isSubagentToolExecution(call.executionId))
+    return call.finish({ error: "Only an Employee mode session keeps the plan." });
+  const parsed = employeePlanArgs.safeParse(call.args);
+  if (!parsed.success)
+    return call.finish({ error: parsed.error.issues.map(({ message }) => message).join("; ") });
+  if (containsSecret(JSON.stringify(parsed.data), ctx.secrets))
+    return call.finish({ error: "Write the plan without secrets." });
+  const now = new Date();
+  const result = await ctx.deps.prisma.$transaction(async (tx) => {
+    await tx.$queryRaw`SELECT "botId" FROM bot_employments WHERE "botId" = ${run.botId} FOR UPDATE`;
+    const employment = await tx.botEmployment.findUnique({ where: { botId: run.botId } });
+    if (employment?.userId !== run.userId) return { error: "Employee mode is off." };
+    const plan = employeePlan(employment.plan);
+    if (!parsed.data.items.length) return { items: plan?.items ?? [] };
+    if (!plan && review) return { error: "The next work session writes the first plan." };
+    const changed = changedPlan(plan, parsed.data.items, { id: run.id, now });
+    if ("error" in changed) return changed;
+    await tx.botEmployment.update({
+      where: { botId: run.botId },
+      data: { plan: changed.plan },
+    });
+    return { items: changed.plan.items };
+  });
+  if ("error" in result) return call.finish(result);
+  if (parsed.data.items.length) await ctx.deps.events.publishSpaceChange?.(run.spaceId, "routines");
+  return call.finish({
+    ok: true,
+    minutesWorked: Math.round((now.getTime() - run.createdAt.getTime()) / MINUTE_MS),
+    plan: result.items,
   });
 }
 
@@ -160,8 +246,36 @@ export async function runEmployeeReport(
   const parsed = employeeReportArgs.safeParse(call.args);
   if (!parsed.success)
     return call.finish({ error: parsed.error.issues.map(({ message }) => message).join("; ") });
-  if (containsSecret(parsed.data.note, ctx.secrets))
-    return call.finish({ error: "Write the note without secrets." });
+  if (containsSecret(`${parsed.data.done}\n${parsed.data.note}`, ctx.secrets))
+    return call.finish({ error: "Write the report without secrets." });
+  const employment = await ctx.deps.prisma.botEmployment.findUnique({
+    where: { botId: ctx.run.botId },
+    select: { plan: true, report: true },
+  });
+  const plan = employeePlan(employment?.plan);
+  const now = new Date();
+  const worked = now.getTime() - ctx.run.createdAt.getTime();
+  const open = openWork(plan, now);
+  const early =
+    !plan ||
+    (plan.runId !== ctx.runId &&
+      open.length > 0 &&
+      (!parsed.data.progress || worked < SHORT_SESSION_MS));
+  const own = (report: { runId: string } | null) => report?.runId === ctx.runId;
+  // Once: a session that has nothing it can do after all still ends.
+  if (
+    early &&
+    !own(sentBackSchema.parse(employment?.report)) &&
+    !own(reportSchema.parse(employment?.report))
+  ) {
+    await ctx.deps.prisma.botEmployment.updateMany({
+      where: { botId: ctx.run.botId, userId: ctx.run.userId },
+      data: { report: { runId: ctx.runId, sentBack: true } },
+    });
+    return call.finish({
+      error: plan ? employeeKeepWorking(Math.round(worked / MINUTE_MS), open) : EMPLOYEE_NEEDS_PLAN,
+    });
+  }
   await ctx.deps.prisma.botEmployment.updateMany({
     where: { botId: ctx.run.botId, userId: ctx.run.userId },
     data: { report: { ...parsed.data, runId: ctx.runId } },
@@ -183,14 +297,9 @@ export async function employeeEndsQuietly(
   const report = reportSchema.parse(employment.report);
   return !(
     (report?.runId === run.id && report.important) ||
+    employeePlan(employment.plan)?.runId === run.id ||
     summaryDue(employment.summaryAt, run.createdAt, routine.timezone)
   );
-}
-
-function employeeRestMinutes(stalled: number, asked: number | undefined): number {
-  const { min, max } = EMPLOYEE_REST_MINUTES;
-  const slowed = stalled >= STALLED_AFTER ? 15 * 2 ** Math.min(stalled - STALLED_AFTER, 8) : min;
-  return Math.min(max, Math.max(min, slowed, asked ?? min));
 }
 
 /** A work session ended: keep its note and set when the next one starts. */
@@ -221,7 +330,15 @@ export async function settleEmployeeSession(
       const stalled = known ? employment.stalled : progress ? 0 : employment.stalled + 1;
       const note =
         report && !known
-          ? [{ runId: run.id, at: now.toISOString(), progress, note: report.note }]
+          ? [
+              {
+                runId: run.id,
+                at: now.toISOString(),
+                progress,
+                note: report.note,
+                ...(report.done ? { done: report.done } : {}),
+              },
+            ]
           : [];
       await tx.botEmployment.update({
         where: { botId: run.botId },
@@ -233,14 +350,25 @@ export async function settleEmployeeSession(
             : {}),
         },
       });
-      const nextRunAt = new Date(
-        now.getTime() + employeeRestMinutes(stalled, report?.restMinutes) * MINUTE_MS,
-      );
+      const plan = employeePlan(employment.plan);
+      const rest = employeeRestMinutes({ stalled, asked: report?.restMinutes, plan, now });
+      const nextRunAt = new Date(now.getTime() + rest * MINUTE_MS);
       const { count } = await tx.routine.updateMany({
         where: { id: routineId, active: true },
         data: { nextRunAt },
       });
       if (count) await deps.jobs.enqueueIn(tx, routineWakeupJob(routineId, nextRunAt));
+      // The plan was just made: a review fits the older routines to it before the next session.
+      if (!known && plan?.runId === run.id) {
+        const review = await tx.routine.findFirst({
+          where: { botId: run.botId, role: EMPLOYEE_REVIEW, active: true },
+          select: { id: true },
+        });
+        if (review) {
+          await tx.routine.update({ where: { id: review.id }, data: { nextRunAt: now } });
+          await deps.jobs.enqueueIn(tx, routineWakeupJob(review.id, now));
+        }
+      }
     });
     await deps.events.publishSpaceChange?.(run.spaceId, "routines");
   } catch (error) {
@@ -261,7 +389,7 @@ async function employeeRoutine(ctx: Pick<RunContext, "deps" | "run">) {
       id: started.routineId,
       botId: run.botId,
       userId: run.userId,
-      role: { in: [EMPLOYEE_WORK, EMPLOYEE_REVIEW, EMPLOYEE_MADE] },
+      role: { in: [EMPLOYEE_WORK, EMPLOYEE_REVIEW, EMPLOYEE_MADE, EMPLOYEE_TAKEN] },
       bot: employedBy(run.userId),
     },
     select: { id: true, role: true },
@@ -324,15 +452,24 @@ const REVIEW_TOOLS: ReadonlySet<string> = new Set([
   "scratchpad_list",
   "scratchpad_update",
   "update_bot",
+  EMPLOYEE_PLAN_TOOL,
 ]);
-/** A work session reaches its owner through its reply, and leaves its instructions to the review. */
-const WORK_HIDDEN_TOOLS: ReadonlySet<string> = new Set(["message_user", "call_user", "update_bot"]);
+/**
+ * A work session reaches its owner through its reply, and leaves its instructions and routines to
+ * the review, which pauses a routine rather than delete it.
+ */
+const WORK_HIDDEN_TOOLS: ReadonlySet<string> = new Set([
+  "message_user",
+  "call_user",
+  "update_bot",
+  "schedule_cancel",
+]);
 
 /** Enforced at dispatch too: what a model is offered is no boundary. */
 export function employeeToolAllowed(name: string, run: RoleRun): boolean {
   if (employeeReviewSession(run)) return REVIEW_TOOLS.has(name);
   if (employeeWorkSession(run)) return !WORK_HIDDEN_TOOLS.has(name);
-  return name !== EMPLOYEE_REPORT_TOOL;
+  return name !== EMPLOYEE_REPORT_TOOL && name !== EMPLOYEE_PLAN_TOOL;
 }
 
 /** Limits on a routine an employee makes for itself, or null when the run is not an employee's. */
@@ -346,4 +483,150 @@ export async function employeeRoutineLimits(ctx: Pick<RunContext, "deps" | "run"
     minGapMs: MIN_EMPLOYEE_ROUTINE_GAP_MS,
     full: made >= MAX_EMPLOYEE_ROUTINES,
   };
+}
+
+const RESTORED = {
+  name: true,
+  prompt: true,
+  crons: true,
+  timezone: true,
+  active: true,
+  endsAt: true,
+  inChat: true,
+  sendToMessagingApp: true,
+} satisfies Prisma.RoutineSelect;
+const routineTextSchema = z.object({
+  name: z.string(),
+  prompt: z.string(),
+  crons: z.array(z.string()),
+  timezone: z.string(),
+  active: z.boolean(),
+  endsAt: z.coerce.date().nullable(),
+  inChat: z.boolean(),
+  sendToMessagingApp: z.boolean(),
+});
+type RoutineText = z.infer<typeof routineTextSchema>;
+const takenSchema = z
+  .array(z.object({ id: z.string(), before: routineTextSchema, left: routineTextSchema }))
+  .catch([]);
+
+const stored = (taken: z.infer<typeof takenSchema>) =>
+  JSON.parse(JSON.stringify(taken)) as Prisma.InputJsonValue;
+
+/**
+ * Runs an employed agent's change to one of its owner's routines, keeping the routine as it was.
+ * `before` is written ahead of the first change, so a crash between the two loses nothing.
+ */
+export async function employeeRoutineChange<T extends object>(
+  ctx: Pick<RunContext, "deps" | "run">,
+  args: Record<string, unknown>,
+  change: () => Promise<T>,
+): Promise<T | { error: string }> {
+  const { prisma } = ctx.deps;
+  const { run } = ctx;
+  const routineId = typeof args.routineId === "string" ? args.routineId.trim() : "";
+  if (!routineId || !(await employeeRoutine(ctx))) return change();
+  const where = { id: routineId, botId: run.botId };
+  const routine = await prisma.routine.findFirst({
+    where,
+    select: { ...RESTORED, role: true, userId: true, watch: true },
+  });
+  if (!routine || (routine.role !== null && routine.role !== EMPLOYEE_TAKEN)) return change();
+  if (routine.userId !== run.userId)
+    return { error: "Someone else made this routine. Leave it as it is." };
+  if (routine.watch !== null || args.on !== undefined || args.watch !== undefined)
+    return {
+      error:
+        "Leave the events and watches of the owner's routines as they are. Make a routine of your own with schedule_create instead.",
+    };
+  const keep = async (write: (taken: z.infer<typeof takenSchema>, now: RoutineText) => void) =>
+    prisma.$transaction(async (tx) => {
+      await tx.$queryRaw`SELECT "botId" FROM bot_employments WHERE "botId" = ${run.botId} FOR UPDATE`;
+      const [employment, row] = await Promise.all([
+        tx.botEmployment.findUnique({ where: { botId: run.botId }, select: { takenOver: true } }),
+        tx.routine.findFirst({ where, select: RESTORED }),
+      ]);
+      if (!employment || !row) return false;
+      const taken = takenSchema.parse(employment.takenOver);
+      write(taken, row);
+      await tx.botEmployment.update({
+        where: { botId: run.botId },
+        data: { takenOver: stored(taken) },
+      });
+      await tx.routine.updateMany({ where, data: { role: EMPLOYEE_TAKEN } });
+      return true;
+    });
+  const kept = await keep((taken, row) => {
+    const known = taken.find(({ id }) => id === routineId);
+    if (!known) taken.push({ id: routineId, before: row, left: row });
+    // The owner changed it since: theirs is what comes back.
+    else if (!sameText(known.left, row)) known.before = row;
+  });
+  if (!kept) return { error: "Employee mode is off." };
+  const result = await change();
+  if (!("error" in result))
+    await keep((taken, row) => {
+      const known = taken.find(({ id }) => id === routineId);
+      if (known) known.left = row;
+    });
+  return result;
+}
+
+const sameText = (a: RoutineText, b: RoutineText) =>
+  a.name === b.name &&
+  a.prompt === b.prompt &&
+  a.timezone === b.timezone &&
+  a.crons.join("\n") === b.crons.join("\n");
+
+/**
+ * The owner's routines as they were before, once Employee mode is off. One the owner edited since
+ * the agent last touched it stays as it is. All become ordinary routines again.
+ */
+export async function restoreTakenRoutines(
+  deps: { jobs: JobPublisher },
+  tx: Prisma.TransactionClient,
+  botId: string,
+  takenOver: unknown,
+  now = new Date(),
+): Promise<void> {
+  const taken = new Map(takenSchema.parse(takenOver).map((entry) => [entry.id, entry]));
+  const routines = await tx.routine.findMany({
+    where: { botId, role: EMPLOYEE_TAKEN },
+    select: { ...RESTORED, id: true, nextRunAt: true, resumeOnRestore: true },
+  });
+  for (const { id, nextRunAt: due, resumeOnRestore, ...row } of routines) {
+    const entry = taken.get(id);
+    const on = row.active || resumeOnRestore;
+    const text = entry && sameText(entry.left, row) ? entry.before : row;
+    // Whether it runs is the owner's when they switched it since, else as it was before.
+    const wanted = entry && on === entry.left.active ? entry.before.active : on;
+    const next = isOneShotRoutineCrons(text.crons)
+      ? due && due > now
+        ? due
+        : null
+      : nextCronDateAcross(text.crons, now, text.timezone);
+    const nextRunAt = wanted && next && !(text.endsAt && next > text.endsAt) ? next : null;
+    await tx.routine.update({
+      where: { id },
+      data: { ...text, role: null, resumeOnRestore: false, active: nextRunAt !== null, nextRunAt },
+    });
+    if (nextRunAt) await deps.jobs.enqueueIn(tx, routineWakeupJob(id, nextRunAt));
+    else await deps.jobs.cancelIn(tx, routineJobKey(id));
+  }
+}
+
+/** Planning and reviewing decide how all later work goes, so they think harder than usual. */
+export async function employeeThinkingLevel<T extends string | null | undefined>(
+  prisma: PrismaClient,
+  run: SessionRun & RoleRun,
+  saved: T,
+): Promise<T | "high"> {
+  if (saved === "high" || saved === "xhigh" || saved === "max") return saved;
+  if (employeeReviewSession(run)) return "high";
+  if (!employeeWorkSession(run)) return saved;
+  const employment = await prisma.botEmployment.findUnique({
+    where: { botId: run.botId },
+    select: { plan: true },
+  });
+  return employment && !employeePlan(employment.plan) ? "high" : saved;
 }

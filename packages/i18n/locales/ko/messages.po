@@ -8719,6 +8719,7 @@ msgstr "완료"
 #: apps/web/src/pages/space/Calendar.tsx
 #: apps/web/src/pages/space/collection-dialogs.tsx
 #: apps/web/src/pages/space/ticket-status.ts
+#: packages/i18n/src/bots/employee.ts
 msgid "Done"
 msgstr "완료"
 
@@ -8800,6 +8801,10 @@ msgstr "이미지를 끌어다 놓거나 붙여넣으세요"
 #: apps/web/src/pages/shell/chat/image-markup.tsx
 msgid "Draw"
 msgstr "그리기"
+
+#: packages/i18n/src/bots/employee.ts
+msgid "Dropped"
+msgstr "중단됨"
 
 #: apps/mobile/components/bots/bot-profile-menu.tsx
 #: apps/web/src/pages/shell/chat/bot-context-menu.tsx
@@ -9006,6 +9011,10 @@ msgstr "쉼표로 구분한 이메일"
 #: apps/mobile/lib/platform/app-version.ts
 msgid "Embedded"
 msgstr "내장"
+
+#: packages/i18n/src/bots/employee.ts
+msgid "Employee"
+msgstr "직원"
 
 #: packages/i18n/src/bots/employee.ts
 msgid "Employee mode"
@@ -9266,8 +9275,8 @@ msgid "Every {n} hours at :{minute}"
 msgstr "{n}시간마다 {minute}분"
 
 #: packages/i18n/src/bots/employee.ts
-msgid "Every 6 hours it can rewrite its instructions, skills and routines. You can restore older instructions."
-msgstr "6시간마다 지침, 스킬, 자동 실행을 다시 쓸 수 있습니다. 이전 지침은 복원할 수 있습니다."
+msgid "Every 6 hours it can rewrite its instructions and skills, and change your routines. Your routines come back when you turn it off."
+msgstr "6시간마다 지침과 스킬을 다시 쓰고 내 자동 실행을 변경할 수 있습니다. 끄면 자동 실행이 원래대로 돌아옵니다."
 
 #: apps/web/src/pages/settings/SharedNotesSettings.tsx
 msgid "Every bot in a space reads its memory and keeps it up to date."
@@ -10870,6 +10879,10 @@ msgid "It could not be opened. Try again from the sidebar."
 msgstr "열 수 없습니다. 사이드바에서 다시 시도하세요."
 
 #: packages/i18n/src/bots/employee.ts
+msgid "It is making a plan. You'll get it in the chat."
+msgstr "계획을 세우는 중입니다. 채팅으로 받게 됩니다."
+
+#: packages/i18n/src/bots/employee.ts
 msgid "It makes mistakes."
 msgstr "실수를 합니다."
 
@@ -11177,10 +11190,6 @@ msgstr "최근 사용"
 #: apps/web/src/components/DesktopUpdates.tsx
 msgid "Later"
 msgstr "나중에"
-
-#: apps/mobile/components/employee/employee-mode.tsx
-msgid "Latest update"
-msgstr "최근 소식"
 
 #: apps/web/src/pages/space/Mail.tsx
 msgid "Layout"
@@ -17791,6 +17800,10 @@ msgstr "{more}개 더 보기"
 msgid "Show all"
 msgstr "모두 보기"
 
+#: packages/i18n/src/bots/employee.ts
+msgid "Show all ({count})"
+msgstr "모두 보기({count})"
+
 #: apps/mobile/app/(settings)/account.tsx
 msgid "Show all accounts in inbox"
 msgstr "받은편지함에 모든 계정 표시"
@@ -18985,6 +18998,10 @@ msgstr "탭하여 열기"
 #: apps/web/src/components/computers/ComputerProviderSettings.tsx
 msgid "Target"
 msgstr "대상"
+
+#: packages/i18n/src/bots/employee.ts
+msgid "Target: {target}"
+msgstr "목표: {target}"
 
 #: apps/mobile/components/home/calendar/CalendarContent.tsx
 #: apps/web/src/home/calendar/DayList.tsx
@@ -21237,6 +21254,10 @@ msgstr "마이크 오디오를 기다리는 중…"
 msgid "Waiting for this bot’s response."
 msgstr "이 봇의 응답을 기다리는 중입니다."
 
+#: packages/i18n/src/bots/employee.ts
+msgid "Waiting for you"
+msgstr "내 답변 대기 중"
+
 #: apps/web/src/components/models/SubscriptionSignInSteps.tsx
 msgid "Waiting for you to sign in"
 msgstr "로그인을 기다리는 중"
@@ -21261,6 +21282,10 @@ msgstr "줄에서 기다리는 중…"
 #: apps/mobile/app/(settings)/voice.tsx
 msgid "Waiting sound"
 msgstr "대기음"
+
+#: packages/i18n/src/bots/employee.ts
+msgid "Waiting until {time}"
+msgstr "{time}까지 대기"
 
 #: apps/mobile/lib/cards/app-connect.ts
 #: apps/web/src/pages/shell/chat/message-cards.tsx
@@ -21402,6 +21427,7 @@ msgid "What it adds"
 msgstr "추가되는 항목"
 
 #: apps/mobile/components/swipe/swipe-agents-feed.tsx
+#: packages/i18n/src/bots/employee.ts
 msgid "What it did"
 msgstr "한 일"
 
@@ -21606,6 +21632,10 @@ msgstr "하지 않음"
 #: packages/i18n/src/account/signup-survey.ts
 msgid "Work"
 msgstr "업무"
+
+#: packages/i18n/src/bots/employee.ts
+msgid "Work plan"
+msgstr "작업 계획"
 
 #: apps/mobile/components/bots/bot-avatar.tsx
 #: apps/mobile/components/inbox/inbox-activity.tsx

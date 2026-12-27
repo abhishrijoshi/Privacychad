@@ -92,6 +92,10 @@ function rosterRunErrorId(
   return latestRun.id;
 }
 
+/** Employee mode is on, for the owner it was turned on by. */
+const isEmployed = (bot: { userId?: string; employment?: { userId: string } | null }) =>
+  Boolean(bot.employment && bot.employment.userId === bot.userId);
+
 function mapBot(
   bot: {
     id: string;
@@ -122,6 +126,7 @@ function mapBot(
     teamChatRules?: string;
     crossSpaceCommunication?: boolean;
     serverAccessAt?: Date | null;
+    employment?: { userId: string } | null;
     dailyCheckIns?: boolean;
     fleetManagement?: boolean;
     replyMode?: string;
@@ -176,6 +181,7 @@ function mapBot(
     teamChatRules: bot.teamChatRules ?? "",
     crossSpaceCommunication: bot.crossSpaceCommunication ?? true,
     serverAccess: Boolean(bot.serverAccessAt),
+    ...(isEmployed(bot) ? { employed: true } : {}),
     dailyCheckIns: bot.dailyCheckIns ?? true,
     fleetManagement: bot.fleetManagement ?? true,
     replyMode: bot.replyMode === "messages" ? "messages" : "chat",
@@ -256,6 +262,7 @@ export function createRepos(
           parentBotId: true,
           conversationMode: true,
           access: true,
+          employment: { select: { userId: true } },
           members: { where: { userId }, select: { role: true } },
           thread: { select: { id: true, reads: readStateFor(userId) } },
           memberThreads: {
@@ -297,6 +304,7 @@ export function createRepos(
         access: botAccessOf(bot),
         canEdit: canEditBotRecord(bot, userId, spaceOwner, bot.members?.[0]?.role),
         canManageAccess: canManageBotAccessRecord(bot, userId, spaceOwner),
+        ...(isEmployed(bot) ? { employed: true } : {}),
       };
     });
   }
@@ -329,6 +337,7 @@ export function createRepos(
           },
           runs: viewerActiveRuns(actor.userId),
           computer: { select: { scope: true } },
+          employment: { select: { userId: true } },
         },
         orderBy: [{ pinned: "desc" }, { position: "asc" }, { createdAt: "asc" }],
       });

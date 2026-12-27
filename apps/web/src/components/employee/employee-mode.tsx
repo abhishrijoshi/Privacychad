@@ -28,6 +28,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useId, useState } from "react";
 import { useSave, useSpaceQueries } from "../../lib/query/query";
 import { SettingsCard, SwitchRow } from "../../pages/shell/bots/bot-settings-sections";
+import { EmployeeWork } from "./employee-work";
 
 /** The agent's own owner gives it a goal to work on by itself, or pauses and ends that. */
 export function EmployeeMode({
@@ -80,11 +81,6 @@ function OwnEmployeeMode({ botId, serverAccess }: { botId: string; serverAccess:
             <p className="mt-2 line-clamp-3 wrap-anywhere text-foreground" dir="auto">
               {on.goal}
             </p>
-            {on.lastNote ? (
-              <p className="mt-1 line-clamp-3 wrap-anywhere" dir="auto">
-                {on.lastNote}
-              </p>
-            ) : null}
             <div className="mt-2 flex flex-wrap gap-2">
               <Button
                 type="button"
@@ -99,6 +95,7 @@ function OwnEmployeeMode({ botId, serverAccess }: { botId: string; serverAccess:
                 <Trans>Edit goal</Trans>
               </Button>
             </div>
+            <EmployeeWork on={on} />
           </>
         ) : (
           <p>{employeeModeNote()}</p>

@@ -4,6 +4,7 @@ import { Trans, useLingui } from "@lingui/react/macro";
 import type { Bot, BotSection, Group, Me, Space, ThreadSnapshot } from "@rakazo/contracts";
 import { formatShortHistoryDate, inboxFilterPicker } from "@rakazo/core";
 import type { RosterDropAction, RosterDropTarget } from "@rakazo/core/bot-sections";
+import { employeeBadge } from "@rakazo/i18n/employee";
 import {
   BotAvatar,
   Button,
@@ -292,7 +293,13 @@ export function SidebarRoster({
               }
             >
               {group.bots.map((item) => {
-                const origin = inbox.labels.get(item.chat.spaceId);
+                const origin =
+                  [
+                    inbox.labels.get(item.chat.spaceId),
+                    item.kind === "bot" && item.chat.employed ? employeeBadge() : null,
+                  ]
+                    .filter(Boolean)
+                    .join(", ") || undefined;
                 const selected =
                   (item.kind === "bot" && !inGroup && active?.id === item.chat.id) ||
                   (item.kind === "group" && inGroup && activeGroup?.id === item.chat.id);

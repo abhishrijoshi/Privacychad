@@ -314,16 +314,22 @@ export {
   EMPLOYEE_MADE,
   EMPLOYEE_REVIEW,
   EMPLOYEE_REVIEW_EVERY_MS,
+  EMPLOYEE_TAKEN,
   EMPLOYEE_WORK,
   employeeActs,
   employeeEndsQuietly,
   employeeMessagesSpent,
   employeeNote,
   employeeNotes,
+  employeeRoutineChange,
   employeeRoutines,
+  employeeThinkingLevel,
+  restoreTakenRoutines,
+  runEmployeePlan,
   runEmployeeReport,
   settleEmployeeSession,
 } from "./routines/employee/employee.js";
+export { employeePlan } from "./routines/employee/employee-plan.js";
 export * from "./routines/release-watch.js";
 export { releaseRoutineBackoffs } from "./routines/routine-backoff.js";
 export {

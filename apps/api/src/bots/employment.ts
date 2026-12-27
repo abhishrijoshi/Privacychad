@@ -3,20 +3,28 @@ import {
   EMPLOYEE_MADE,
   EMPLOYEE_REVIEW,
   EMPLOYEE_REVIEW_EVERY_MS,
+  EMPLOYEE_TAKEN,
   EMPLOYEE_WORK,
   employeeNotes,
+  employeePlan,
   employeeRoutines,
   othersWroteToBot,
+  restoreTakenRoutines,
   stopThreadRuns,
   userTimeZone,
 } from "@rakazo/adapters";
 import type { Actor, BotEmployment } from "@rakazo/contracts";
 import { ACTIVE_RUN_STATUSES, ClientError } from "@rakazo/core";
 import { allowAllRefusal, IsolationError, isUniqueViolation } from "@rakazo/db";
+import { getLogger } from "@rakazo/logging";
 import type { RouterDeps } from "../router.js";
 import { resumeRoutinesAfterRestore } from "../routines/routine-resume.js";
 
 const SESSIONS = [EMPLOYEE_WORK, EMPLOYEE_REVIEW];
+/** What it runs on its own beside its sessions. */
+const OWN_ROUTINES = [EMPLOYEE_MADE, EMPLOYEE_TAKEN];
+/** Sessions shown as what it did lately. */
+const ACTIVITY_SHOWN = 20;
 const DAY_MS = 24 * 60 * 60_000;
 
 /** The person's own agent. Employee mode acts as its owner, so nobody else sees or changes it. */
@@ -69,12 +77,18 @@ export async function readEmployment(
       : working
         ? "working"
         : "resting";
+  const notes = employeeNotes(employment.log);
   return {
     goal: employment.goal,
     state,
     sessions,
     nextSessionAt: state === "resting" ? (work?.nextRunAt?.toISOString() ?? null) : null,
-    lastNote: employeeNotes(employment.log).at(-1)?.note ?? null,
+    lastNote: notes.at(-1)?.done ?? notes.at(-1)?.note ?? null,
+    plan: employeePlan(employment.plan)?.items ?? [],
+    activity: notes
+      .slice(-ACTIVITY_SHOWN)
+      .reverse()
+      .map(({ at, done, note }) => ({ at, done: done ?? note })),
   };
 }
 
@@ -83,6 +97,25 @@ async function saved(deps: RouterDeps, actor: Actor, botId: string): Promise<Bot
   const employment = await readEmployment(deps, actor, botId);
   if (!employment) throw new ClientError("CONFLICT", "Employee mode is off for this agent.");
   return employment;
+}
+
+/** Every open chat list marks, or stops marking, the agent as an employee. */
+async function showInLists(deps: RouterDeps, actor: Actor, botId: string) {
+  const thread = await deps.prisma.thread.findUnique({
+    where: { botId },
+    select: { id: true, bot: { select: { name: true, description: true } } },
+  });
+  if (!thread?.bot) return;
+  await deps.events
+    .append({
+      spaceId: actor.spaceId,
+      threadId: thread.id,
+      botId,
+      type: "bot.updated",
+      payload: { botId, ...thread.bot },
+    })
+    // Saved already; the lists show it at their next read.
+    .catch((error) => getLogger().warn("employee mode signal", error));
 }
 
 /** The person just accepted the warning; each turning on asks for it again. */
@@ -137,6 +170,7 @@ export async function startEmployment(
       throw new ClientError("CONFLICT", "Employee mode is already on for this agent.");
     throw error;
   }
+  await showInLists(deps, actor, botId);
   return saved(deps, actor, botId);
 }
 
@@ -159,7 +193,7 @@ async function stopSessions(deps: RouterDeps, actor: Actor, botId: string) {
   const runs = await deps.prisma.run.findMany({
     where: {
       botId,
-      routine: { role: { in: [...SESSIONS, EMPLOYEE_MADE] } },
+      routine: { role: { in: [...SESSIONS, ...OWN_ROUTINES] } },
       status: { in: [...ACTIVE_RUN_STATUSES] },
     },
     select: { id: true, routineId: true, threadId: true },
@@ -180,7 +214,7 @@ export async function pauseEmployment(
     await deps.prisma.$transaction(async (tx) => {
       await tx.botEmployment.update({ where: { botId }, data: { pausedAt: now } });
       await tx.routine.updateMany({
-        where: { botId, role: EMPLOYEE_MADE, active: true },
+        where: { botId, role: { in: OWN_ROUTINES }, active: true },
         data: { active: false, nextRunAt: null, resumeOnRestore: true },
       });
       await tx.routine.updateMany({
@@ -208,7 +242,10 @@ export async function pauseEmployment(
   return saved(deps, actor, botId);
 }
 
-/** Turns it off: sessions end at once, and the routines it made stay, paused. */
+/**
+ * Turns it off: sessions end at once, the routines it made stay, paused, and the person's own that
+ * it changed are as they were.
+ */
 export async function stopEmployment(deps: RouterDeps, actor: Actor, botId: string) {
   await ownBot(deps, actor, botId);
   const ended = await deps.prisma.$transaction(async (tx) => {
@@ -216,7 +253,9 @@ export async function stopEmployment(deps: RouterDeps, actor: Actor, botId: stri
       where: { botId, role: { in: [...SESSIONS, EMPLOYEE_MADE] } },
       select: { id: true },
     });
+    const employment = await tx.botEmployment.findUnique({ where: { botId } });
     await tx.botEmployment.deleteMany({ where: { botId, userId: actor.userId } });
+    await restoreTakenRoutines(deps, tx, botId, employment?.takenOver);
     await tx.routine.updateMany({
       where: { botId, role: { in: [...SESSIONS, EMPLOYEE_MADE] } },
       data: { active: false, nextRunAt: null, resumeOnRestore: false },
@@ -231,5 +270,6 @@ export async function stopEmployment(deps: RouterDeps, actor: Actor, botId: stri
   });
   for (const { id } of ended) await deps.jobs.cancel(routineJobKey(id));
   await deps.events.publishSpaceChange?.(actor.spaceId, "routines");
+  await showInLists(deps, actor, botId);
   return { ok: true as const };
 }

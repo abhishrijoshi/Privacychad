@@ -141,6 +141,8 @@ export const BotSchema = z.object({
   crossSpaceCommunication: z.boolean().optional(),
   /** The bot may run commands on the self-hosted server itself, outside its sandbox (Labs). */
   serverAccess: z.boolean().optional(),
+  /** Employee mode is on. */
+  employed: z.boolean().optional(),
   dailyCheckIns: z.boolean().optional(),
   fleetManagement: z.boolean().default(true),
   replyMode: ReplyModeSchema.default("chat"),

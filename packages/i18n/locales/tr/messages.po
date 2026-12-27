@@ -8719,6 +8719,7 @@ msgstr "Bitti"
 #: apps/web/src/pages/space/Calendar.tsx
 #: apps/web/src/pages/space/collection-dialogs.tsx
 #: apps/web/src/pages/space/ticket-status.ts
+#: packages/i18n/src/bots/employee.ts
 msgid "Done"
 msgstr "Bitti"
 
@@ -8800,6 +8801,10 @@ msgstr "Görüntüyü sürükleyip bırakın veya yapıştırın"
 #: apps/web/src/pages/shell/chat/image-markup.tsx
 msgid "Draw"
 msgstr "Çiz"
+
+#: packages/i18n/src/bots/employee.ts
+msgid "Dropped"
+msgstr "Bırakıldı"
 
 #: apps/mobile/components/bots/bot-profile-menu.tsx
 #: apps/web/src/pages/shell/chat/bot-context-menu.tsx
@@ -9006,6 +9011,10 @@ msgstr "Virgülle ayrılmış e-postalar"
 #: apps/mobile/lib/platform/app-version.ts
 msgid "Embedded"
 msgstr "Gömülü"
+
+#: packages/i18n/src/bots/employee.ts
+msgid "Employee"
+msgstr "Çalışan"
 
 #: packages/i18n/src/bots/employee.ts
 msgid "Employee mode"
@@ -9266,8 +9275,8 @@ msgid "Every {n} hours at :{minute}"
 msgstr "Her {n} saatte bir :{minute}"
 
 #: packages/i18n/src/bots/employee.ts
-msgid "Every 6 hours it can rewrite its instructions, skills and routines. You can restore older instructions."
-msgstr "Her 6 saatte bir talimatlarını, becerilerini ve rutinlerini yeniden yazabilir. Eski talimatları geri yükleyebilirsin."
+msgid "Every 6 hours it can rewrite its instructions and skills, and change your routines. Your routines come back when you turn it off."
+msgstr "Her 6 saatte bir talimatlarını ve becerilerini yeniden yazabilir, rutinlerini değiştirebilir. Kapattığında rutinlerin eski haline döner."
 
 #: apps/web/src/pages/settings/SharedNotesSettings.tsx
 msgid "Every bot in a space reads its memory and keeps it up to date."
@@ -10870,6 +10879,10 @@ msgid "It could not be opened. Try again from the sidebar."
 msgstr "Açılamadı. Kenar çubuğundan tekrar dene."
 
 #: packages/i18n/src/bots/employee.ts
+msgid "It is making a plan. You'll get it in the chat."
+msgstr "Bir plan hazırlıyor. Sohbette alacaksın."
+
+#: packages/i18n/src/bots/employee.ts
 msgid "It makes mistakes."
 msgstr "Hata yapar."
 
@@ -11177,10 +11190,6 @@ msgstr "Son kullanılan"
 #: apps/web/src/components/DesktopUpdates.tsx
 msgid "Later"
 msgstr "Daha sonra"
-
-#: apps/mobile/components/employee/employee-mode.tsx
-msgid "Latest update"
-msgstr "Son durum"
 
 #: apps/web/src/pages/space/Mail.tsx
 msgid "Layout"
@@ -17791,6 +17800,10 @@ msgstr "{more} tane daha göster"
 msgid "Show all"
 msgstr "Tümünü göster"
 
+#: packages/i18n/src/bots/employee.ts
+msgid "Show all ({count})"
+msgstr "Tümünü göster ({count})"
+
 #: apps/mobile/app/(settings)/account.tsx
 msgid "Show all accounts in inbox"
 msgstr "Tüm hesapları gelen kutusunda göster"
@@ -18985,6 +18998,10 @@ msgstr "Açmak için dokun"
 #: apps/web/src/components/computers/ComputerProviderSettings.tsx
 msgid "Target"
 msgstr "Hedef"
+
+#: packages/i18n/src/bots/employee.ts
+msgid "Target: {target}"
+msgstr "Hedef: {target}"
 
 #: apps/mobile/components/home/calendar/CalendarContent.tsx
 #: apps/web/src/home/calendar/DayList.tsx
@@ -21237,6 +21254,10 @@ msgstr "Mikrofon sesi bekleniyor…"
 msgid "Waiting for this bot’s response."
 msgstr "Bu botun yanıtı bekleniyor."
 
+#: packages/i18n/src/bots/employee.ts
+msgid "Waiting for you"
+msgstr "Seni bekliyor"
+
 #: apps/web/src/components/models/SubscriptionSignInSteps.tsx
 msgid "Waiting for you to sign in"
 msgstr "Oturum açman bekleniyor"
@@ -21261,6 +21282,10 @@ msgstr "Sırada bekleniyor…"
 #: apps/mobile/app/(settings)/voice.tsx
 msgid "Waiting sound"
 msgstr "Bekleme sesi"
+
+#: packages/i18n/src/bots/employee.ts
+msgid "Waiting until {time}"
+msgstr "{time} zamanına kadar bekliyor"
 
 #: apps/mobile/lib/cards/app-connect.ts
 #: apps/web/src/pages/shell/chat/message-cards.tsx
@@ -21402,6 +21427,7 @@ msgid "What it adds"
 msgstr "Ne ekliyor"
 
 #: apps/mobile/components/swipe/swipe-agents-feed.tsx
+#: packages/i18n/src/bots/employee.ts
 msgid "What it did"
 msgstr "Ne yaptı"
 
@@ -21606,6 +21632,10 @@ msgstr "Yapılmayacak"
 #: packages/i18n/src/account/signup-survey.ts
 msgid "Work"
 msgstr "İş"
+
+#: packages/i18n/src/bots/employee.ts
+msgid "Work plan"
+msgstr "Çalışma planı"
 
 #: apps/mobile/components/bots/bot-avatar.tsx
 #: apps/mobile/components/inbox/inbox-activity.tsx

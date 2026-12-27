@@ -4,13 +4,20 @@ Employee mode gives one agent a goal that it works on by itself. Only the agent'
 
 ## What it does
 
-- **Work sessions.** Each one picks a useful next step, does it, and leaves a note for the next. A new session starts 5 minutes after the last one ends. It rests up to 3 hours when nothing useful can be done, and slows down by itself after 3 sessions without progress. A session that never ends properly is followed by another within the hour.
-- **Updates.** Something important is posted in its chat at once. Everything else waits for one summary, due from 8:00 in your time zone. When it needs your answer, the question appears like any other and its next sessions go on without it, until 3 questions wait.
-- **A review every 6 hours.** It reads its own notes and may change its memory, skills, routines and instructions, then says in one line what it changed. A review has no web, email, files, apps or computer. If you edit the instructions while one runs, your text stays. Older instructions can be restored in the agent's settings.
+- **A plan first.** The first session looks at the product, the accounts it is signed in to, its routines and files, and past results. Then it writes 8 to 15 pieces of work with targets, across clearly different ways to the goal, and sends you the plan in its chat.
+- **Work sessions.** Each one works through several pieces for up to about 45 minutes and leaves a note for the next, which starts 5 minutes later. A session that wants to stop early while the plan has open work is sent back once. It rests longer, up to an hour, only when every piece waits for a time or for you, or after 3 sessions without progress.
+- **Your routines.** Right after the plan, and at each later review, it may change, pause or replace the agent's existing routines so that they serve the goal. The originals are kept.
+- **Updates.** The agent's panel shows the plan, what came of each piece, and what each session did. A real result, a problem or a decision for you is posted in its chat at once. Everything else waits for one summary, due from 8:00 in your time zone. When it needs your answer, the question appears like any other and its next sessions go on without it, until 3 questions wait.
+- **A review every 6 hours.** It compares results with targets and may change its plan, memory, skills, routines and instructions, then tells you what it changed. A review has no web, email, files, apps or computer. If you edit the instructions while one runs, your text stays. Older instructions can be restored in the agent's settings.
+
+## Limits per site
+
+The agent is told to keep the daily limits you gave it for each site, to use new places before doing more in old ones, to use one account per site, and to skip places that forbid promotion. A review may raise one site's limit by up to a fifth a week after 7 days without a warning, never above one and a half times yours, and tells you. Call a limit fixed in the agent's instructions to rule that out. The app cannot count what is typed into a website, so these limits depend on the model following them.
 
 ## What still asks
 
 - Payments, deletes and commands on your server, every time, even when approvals are set to **Never ask**.
+- Paid ads, as any other payment.
 - Emails, messages and posts through connected apps after the first 25 in 24 hours. What it types into a website with its own browser is not counted.
 - Everything else that usually asks, once a page, email or file it read tried to give it orders. This lasts for that session.
 - Changes that outlast the session, such as a new routine, when it makes them after reading outside content. It leaves those to its next review.
@@ -19,7 +26,7 @@ Block rules always refuse. It may keep 10 routines of its own, at most every 15 
 
 ## Turning it off
 
-**Pause** stops the current session and the routines it made, and **Resume** takes both up again. Turning it off ends the session at once and keeps the routines it made, switched off, as your own.
+**Pause** stops the current session, the routines it made and those of yours it changed, and **Resume** takes both up again. Turning it off ends the session at once, puts your own routines back as they were, and keeps the routines it made, switched off, as your own. A routine you edited after the agent did stays as you left it.
 
 It pauses by itself after 5 sessions in a row fail for the same reason, or when your model sign-in expires. When your model account runs out of credit, it waits longer and longer between tries, up to a day.
 
@@ -27,4 +34,4 @@ It is refused to guests, where the organization asks for approvals, and on an ag
 
 ## Cost
 
-Nonstop work can mean well over 100 sessions a day, all on your own model account. Start with one agent, look at **Usage** after the first day, and set a spending limit with your AI provider.
+Sessions run day and night, all on your own model account. Start with one agent, look at **Usage** after the first day, and set a spending limit with your AI provider.

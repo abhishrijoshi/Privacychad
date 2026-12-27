@@ -1,6 +1,6 @@
 import { i18n } from "@lingui/core";
 import { t } from "@lingui/core/macro";
-import type { BotEmployment } from "@rakazo/contracts";
+import type { BotEmployment, EmployeePlanItem } from "@rakazo/contracts";
 
 export function employeeModeLabel(): string {
   return t`Employee mode`;
@@ -59,7 +59,7 @@ export function employeeRisks(on: {
     {
       id: "changes",
       title: t`It changes itself.`,
-      text: t`Every 6 hours it can rewrite its instructions, skills and routines. You can restore older instructions.`,
+      text: t`Every 6 hours it can rewrite its instructions and skills, and change your routines. Your routines come back when you turn it off.`,
     },
     {
       id: "mistakes",
@@ -102,4 +102,57 @@ export function employeeStatus({ state, nextSessionAt, sessions }: BotEmployment
 
 export function employeeSaveFailed(): string {
   return t`Could not change Employee mode. Try again.`;
+}
+
+/** Marks an agent in the chat list while Employee mode is on. */
+export function employeeBadge(): string {
+  return t`Employee`;
+}
+
+export function employeePlanLabel(): string {
+  return t`Work plan`;
+}
+
+export function employeeActivityLabel(): string {
+  return t`What it did`;
+}
+
+export function employeeMakingPlan(): string {
+  return t`It is making a plan. You'll get it in the chat.`;
+}
+
+export function employeeShowAll(count: number): string {
+  return t`Show all (${count})`;
+}
+
+const clock = (at: string) =>
+  new Date(at).toLocaleString(i18n.locale || undefined, {
+    weekday: "short",
+    hour: "numeric",
+    minute: "2-digit",
+  });
+
+export const employeeActivityTime = clock;
+
+/** Where a piece of the plan stands, with what came of it. */
+export function employeePlanDetail({ state, until, target, result }: EmployeePlanItem): string {
+  const time = until ? clock(until) : "";
+  const standing =
+    state === "done"
+      ? t`Done`
+      : state === "dropped"
+        ? t`Dropped`
+        : state === "waiting"
+          ? until
+            ? t`Waiting until ${time}`
+            : t`Waiting for you`
+          : null;
+  return [standing, result || (target ? t`Target: ${target}` : null)].filter(Boolean).join(". ");
+}
+
+const ORDER = { open: 0, waiting: 1, done: 2, dropped: 3 };
+
+/** What it works on first, then what waits, then what is finished. */
+export function employeePlanInOrder(plan: readonly EmployeePlanItem[]): EmployeePlanItem[] {
+  return [...plan].sort((a, b) => ORDER[a.state] - ORDER[b.state]);
 }

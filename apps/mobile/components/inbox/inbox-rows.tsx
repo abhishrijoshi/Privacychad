@@ -2,6 +2,7 @@ import { ph } from "@lingui/core/macro";
 import { useLingui } from "@lingui/react/macro";
 import type { SpaceBot, SpaceGroup } from "@rakazo/contracts";
 import { chatSnoozed, chatWoke, isRunWorking, logoAvatarStatusActivity } from "@rakazo/core";
+import { employeeBadge } from "@rakazo/i18n/employee";
 import { botColors } from "@rakazo/ui-tokens";
 import type { ReactElement, ReactNode } from "react";
 import { createContext, memo, useContext, useEffect, useSyncExternalStore } from "react";
@@ -476,7 +477,7 @@ export function ChatSwipe({
 
 export const BotRow = memo(function BotRow({
   parkedRowKey,
-  origin,
+  origin: space,
   bot,
   day,
   now,
@@ -506,6 +507,8 @@ export const BotRow = memo(function BotRow({
   // Live activity belongs to the active account, which can have a bot with this same id.
   const activity = parkedRowKey ? logoAvatarStatusActivity(bot.status) : undefined;
   const waiting = useWaitingOnYou(bot, activity);
+  const origin =
+    [space, bot.employed ? employeeBadge() : null].filter(Boolean).join(", ") || undefined;
   // Spelled out because an explicit label replaces the one built from the row's children.
   const label = [
     bot.name,

@@ -8719,6 +8719,7 @@ msgstr "הושלם"
 #: apps/web/src/pages/space/Calendar.tsx
 #: apps/web/src/pages/space/collection-dialogs.tsx
 #: apps/web/src/pages/space/ticket-status.ts
+#: packages/i18n/src/bots/employee.ts
 msgid "Done"
 msgstr "הושלם"
 
@@ -8800,6 +8801,10 @@ msgstr "אפשר לגרור, לשחרר או להדביק תמונה"
 #: apps/web/src/pages/shell/chat/image-markup.tsx
 msgid "Draw"
 msgstr "ציור"
+
+#: packages/i18n/src/bots/employee.ts
+msgid "Dropped"
+msgstr "ננטש"
 
 #: apps/mobile/components/bots/bot-profile-menu.tsx
 #: apps/web/src/pages/shell/chat/bot-context-menu.tsx
@@ -9006,6 +9011,10 @@ msgstr "כתובות אימייל מופרדות בפסיקים"
 #: apps/mobile/lib/platform/app-version.ts
 msgid "Embedded"
 msgstr "מובנה"
+
+#: packages/i18n/src/bots/employee.ts
+msgid "Employee"
+msgstr "עובד"
 
 #: packages/i18n/src/bots/employee.ts
 msgid "Employee mode"
@@ -9266,8 +9275,8 @@ msgid "Every {n} hours at :{minute}"
 msgstr "כל {n} שעות בדקה {minute}"
 
 #: packages/i18n/src/bots/employee.ts
-msgid "Every 6 hours it can rewrite its instructions, skills and routines. You can restore older instructions."
-msgstr "כל 6 שעות הוא יכול לשכתב את ההוראות, המיומנויות והרוטינות שלו. אפשר לשחזר הוראות ישנות יותר."
+msgid "Every 6 hours it can rewrite its instructions and skills, and change your routines. Your routines come back when you turn it off."
+msgstr "כל 6 שעות הוא יכול לשכתב את ההוראות והמיומנויות שלו ולשנות את הרוטינות שלכם. הרוטינות שלכם חוזרות כשמכבים אותו."
 
 #: apps/web/src/pages/settings/SharedNotesSettings.tsx
 msgid "Every bot in a space reads its memory and keeps it up to date."
@@ -10870,6 +10879,10 @@ msgid "It could not be opened. Try again from the sidebar."
 msgstr "לא ניתן לפתוח אותו. כדאי לנסות שוב מהסרגל הצדדי."
 
 #: packages/i18n/src/bots/employee.ts
+msgid "It is making a plan. You'll get it in the chat."
+msgstr "הוא מכין תוכנית. תקבלו אותה בצ'אט."
+
+#: packages/i18n/src/bots/employee.ts
 msgid "It makes mistakes."
 msgstr "הוא טועה."
 
@@ -11177,10 +11190,6 @@ msgstr "שימוש אחרון"
 #: apps/web/src/components/DesktopUpdates.tsx
 msgid "Later"
 msgstr "מאוחר יותר"
-
-#: apps/mobile/components/employee/employee-mode.tsx
-msgid "Latest update"
-msgstr "עדכון אחרון"
 
 #: apps/web/src/pages/space/Mail.tsx
 msgid "Layout"
@@ -17791,6 +17800,10 @@ msgstr "להציג עוד {more}"
 msgid "Show all"
 msgstr "הצגת הכול"
 
+#: packages/i18n/src/bots/employee.ts
+msgid "Show all ({count})"
+msgstr "הצגת הכול ({count})"
+
 #: apps/mobile/app/(settings)/account.tsx
 msgid "Show all accounts in inbox"
 msgstr "הצגת כל החשבונות בדואר הנכנס"
@@ -18985,6 +18998,10 @@ msgstr "הקשה לפתיחה"
 #: apps/web/src/components/computers/ComputerProviderSettings.tsx
 msgid "Target"
 msgstr "יעד"
+
+#: packages/i18n/src/bots/employee.ts
+msgid "Target: {target}"
+msgstr "יעד: {target}"
 
 #: apps/mobile/components/home/calendar/CalendarContent.tsx
 #: apps/web/src/home/calendar/DayList.tsx
@@ -21237,6 +21254,10 @@ msgstr "ממתין לאודיו מהמיקרופון…"
 msgid "Waiting for this bot’s response."
 msgstr "ממתין לתשובה של הבוט הזה."
 
+#: packages/i18n/src/bots/employee.ts
+msgid "Waiting for you"
+msgstr "מחכה לכם"
+
 #: apps/web/src/components/models/SubscriptionSignInSteps.tsx
 msgid "Waiting for you to sign in"
 msgstr "ממתין להתחברות שלך"
@@ -21261,6 +21282,10 @@ msgstr "ממתין בתור…"
 #: apps/mobile/app/(settings)/voice.tsx
 msgid "Waiting sound"
 msgstr "צליל המתנה"
+
+#: packages/i18n/src/bots/employee.ts
+msgid "Waiting until {time}"
+msgstr "ממתין עד {time}"
 
 #: apps/mobile/lib/cards/app-connect.ts
 #: apps/web/src/pages/shell/chat/message-cards.tsx
@@ -21402,6 +21427,7 @@ msgid "What it adds"
 msgstr "מה הוא מוסיף"
 
 #: apps/mobile/components/swipe/swipe-agents-feed.tsx
+#: packages/i18n/src/bots/employee.ts
 msgid "What it did"
 msgstr "מה הוא עשה"
 
@@ -21606,6 +21632,10 @@ msgstr "לא יבוצע"
 #: packages/i18n/src/account/signup-survey.ts
 msgid "Work"
 msgstr "עבודה"
+
+#: packages/i18n/src/bots/employee.ts
+msgid "Work plan"
+msgstr "תוכנית עבודה"
 
 #: apps/mobile/components/bots/bot-avatar.tsx
 #: apps/mobile/components/inbox/inbox-activity.tsx
