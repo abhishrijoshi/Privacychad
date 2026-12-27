@@ -36,12 +36,16 @@ export function changedPlan(
 ): { plan: EmployeePlan } | { error: string } {
   const items = new Map((plan?.items ?? []).map((item) => [item.id, item]));
   let last = Math.max(0, ...[...items.keys()].map((id) => Number(id) || 0));
-  for (const { id, waitMinutes, ...change } of changes) {
+  for (const { id, waitMinutes, needsOwner, ...change } of changes) {
     const known = id === undefined ? undefined : items.get(id);
     if (id !== undefined && !known) return { error: `The plan has no piece ${id}.` };
     const title = change.title ?? known?.title;
     if (!title) return { error: "A new piece needs a title." };
     const state = change.state ?? known?.state ?? "open";
+    if (change.state === "waiting" && waitMinutes === undefined && !needsOwner)
+      return {
+        error: `"${title}" waits for what? Give waitMinutes, or needsOwner with what the owner must do in result. If only this session cannot do it, leave it open.`,
+      };
     const until =
       state !== "waiting"
         ? undefined

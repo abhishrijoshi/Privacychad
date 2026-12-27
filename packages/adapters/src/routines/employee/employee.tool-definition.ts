@@ -65,7 +65,7 @@ export const employeePlanArgs = z.object({
           .enum(["open", "waiting", "done", "dropped"])
           .optional()
           .describe(
-            "waiting: nothing can be done on it until a time or an answer from the owner. dropped: it does not work.",
+            "waiting: nothing can be done on it until a time, or until the owner does something. Work that only this session cannot do stays open: the next one starts in minutes. dropped: it does not work.",
           ),
         waitMinutes: z
           .number()
@@ -73,7 +73,13 @@ export const employeePlanArgs = z.object({
           .min(1)
           .max(MAX_WAIT_MINUTES)
           .optional()
-          .describe("With waiting: when to look again. Leave out when it waits for the owner."),
+          .describe("With waiting: when to look again."),
+        needsOwner: z
+          .boolean()
+          .optional()
+          .describe(
+            "With waiting, in place of waitMinutes: only the owner can unblock it, such as paying or signing in. Say in result what they must do.",
+          ),
         result: z
           .string()
           .trim()

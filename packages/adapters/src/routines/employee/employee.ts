@@ -43,8 +43,9 @@ export const EMPLOYEE_TAKEN = "employee_taken";
 const DAY_MS = 24 * 60 * 60_000;
 const MINUTE_MS = 60_000;
 export const EMPLOYEE_REVIEW_EVERY_MS = 6 * 60 * 60_000;
-/** A session that ends sooner, with work left in its plan, is sent back once. */
+/** A session that ends sooner, with work left in its plan, is sent back, this many times at most. */
 const SHORT_SESSION_MS = 15 * MINUTE_MS;
+const MAX_SENT_BACK = 3;
 const NOTES_KEPT = 60;
 /** Questions that may wait for the owner while sessions go on. */
 const OPEN_QUESTIONS = 3;
@@ -67,10 +68,7 @@ const reportSchema = employeeReportArgs
   .nullable()
   .catch(null);
 /** In place of a report: the session was sent back to work and has not reported since. */
-const sentBackSchema = z
-  .object({ runId: z.string(), sentBack: z.literal(true) })
-  .nullable()
-  .catch(null);
+const sentBackSchema = z.object({ runId: z.string(), sentBack: z.number() }).nullable().catch(null);
 
 export function employeeNotes(log: unknown) {
   return notesSchema.parse(log);
@@ -292,16 +290,14 @@ export async function runEmployeeReport(
       (!parsed.data.progress || worked < SHORT_SESSION_MS)) ||
     // An employee without open work finds some; that everything waits is no reason to stop.
     (plan.runId !== ctx.runId && open.length === 0);
-  const own = (report: { runId: string } | null) => report?.runId === ctx.runId;
-  // Once: a session that has nothing it can do after all still ends.
-  if (
-    early &&
-    !own(sentBackSchema.parse(employment?.report)) &&
-    !own(reportSchema.parse(employment?.report))
-  ) {
+  const back = sentBackSchema.parse(employment?.report);
+  const sentBack = back?.runId === ctx.runId ? back.sentBack : 0;
+  const reported = reportSchema.parse(employment?.report)?.runId === ctx.runId;
+  // Not for ever: a session that has nothing it can do after all still ends.
+  if (early && !reported && sentBack < MAX_SENT_BACK) {
     await ctx.deps.prisma.botEmployment.updateMany({
       where: { botId: ctx.run.botId, userId: ctx.run.userId },
-      data: { report: { runId: ctx.runId, sentBack: true } },
+      data: { report: { runId: ctx.runId, sentBack: sentBack + 1 } },
     });
     return call.finish({
       error: plan ? employeeKeepWorking(Math.round(worked / MINUTE_MS), open) : EMPLOYEE_NEEDS_PLAN,

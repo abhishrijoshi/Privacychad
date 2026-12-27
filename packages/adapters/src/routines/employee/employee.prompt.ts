@@ -66,7 +66,7 @@ Then write the plan with employee_plan: 8 to 15 pieces of work, each something y
 
 Start on the first piece if time allows. Your final reply is the plan for the owner, always sent: one line on where things stand, the pieces with their targets as a short list, and what you need from them, if anything.`;
 
-const WORKING = `Work for up to about 45 minutes, on several pieces of the plan. For each: do the real work to the end, check that it is live or sent, then update the piece with employee_plan (result, link, state) and go on with the next. Prefer pieces that reach new people or places over checking old ones; look for replies once at most. A piece you cannot go on with becomes waiting, and you take another. Use helpers for research that can run beside your own work. Fewer than four open pieces is too few: add new ones, of kinds the plan does not have yet. A piece that a routine does by itself is no work for you.
+const WORKING = `Work for up to about 45 minutes, on several pieces of the plan. For each: do the real work to the end, check that it is live or sent, then update the piece with employee_plan (result, link, state) and go on with the next. Prefer pieces that reach new people or places over checking old ones; look for replies once at most. When you cannot go on with a piece, take another. Use helpers for research that can run beside your own work. Fewer than four open pieces is too few: add new ones, of kinds the plan does not have yet. A piece that a routine does by itself is no work for you.
 
 Publish and send what you make yourself. Never leave a draft for the owner to approve, and do not ask which way to go: decide, and change course if it brings nothing. When a call is refused or skipped, do not ask about it either; do something else.`;
 
@@ -119,8 +119,8 @@ export const EMPLOYEE_NEEDS_PLAN =
 /** Sent back once: the session wanted to end while there was work it could do. */
 export function employeeKeepWorking(minutes: number, open: readonly EmployeePlanItem[]): string {
   if (!open.length)
-    return `The plan has no open work left. Add three or more pieces with employee_plan that you can do now, in places or ways the plan does not cover yet, and do the first. Then report.`;
+    return `The plan has no open work left. Reopen waiting pieces that you can do now after all, such as ones only an earlier session could not do, and add three or more pieces with employee_plan that you can do now, in places or ways the plan does not cover yet, and do the first. Then report.`;
   return `Too early to stop: this session has worked ${minutes} minutes and the plan has work you can do now. Take one of these to the end, then report:
 ${planText(open.slice(0, 5))}
-If none of them can be done, change them with employee_plan (waiting or dropped, with the reason in result), add pieces that can, and do one.`;
+If none of them can be done, change them with employee_plan, with the reason in result, add pieces that can, and do one.`;
 }

@@ -198,29 +198,33 @@ describe.skipIf(!enabled)("Employee mode (PostgreSQL)", () => {
     });
   });
 
-  it("is sent back once when it stops early with work left", async () => {
+  it("is sent back up to three times when it stops early with work left", async () => {
     await start();
     await planned([{ title: "Write to partners" }]);
     const work = await session("employee_work");
     const idle = { progress: false, done: "Checked for replies", note: "None" };
     const run = await runOf(work.id);
-    expect((await call(run, runEmployeeReport, idle)).error).toContain("Write to partners");
+    for (let time = 0; time < 3; time++)
+      expect((await call(run, runEmployeeReport, idle)).error).toContain("Write to partners");
     expect(await call(run, runEmployeeReport, idle)).toEqual({ ok: true });
     const short = await runOf(work.id);
     const good = { ...idle, progress: true };
     expect((await call(short, runEmployeeReport, good)).error).toContain("Too early");
     const long = await runOf(work.id, { createdAt: new Date(Date.now() - 20 * MINUTE) });
     expect(await call(long, runEmployeeReport, good)).toEqual({ ok: true });
-    await call(long, runEmployeePlan, { items: [{ id: "1", state: "waiting" }] });
+    await call(long, runEmployeePlan, {
+      items: [{ id: "1", state: "waiting", needsOwner: true }],
+    });
     // Everything waiting is no reason to stop either: it looks for new work once.
     const waiting = await runOf(work.id);
-    expect((await call(waiting, runEmployeeReport, idle)).error).toContain("no open work left");
+    for (let time = 0; time < 3; time++)
+      expect((await call(waiting, runEmployeeReport, idle)).error).toContain("no open work left");
     expect(await call(waiting, runEmployeeReport, idle)).toEqual({ ok: true });
   });
 
   it("starts the next session soon when a review adds work", async () => {
     await start();
-    await planned([{ title: "One", state: "waiting" }]);
+    await planned([{ title: "One", state: "waiting", needsOwner: true }]);
     const work = await session("employee_work");
     const later = new Date(Date.now() + 60 * MINUTE);
     await prisma.routine.update({ where: { id: work.id }, data: { nextRunAt: later } });
@@ -270,7 +274,8 @@ describe.skipIf(!enabled)("Employee mode (PostgreSQL)", () => {
     expect(await end({ progress: true, restMinutes: 60 })).toBe(5);
     await change({ state: "waiting", waitMinutes: 20 });
     expect(await end({ progress: true })).toBe(20);
-    await change({ state: "waiting" });
+    expect((await change({ state: "waiting" })).error).toContain("waits for what");
+    await change({ state: "waiting", needsOwner: true });
     expect(await end({ progress: true, restMinutes: 40 })).toBe(40);
     expect(await end({ progress: true })).toBe(60);
     await change({ state: "open" });
