@@ -23,6 +23,7 @@ async function failingStreak(
   run: RoutineRunRef,
 ): Promise<{
   name: string;
+  role: string | null;
   error: string;
   failureCount: number;
   routine: {
@@ -38,6 +39,7 @@ async function failingStreak(
       active: true,
       userId: true,
       name: true,
+      role: true,
       failurePausedAt: true,
       threadId: true,
       spaceId: true,
@@ -69,7 +71,7 @@ async function failingStreak(
   return recent
     .slice(0, threshold)
     .every((row) => row.status === "failed" && row.error && failureCause(row.error) === cause)
-    ? { name: routine.name, error, failureCount: threshold, routine }
+    ? { name: routine.name, role: routine.role, error, failureCount: threshold, routine }
     : null;
 }
 
@@ -127,8 +129,10 @@ export async function pauseRoutineAfterRepeatedFailures(
     routineHomeThreadId(deps.prisma, paused.routine, run.botId),
   );
   if (!threadId) return;
-  const text =
-    recovery === "signIn"
+  const employed = paused.role === "employee_work" || paused.role === "employee_review";
+  const text = employed
+    ? `I paused **Employee mode** because ${recovery === "signIn" ? "your model sign-in expired" : `my last ${paused.failureCount} sessions failed: ${summary}`}\n\nWhen that is fixed, resume it in my settings.`
+    : recovery === "signIn"
       ? `I paused the **${paused.name}** routine because your model sign-in expired.\n\nSign in again in Settings → Advanced → AI models, then turn the routine back on.`
       : `I paused the **${paused.name}** routine because its last ${paused.failureCount} runs failed: ${summary}\n\nReply here and I'll help fix it.`;
   await postRoutineWatchMessage(deps, {

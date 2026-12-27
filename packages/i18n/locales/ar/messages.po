@@ -98,6 +98,10 @@ msgstr " (غير مقروءة)"
 msgid ", computers up to {size}"
 msgstr "، وحواسيب حتى {size}"
 
+#: packages/i18n/src/bots/employee.ts
+msgid "\"Use my server\" is on. Instructions it rewrites also guide the commands it runs there for you."
+msgstr "«استخدام خادمي» مفعّل. التعليمات التي يعيد كتابتها توجّه أيضًا الأوامر التي ينفّذها هناك نيابةً عنك."
+
 #: apps/mobile/app/mail/index.tsx
 #: apps/web/src/pages/space/mail/MailThreadList.tsx
 #: apps/web/src/pages/space/mail/MailViewers.tsx
@@ -1499,6 +1503,10 @@ msgstr "يمكن لصفحة ويب أو بريد يقرؤه البوت أن يط
 msgid "A web page or email your bot reads can tell it to put an image in its reply whose address holds your chat, memory or mail. With this on, the image loads as soon as the reply shows, and that data goes to the image's site. privacychad strips what it can from the address, but it can't catch everything."
 msgstr "يمكن لصفحة ويب أو بريد يقرؤه البوت أن يطلب منه وضع صورة في ردّه يحمل عنوانها محادثتك أو ذاكرتك أو بريدك. عند تفعيل هذا، تُحمَّل الصورة فور ظهور الرد، وتذهب تلك البيانات إلى موقع الصورة. يزيل privacychad ما يستطيع من العنوان، لكنه لا يلتقط كل شيء."
 
+#: packages/i18n/src/bots/employee.ts
+msgid "A web page, email or file could mislead it into sharing private information or doing something harmful. The app checks for this, but can't catch everything."
+msgstr "قد تخدعه صفحة ويب أو رسالة بريد أو ملف فيشارك معلومات خاصة أو يفعل شيئًا ضارًا. يتحقق التطبيق من ذلك، لكنه لا يكتشف كل شيء."
+
 #: packages/i18n/src/bot-template-copy.ts
 msgid "A weekly digest of what changed on topics you follow"
 msgstr "ملخص أسبوعي لما تغيّر في المواضيع التي تتابعها"
@@ -2806,6 +2814,10 @@ msgstr "إعدادات الموافقة…"
 msgid "Approvals"
 msgstr "الموافقات"
 
+#: packages/i18n/src/bots/employee.ts
+msgid "Approvals are set to Never ask."
+msgstr "الموافقات مضبوطة على «عدم السؤال أبدًا»."
+
 #: apps/mobile/components/bots/memory-suggestions.tsx
 #: apps/web/src/pages/bot-templates/SharedBotsPanel.tsx
 #: apps/web/src/pages/plugins/PluginSubmissionsPanel.tsx
@@ -3865,6 +3877,7 @@ msgstr "لا يمكن قراءة الصور"
 #: apps/mobile/components/computers/computer-home-versions.tsx
 #: apps/mobile/components/computers/computer-maintenance-actions.tsx
 #: apps/mobile/components/computers/computer-size-row.tsx
+#: apps/mobile/components/employee/employee-mode.tsx
 #: apps/mobile/components/home/review/ReviewSheet.tsx
 #: apps/mobile/components/home/today/TodayNews.tsx
 #: apps/mobile/components/inbox/bot-organize-modal.tsx
@@ -3908,6 +3921,7 @@ msgstr "لا يمكن قراءة الصور"
 #: apps/web/src/components/ConfirmDialog.tsx
 #: apps/web/src/components/credential-providers/CredentialProvidersSection.tsx
 #: apps/web/src/components/credential-providers/ProviderLogins.tsx
+#: apps/web/src/components/employee/employee-mode.tsx
 #: apps/web/src/components/integrations/McpDefaultClientsSettings.tsx
 #: apps/web/src/components/integrations/McpOAuthClientSetup.tsx
 #: apps/web/src/components/integrations/plugin-marketplace.tsx
@@ -5670,6 +5684,10 @@ msgstr "تعذّر تغيير المتصفح"
 msgid "Could not change computer size"
 msgstr "تعذّر تغيير حجم الحاسوب"
 
+#: packages/i18n/src/bots/employee.ts
+msgid "Could not change Employee mode. Try again."
+msgstr "تعذّر تغيير وضع الموظف. حاول مرة أخرى."
+
 #: apps/mobile/app/(settings)/language.tsx
 msgid "Could not change language"
 msgstr "تعذّر تغيير اللغة"
@@ -6839,6 +6857,7 @@ msgstr "تعذّر تشغيل الروتين"
 #: apps/mobile/app/(settings)/this-phone.tsx
 #: apps/mobile/app/(settings)/vault.tsx
 #: apps/mobile/components/approvals/allow-all.tsx
+#: apps/mobile/components/employee/employee-mode.tsx
 #: apps/mobile/components/home/calendar/use-home-calendar.ts
 #: apps/mobile/components/thread/thread-pins.ts
 #: apps/mobile/components/vault/credential-provider-sheets.tsx
@@ -8869,6 +8888,11 @@ msgstr "تعديل الإدخال"
 msgid "Edit filters"
 msgstr "تعديل عوامل التصفية"
 
+#: apps/mobile/components/employee/employee-mode.tsx
+#: apps/web/src/components/employee/employee-mode.tsx
+msgid "Edit goal"
+msgstr "تعديل الهدف"
+
 #: apps/mobile/app/(settings)/profile.tsx
 #: apps/mobile/app/bot-settings.tsx
 #: apps/mobile/components/ui/name-dialog-compose.tsx
@@ -8982,6 +9006,10 @@ msgstr "عناوين البريد الإلكتروني مفصولة بفواصل
 #: apps/mobile/lib/platform/app-version.ts
 msgid "Embedded"
 msgstr "مضمّن"
+
+#: packages/i18n/src/bots/employee.ts
+msgid "Employee mode"
+msgstr "وضع الموظف"
 
 #: apps/mobile/app/(settings)/labs.tsx
 #: apps/web/src/pages/settings/LabsSettingsPanel.tsx
@@ -9236,6 +9264,10 @@ msgstr "كل {n} {unit}"
 #: packages/i18n/src/cron.ts
 msgid "Every {n} hours at :{minute}"
 msgstr "كل {n} ساعات عند الدقيقة :{minute}"
+
+#: packages/i18n/src/bots/employee.ts
+msgid "Every 6 hours it can rewrite its instructions, skills and routines. You can restore older instructions."
+msgstr "يمكنه كل 6 ساعات إعادة كتابة تعليماته ومهاراته وروتيناته. يمكنك استعادة التعليمات الأقدم."
 
 #: apps/web/src/pages/settings/SharedNotesSettings.tsx
 msgid "Every bot in a space reads its memory and keeps it up to date."
@@ -9600,6 +9632,10 @@ msgstr "البحث عن صفحة"
 msgid "Find in chat"
 msgstr "البحث في المحادثة"
 
+#: packages/i18n/src/bots/employee.ts
+msgid "Find new customers for my shop and keep a list of who replied"
+msgstr "اعثر على عملاء جدد لمتجري واحتفظ بقائمة بمن ردّوا"
+
 #: apps/mobile/components/models/compatible-endpoint-form.tsx
 #: apps/web/src/pages/model-settings/compatible-model-fields.tsx
 #: apps/web/src/pages/onboarding/model-step.tsx
@@ -9927,6 +9963,10 @@ msgstr "امنح بوتًا عنوان بريد إلكتروني"
 msgid "Give a friend {weeks} weeks free"
 msgstr "امنح صديقًا {weeks} أسابيع مجانًا"
 
+#: packages/i18n/src/bots/employee.ts
+msgid "Give this agent a goal and it works on it by itself."
+msgstr "أعطِ هذا الوكيل هدفًا وسيعمل عليه بنفسه."
+
 #: apps/mobile/app/(settings)/theme.tsx
 #: apps/web/src/pages/settings/LookSettings.tsx
 msgid "Glass"
@@ -9949,6 +9989,10 @@ msgstr "الانتقال إلى الرئيسية"
 #: apps/web/src/pages/shell/keyboard-shortcuts-dialog.tsx
 msgid "Go to bot"
 msgstr "الانتقال إلى البوت"
+
+#: packages/i18n/src/bots/employee.ts
+msgid "Goal"
+msgstr "الهدف"
 
 #: apps/mobile/lib/api/client-update.ts
 msgid "Google Play"
@@ -10368,6 +10412,10 @@ msgstr "https://example.com/mcp"
 msgid "https://example.com/openapi.json"
 msgstr "https://example.com/openapi.json"
 
+#: packages/i18n/src/bots/employee.ts
+msgid "I understand the risks"
+msgstr "أفهم المخاطر"
+
 #: apps/mobile/app/computer.tsx
 #: apps/mobile/components/cards/ComputerCard.tsx
 #: apps/mobile/components/home/review/ReviewSheet.tsx
@@ -10785,13 +10833,45 @@ msgstr "معزول"
 msgid "Isolated preview: no access to your account"
 msgstr "معاينة معزولة: لا وصول إلى حسابك"
 
+#: packages/i18n/src/bots/employee.ts
+msgid "It acts without asking."
+msgstr "يتصرف دون أن يسأل."
+
+#: packages/i18n/src/bots/employee.ts
+msgid "It can be tricked."
+msgstr "يمكن خداعه."
+
+#: packages/i18n/src/bots/employee.ts
+msgid "It can message, email and post to people as you. Sent messages can't be taken back."
+msgstr "يمكنه مراسلة الناس وإرسال البريد والنشر باسمك. لا يمكن سحب الرسائل المرسلة."
+
+#: packages/i18n/src/bots/employee.ts
+msgid "It can use what you've connected."
+msgstr "يمكنه استخدام كل ما ربطته."
+
+#: packages/i18n/src/bots/employee.ts
+msgid "It can use your server."
+msgstr "يمكنه استخدام خادمك."
+
 #: apps/web/src/components/pages/PageAppButton.tsx
 msgid "It can:"
 msgstr "يمكنه:"
 
+#: packages/i18n/src/bots/employee.ts
+msgid "It changes itself."
+msgstr "يغيّر نفسه."
+
+#: packages/i18n/src/bots/employee.ts
+msgid "It costs money."
+msgstr "يكلّف مالًا."
+
 #: apps/mobile/app/new-space.tsx
 msgid "It could not be opened. Try again from the sidebar."
 msgstr "تعذّر فتحه. حاول مرة أخرى من الشريط الجانبي."
+
+#: packages/i18n/src/bots/employee.ts
+msgid "It makes mistakes."
+msgstr "يرتكب أخطاء."
 
 #: apps/web/src/components/pages/OpenPage.tsx
 #: apps/web/src/pages/PageAppPage.tsx
@@ -10805,6 +10885,10 @@ msgstr "لن يتم الدفع."
 #: apps/web/src/home/review-send.tsx
 msgid "It will not be sent."
 msgstr "لن يتم الإرسال."
+
+#: packages/i18n/src/bots/employee.ts
+msgid "It works day and night on your AI model. Set a spending limit with your AI provider."
+msgstr "يعمل ليلًا ونهارًا على نموذج الذكاء الاصطناعي الخاص بك. ضع حدًا للإنفاق لدى مزوّد الذكاء الاصطناعي."
 
 #: apps/mobile/components/swipe/swipe-agents-feed.tsx
 msgid "It's waiting for you"
@@ -11094,6 +11178,10 @@ msgstr "آخر استخدام"
 msgid "Later"
 msgstr "لاحقًا"
 
+#: apps/mobile/components/employee/employee-mode.tsx
+msgid "Latest update"
+msgstr "آخر تحديث"
+
 #: apps/web/src/pages/space/Mail.tsx
 msgid "Layout"
 msgstr "التخطيط"
@@ -11154,6 +11242,10 @@ msgstr "السماح للبوتات باستخدام هذا الحاسوب"
 #: apps/web/src/pages/shell/sidebar/PointAskOffer.tsx
 msgid "Let privacychad include a picture when you select an area. You can still pick text without this permission."
 msgstr "اسمح لـ privacychad بتضمين صورة عند تحديد منطقة. لا يزال بإمكانك تحديد النص دون هذا الإذن."
+
+#: packages/i18n/src/bots/employee.ts
+msgid "Let this agent work on its own?"
+msgstr "هل تسمح لهذا الوكيل بالعمل بمفرده؟"
 
 #: apps/mobile/app/(settings)/labs.tsx
 #: apps/web/src/pages/settings/LabsSettingsPanel.tsx
@@ -12765,6 +12857,10 @@ msgstr "المنتجات التالية"
 msgid "Next run"
 msgstr "التشغيل التالي"
 
+#: packages/i18n/src/bots/employee.ts
+msgid "Next session at {time}"
+msgstr "الجلسة التالية في {time}"
+
 #: apps/web/src/pages/settings/SettingsOverlay.tsx
 msgid "Next settings sections"
 msgstr "أقسام الإعدادات التالية"
@@ -14193,6 +14289,10 @@ msgstr "الزي"
 msgid "Output"
 msgstr "المخرجات"
 
+#: packages/i18n/src/bots/employee.ts
+msgid "Outside Employee mode, this agent acts in your chats and routines without asking too."
+msgstr "خارج وضع الموظف، يتصرف هذا الوكيل في محادثاتك وروتيناتك دون سؤال أيضًا."
+
 #: apps/mobile/app/bot-settings.tsx
 #: apps/web/src/pages/shell/bots/bot-panel.tsx
 msgid "Own computer"
@@ -14488,7 +14588,9 @@ msgid "Paste your API key"
 msgstr "الصق مفتاح API الخاص بك"
 
 #: apps/mobile/components/calls/voice-player-bar.tsx
+#: apps/mobile/components/employee/employee-mode.tsx
 #: apps/mobile/components/media/audio-attachment.tsx
+#: apps/web/src/components/employee/employee-mode.tsx
 #: apps/web/src/pages/settings/messaging/DeploymentMessagingSection.tsx
 msgid "Pause"
 msgstr "إيقاف مؤقت"
@@ -14501,10 +14603,15 @@ msgstr "إيقاف {name} مؤقتًا"
 #: apps/web/src/pages/routines/RoutineList.tsx
 #: apps/web/src/pages/settings/messaging/DeploymentMessagingSection.tsx
 #: apps/web/src/pages/settings/SpaceBrowserSyncSetting.tsx
+#: packages/i18n/src/bots/employee.ts
 #: packages/i18n/src/import-need.ts
 #: packages/i18n/src/routine-approval.ts
 msgid "Paused"
 msgstr "متوقف مؤقتًا"
+
+#: packages/i18n/src/bots/employee.ts
+msgid "Paused because its sessions kept failing"
+msgstr "متوقف مؤقتًا لأن جلساته استمرت في الفشل"
 
 #: apps/mobile/app/(settings)/agent-import.tsx
 msgid "Paused until you turn it on"
@@ -14532,6 +14639,10 @@ msgstr "فشل الدفع"
 #: apps/mobile/components/home/review/ReviewSheet.tsx
 msgid "Payment turned down."
 msgstr "تم رفض الدفع."
+
+#: packages/i18n/src/bots/employee.ts
+msgid "Payments, deletes and commands on your server still ask you first. You can pause it or turn it off at any time."
+msgstr "ستظل المدفوعات وعمليات الحذف والأوامر على خادمك تطلب إذنك أولًا. يمكنك إيقافه مؤقتًا أو إيقاف تشغيله في أي وقت."
 
 #: apps/mobile/app/(settings)/messaging.tsx
 #: apps/web/src/pages/auth/AdminAccessPage.tsx
@@ -16128,6 +16239,10 @@ msgstr "جارٍ إعادة التشغيل للتحديث…"
 msgid "Restarting…"
 msgstr "جارٍ إعادة التشغيل…"
 
+#: packages/i18n/src/bots/employee.ts
+msgid "Resting"
+msgstr "في استراحة"
+
 #: apps/mobile/app/bot-settings.tsx
 #: apps/mobile/components/computers/computer-home-versions.tsx
 #: apps/mobile/components/computers/computer-maintenance-actions.tsx
@@ -16195,6 +16310,11 @@ msgstr "جارٍ استعادة مساحة العمل"
 #: apps/web/src/components/computers/ComputerMaintenanceActions.tsx
 msgid "Restoring…"
 msgstr "جارٍ الاستعادة…"
+
+#: apps/mobile/components/employee/employee-mode.tsx
+#: apps/web/src/components/employee/employee-mode.tsx
+msgid "Resume"
+msgstr "استئناف"
 
 #: apps/mobile/components/inbox/bot-organize-modal.tsx
 #: apps/mobile/components/inbox/chat-menu-items.ios.tsx
@@ -16572,6 +16692,7 @@ msgstr "السبت"
 #: apps/mobile/app/server.tsx
 #: apps/mobile/components/bots/profile-edit-dialog.tsx
 #: apps/mobile/components/cards/secret-ask-sheet.tsx
+#: apps/mobile/components/employee/employee-mode.tsx
 #: apps/mobile/components/home/today/TodayNews.tsx
 #: apps/mobile/components/inbox/bot-organize-modal.tsx
 #: apps/mobile/components/models/cli-connection-section.tsx
@@ -16590,6 +16711,7 @@ msgstr "السبت"
 #: apps/web/src/components/computers/ComputerProviderSettings.tsx
 #: apps/web/src/components/computers/PhonePairingSettings.tsx
 #: apps/web/src/components/credential-providers/ProviderLogins.tsx
+#: apps/web/src/components/employee/employee-mode.tsx
 #: apps/web/src/components/integrations/McpDefaultClientsSettings.tsx
 #: apps/web/src/components/messages/SecretAskCard.tsx
 #: apps/web/src/components/models/ProviderSettingsForm.tsx
@@ -17347,6 +17469,10 @@ msgstr "الجلسة"
 #: apps/web/src/pages/settings/OrganizationVaultSettings.tsx
 msgid "Session saved"
 msgstr "تم حفظ الجلسة"
+
+#: packages/i18n/src/bots/employee.ts
+msgid "Sessions in the last 24 hours: {sessions}"
+msgstr "الجلسات في آخر 24 ساعة: {sessions}"
 
 #: apps/web/src/components/billing/SpendingLimitSettings.tsx
 msgid "Set"
@@ -18375,11 +18501,6 @@ msgstr "بدء {0}"
 msgid "Start {trialDays}-day free trial"
 msgstr "ابدأ تجربة مجانية لمدة {trialDays} يومًا"
 
-#: apps/mobile/components/approvals/allow-all.tsx
-#: apps/web/src/components/approvals/allow-all.tsx
-#~ msgid "Start allowing all for 8 hours"
-#~ msgstr "بدء السماح بالكل لمدة 8 ساعات"
-
 #: apps/mobile/app/paywall.tsx
 msgid "Start free trial"
 msgstr "بدء التجربة المجانية"
@@ -18965,6 +19086,10 @@ msgstr "لا يبدو هذا عنوان URL"
 #: apps/web/src/pages/shell/composer/use-composer-actions.ts
 msgid "That group is busy. Try again in a moment."
 msgstr "هذه المجموعة مشغولة. حاول مرة أخرى بعد قليل."
+
+#: packages/i18n/src/bots/employee.ts
+msgid "That includes its apps, saved logins, files and memory. Disconnect anything it doesn't need first."
+msgstr "يشمل ذلك تطبيقاته وبيانات الدخول المحفوظة والملفات والذاكرة. افصل أولًا كل ما لا يحتاج إليه."
 
 #: apps/web/src/home/AddTaskDialog.tsx
 msgid "That is too long for one task. Shorten it a little."
@@ -20252,6 +20377,8 @@ msgid "Turn off"
 msgstr "إيقاف"
 
 #: apps/mobile/app/(settings)/labs.tsx
+#: apps/mobile/components/employee/employee-mode.tsx
+#: apps/web/src/components/employee/employee-mode.tsx
 #: apps/web/src/pages/settings/LabsSettingsPanel.tsx
 #: apps/web/src/pages/settings/VoiceSettingsOverlay.tsx
 msgid "Turn on"
@@ -21496,6 +21623,10 @@ msgstr "يعمل في {0}"
 msgid "Working instructions"
 msgstr "تعليمات العمل"
 
+#: packages/i18n/src/bots/employee.ts
+msgid "Working now"
+msgstr "يعمل الآن"
+
 #: apps/mobile/components/home/calendar/CalendarContent.tsx
 #: apps/mobile/components/home/screens/ScreenTile.tsx
 #: apps/mobile/components/home/today/today-words.ts
@@ -21621,6 +21752,10 @@ msgstr "أمس"
 #: packages/i18n/src/phone-call.ts
 msgid "You"
 msgstr "أنت"
+
+#: packages/i18n/src/bots/employee.ts
+msgid "You are responsible for what it does. Check its work often."
+msgstr "أنت مسؤول عمّا يفعله. راجع عمله كثيرًا."
 
 #: apps/mobile/components/swipe/swipe-agents-feed.tsx
 msgid "You asked"

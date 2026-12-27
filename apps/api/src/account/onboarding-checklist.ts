@@ -106,7 +106,7 @@ export async function getOnboardingChecklist(
       select: { id: true },
     }),
     deps.prisma.routine.findFirst({
-      where: { spaceId: actor.spaceId, userId: actor.userId },
+      where: { spaceId: actor.spaceId, userId: actor.userId, role: null },
       select: { id: true },
     }),
     deps.prisma.bot.count({

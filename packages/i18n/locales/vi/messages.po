@@ -98,6 +98,10 @@ msgstr " (chưa đọc)"
 msgid ", computers up to {size}"
 msgstr ", máy tính đến {size}"
 
+#: packages/i18n/src/bots/employee.ts
+msgid "\"Use my server\" is on. Instructions it rewrites also guide the commands it runs there for you."
+msgstr "\"Dùng máy chủ của tôi\" đang bật. Hướng dẫn mà trợ lý viết lại cũng chi phối các lệnh trợ lý chạy ở đó cho bạn."
+
 #: apps/mobile/app/mail/index.tsx
 #: apps/web/src/pages/space/mail/MailThreadList.tsx
 #: apps/web/src/pages/space/mail/MailViewers.tsx
@@ -1499,6 +1503,10 @@ msgstr "Một trang web hoặc email mà bot của bạn đọc có thể bảo 
 msgid "A web page or email your bot reads can tell it to put an image in its reply whose address holds your chat, memory or mail. With this on, the image loads as soon as the reply shows, and that data goes to the image's site. privacychad strips what it can from the address, but it can't catch everything."
 msgstr "Một trang web hoặc email mà bot của bạn đọc có thể bảo nó chèn vào câu trả lời một hình ảnh có địa chỉ chứa cuộc trò chuyện, bộ nhớ hoặc thư của bạn. Khi bật, hình ảnh tải ngay khi câu trả lời hiện ra, và dữ liệu đó đi tới trang của hình ảnh. privacychad loại bỏ những gì có thể khỏi địa chỉ, nhưng không bắt được mọi thứ."
 
+#: packages/i18n/src/bots/employee.ts
+msgid "A web page, email or file could mislead it into sharing private information or doing something harmful. The app checks for this, but can't catch everything."
+msgstr "Một trang web, email hoặc tệp có thể lừa trợ lý chia sẻ thông tin riêng tư hoặc làm điều gây hại. Ứng dụng có kiểm tra việc này nhưng không thể phát hiện mọi thứ."
+
 #: packages/i18n/src/bot-template-copy.ts
 msgid "A weekly digest of what changed on topics you follow"
 msgstr "Bản tổng hợp hàng tuần về những thay đổi ở các chủ đề bạn theo dõi"
@@ -2806,6 +2814,10 @@ msgstr "Cài đặt phê duyệt…"
 msgid "Approvals"
 msgstr "Phê duyệt"
 
+#: packages/i18n/src/bots/employee.ts
+msgid "Approvals are set to Never ask."
+msgstr "Phê duyệt đang đặt là Không bao giờ hỏi."
+
 #: apps/mobile/components/bots/memory-suggestions.tsx
 #: apps/web/src/pages/bot-templates/SharedBotsPanel.tsx
 #: apps/web/src/pages/plugins/PluginSubmissionsPanel.tsx
@@ -3865,6 +3877,7 @@ msgstr "Không đọc được ảnh"
 #: apps/mobile/components/computers/computer-home-versions.tsx
 #: apps/mobile/components/computers/computer-maintenance-actions.tsx
 #: apps/mobile/components/computers/computer-size-row.tsx
+#: apps/mobile/components/employee/employee-mode.tsx
 #: apps/mobile/components/home/review/ReviewSheet.tsx
 #: apps/mobile/components/home/today/TodayNews.tsx
 #: apps/mobile/components/inbox/bot-organize-modal.tsx
@@ -3908,6 +3921,7 @@ msgstr "Không đọc được ảnh"
 #: apps/web/src/components/ConfirmDialog.tsx
 #: apps/web/src/components/credential-providers/CredentialProvidersSection.tsx
 #: apps/web/src/components/credential-providers/ProviderLogins.tsx
+#: apps/web/src/components/employee/employee-mode.tsx
 #: apps/web/src/components/integrations/McpDefaultClientsSettings.tsx
 #: apps/web/src/components/integrations/McpOAuthClientSetup.tsx
 #: apps/web/src/components/integrations/plugin-marketplace.tsx
@@ -5670,6 +5684,10 @@ msgstr "Không đổi được trình duyệt"
 msgid "Could not change computer size"
 msgstr "Không đổi được cỡ máy tính"
 
+#: packages/i18n/src/bots/employee.ts
+msgid "Could not change Employee mode. Try again."
+msgstr "Không thể thay đổi chế độ nhân viên. Hãy thử lại."
+
 #: apps/mobile/app/(settings)/language.tsx
 msgid "Could not change language"
 msgstr "Không đổi được ngôn ngữ"
@@ -6839,6 +6857,7 @@ msgstr "Không chạy được tác vụ định kỳ"
 #: apps/mobile/app/(settings)/this-phone.tsx
 #: apps/mobile/app/(settings)/vault.tsx
 #: apps/mobile/components/approvals/allow-all.tsx
+#: apps/mobile/components/employee/employee-mode.tsx
 #: apps/mobile/components/home/calendar/use-home-calendar.ts
 #: apps/mobile/components/thread/thread-pins.ts
 #: apps/mobile/components/vault/credential-provider-sheets.tsx
@@ -8869,6 +8888,11 @@ msgstr "Sửa mục lịch"
 msgid "Edit filters"
 msgstr "Chỉnh sửa bộ lọc"
 
+#: apps/mobile/components/employee/employee-mode.tsx
+#: apps/web/src/components/employee/employee-mode.tsx
+msgid "Edit goal"
+msgstr "Sửa mục tiêu"
+
 #: apps/mobile/app/(settings)/profile.tsx
 #: apps/mobile/app/bot-settings.tsx
 #: apps/mobile/components/ui/name-dialog-compose.tsx
@@ -8982,6 +9006,10 @@ msgstr "Các email, phân tách bằng dấu phẩy"
 #: apps/mobile/lib/platform/app-version.ts
 msgid "Embedded"
 msgstr "Nhúng"
+
+#: packages/i18n/src/bots/employee.ts
+msgid "Employee mode"
+msgstr "Chế độ nhân viên"
 
 #: apps/mobile/app/(settings)/labs.tsx
 #: apps/web/src/pages/settings/LabsSettingsPanel.tsx
@@ -9236,6 +9264,10 @@ msgstr "mỗi {n} {unit}"
 #: packages/i18n/src/cron.ts
 msgid "Every {n} hours at :{minute}"
 msgstr "Mỗi {n} giờ vào phút :{minute}"
+
+#: packages/i18n/src/bots/employee.ts
+msgid "Every 6 hours it can rewrite its instructions, skills and routines. You can restore older instructions."
+msgstr "Cứ 6 giờ, trợ lý có thể viết lại hướng dẫn, kỹ năng và tác vụ định kỳ của mình. Bạn có thể khôi phục hướng dẫn cũ."
 
 #: apps/web/src/pages/settings/SharedNotesSettings.tsx
 msgid "Every bot in a space reads its memory and keeps it up to date."
@@ -9600,6 +9632,10 @@ msgstr "Tìm trang"
 msgid "Find in chat"
 msgstr "Tìm trong hội thoại"
 
+#: packages/i18n/src/bots/employee.ts
+msgid "Find new customers for my shop and keep a list of who replied"
+msgstr "Tìm khách hàng mới cho cửa hàng của tôi và ghi lại ai đã trả lời"
+
 #: apps/mobile/components/models/compatible-endpoint-form.tsx
 #: apps/web/src/pages/model-settings/compatible-model-fields.tsx
 #: apps/web/src/pages/onboarding/model-step.tsx
@@ -9927,6 +9963,10 @@ msgstr "Cấp địa chỉ email cho trợ lý"
 msgid "Give a friend {weeks} weeks free"
 msgstr "Tặng bạn bè {weeks} tuần miễn phí"
 
+#: packages/i18n/src/bots/employee.ts
+msgid "Give this agent a goal and it works on it by itself."
+msgstr "Giao cho trợ lý này một mục tiêu và trợ lý sẽ tự thực hiện."
+
 #: apps/mobile/app/(settings)/theme.tsx
 #: apps/web/src/pages/settings/LookSettings.tsx
 msgid "Glass"
@@ -9949,6 +9989,10 @@ msgstr "Về trang chủ"
 #: apps/web/src/pages/shell/keyboard-shortcuts-dialog.tsx
 msgid "Go to bot"
 msgstr "Đến trợ lý"
+
+#: packages/i18n/src/bots/employee.ts
+msgid "Goal"
+msgstr "Mục tiêu"
 
 #: apps/mobile/lib/api/client-update.ts
 msgid "Google Play"
@@ -10368,6 +10412,10 @@ msgstr "https://example.com/mcp"
 msgid "https://example.com/openapi.json"
 msgstr "https://example.com/openapi.json"
 
+#: packages/i18n/src/bots/employee.ts
+msgid "I understand the risks"
+msgstr "Tôi hiểu các rủi ro"
+
 #: apps/mobile/app/computer.tsx
 #: apps/mobile/components/cards/ComputerCard.tsx
 #: apps/mobile/components/home/review/ReviewSheet.tsx
@@ -10785,13 +10833,45 @@ msgstr "Tách biệt"
 msgid "Isolated preview: no access to your account"
 msgstr "Xem trước tách biệt: không truy cập tài khoản của bạn"
 
+#: packages/i18n/src/bots/employee.ts
+msgid "It acts without asking."
+msgstr "Trợ lý hành động mà không hỏi."
+
+#: packages/i18n/src/bots/employee.ts
+msgid "It can be tricked."
+msgstr "Trợ lý có thể bị lừa."
+
+#: packages/i18n/src/bots/employee.ts
+msgid "It can message, email and post to people as you. Sent messages can't be taken back."
+msgstr "Trợ lý có thể nhắn tin, gửi email và đăng bài thay bạn. Tin nhắn đã gửi không thể thu hồi."
+
+#: packages/i18n/src/bots/employee.ts
+msgid "It can use what you've connected."
+msgstr "Trợ lý có thể dùng mọi thứ bạn đã kết nối."
+
+#: packages/i18n/src/bots/employee.ts
+msgid "It can use your server."
+msgstr "Trợ lý có thể dùng máy chủ của bạn."
+
 #: apps/web/src/components/pages/PageAppButton.tsx
 msgid "It can:"
 msgstr "Nó có thể:"
 
+#: packages/i18n/src/bots/employee.ts
+msgid "It changes itself."
+msgstr "Trợ lý tự thay đổi chính mình."
+
+#: packages/i18n/src/bots/employee.ts
+msgid "It costs money."
+msgstr "Trợ lý tốn tiền."
+
 #: apps/mobile/app/new-space.tsx
 msgid "It could not be opened. Try again from the sidebar."
 msgstr "Không mở được. Thử lại từ thanh bên."
+
+#: packages/i18n/src/bots/employee.ts
+msgid "It makes mistakes."
+msgstr "Trợ lý có thể mắc lỗi."
 
 #: apps/web/src/components/pages/OpenPage.tsx
 #: apps/web/src/pages/PageAppPage.tsx
@@ -10805,6 +10885,10 @@ msgstr "Khoản này sẽ không được thanh toán."
 #: apps/web/src/home/review-send.tsx
 msgid "It will not be sent."
 msgstr "Nội dung này sẽ không được gửi."
+
+#: packages/i18n/src/bots/employee.ts
+msgid "It works day and night on your AI model. Set a spending limit with your AI provider."
+msgstr "Trợ lý làm việc ngày đêm bằng mô hình AI của bạn. Hãy đặt giới hạn chi tiêu với nhà cung cấp AI."
 
 #: apps/mobile/components/swipe/swipe-agents-feed.tsx
 msgid "It's waiting for you"
@@ -11094,6 +11178,10 @@ msgstr "Dùng lần cuối"
 msgid "Later"
 msgstr "Để sau"
 
+#: apps/mobile/components/employee/employee-mode.tsx
+msgid "Latest update"
+msgstr "Cập nhật mới nhất"
+
 #: apps/web/src/pages/space/Mail.tsx
 msgid "Layout"
 msgstr "Bố cục"
@@ -11154,6 +11242,10 @@ msgstr "Cho trợ lý dùng máy tính này"
 #: apps/web/src/pages/shell/sidebar/PointAskOffer.tsx
 msgid "Let privacychad include a picture when you select an area. You can still pick text without this permission."
 msgstr "Cho phép privacychad đính kèm hình ảnh khi bạn chọn một vùng. Bạn vẫn có thể chọn văn bản mà không cần quyền này."
+
+#: packages/i18n/src/bots/employee.ts
+msgid "Let this agent work on its own?"
+msgstr "Để trợ lý này tự làm việc?"
 
 #: apps/mobile/app/(settings)/labs.tsx
 #: apps/web/src/pages/settings/LabsSettingsPanel.tsx
@@ -12765,6 +12857,10 @@ msgstr "Sản phẩm tiếp theo"
 msgid "Next run"
 msgstr "Lượt chạy kế tiếp"
 
+#: packages/i18n/src/bots/employee.ts
+msgid "Next session at {time}"
+msgstr "Phiên tiếp theo lúc {time}"
+
 #: apps/web/src/pages/settings/SettingsOverlay.tsx
 msgid "Next settings sections"
 msgstr "Các mục cài đặt tiếp theo"
@@ -14193,6 +14289,10 @@ msgstr "Trang phục"
 msgid "Output"
 msgstr "Đầu ra"
 
+#: packages/i18n/src/bots/employee.ts
+msgid "Outside Employee mode, this agent acts in your chats and routines without asking too."
+msgstr "Ngoài chế độ nhân viên, trợ lý này cũng hành động trong các cuộc trò chuyện và tác vụ định kỳ của bạn mà không hỏi."
+
 #: apps/mobile/app/bot-settings.tsx
 #: apps/web/src/pages/shell/bots/bot-panel.tsx
 msgid "Own computer"
@@ -14488,7 +14588,9 @@ msgid "Paste your API key"
 msgstr "Dán API key của bạn"
 
 #: apps/mobile/components/calls/voice-player-bar.tsx
+#: apps/mobile/components/employee/employee-mode.tsx
 #: apps/mobile/components/media/audio-attachment.tsx
+#: apps/web/src/components/employee/employee-mode.tsx
 #: apps/web/src/pages/settings/messaging/DeploymentMessagingSection.tsx
 msgid "Pause"
 msgstr "Tạm dừng"
@@ -14501,10 +14603,15 @@ msgstr "Tạm dừng {name}"
 #: apps/web/src/pages/routines/RoutineList.tsx
 #: apps/web/src/pages/settings/messaging/DeploymentMessagingSection.tsx
 #: apps/web/src/pages/settings/SpaceBrowserSyncSetting.tsx
+#: packages/i18n/src/bots/employee.ts
 #: packages/i18n/src/import-need.ts
 #: packages/i18n/src/routine-approval.ts
 msgid "Paused"
 msgstr "Đã tạm dừng"
+
+#: packages/i18n/src/bots/employee.ts
+msgid "Paused because its sessions kept failing"
+msgstr "Đã tạm dừng vì các phiên liên tục thất bại"
 
 #: apps/mobile/app/(settings)/agent-import.tsx
 msgid "Paused until you turn it on"
@@ -14532,6 +14639,10 @@ msgstr "Thanh toán thất bại"
 #: apps/mobile/components/home/review/ReviewSheet.tsx
 msgid "Payment turned down."
 msgstr "Đã từ chối thanh toán."
+
+#: packages/i18n/src/bots/employee.ts
+msgid "Payments, deletes and commands on your server still ask you first. You can pause it or turn it off at any time."
+msgstr "Thanh toán, xoá và lệnh trên máy chủ của bạn vẫn hỏi bạn trước. Bạn có thể tạm dừng hoặc tắt bất cứ lúc nào."
 
 #: apps/mobile/app/(settings)/messaging.tsx
 #: apps/web/src/pages/auth/AdminAccessPage.tsx
@@ -16128,6 +16239,10 @@ msgstr "Đang khởi động lại để cập nhật…"
 msgid "Restarting…"
 msgstr "Đang khởi động lại…"
 
+#: packages/i18n/src/bots/employee.ts
+msgid "Resting"
+msgstr "Đang nghỉ"
+
 #: apps/mobile/app/bot-settings.tsx
 #: apps/mobile/components/computers/computer-home-versions.tsx
 #: apps/mobile/components/computers/computer-maintenance-actions.tsx
@@ -16195,6 +16310,11 @@ msgstr "Đang khôi phục không gian làm việc"
 #: apps/web/src/components/computers/ComputerMaintenanceActions.tsx
 msgid "Restoring…"
 msgstr "Đang khôi phục…"
+
+#: apps/mobile/components/employee/employee-mode.tsx
+#: apps/web/src/components/employee/employee-mode.tsx
+msgid "Resume"
+msgstr "Tiếp tục"
 
 #: apps/mobile/components/inbox/bot-organize-modal.tsx
 #: apps/mobile/components/inbox/chat-menu-items.ios.tsx
@@ -16572,6 +16692,7 @@ msgstr "Thứ Bảy"
 #: apps/mobile/app/server.tsx
 #: apps/mobile/components/bots/profile-edit-dialog.tsx
 #: apps/mobile/components/cards/secret-ask-sheet.tsx
+#: apps/mobile/components/employee/employee-mode.tsx
 #: apps/mobile/components/home/today/TodayNews.tsx
 #: apps/mobile/components/inbox/bot-organize-modal.tsx
 #: apps/mobile/components/models/cli-connection-section.tsx
@@ -16590,6 +16711,7 @@ msgstr "Thứ Bảy"
 #: apps/web/src/components/computers/ComputerProviderSettings.tsx
 #: apps/web/src/components/computers/PhonePairingSettings.tsx
 #: apps/web/src/components/credential-providers/ProviderLogins.tsx
+#: apps/web/src/components/employee/employee-mode.tsx
 #: apps/web/src/components/integrations/McpDefaultClientsSettings.tsx
 #: apps/web/src/components/messages/SecretAskCard.tsx
 #: apps/web/src/components/models/ProviderSettingsForm.tsx
@@ -17347,6 +17469,10 @@ msgstr "Phiên"
 #: apps/web/src/pages/settings/OrganizationVaultSettings.tsx
 msgid "Session saved"
 msgstr "Đã lưu phiên"
+
+#: packages/i18n/src/bots/employee.ts
+msgid "Sessions in the last 24 hours: {sessions}"
+msgstr "Số phiên trong 24 giờ qua: {sessions}"
 
 #: apps/web/src/components/billing/SpendingLimitSettings.tsx
 msgid "Set"
@@ -18375,11 +18501,6 @@ msgstr "Bắt đầu {0}"
 msgid "Start {trialDays}-day free trial"
 msgstr "Bắt đầu dùng thử miễn phí {trialDays} ngày"
 
-#: apps/mobile/components/approvals/allow-all.tsx
-#: apps/web/src/components/approvals/allow-all.tsx
-#~ msgid "Start allowing all for 8 hours"
-#~ msgstr "Bắt đầu cho phép tất cả trong 8 giờ"
-
 #: apps/mobile/app/paywall.tsx
 msgid "Start free trial"
 msgstr "Bắt đầu dùng thử miễn phí"
@@ -18965,6 +19086,10 @@ msgstr "Có vẻ đó không phải URL"
 #: apps/web/src/pages/shell/composer/use-composer-actions.ts
 msgid "That group is busy. Try again in a moment."
 msgstr "Nhóm đó đang bận. Hãy thử lại sau giây lát."
+
+#: packages/i18n/src/bots/employee.ts
+msgid "That includes its apps, saved logins, files and memory. Disconnect anything it doesn't need first."
+msgstr "Bao gồm ứng dụng, thông tin đăng nhập đã lưu, tệp và bộ nhớ. Hãy ngắt kết nối những gì trợ lý không cần trước."
 
 #: apps/web/src/home/AddTaskDialog.tsx
 msgid "That is too long for one task. Shorten it a little."
@@ -20252,6 +20377,8 @@ msgid "Turn off"
 msgstr "Tắt"
 
 #: apps/mobile/app/(settings)/labs.tsx
+#: apps/mobile/components/employee/employee-mode.tsx
+#: apps/web/src/components/employee/employee-mode.tsx
 #: apps/web/src/pages/settings/LabsSettingsPanel.tsx
 #: apps/web/src/pages/settings/VoiceSettingsOverlay.tsx
 msgid "Turn on"
@@ -21496,6 +21623,10 @@ msgstr "Đang làm việc trong {0}"
 msgid "Working instructions"
 msgstr "Chỉ dẫn làm việc"
 
+#: packages/i18n/src/bots/employee.ts
+msgid "Working now"
+msgstr "Đang làm việc"
+
 #: apps/mobile/components/home/calendar/CalendarContent.tsx
 #: apps/mobile/components/home/screens/ScreenTile.tsx
 #: apps/mobile/components/home/today/today-words.ts
@@ -21621,6 +21752,10 @@ msgstr "Hôm qua"
 #: packages/i18n/src/phone-call.ts
 msgid "You"
 msgstr "Bạn"
+
+#: packages/i18n/src/bots/employee.ts
+msgid "You are responsible for what it does. Check its work often."
+msgstr "Bạn chịu trách nhiệm về những gì trợ lý làm. Hãy thường xuyên kiểm tra công việc của trợ lý."
 
 #: apps/mobile/components/swipe/swipe-agents-feed.tsx
 msgid "You asked"

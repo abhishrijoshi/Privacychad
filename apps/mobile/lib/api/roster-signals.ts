@@ -129,6 +129,7 @@ async function follow(signal: AbortSignal) {
             void refreshRpcQueries("mail/thread");
             void refreshRpcQueries("mail/labels/list");
           }
+          if (kind === "routines" || kind === "runs") void refreshRpcQueries("employment/get");
           if (kind === "routines" || kind === "meetings" || kind === "meetingCalendar") {
             void refreshRpcQueries("calendar/range");
           }

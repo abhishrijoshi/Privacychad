@@ -131,6 +131,12 @@ export async function privateMemberOfRun(
   return source?.thread.memberUserId ?? null;
 }
 
+/** Employee mode's own sessions: its settings start, show and stop them, never a routine list. */
+const EMPLOYEE_SESSION_ROLES = ["employee_work", "employee_review"];
+export const NOT_EMPLOYEE_SESSION: Prisma.RoutineWhereInput = {
+  OR: [{ role: null }, { role: { notIn: EMPLOYEE_SESSION_ROLES } }],
+};
+
 /**
  * Routines a viewer may see and change on a bot. A routine made in a private chat is that
  * member's alone, whatever mode the bot is in later. On a private bot, a routine from before is
@@ -142,8 +148,9 @@ export function routineVisibleWhere(
   botPrivate: boolean,
 ): Prisma.RoutineWhereInput {
   const own = viewerUserId ? [{ memberUserId: viewerUserId }] : [];
-  if (!botPrivate) return { OR: [{ memberUserId: null }, ...own] };
+  if (!botPrivate) return { AND: [NOT_EMPLOYEE_SESSION], OR: [{ memberUserId: null }, ...own] };
   return {
+    AND: [NOT_EMPLOYEE_SESSION],
     OR: [
       ...own,
       ...(viewerUserId ? [{ memberUserId: null, userId: viewerUserId }] : []),
@@ -158,6 +165,7 @@ export function routineVisibleWhere(
  */
 export function routineActorVisibleWhere(userId: string): Prisma.RoutineWhereInput {
   return {
+    AND: [NOT_EMPLOYEE_SESSION],
     OR: [
       { memberUserId: userId },
       { memberUserId: null, bot: { conversationMode: "shared" } },

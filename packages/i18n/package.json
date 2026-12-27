@@ -23,6 +23,7 @@
     "./computer-preview": "./src/computer-preview.ts",
     "./computer-usage": "./src/computer-usage.ts",
     "./cron": "./src/cron.ts",
+    "./employee": "./src/bots/employee.ts",
     "./image-skip": "./src/image-skip.ts",
     "./import-need": "./src/import-need.ts",
     "./integration-summary": "./src/integration-summary.ts",

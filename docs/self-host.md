@@ -270,6 +270,7 @@ current rates.
   forward or CC to it starts its routines.
 - [Webhooks on a private network](./self-host-webhooks.md): receive webhooks while the app stays
   on your tailnet, LAN or VPN.
+- [Employee mode](./employee-mode.md): what an agent working on its own may do, and what still asks
 - [Server access](./self-host-server-access.md): let agents you choose run commands on the server
   itself.
 - [Computer providers](./self-host-sandbox-providers.md) and

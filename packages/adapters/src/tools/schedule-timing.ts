@@ -2,6 +2,7 @@ import {
   cronFromPreset,
   isOneShotRoutineCron,
   nextCronDate,
+  nextCronDateAcross,
   ONCE_ROUTINE_CRON,
   zonedDateTime,
 } from "@rakazo/core";
@@ -217,4 +218,22 @@ function validateRepeatingCron(cron: string): string | null {
     }
   }
   return null;
+}
+
+/** Why a repeat runs too often, when its closest two runs are nearer than the gap. */
+export function scheduleTooOften(
+  cron: string,
+  timezone: string,
+  minGapMs: number | undefined,
+): string | undefined {
+  if (minGapMs === undefined || isOneShotRoutineCron(cron)) return undefined;
+  let last = nextCronDateAcross([cron], new Date(), timezone);
+  // A day's worth at the gap, so a burst at one hour is seen too.
+  for (let runs = 0; last && runs < 24 * 4 + 1; runs++) {
+    const next = nextCronDateAcross([cron], last, timezone);
+    if (next && next.getTime() - last.getTime() < minGapMs)
+      return `Run it at most every ${minGapMs / 60_000} minutes.`;
+    last = next;
+  }
+  return undefined;
 }

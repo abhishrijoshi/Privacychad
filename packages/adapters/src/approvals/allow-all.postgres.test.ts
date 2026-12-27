@@ -11,8 +11,10 @@ import {
   startAllowAll,
   stopAllowAll,
 } from "@rakazo/db";
-import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { employeeToolAllowed } from "../routines/employee/employee.js";
 import type * as RunContextModule from "../runs/assembly/run-context.js";
+import { prepareOwnBotUpdate } from "../runs/tools/own-bot-update-request.js";
 import { gateToolCall } from "../runs/tools/run-tool-gate.js";
 import { guardAgainstInjection } from "../runs/tools/run-tool-injection.js";
 import type { ToolRequest } from "../runs/tools/run-tool-request.js";
@@ -612,5 +614,95 @@ describePostgres("Allow all at the approval gate (PostgreSQL)", () => {
     } finally {
       await prisma.member.updateMany({ where: mine, data: { role } });
     }
+  });
+
+  describe("Employee mode", () => {
+    async function sessionOf(role: string) {
+      const { spaceId, botId, userId } = me;
+      const now = new Date();
+      await prisma.botEmployment.upsert({
+        where: { botId },
+        create: { botId, spaceId, userId, goal: "Grow", acceptedAt: now, summaryAt: now },
+        update: { pausedAt: null },
+      });
+      const routine = await prisma.routine.create({
+        data: { spaceId, botId, userId, name: role, prompt: "Grow", crons: [], role },
+      });
+      const run = await runWith({ trigger: "routine", routineId: routine.id });
+      return { ...run, routine: { role } };
+    }
+    afterEach(async () => {
+      await prisma.botEmployment.deleteMany({ where: { botId: me.botId } });
+      await prisma.routine.deleteMany({ where: { botId: me.botId } });
+    });
+
+    it("sends without asking, and asks for deletes, payments and once a page gives orders", async () => {
+      const at = contextOf(await sessionOf("employee_work"));
+      expect(await did(at, MAIL, { n: 1 })).toBe("runs");
+      expect(await did(at, "GMAIL_DELETE_MESSAGE", { id: "1" })).toBe("asks");
+      expect(await did(at, "STRIPE_CREATE_CHARGE", { id: "1" })).toBe("asks");
+      expect(await did(at, "server_shell", { command: "uptime" })).toBe("asks");
+      const never = contextOf(await sessionOf("employee_work"), { mode: "never" });
+      expect(await did(never, "GMAIL_DELETE_MESSAGE", { id: "2" })).toBe("asks");
+      at.ctx.state.injectionSource = "web_fetch";
+      expect(await did(at, MAIL, { n: 2 })).toBe("asks");
+      await prisma.botEmployment.update({
+        where: { botId: me.botId },
+        data: { pausedAt: new Date() },
+      });
+      expect(await did(contextOf(at.ctx.run), MAIL, { n: 3 })).toBe("asks");
+    });
+
+    it("asks for the 26th message of a day in every mode, also one a rule allows", async () => {
+      await prisma.externalEffect.deleteMany({ where: { run: { botId: me.botId } } });
+      const run = await sessionOf("employee_work");
+      const rules = [{ effect: "allow", matchKind: "tool", matchValue: MAIL }];
+      const never = contextOf(run, { mode: "never" });
+      const ruled = contextOf(run, { rules });
+      for (let n = 0; n < 25; n++)
+        expect(await did(n % 2 ? never : ruled, MAIL, { n: `day ${n}` })).toBe("runs");
+      expect(await did(contextOf(run), MAIL, { n: "one more" })).toBe("asks");
+      expect(await did(never, MAIL, { n: "never ask" })).toBe("asks");
+      expect(await did(ruled, MAIL, { n: "a rule" })).toBe("asks");
+      expect(await did(contextOf(run), "notion_create_page", { n: 1 })).toBe("runs");
+    });
+
+    it("rewrites its instructions only in a review, and never over its owner's edit", async () => {
+      const { instructions } = await prisma.bot.findUniqueOrThrow({ where: { id: me.botId } });
+      const rewrite = async (role: string, baseline = instructions, tainted = false) => {
+        const { ctx } = contextOf(await sessionOf(role));
+        Object.assign(ctx.state, { ownInstructionsBaseline: baseline, tainted });
+        const request = {
+          args: { instructions: "Check the stock first." },
+          executionId: JSON.stringify(["pi-tool", "main", randomUUID()]),
+        } as unknown as ToolRequest;
+        const refused = await prepareOwnBotUpdate(ctx as never, request);
+        return { refused, free: request.employeeReview === true, held: request.heldForApproval };
+      };
+      expect(await rewrite("employee_review")).toMatchObject({ refused: undefined, free: true });
+      expect(await rewrite("employee_work")).toMatchObject({ free: false, held: true });
+      expect(await rewrite("employee_review", instructions, true)).toMatchObject({
+        free: false,
+        held: true,
+      });
+      expect((await rewrite("employee_review", `${instructions}older`)).refused).toBeDefined();
+
+      const at = contextOf(await sessionOf("employee_review"));
+      const args = { instructions: "Check the stock first." };
+      expect(await did(at, "update_bot", args, { employeeReview: true })).toBe("runs");
+      expect(await did(at, "update_bot", args, { heldForApproval: true })).toBe("asks");
+    });
+
+    it("gives a review no way out and no way in, and a session no hold on its instructions", () => {
+      const review = { routine: { role: "employee_review" } };
+      const work = { routine: { role: "employee_work" } };
+      for (const tool of ["web_fetch", "browser_act", "shell", "read_email", MAIL, "send_email"]) {
+        expect(employeeToolAllowed(tool, review), tool).toBe(false);
+        expect(employeeToolAllowed(tool, work), tool).toBe(true);
+      }
+      expect(employeeToolAllowed("update_bot", review)).toBe(true);
+      expect(employeeToolAllowed("update_bot", work)).toBe(false);
+      expect(employeeToolAllowed("employee_report", { routine: null })).toBe(false);
+    });
   });
 });

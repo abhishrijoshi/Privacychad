@@ -267,7 +267,7 @@ describe("routine tools on a bot this bot manages", () => {
         spaceId: "s",
         botId: "other",
         id: "routine-colleague",
-        AND: [{ OR: [{ memberUserId: null }] }],
+        AND: [expect.objectContaining({ OR: [{ memberUserId: null }] })],
       },
     });
   });

@@ -107,6 +107,8 @@ function strategicBotEligibility(now: Date): Prisma.BotWhereInput {
   return {
     archivedAt: null,
     dailyCheckIns: true,
+    // An employee looks after its own unfinished work.
+    employment: { is: null },
     space: { deletingAt: null, pausedAt: null },
     thread: { isNot: null },
     // A check-in posts in the shared chat: a private bot has none to post in, and a member's

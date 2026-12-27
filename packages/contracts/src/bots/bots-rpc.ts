@@ -67,6 +67,7 @@ import {
   ReviewBotTemplateShareInput,
   ShareBotTemplateInput,
 } from "./bot-template.js";
+import { employmentContract } from "./employment.js";
 import { credentialProvidersContract } from "./external-credentials.js";
 import {
   CreateScratchpadItemInput,
@@ -324,6 +325,8 @@ export const botsRpc = {
       .output(z.object({ ok: z.literal(true), removed: z.boolean() })),
   },
   credentialProviders: credentialProvidersContract,
+  /** Employee mode, for the signed-in person on their own agent. Never a bot or an API key. */
+  employment: employmentContract,
   botAvatars: {
     /** Whether the member's bots can make images. */
     generation: oc.output(

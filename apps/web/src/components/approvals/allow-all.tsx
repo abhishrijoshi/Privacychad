@@ -182,7 +182,20 @@ export function AllowAllSettingsRows() {
 }
 
 /** An agent's own settings: start it, or see the time left and stop it. */
-export function AllowAllSwitch({ id, botId }: { id: string; botId: string }) {
+export function AllowAllSwitch({
+  id,
+  bot,
+  me,
+}: {
+  id: string;
+  bot: { id: string; ownerId?: string };
+  me: { userId: string } | null | undefined;
+}) {
+  // It acts as the agent's owner, so nobody else is offered it.
+  return me && bot.ownerId === me.userId ? <OwnSwitch id={id} botId={bot.id} /> : null;
+}
+
+function OwnSwitch({ id, botId }: { id: string; botId: string }) {
   const { loading, running, leftMs, start, stop } = useAllowAll(botId);
   const starting = useSave({ save: start, failed: allowAllStartFailed() });
   const stopping = useStop(stop);

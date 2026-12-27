@@ -23,6 +23,7 @@ import {
   desktopGuardRefusalMessage,
   protectedComputerLifecycleRefusal,
 } from "../../providers/computer/desktop/desktop-command-guard.js";
+import { employeeRoutineLimits } from "../../routines/employee/employee.js";
 import { firstBotEarlyTurn } from "../../routines/first-routine-offer.js";
 import { findRoutinesTarget } from "../../routines/routine-target.js";
 import {
@@ -345,6 +346,11 @@ export const taskTools: ToolHandlers = {
     const { args } = call;
     const refusal = commandWatchGuardError(ctx, args.watch);
     if (refusal) return call.finish({ error: refusal });
+    const employee = await employeeRoutineLimits(ctx);
+    if (employee?.full)
+      return call.finish({ error: "You keep as many routines as you may. Change one instead." });
+    if (employee && isScheduleValueProvided(args.watch))
+      return call.finish({ error: "Use a timed routine here, not one that watches." });
     const created = await createScheduleFromTool(deps, {
       spaceId: run.spaceId,
       botId: bot.id,
@@ -352,6 +358,7 @@ export const taskTools: ToolHandlers = {
       threadId: thread.id,
       memberUserId: ctx.privateMemberUserId,
       ...scheduleCreateFields(args),
+      employee,
       firstBotEarly: await firstBotEarlyTurn(deps, {
         bot,
         userId: run.userId,
@@ -545,6 +552,7 @@ async function onScheduleUpdateCall<T>(
     threadId: target.threadId,
     ...(target.groupThreadId ? { scopeThreadId: target.groupThreadId } : {}),
     ...scheduleUpdateInput(args),
+    minGapMs: (await employeeRoutineLimits(ctx))?.minGapMs,
   });
 }
 

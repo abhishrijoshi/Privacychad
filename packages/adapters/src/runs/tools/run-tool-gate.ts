@@ -72,6 +72,7 @@ import {
   purchaseApprovalOf,
 } from "../../payments/purchase-gate.js";
 import { recoverNativeWrite } from "../../personal-calendar/recover-native-write.js";
+import { employeeAtGate } from "../../routines/employee/employee.js";
 import { asksRoutineEvents } from "../../routines/routine-triggers.js";
 import { resolveCompletedSecretLeftover } from "../../secrets/run-secret.js";
 import { scheduleRunSecretsExpiry } from "../../secrets/run-secrets-expiry.js";
@@ -518,8 +519,9 @@ export async function gateToolCall(
     name === "update_bot" ||
     name === "add_mcp_server" ||
     name === CONNECT_CREDENTIAL_PROXY;
-  const allowAllKind: AllowAllKind =
-    name === SERVER_SHELL_TOOL || request.deletePress || purchase || cardUse
+  const allowAllKind: AllowAllKind = request.employeeReview
+    ? "covered"
+    : name === SERVER_SHELL_TOOL || request.deletePress || purchase || cardUse
       ? "asks"
       : // An allowed call on the person's own computer or a saved login's own setting stands past the
         // 8 hours, and a changed connection needs its fresh approval.
@@ -548,20 +550,28 @@ export async function gateToolCall(
           : explicitApproval || outlastsAllowAll
             ? "as_usual"
             : "covered";
+  const { employee, sendsToPeople, messagesSpent } = await employeeAtGate(ctx, {
+    names: batch ? batch.actions : [name, approvalName, ...approvalAliases],
+    gated: requiresApprovalByDefault || usualPlan === "ask" || name === "send_email",
+    matters: usualPlan !== "allow" || allowAllKind === "asks",
+  });
   // A call that needs no approval, whatever the mode, never looks Allow all up.
   const allowAllMatters =
     usualPlan === "ask" ||
     usualPlan === "judge" ||
     allowAllKind === "asks" ||
     name === "send_email";
-  const allowAll = allowAllMatters && usualPlan !== "deny" && (await allowAllActive(ctx));
+  const allowAll =
+    allowAllMatters && usualPlan !== "deny" && (employee || (await allowAllActive(ctx)));
   const passesInAllowAll =
     allowAll &&
     allowAllKind === "covered" &&
+    !messagesSpent &&
     !ctx.state.injectionSource &&
     (await startedByItsPerson(ctx));
   const { plan, allowedByAllowAll } = planWithAllowAll({
-    plan: usualPlan,
+    // Past the day's messages it asks, whatever the mode or a saved rule allows.
+    plan: messagesSpent && usualPlan !== "deny" ? "ask" : usualPlan,
     kind: allowAllKind,
     active: allowAll,
     ownRun: passesInAllowAll,
@@ -844,7 +854,8 @@ export async function gateToolCall(
   }
   if (context.signal.aborted) return { result: pauseForApproval(ctx) };
   const emailAllowedByAllowAll = emailPreview !== undefined && passesInAllowAll;
-  if (applied && (allowedByAllowAll || emailAllowedByAllowAll)) {
+  const countsAsMessage = employee && sendsToPeople && plan === "allow";
+  if (applied && (allowedByAllowAll || emailAllowedByAllowAll || countsAsMessage)) {
     // Kept with the effect, so nothing later takes this call for one a person or reviewer approved.
     await deps.prisma.externalEffect.updateMany({
       where: { id: applied.effect.id, status: "intended" },

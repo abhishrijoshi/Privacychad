@@ -28,6 +28,7 @@ import {
 import { getLogger } from "@rakazo/logging";
 import { routineRunModelPin } from "../../models/model-selection.js";
 import { protectedComputerLifecycleRefusal } from "../../providers/computer/desktop/desktop-command-guard.js";
+import { employeeSessionEnded, employeeWaitsAside } from "../../routines/employee/employee.js";
 import { findPendingRoutineTick, routineTimerNonce } from "../../routines/routine-coalescing.js";
 import {
   deleteEndedRoutine,
@@ -174,6 +175,7 @@ export async function wakeRoutine(deps: ExecutorDeps, routineId: string, schedul
   )
     return;
   if (await deferFutureRoutine(deps.jobs, routineId, scheduledAt)) return;
+  if (await employeeSessionEnded(deps.prisma, routine)) return;
   if (routine.endsAt && scheduledAt.getTime() > routine.endsAt.getTime()) {
     await endRoutinePastItsEnd(deps, routine, scheduledAt);
     return;
@@ -305,6 +307,7 @@ export async function wakeRoutine(deps: ExecutorDeps, routineId: string, schedul
       // Check after coalescing: a queued tick can be claimed while the lookup tries to reuse it.
       // It still owns this timer's work until it finishes. A question nobody answered by the next
       // occurrence would otherwise hold the timer forever, so that occurrence ends it and runs.
+      const asideWaits = await employeeWaitsAside(tx, routine);
       const [activeTick, sibling] = await tx.run.findMany({
         take: 2,
         where: {
@@ -313,7 +316,9 @@ export async function wakeRoutine(deps: ExecutorDeps, routineId: string, schedul
           // A tick waiting in a chat a mode switch hid can't be answered, so it holds no timer.
           threadId: thread.id,
           trigger: "routine",
-          status: { in: [...ACTIVE_RUN_STATUSES] },
+          status: {
+            in: ACTIVE_RUN_STATUSES.filter((status) => !asideWaits || status !== "waiting_input"),
+          },
           clientNonce: { startsWith: routineTimerNonce(routine.id, "") },
         },
         select: { id: true, status: true, updatedAt: true },

@@ -27,6 +27,7 @@ class AllowAllNotPermittedError extends ClientError {
 export async function allowAllRefusal(
   db: Pick<Db, "space">,
   scope: Pick<Scope, "userId" | "spaceId">,
+  feature: "Allow all" | "Employee mode" = "Allow all",
 ): Promise<AllowAllNotPermittedError | undefined> {
   const space = await db.space.findUnique({
     where: { id: scope.spaceId },
@@ -41,11 +42,11 @@ export async function allowAllRefusal(
   });
   if (!space?.organization.allowNeverAsk)
     return new AllowAllNotPermittedError(
-      "Your organization asks for approvals, so Allow all is off here.",
+      `Your organization asks for approvals, so ${feature} is off here.`,
     );
   const [member] = space.organization.members;
   if (!member || member.role === GUEST_ROLE)
-    return new AllowAllNotPermittedError("Guests can't use Allow all.");
+    return new AllowAllNotPermittedError(`Guests can't use ${feature}.`);
   return undefined;
 }
 

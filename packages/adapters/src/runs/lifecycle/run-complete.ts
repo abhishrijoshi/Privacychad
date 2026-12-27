@@ -27,6 +27,7 @@ import {
   returnDelegatedReplyQuietly,
 } from "../../messaging/bot-messages.js";
 import { BROADCAST_TEAM_CHAT_REPLY } from "../../messaging/team-chat/team-chat-tools.tool-definition.js";
+import { employeeEndsQuietly, settleEmployeeSession } from "../../routines/employee/employee.js";
 import { clearRoutineBackoff } from "../../routines/routine-backoff.js";
 import { deleteSpentRoutine } from "../../routines/routine-end.js";
 import { isStrategicInitiativeRun } from "../../routines/strategic-initiative.js";
@@ -257,6 +258,7 @@ export async function completeRun(
       routineId: run.routineId,
       userId: run.userId,
     });
+    await settleEmployeeSession(deps, run);
   }
   const { screenRelease } = ctx.state.computerUse;
   if (screenRelease) screenRelease.keepWarm = true;
@@ -373,6 +375,8 @@ async function applyScriptedTurns(ctx: RunContext) {
 async function finalReply(ctx: RunContext) {
   const { run } = ctx;
   const { reply } = ctx.state;
+  // An employee's session that has nothing for its owner keeps its words to itself.
+  const withheld = ctx.state.handedOff || (await employeeEndsQuietly(ctx.deps.prisma, run));
   // Preserve the last held-back preview as a normal final reply when the
   // model supplies none, unless it chose silence or its last interim message already says it.
   // Persisting peer results here also lets outcome delivery retry after completion.
@@ -383,7 +387,7 @@ async function finalReply(ctx: RunContext) {
     ctx.replyMode === "messages" ? reply.workingNotes.slice(-1) : reply.workingNotes;
   if (
     !isBackgroundRunTrigger(run.trigger) &&
-    !ctx.state.handedOff &&
+    !withheld &&
     !reply.explicitNoResponse &&
     reply.workingNotes.length > 0 &&
     !reply.textSinceLastStep.trim()
@@ -398,7 +402,7 @@ async function finalReply(ctx: RunContext) {
   // Runs that hold their narration back keep only the last held-back preview.
   if (
     !isBackgroundRunTrigger(run.trigger) &&
-    !ctx.state.handedOff &&
+    !withheld &&
     !reply.explicitNoResponse &&
     !reply.assembled.trim() &&
     reply.lastDiscardedMidTurnNarration &&
@@ -485,18 +489,18 @@ async function finalReply(ctx: RunContext) {
         silentEnd ||
         answeredByBroadcast,
       emptyResponseText: ctx.emptyResponseText,
-      suppressOutput: ctx.state.handedOff || isBackgroundRunTrigger(run.trigger),
+      suppressOutput: withheld || isBackgroundRunTrigger(run.trigger),
       skipEmptyFallback:
         reply.publishedTerminalSubagent || reply.publishedMidTurnUserMessage || answeredByBroadcast,
     });
   }
-  const blocks = ctx.state.handedOff
+  const blocks = withheld
     ? []
     : finalBlocksAfterMidTurnProgress(
         redactBlocks(completionBlocks, ctx.secrets),
         reply.publishedMidTurnUserMessage || runAllowsSilentEmpty(run.trigger),
       );
-  const text = ctx.state.handedOff
+  const text = withheld
     ? ""
     : redactSecrets(completionNotificationBody(silentReply.assembled, blocks), ctx.secrets);
   if (containsSecret(text, ctx.secrets)) {
@@ -506,7 +510,7 @@ async function finalReply(ctx: RunContext) {
   // empty notice. That is a missed final answer or a swallowed provider
   // failure, not a successful delegated summary.
   if (
-    !ctx.state.handedOff &&
+    !withheld &&
     !silentReply.assembled.trim() &&
     emptyDelegatedToolTurnShouldFail(completionBlocks)
   ) {

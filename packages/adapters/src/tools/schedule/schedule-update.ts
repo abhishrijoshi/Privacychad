@@ -38,6 +38,7 @@ import {
   isScheduleValueProvided,
   resolveScheduleTiming,
   SCHEDULE_TIMING_FIELDS,
+  scheduleTooOften,
   withNow,
 } from "../schedule-timing.js";
 import type { ScheduleToolDeps } from "../schedule-tools.js";
@@ -111,6 +112,8 @@ export async function updateScheduleFromTool(
      * instruction change.
      */
     expected?: { name?: string; prompt?: string };
+    /** The shortest time between two runs an employee may set. */
+    minGapMs?: number;
   },
   /** A preview answers what the save would change, or its error, and writes nothing. */
   options: { preview?: boolean } = {},
@@ -271,6 +274,8 @@ export async function updateScheduleFromTool(
     }
     const resolved = resolveScheduleTiming(timing, timezone);
     if (!resolved.ok) return { error: resolved.error };
+    const tooOften = scheduleTooOften(resolved.cron, timezone, input.minGapMs);
+    if (tooOften) return { error: tooOften };
     crons = [resolved.cron];
     nextRunAt = carried ?? resolved.nextRunAt;
     if (routineEnded(existing)) nextRunAt = runBeforeEnd(nextRunAt, endsAt);

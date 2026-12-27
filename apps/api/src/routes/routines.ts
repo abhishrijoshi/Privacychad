@@ -65,6 +65,13 @@ import {
   visibleBotWhere,
   withTransactionRetry,
 } from "@rakazo/db";
+import {
+  pauseEmployment,
+  readEmployment,
+  setEmploymentGoal,
+  startEmployment,
+  stopEmployment,
+} from "../bots/employment.js";
 import { assertRoutineModel } from "../bots/model-pins.js";
 import {
   lockPageRoutineAction,
@@ -263,7 +270,30 @@ export function routinesRoutes(ctx: RouterContext) {
     return runResult(run);
   }
 
+  // Only the app's own signed-in session: never a bot, an API key or an outside client.
+  const ownSession = authed.use(({ context, next }) => {
+    if (!context.sessionId) throw new ClientError("FORBIDDEN", "Open the app to change this.");
+    return next();
+  });
+
   return {
+    employment: {
+      get: ownSession.employment.get.handler(({ context, input }) =>
+        readEmployment(deps, context.actor, input.botId),
+      ),
+      start: ownSession.employment.start.handler(({ context, input }) =>
+        startEmployment(deps, context.actor, input),
+      ),
+      setGoal: ownSession.employment.setGoal.handler(({ context, input }) =>
+        setEmploymentGoal(deps, context.actor, input),
+      ),
+      setPaused: ownSession.employment.setPaused.handler(({ context, input }) =>
+        pauseEmployment(deps, context.actor, input),
+      ),
+      stop: ownSession.employment.stop.handler(({ context, input }) =>
+        stopEmployment(deps, context.actor, input.botId),
+      ),
+    },
     routines: {
       mcpEventServers: authed.routines.mcpEventServers.handler(async ({ context, input }) => {
         await repos.getBot(context.actor, input.botId);

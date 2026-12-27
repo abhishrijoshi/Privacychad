@@ -28,7 +28,6 @@ import type { Dispatch, SetStateAction } from "react";
 import { useCallback, useContext, useEffect, useRef, useState } from "react";
 import type { ScrollViewInstance } from "react-native";
 import { Alert, Modal, Pressable, ScrollView, Share, StyleSheet, Text, View } from "react-native";
-import { AllowAllSwitch } from "../components/approvals/allow-all";
 import { AvatarPackPicker } from "../components/bots/avatar-pack-picker";
 import { BotAvatar } from "../components/bots/bot-avatar";
 import { BotContextCards } from "../components/bots/bot-context-cards";
@@ -39,6 +38,7 @@ import { MemorySuggestions } from "../components/bots/memory-suggestions";
 import { ProfileEditDialog } from "../components/bots/profile-edit-dialog";
 import { useComputerHomeVersionRows } from "../components/computers/computer-home-versions";
 import { useComputerMaintenanceRows } from "../components/computers/computer-maintenance-actions";
+import { OwnerModes } from "../components/employee/employee-mode";
 import { glassHeaderOptions } from "../components/native/glass-title";
 import { NativeActionButton } from "../components/native/native-action-button";
 import { NativeSymbol } from "../components/native/native-symbol";
@@ -819,7 +819,7 @@ function BotSettings() {
                   value={fleet.value}
                   disabled={saving.pending || !canEdit}
                 />
-                {me && bot.ownerId === me.userId ? <AllowAllSwitch botId={bot.id} /> : null}
+                <OwnerModes bot={bot} me={me} serverAccess={serverAccess.value} />
                 {hasLab(me?.labs, "server_access") ? (
                   <SettingsSwitch
                     label={t`Use my server`}

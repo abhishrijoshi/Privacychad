@@ -16,6 +16,7 @@ const updateSpeech = vi.fn(async (_input: unknown) => ({}));
 vi.mock("../../../lib/query/rpc", () => {
   const rpc = {
     allowAll: { list: vi.fn(async () => []) },
+    employment: { get: vi.fn(async () => null) },
     // No earlier versions of the computer's files to restore.
     computer: {
       status: vi.fn(async () => ({ state: "stopped" })),

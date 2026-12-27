@@ -111,6 +111,8 @@ export async function botTemplateDraft(
       emailSenders: null,
       // A routine made in someone's private chat with the bot is theirs alone.
       memberUserId: null,
+      // Employee mode and what it made stay with this agent.
+      role: null,
     },
     select: { name: true, prompt: true, crons: true, endsAt: true },
     orderBy: { createdAt: "asc" },

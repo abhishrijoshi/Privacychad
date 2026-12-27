@@ -92,6 +92,10 @@ msgstr " (ยังไม่อ่าน)"
 msgid ", computers up to {size}"
 msgstr ", คอมพิวเตอร์สูงสุด {size}"
 
+#: packages/i18n/src/bots/employee.ts
+msgid "\"Use my server\" is on. Instructions it rewrites also guide the commands it runs there for you."
+msgstr "\"ใช้เซิร์ฟเวอร์ของฉัน\" เปิดอยู่ คำสั่งแนะนำที่เอเจนต์เขียนใหม่จะมีผลต่อคำสั่งที่รันบนเซิร์ฟเวอร์ให้คุณด้วย"
+
 #: apps/mobile/app/mail/index.tsx
 #: apps/web/src/pages/space/mail/MailThreadList.tsx
 #: apps/web/src/pages/space/mail/MailViewers.tsx
@@ -1493,6 +1497,10 @@ msgstr "หน้าเว็บหรืออีเมลที่บอทข
 msgid "A web page or email your bot reads can tell it to put an image in its reply whose address holds your chat, memory or mail. With this on, the image loads as soon as the reply shows, and that data goes to the image's site. privacychad strips what it can from the address, but it can't catch everything."
 msgstr "หน้าเว็บหรืออีเมลที่บอทของคุณอ่านอาจสั่งให้บอทใส่รูปภาพในคำตอบ ซึ่งที่อยู่ของรูปมีแชท ความจำ หรืออีเมลของคุณ หากเปิดตัวเลือกนี้ รูปจะโหลดทันทีที่คำตอบแสดง และข้อมูลนั้นจะถูกส่งไปยังเว็บไซต์ของรูป privacychad ลบสิ่งที่ลบได้ออกจากที่อยู่ แต่ไม่สามารถจับได้ทั้งหมด"
 
+#: packages/i18n/src/bots/employee.ts
+msgid "A web page, email or file could mislead it into sharing private information or doing something harmful. The app checks for this, but can't catch everything."
+msgstr "หน้าเว็บ อีเมล หรือไฟล์อาจหลอกให้เอเจนต์แชร์ข้อมูลส่วนตัวหรือทำสิ่งที่เป็นอันตราย แอปตรวจสอบเรื่องนี้ แต่จับไม่ได้ทั้งหมด"
+
 #: packages/i18n/src/bot-template-copy.ts
 msgid "A weekly digest of what changed on topics you follow"
 msgstr "สรุปรายสัปดาห์ของสิ่งที่เปลี่ยนแปลงในหัวข้อที่ติดตาม"
@@ -2800,6 +2808,10 @@ msgstr "การตั้งค่าการอนุมัติ…"
 msgid "Approvals"
 msgstr "การอนุมัติ"
 
+#: packages/i18n/src/bots/employee.ts
+msgid "Approvals are set to Never ask."
+msgstr "การอนุมัติตั้งไว้ที่ \"ไม่ต้องถาม\""
+
 #: apps/mobile/components/bots/memory-suggestions.tsx
 #: apps/web/src/pages/bot-templates/SharedBotsPanel.tsx
 #: apps/web/src/pages/plugins/PluginSubmissionsPanel.tsx
@@ -3859,6 +3871,7 @@ msgstr "อ่านรูปภาพไม่ได้"
 #: apps/mobile/components/computers/computer-home-versions.tsx
 #: apps/mobile/components/computers/computer-maintenance-actions.tsx
 #: apps/mobile/components/computers/computer-size-row.tsx
+#: apps/mobile/components/employee/employee-mode.tsx
 #: apps/mobile/components/home/review/ReviewSheet.tsx
 #: apps/mobile/components/home/today/TodayNews.tsx
 #: apps/mobile/components/inbox/bot-organize-modal.tsx
@@ -3902,6 +3915,7 @@ msgstr "อ่านรูปภาพไม่ได้"
 #: apps/web/src/components/ConfirmDialog.tsx
 #: apps/web/src/components/credential-providers/CredentialProvidersSection.tsx
 #: apps/web/src/components/credential-providers/ProviderLogins.tsx
+#: apps/web/src/components/employee/employee-mode.tsx
 #: apps/web/src/components/integrations/McpDefaultClientsSettings.tsx
 #: apps/web/src/components/integrations/McpOAuthClientSetup.tsx
 #: apps/web/src/components/integrations/plugin-marketplace.tsx
@@ -5664,6 +5678,10 @@ msgstr "เปลี่ยนเบราว์เซอร์ไม่สำเ
 msgid "Could not change computer size"
 msgstr "เปลี่ยนขนาดคอมพิวเตอร์ไม่สำเร็จ"
 
+#: packages/i18n/src/bots/employee.ts
+msgid "Could not change Employee mode. Try again."
+msgstr "เปลี่ยนโหมดพนักงานไม่สำเร็จ ลองอีกครั้ง"
+
 #: apps/mobile/app/(settings)/language.tsx
 msgid "Could not change language"
 msgstr "เปลี่ยนภาษาไม่สำเร็จ"
@@ -6833,6 +6851,7 @@ msgstr "รันรูทีนไม่สำเร็จ"
 #: apps/mobile/app/(settings)/this-phone.tsx
 #: apps/mobile/app/(settings)/vault.tsx
 #: apps/mobile/components/approvals/allow-all.tsx
+#: apps/mobile/components/employee/employee-mode.tsx
 #: apps/mobile/components/home/calendar/use-home-calendar.ts
 #: apps/mobile/components/thread/thread-pins.ts
 #: apps/mobile/components/vault/credential-provider-sheets.tsx
@@ -8863,6 +8882,11 @@ msgstr "แก้ไขรายการ"
 msgid "Edit filters"
 msgstr "แก้ไขตัวกรอง"
 
+#: apps/mobile/components/employee/employee-mode.tsx
+#: apps/web/src/components/employee/employee-mode.tsx
+msgid "Edit goal"
+msgstr "แก้ไขเป้าหมาย"
+
 #: apps/mobile/app/(settings)/profile.tsx
 #: apps/mobile/app/bot-settings.tsx
 #: apps/mobile/components/ui/name-dialog-compose.tsx
@@ -8976,6 +9000,10 @@ msgstr "อีเมลคั่นด้วยเครื่องหมาย
 #: apps/mobile/lib/platform/app-version.ts
 msgid "Embedded"
 msgstr "ฝังในตัว"
+
+#: packages/i18n/src/bots/employee.ts
+msgid "Employee mode"
+msgstr "โหมดพนักงาน"
 
 #: apps/mobile/app/(settings)/labs.tsx
 #: apps/web/src/pages/settings/LabsSettingsPanel.tsx
@@ -9230,6 +9258,10 @@ msgstr "ทุก {n} {unit}"
 #: packages/i18n/src/cron.ts
 msgid "Every {n} hours at :{minute}"
 msgstr "ทุก {n} ชั่วโมง เวลา :{minute}"
+
+#: packages/i18n/src/bots/employee.ts
+msgid "Every 6 hours it can rewrite its instructions, skills and routines. You can restore older instructions."
+msgstr "ทุก 6 ชั่วโมง เอเจนต์อาจเขียนคำสั่งแนะนำ ทักษะ และรูทีนของตัวเองใหม่ คุณกู้คืนคำสั่งแนะนำเก่าได้"
 
 #: apps/web/src/pages/settings/SharedNotesSettings.tsx
 msgid "Every bot in a space reads its memory and keeps it up to date."
@@ -9594,6 +9626,10 @@ msgstr "ค้นหาหน้า"
 msgid "Find in chat"
 msgstr "ค้นหาในแชท"
 
+#: packages/i18n/src/bots/employee.ts
+msgid "Find new customers for my shop and keep a list of who replied"
+msgstr "หาลูกค้าใหม่ให้ร้านของฉัน และทำรายชื่อคนที่ตอบกลับ"
+
 #: apps/mobile/components/models/compatible-endpoint-form.tsx
 #: apps/web/src/pages/model-settings/compatible-model-fields.tsx
 #: apps/web/src/pages/onboarding/model-step.tsx
@@ -9921,6 +9957,10 @@ msgstr "ให้ที่อยู่อีเมลแก่บอท"
 msgid "Give a friend {weeks} weeks free"
 msgstr "มอบ {weeks} สัปดาห์ฟรีให้เพื่อน"
 
+#: packages/i18n/src/bots/employee.ts
+msgid "Give this agent a goal and it works on it by itself."
+msgstr "ให้เป้าหมายกับเอเจนต์นี้ แล้วเอเจนต์จะทำงานเองจนสำเร็จ"
+
 #: apps/mobile/app/(settings)/theme.tsx
 #: apps/web/src/pages/settings/LookSettings.tsx
 msgid "Glass"
@@ -9943,6 +9983,10 @@ msgstr "กลับหน้าแรก"
 #: apps/web/src/pages/shell/keyboard-shortcuts-dialog.tsx
 msgid "Go to bot"
 msgstr "ไปที่บอท"
+
+#: packages/i18n/src/bots/employee.ts
+msgid "Goal"
+msgstr "เป้าหมาย"
 
 #: apps/mobile/lib/api/client-update.ts
 msgid "Google Play"
@@ -10362,6 +10406,10 @@ msgstr "https://example.com/mcp"
 msgid "https://example.com/openapi.json"
 msgstr "https://example.com/openapi.json"
 
+#: packages/i18n/src/bots/employee.ts
+msgid "I understand the risks"
+msgstr "ฉันเข้าใจความเสี่ยง"
+
 #: apps/mobile/app/computer.tsx
 #: apps/mobile/components/cards/ComputerCard.tsx
 #: apps/mobile/components/home/review/ReviewSheet.tsx
@@ -10779,13 +10827,45 @@ msgstr "แยกส่วน"
 msgid "Isolated preview: no access to your account"
 msgstr "ตัวอย่างแบบแยกส่วน: ไม่มีสิทธิ์เข้าถึงบัญชีของคุณ"
 
+#: packages/i18n/src/bots/employee.ts
+msgid "It acts without asking."
+msgstr "ลงมือทำโดยไม่ถาม"
+
+#: packages/i18n/src/bots/employee.ts
+msgid "It can be tricked."
+msgstr "อาจถูกหลอกได้"
+
+#: packages/i18n/src/bots/employee.ts
+msgid "It can message, email and post to people as you. Sent messages can't be taken back."
+msgstr "ส่งข้อความ ส่งอีเมล และโพสต์ในนามของคุณได้ ข้อความที่ส่งแล้วเรียกคืนไม่ได้"
+
+#: packages/i18n/src/bots/employee.ts
+msgid "It can use what you've connected."
+msgstr "ใช้ทุกอย่างที่คุณเชื่อมต่อไว้ได้"
+
+#: packages/i18n/src/bots/employee.ts
+msgid "It can use your server."
+msgstr "ใช้เซิร์ฟเวอร์ของคุณได้"
+
 #: apps/web/src/components/pages/PageAppButton.tsx
 msgid "It can:"
 msgstr "แอปนี้สามารถ:"
 
+#: packages/i18n/src/bots/employee.ts
+msgid "It changes itself."
+msgstr "เปลี่ยนแปลงตัวเองได้"
+
+#: packages/i18n/src/bots/employee.ts
+msgid "It costs money."
+msgstr "มีค่าใช้จ่าย"
+
 #: apps/mobile/app/new-space.tsx
 msgid "It could not be opened. Try again from the sidebar."
 msgstr "เปิดไม่สำเร็จ ลองอีกครั้งจากแถบด้านข้าง"
+
+#: packages/i18n/src/bots/employee.ts
+msgid "It makes mistakes."
+msgstr "ทำผิดพลาดได้"
 
 #: apps/web/src/components/pages/OpenPage.tsx
 #: apps/web/src/pages/PageAppPage.tsx
@@ -10799,6 +10879,10 @@ msgstr "รายการนี้จะไม่ถูกจ่าย"
 #: apps/web/src/home/review-send.tsx
 msgid "It will not be sent."
 msgstr "ข้อความนี้จะไม่ถูกส่ง"
+
+#: packages/i18n/src/bots/employee.ts
+msgid "It works day and night on your AI model. Set a spending limit with your AI provider."
+msgstr "ทำงานทั้งวันทั้งคืนด้วยโมเดล AI ของคุณ ตั้งวงเงินใช้จ่ายกับผู้ให้บริการ AI ของคุณ"
 
 #: apps/mobile/components/swipe/swipe-agents-feed.tsx
 msgid "It's waiting for you"
@@ -11088,6 +11172,10 @@ msgstr "ใช้ล่าสุด"
 msgid "Later"
 msgstr "ไว้ก่อน"
 
+#: apps/mobile/components/employee/employee-mode.tsx
+msgid "Latest update"
+msgstr "อัปเดตล่าสุด"
+
 #: apps/web/src/pages/space/Mail.tsx
 msgid "Layout"
 msgstr "เค้าโครง"
@@ -11148,6 +11236,10 @@ msgstr "อนุญาตให้บอทใช้คอมพิวเตอ
 #: apps/web/src/pages/shell/sidebar/PointAskOffer.tsx
 msgid "Let privacychad include a picture when you select an area. You can still pick text without this permission."
 msgstr "ให้ privacychad แนบรูปภาพเมื่อคุณเลือกพื้นที่ คุณยังเลือกข้อความได้แม้ไม่มีสิทธิ์นี้"
+
+#: packages/i18n/src/bots/employee.ts
+msgid "Let this agent work on its own?"
+msgstr "ให้เอเจนต์นี้ทำงานเองไหม"
 
 #: apps/mobile/app/(settings)/labs.tsx
 #: apps/web/src/pages/settings/LabsSettingsPanel.tsx
@@ -12759,6 +12851,10 @@ msgstr "สินค้าถัดไป"
 msgid "Next run"
 msgstr "การรันถัดไป"
 
+#: packages/i18n/src/bots/employee.ts
+msgid "Next session at {time}"
+msgstr "เซสชันถัดไปเวลา {time}"
+
 #: apps/web/src/pages/settings/SettingsOverlay.tsx
 msgid "Next settings sections"
 msgstr "ส่วนการตั้งค่าถัดไป"
@@ -14187,6 +14283,10 @@ msgstr "ชุด"
 msgid "Output"
 msgstr "ผลลัพธ์"
 
+#: packages/i18n/src/bots/employee.ts
+msgid "Outside Employee mode, this agent acts in your chats and routines without asking too."
+msgstr "นอกโหมดพนักงาน เอเจนต์นี้ก็ลงมือทำในแชทและรูทีนของคุณโดยไม่ถามเช่นกัน"
+
 #: apps/mobile/app/bot-settings.tsx
 #: apps/web/src/pages/shell/bots/bot-panel.tsx
 msgid "Own computer"
@@ -14482,7 +14582,9 @@ msgid "Paste your API key"
 msgstr "วาง API key"
 
 #: apps/mobile/components/calls/voice-player-bar.tsx
+#: apps/mobile/components/employee/employee-mode.tsx
 #: apps/mobile/components/media/audio-attachment.tsx
+#: apps/web/src/components/employee/employee-mode.tsx
 #: apps/web/src/pages/settings/messaging/DeploymentMessagingSection.tsx
 msgid "Pause"
 msgstr "หยุดชั่วคราว"
@@ -14495,10 +14597,15 @@ msgstr "หยุด {name} ชั่วคราว"
 #: apps/web/src/pages/routines/RoutineList.tsx
 #: apps/web/src/pages/settings/messaging/DeploymentMessagingSection.tsx
 #: apps/web/src/pages/settings/SpaceBrowserSyncSetting.tsx
+#: packages/i18n/src/bots/employee.ts
 #: packages/i18n/src/import-need.ts
 #: packages/i18n/src/routine-approval.ts
 msgid "Paused"
 msgstr "หยุดชั่วคราว"
+
+#: packages/i18n/src/bots/employee.ts
+msgid "Paused because its sessions kept failing"
+msgstr "หยุดชั่วคราวเพราะเซสชันล้มเหลวซ้ำๆ"
 
 #: apps/mobile/app/(settings)/agent-import.tsx
 msgid "Paused until you turn it on"
@@ -14526,6 +14633,10 @@ msgstr "ชำระเงินไม่สำเร็จ"
 #: apps/mobile/components/home/review/ReviewSheet.tsx
 msgid "Payment turned down."
 msgstr "ปฏิเสธการจ่ายเงินแล้ว"
+
+#: packages/i18n/src/bots/employee.ts
+msgid "Payments, deletes and commands on your server still ask you first. You can pause it or turn it off at any time."
+msgstr "การชำระเงิน การลบ และคำสั่งบนเซิร์ฟเวอร์ของคุณยังต้องถามคุณก่อน คุณหยุดชั่วคราวหรือปิดได้ทุกเมื่อ"
 
 #: apps/mobile/app/(settings)/messaging.tsx
 #: apps/web/src/pages/auth/AdminAccessPage.tsx
@@ -16122,6 +16233,10 @@ msgstr "กำลังรีสตาร์ทเพื่ออัปเดต
 msgid "Restarting…"
 msgstr "กำลังรีสตาร์ท…"
 
+#: packages/i18n/src/bots/employee.ts
+msgid "Resting"
+msgstr "กำลังพัก"
+
 #: apps/mobile/app/bot-settings.tsx
 #: apps/mobile/components/computers/computer-home-versions.tsx
 #: apps/mobile/components/computers/computer-maintenance-actions.tsx
@@ -16189,6 +16304,11 @@ msgstr "กำลังคืนค่าพื้นที่ทำงาน"
 #: apps/web/src/components/computers/ComputerMaintenanceActions.tsx
 msgid "Restoring…"
 msgstr "กำลังคืนค่า…"
+
+#: apps/mobile/components/employee/employee-mode.tsx
+#: apps/web/src/components/employee/employee-mode.tsx
+msgid "Resume"
+msgstr "ทำต่อ"
 
 #: apps/mobile/components/inbox/bot-organize-modal.tsx
 #: apps/mobile/components/inbox/chat-menu-items.ios.tsx
@@ -16566,6 +16686,7 @@ msgstr "วันเสาร์"
 #: apps/mobile/app/server.tsx
 #: apps/mobile/components/bots/profile-edit-dialog.tsx
 #: apps/mobile/components/cards/secret-ask-sheet.tsx
+#: apps/mobile/components/employee/employee-mode.tsx
 #: apps/mobile/components/home/today/TodayNews.tsx
 #: apps/mobile/components/inbox/bot-organize-modal.tsx
 #: apps/mobile/components/models/cli-connection-section.tsx
@@ -16584,6 +16705,7 @@ msgstr "วันเสาร์"
 #: apps/web/src/components/computers/ComputerProviderSettings.tsx
 #: apps/web/src/components/computers/PhonePairingSettings.tsx
 #: apps/web/src/components/credential-providers/ProviderLogins.tsx
+#: apps/web/src/components/employee/employee-mode.tsx
 #: apps/web/src/components/integrations/McpDefaultClientsSettings.tsx
 #: apps/web/src/components/messages/SecretAskCard.tsx
 #: apps/web/src/components/models/ProviderSettingsForm.tsx
@@ -17341,6 +17463,10 @@ msgstr "เซสชัน"
 #: apps/web/src/pages/settings/OrganizationVaultSettings.tsx
 msgid "Session saved"
 msgstr "บันทึกเซสชันแล้ว"
+
+#: packages/i18n/src/bots/employee.ts
+msgid "Sessions in the last 24 hours: {sessions}"
+msgstr "เซสชันใน 24 ชั่วโมงที่ผ่านมา: {sessions}"
 
 #: apps/web/src/components/billing/SpendingLimitSettings.tsx
 msgid "Set"
@@ -18369,11 +18495,6 @@ msgstr "เริ่ม {0}"
 msgid "Start {trialDays}-day free trial"
 msgstr "เริ่มทดลองใช้ฟรี {trialDays} วัน"
 
-#: apps/mobile/components/approvals/allow-all.tsx
-#: apps/web/src/components/approvals/allow-all.tsx
-#~ msgid "Start allowing all for 8 hours"
-#~ msgstr "เริ่มอนุญาตทั้งหมดเป็นเวลา 8 ชั่วโมง"
-
 #: apps/mobile/app/paywall.tsx
 msgid "Start free trial"
 msgstr "เริ่มทดลองใช้ฟรี"
@@ -18959,6 +19080,10 @@ msgstr "ดูเหมือนจะไม่ใช่ URL"
 #: apps/web/src/pages/shell/composer/use-composer-actions.ts
 msgid "That group is busy. Try again in a moment."
 msgstr "กลุ่มนั้นไม่ว่างในขณะนี้ โปรดลองอีกครั้งในอีกสักครู่"
+
+#: packages/i18n/src/bots/employee.ts
+msgid "That includes its apps, saved logins, files and memory. Disconnect anything it doesn't need first."
+msgstr "รวมถึงแอป ข้อมูลเข้าสู่ระบบที่บันทึกไว้ ไฟล์ และหน่วยความจำ ยกเลิกการเชื่อมต่อสิ่งที่ไม่จำเป็นก่อน"
 
 #: apps/web/src/home/AddTaskDialog.tsx
 msgid "That is too long for one task. Shorten it a little."
@@ -20246,6 +20371,8 @@ msgid "Turn off"
 msgstr "ปิด"
 
 #: apps/mobile/app/(settings)/labs.tsx
+#: apps/mobile/components/employee/employee-mode.tsx
+#: apps/web/src/components/employee/employee-mode.tsx
 #: apps/web/src/pages/settings/LabsSettingsPanel.tsx
 #: apps/web/src/pages/settings/VoiceSettingsOverlay.tsx
 msgid "Turn on"
@@ -21490,6 +21617,10 @@ msgstr "กำลังทำงานใน {0}"
 msgid "Working instructions"
 msgstr "คำสั่งการทำงาน"
 
+#: packages/i18n/src/bots/employee.ts
+msgid "Working now"
+msgstr "กำลังทำงาน"
+
 #: apps/mobile/components/home/calendar/CalendarContent.tsx
 #: apps/mobile/components/home/screens/ScreenTile.tsx
 #: apps/mobile/components/home/today/today-words.ts
@@ -21615,6 +21746,10 @@ msgstr "เมื่อวาน"
 #: packages/i18n/src/phone-call.ts
 msgid "You"
 msgstr "คุณ"
+
+#: packages/i18n/src/bots/employee.ts
+msgid "You are responsible for what it does. Check its work often."
+msgstr "คุณต้องรับผิดชอบสิ่งที่เอเจนต์ทำ ตรวจงานบ่อยๆ"
 
 #: apps/mobile/components/swipe/swipe-agents-feed.tsx
 msgid "You asked"

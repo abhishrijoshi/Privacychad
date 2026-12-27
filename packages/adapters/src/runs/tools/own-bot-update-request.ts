@@ -5,9 +5,14 @@ import {
   BOT_SETTING_ARGS,
   effectiveOwnBotUpdateArgs,
 } from "../../bots/update-bot-patch.js";
+import { employeeActs, employeeReviewSession } from "../../routines/employee/employee.js";
 import { isMuteOnlyToolChange } from "../../tools/fleet-tools.js";
 import type { RunContext } from "../assembly/run-context.js";
-import { neverAsks, OWN_INSTRUCTIONS_BASELINE_UNKNOWN_ERROR } from "../assembly/run-context.js";
+import {
+  isRunTainted,
+  neverAsks,
+  OWN_INSTRUCTIONS_BASELINE_UNKNOWN_ERROR,
+} from "../assembly/run-context.js";
 import { isSubagentToolExecution } from "../lifecycle/run-effects.js";
 import { refusal } from "../turn/tool-refusal.js";
 import type { PrepareRefusal, ToolRequest } from "./run-tool-request.js";
@@ -138,6 +143,22 @@ export async function prepareOwnBotUpdate(
     return refusal("instructions_contain_credentials", "Instructions cannot contain credentials.");
   request.args = { ...args, instructions };
   if (unguarded) return undefined;
+  if (
+    employeeReviewSession(run) &&
+    Object.keys(args).every((key) => key === "instructions") &&
+    !ctx.state.injectionSource &&
+    !(await isRunTainted(ctx)) &&
+    (await employeeActs(ctx))
+  ) {
+    // The owner's own edit since the review began stays.
+    if (current?.instructions !== ctx.state.ownInstructionsBaseline)
+      return refusal(
+        "instructions_changed",
+        "The owner changed your instructions during this review. Leave them as they are.",
+      );
+    request.employeeReview = true;
+    return undefined;
+  }
   // A run someone else started acts with their authority, and its card is theirs to answer. A new
   // bot's first run sets the instructions its creator asked for, and the owner answers the card of
   // a run nobody is watching.

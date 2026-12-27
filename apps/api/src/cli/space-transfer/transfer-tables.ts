@@ -172,6 +172,11 @@ export const TABLE_PLANS: Readonly<Record<string, TablePlan>> = {
   },
   routines: bySpace,
   routine_items: bySpace,
+  // Its person accepts the warning again on the destination.
+  bot_employments: {
+    skip: "Employee mode is turned on again on the destination",
+    count: `"spaceId" = ANY($1)`,
+  },
   external_effects: bySpace,
   native_calendar_requests: bySpace,
   cloud_agents: bySpace,

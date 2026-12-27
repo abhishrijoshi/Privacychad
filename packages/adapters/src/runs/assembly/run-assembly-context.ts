@@ -16,6 +16,7 @@ import { loadBotGroupDirectory } from "../../bots/group-handoff.js";
 import { parsePlaybook } from "../../bots/teaching-session.js";
 import type { RunMediaSources } from "../../media/media-sources.js";
 import { shownRecalledMemory } from "../../memory/recalled-memory.js";
+import { employeeNote } from "../../routines/employee/employee.js";
 import { firstRoutineOfferOpen } from "../../routines/first-routine-offer.js";
 import { FIRST_ROUTINE_OFFER_NOTE } from "../../routines/first-routine-offer.prompt.js";
 import { routineItemsPrompt } from "../../routines/items/routine-items.prompt.js";
@@ -578,11 +579,13 @@ export async function buildTurnPrompt(
   let lateRoutineNote: string | undefined;
   if (run.trigger === "routine" && run.routineId) {
     // The name is not part of what the owner approved, and any of their runs can rename it.
-    routineNote = routineRunInstruction(
-      ownerComputerRoutine ? undefined : routine?.name,
-      parts.records.historyReach === "recent",
-      routine ? routineEnded(routine) : false,
-    );
+    routineNote =
+      (await employeeNote(deps.prisma, run)) ??
+      routineRunInstruction(
+        ownerComputerRoutine ? undefined : routine?.name,
+        parts.records.historyReach === "recent",
+        routine ? routineEnded(routine) : false,
+      );
     if (routine && lateSince)
       lateRoutineNote = lateRoutineRunInstruction(lateSince, executionStartedAt, routine.timezone);
   }

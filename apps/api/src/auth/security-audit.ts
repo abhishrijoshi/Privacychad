@@ -137,6 +137,21 @@ export const AUDITED_PROCEDURES: Record<string, AuditedProcedure> = {
   "autoReview.set": { type: "approval.policy.changed", fields: ["enabled", "skipApprovals"] },
   "allowAll.start": { type: "approval.policy.changed", kind: "allow_all" },
   "allowAll.stop": { type: "approval.policy.changed", kind: "allow_all" },
+  "employment.start": {
+    type: "approval.policy.changed",
+    kind: "employee_mode",
+    fields: ["botId", "acceptedRisks"],
+  },
+  "employment.setPaused": {
+    type: "approval.policy.changed",
+    kind: "employee_mode",
+    fields: ["botId", "paused"],
+  },
+  "employment.stop": {
+    type: "approval.policy.changed",
+    kind: "employee_mode",
+    fields: ["botId"],
+  },
   "spendingLimit.set": {
     type: "approval.policy.changed",
     kind: "spending_limit",

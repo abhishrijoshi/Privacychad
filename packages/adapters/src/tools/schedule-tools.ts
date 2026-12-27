@@ -43,6 +43,7 @@ import {
   resolveScheduleTiming,
   SCHEDULE_TIMING_FIELDS,
   scheduleTimingArgs,
+  scheduleTooOften,
   withNow,
 } from "./schedule-timing.js";
 import { describeRoutineTiming } from "./schedule-update-view.js";
@@ -183,6 +184,8 @@ type ScheduleCreateInput = {
   endTimezone?: string;
   /** Made in a person's own turn with their first bot in its first days (see firstBotEarlyTurn). */
   firstBotEarly?: boolean;
+  /** Made by an Employee mode session (see employeeRoutineLimits). */
+  employee?: { role: string; minGapMs: number };
 };
 
 /** Run the same checks before approval and again against the actual target at creation. */
@@ -289,6 +292,8 @@ export async function createScheduleFromTool(deps: ScheduleToolDeps, input: Sche
       ? { ok: true, cron: "", nextRunAt: new Date(0), oneShot: false }
       : resolveScheduleTiming(input.schedule, timezone);
     if (!resolved.ok) return { error: resolved.error } as const;
+    const tooOften = scheduleTooOften(resolved.cron, timezone, input.employee?.minGapMs);
+    if (tooOften && !eventsOnly) return { error: tooOften } as const;
     const endAt =
       input.endAt && input.endTimezone
         ? routineEndInZone(new Date(input.endAt), input.endTimezone, timezone)?.toISOString()
@@ -316,6 +321,7 @@ export async function createScheduleFromTool(deps: ScheduleToolDeps, input: Sche
         notify: true,
         sendToMessagingApp: input.sendToMessagingApp,
         inChat: input.inChat ?? false,
+        role: input.employee?.role,
         active: true,
         ...routineSubscriptionWriteData(events),
         nextRunAt: eventsOnly ? null : resolved.nextRunAt,

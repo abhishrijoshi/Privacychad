@@ -408,7 +408,8 @@ export interface RunProviders {
 export interface RunContext {
   deps: ExecutorDeps;
   providers: RunProviders;
-  run: Run;
+  /** With the routine it came from, as `findContinuableRun` read it. */
+  run: Run & { routine?: { role: string | null } | null };
   runId: string;
   workerId: string;
   fence: number;

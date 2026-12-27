@@ -229,7 +229,9 @@ it("starts and stops in an agent's settings, and says when stopping failed", asy
   };
   api.allowAll.start.mockResolvedValue(agent());
   api.allowAll.stop.mockRejectedValueOnce(new Error("fetch failed")).mockResolvedValue(off);
-  await render(<AllowAllSwitch id="allow-all" botId="bot-1" />);
+  await render(
+    <AllowAllSwitch id="allow-all" bot={{ id: "bot-1", ownerId: "me" }} me={{ userId: "me" }} />,
+  );
   expect(container.textContent).toContain(LABEL);
   expect(container.textContent).toContain("Only for this agent.");
   api.allowAll.list.mockResolvedValue([agent()]);

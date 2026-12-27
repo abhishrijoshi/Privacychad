@@ -16,6 +16,7 @@ import {
 } from "@rakazo/db";
 import { bestEffort, getLogger } from "@rakazo/logging";
 import { buildAgentMemoryPrompt } from "../../memory/memory-context.prompt.js";
+import { employeeReviewSession } from "../../routines/employee/employee.js";
 import { prepareRoutineScript } from "../../routines/routine-script.js";
 import { isStrategicInitiativeRun } from "../../routines/strategic-initiative.js";
 import { personSpeaker } from "../../runtime/context/history-speakers.js";
@@ -340,7 +341,9 @@ function modelTurnRequest(
       shortReplyGuidance: shortReplyGuidance(run.trigger, turn.records.shortReplies),
       // These runs get a narrow tool set, so guidance names only the tools they have.
       disabledBuiltinTools:
-        isStrategicInitiativeRun(run) || run.trigger === BACKGROUND_HELPER_TRIGGER
+        isStrategicInitiativeRun(run) ||
+        employeeReviewSession(run) ||
+        run.trigger === BACKGROUND_HELPER_TRIGGER
           ? new Set(
               builtinAgentTools
                 .map((tool) => tool.name)

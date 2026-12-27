@@ -4,7 +4,7 @@ import {
   ReplyQuotesSchema,
   RoutineEventFiltersSchema,
 } from "@rakazo/contracts";
-import { conversationModeOf } from "../bots/member-threads.js";
+import { conversationModeOf, NOT_EMPLOYEE_SESSION } from "../bots/member-threads.js";
 import type { Prisma, PrismaClient } from "../database/client.js";
 import {
   JsonColumnMismatchError,
@@ -501,7 +501,12 @@ async function* spaceRecords(
   }
 
   const routines = await prisma.routine.findMany({
-    where: { ...tenant, botId: { in: [...botIds] }, memberUserId: null },
+    where: {
+      ...tenant,
+      botId: { in: [...botIds] },
+      memberUserId: null,
+      AND: [NOT_EMPLOYEE_SESSION],
+    },
     orderBy: [{ createdAt: "asc" }, { id: "asc" }],
   });
   for (const routine of routines)

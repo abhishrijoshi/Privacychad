@@ -1550,6 +1550,7 @@ model Bot {
   memberMemoryDocuments MemberMemoryDocument[]
   memorySuggestions     MemorySuggestion[]
   routines          Routine[]
+  employment        BotEmployment?
   scratchpadItems   ScratchpadItem[]
   taughtSkills      TaughtSkill[]
   botScripts        BotScript[]
@@ -2244,6 +2245,9 @@ model Routine {
   resumeOnRestore Boolean  @default(false)
   /// Set on routines made in a member's private chat: they run there and only that member sees them.
   memberUserId   String?
+  /// "employee_work" and "employee_review" are Employee mode's own sessions, which the routine lists
+  /// leave out; "employee_made" is one such a session made. Null for every other routine.
+  role           String?
   createdAt      DateTime  @default(now())
   updatedAt      DateTime  @updatedAt
   runs           Run[]
@@ -2259,6 +2263,30 @@ model Routine {
 enum RoutineItemDecision {
   reported
   skipped
+}
+
+/// Employee mode: the goal an agent works on by itself. It counts only while its person owns the agent.
+model BotEmployment {
+  botId      String    @id
+  bot        Bot       @relation(fields: [botId], references: [id], onDelete: Cascade)
+  spaceId    String
+  userId     String
+  goal       String
+  /// When its person last accepted the warning, which each turning on asks for.
+  acceptedAt DateTime
+  pausedAt   DateTime?
+  /// Work sessions in a row that made no progress.
+  stalled    Int       @default(0)
+  /// What the running session reported; taken into `log` when that session ends.
+  report     Json?
+  /// The latest sessions' notes, newest last.
+  log        Json      @default("[]")
+  summaryAt  DateTime
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+
+  @@index([spaceId])
+  @@map("bot_employments")
 }
 
 model RoutineItem {

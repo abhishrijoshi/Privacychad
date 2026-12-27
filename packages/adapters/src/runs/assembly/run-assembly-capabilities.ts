@@ -53,6 +53,12 @@ import { modelAcceptsImageInput } from "../../models/model-vision.js";
 import { paymentWalletConnected } from "../../payments/payment-wallets.js";
 import { macAppsAvailable } from "../../personal-calendar/native-calendar.js";
 import { phoneCallToolAccess } from "../../phone-calls/phone-call-tool-access.js";
+import {
+  employeeReviewSession,
+  employeeToolAllowed,
+  employeeWorkSession,
+} from "../../routines/employee/employee.js";
+import { employeeReportTool } from "../../routines/employee/employee.tool-definition.js";
 import { backOffRoutineAfterAccountError } from "../../routines/routine-backoff.js";
 import { pauseRoutineAfterRepeatedFailures } from "../../routines/routine-failure-pause.js";
 import {
@@ -75,7 +81,7 @@ import {
 } from "../../storage/thread-artifacts.prompt.js";
 import { helperToolAllowed } from "../../tasks/background-helpers.js";
 import { TASK_CATALOG_GUIDANCE } from "../../tasks/task-catalog.prompt.js";
-import { agentConnectionTools } from "../../tools/builtin.tool-definition.js";
+import { agentConnectionTools, builtinAgentTools } from "../../tools/builtin.tool-definition.js";
 import type { RunExecutorServices, RunHold } from "../lifecycle/run-attempt.js";
 import { APPROVED_EFFECT_REPLAY_ORDER } from "../lifecycle/run-effects.js";
 import { createRunWorkspaceCheckpoint, failRunBeforeTurn } from "../lifecycle/run-lifecycle.js";
@@ -829,19 +835,25 @@ export async function selectRunTools(
     })
       ? agentConnectionTools.filter((tool) => !disabledBuiltinTools.has(tool.name))
       : []),
-  ];
+    ...(employeeWorkSession(run) ? [employeeReportTool] : []),
+    // Other routine runs never edit routines; a review is there to.
+    ...(employeeReviewSession(run) && !disabledBuiltinTools.has("schedule_update")
+      ? builtinAgentTools.filter((tool) => tool.name === "schedule_update")
+      : []),
+  ].filter((tool) => employeeToolAllowed(tool.name, run));
   const strategicBuiltins = filterStrategicInitiativeTools(builtins, {
     trigger: run.trigger,
     clientNonce: run.clientNonce,
   });
   // Connector and MCP results are other services' text, which a routine with its owner's computer
   // never reads (see selectBuiltinToolsForRun's ownPromptOnly).
-  const exposedConnectorTools = ownerComputerRoutine
-    ? []
-    : discovered.flatMap((tool) => {
-        const name = dispatchToolName(tool);
-        return name ? [{ ...tool, name }] : [];
-      });
+  const exposedConnectorTools =
+    ownerComputerRoutine || employeeReviewSession(run)
+      ? []
+      : discovered.flatMap((tool) => {
+          const name = dispatchToolName(tool);
+          return name ? [{ ...tool, name }] : [];
+        });
   const strategicConnectorTools = filterStrategicInitiativeTools(exposedConnectorTools, {
     trigger: run.trigger,
     clientNonce: run.clientNonce,

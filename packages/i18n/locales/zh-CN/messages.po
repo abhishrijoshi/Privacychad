@@ -98,6 +98,10 @@ msgstr "（未读）"
 msgid ", computers up to {size}"
 msgstr "，最高 {size} 的电脑"
 
+#: packages/i18n/src/bots/employee.ts
+msgid "\"Use my server\" is on. Instructions it rewrites also guide the commands it runs there for you."
+msgstr "“使用我的服务器”已开启。它改写的指令也会影响它在服务器上为你运行的命令。"
+
 #: apps/mobile/app/mail/index.tsx
 #: apps/web/src/pages/space/mail/MailThreadList.tsx
 #: apps/web/src/pages/space/mail/MailViewers.tsx
@@ -1499,6 +1503,10 @@ msgstr "你的机器人读取的网页或邮件，可能会让它在回复里放
 msgid "A web page or email your bot reads can tell it to put an image in its reply whose address holds your chat, memory or mail. With this on, the image loads as soon as the reply shows, and that data goes to the image's site. privacychad strips what it can from the address, but it can't catch everything."
 msgstr "你的机器人读取的网页或邮件，可能会让它在回复里放一张图片，而图片地址里含有你的聊天、记忆或邮件。开启后，回复一出现图片就会加载，这些数据会发送到图片所在的网站。privacychad 会尽量从地址中去掉这些内容，但无法拦住所有情况。"
 
+#: packages/i18n/src/bots/employee.ts
+msgid "A web page, email or file could mislead it into sharing private information or doing something harmful. The app checks for this, but can't catch everything."
+msgstr "网页、邮件或文件可能误导它泄露私人信息或做出有害的事。应用会对此进行检查，但无法发现所有情况。"
+
 #: packages/i18n/src/bot-template-copy.ts
 msgid "A weekly digest of what changed on topics you follow"
 msgstr "每周汇总你关注话题的最新变化"
@@ -2806,6 +2814,10 @@ msgstr "审批设置…"
 msgid "Approvals"
 msgstr "审批"
 
+#: packages/i18n/src/bots/employee.ts
+msgid "Approvals are set to Never ask."
+msgstr "审批已设为“从不询问”。"
+
 #: apps/mobile/components/bots/memory-suggestions.tsx
 #: apps/web/src/pages/bot-templates/SharedBotsPanel.tsx
 #: apps/web/src/pages/plugins/PluginSubmissionsPanel.tsx
@@ -3865,6 +3877,7 @@ msgstr "无法读取图像"
 #: apps/mobile/components/computers/computer-home-versions.tsx
 #: apps/mobile/components/computers/computer-maintenance-actions.tsx
 #: apps/mobile/components/computers/computer-size-row.tsx
+#: apps/mobile/components/employee/employee-mode.tsx
 #: apps/mobile/components/home/review/ReviewSheet.tsx
 #: apps/mobile/components/home/today/TodayNews.tsx
 #: apps/mobile/components/inbox/bot-organize-modal.tsx
@@ -3908,6 +3921,7 @@ msgstr "无法读取图像"
 #: apps/web/src/components/ConfirmDialog.tsx
 #: apps/web/src/components/credential-providers/CredentialProvidersSection.tsx
 #: apps/web/src/components/credential-providers/ProviderLogins.tsx
+#: apps/web/src/components/employee/employee-mode.tsx
 #: apps/web/src/components/integrations/McpDefaultClientsSettings.tsx
 #: apps/web/src/components/integrations/McpOAuthClientSetup.tsx
 #: apps/web/src/components/integrations/plugin-marketplace.tsx
@@ -5670,6 +5684,10 @@ msgstr "无法更改浏览器"
 msgid "Could not change computer size"
 msgstr "无法更改电脑规格"
 
+#: packages/i18n/src/bots/employee.ts
+msgid "Could not change Employee mode. Try again."
+msgstr "无法更改员工模式。请重试。"
+
 #: apps/mobile/app/(settings)/language.tsx
 msgid "Could not change language"
 msgstr "无法切换语言"
@@ -6839,6 +6857,7 @@ msgstr "无法运行例行任务"
 #: apps/mobile/app/(settings)/this-phone.tsx
 #: apps/mobile/app/(settings)/vault.tsx
 #: apps/mobile/components/approvals/allow-all.tsx
+#: apps/mobile/components/employee/employee-mode.tsx
 #: apps/mobile/components/home/calendar/use-home-calendar.ts
 #: apps/mobile/components/thread/thread-pins.ts
 #: apps/mobile/components/vault/credential-provider-sheets.tsx
@@ -8869,6 +8888,11 @@ msgstr "编辑日程"
 msgid "Edit filters"
 msgstr "编辑筛选器"
 
+#: apps/mobile/components/employee/employee-mode.tsx
+#: apps/web/src/components/employee/employee-mode.tsx
+msgid "Edit goal"
+msgstr "编辑目标"
+
 #: apps/mobile/app/(settings)/profile.tsx
 #: apps/mobile/app/bot-settings.tsx
 #: apps/mobile/components/ui/name-dialog-compose.tsx
@@ -8982,6 +9006,10 @@ msgstr "多个邮箱用逗号分隔"
 #: apps/mobile/lib/platform/app-version.ts
 msgid "Embedded"
 msgstr "内置"
+
+#: packages/i18n/src/bots/employee.ts
+msgid "Employee mode"
+msgstr "员工模式"
 
 #: apps/mobile/app/(settings)/labs.tsx
 #: apps/web/src/pages/settings/LabsSettingsPanel.tsx
@@ -9236,6 +9264,10 @@ msgstr "每{n}{unit}"
 #: packages/i18n/src/cron.ts
 msgid "Every {n} hours at :{minute}"
 msgstr "每{n}小时{minute}分"
+
+#: packages/i18n/src/bots/employee.ts
+msgid "Every 6 hours it can rewrite its instructions, skills and routines. You can restore older instructions."
+msgstr "它每 6 小时可以改写自己的指令、技能和例行任务。你可以恢复旧的指令。"
 
 #: apps/web/src/pages/settings/SharedNotesSettings.tsx
 msgid "Every bot in a space reads its memory and keeps it up to date."
@@ -9600,6 +9632,10 @@ msgstr "查找页面"
 msgid "Find in chat"
 msgstr "在聊天中查找"
 
+#: packages/i18n/src/bots/employee.ts
+msgid "Find new customers for my shop and keep a list of who replied"
+msgstr "为我的店铺寻找新客户，并记录谁回复了"
+
 #: apps/mobile/components/models/compatible-endpoint-form.tsx
 #: apps/web/src/pages/model-settings/compatible-model-fields.tsx
 #: apps/web/src/pages/onboarding/model-step.tsx
@@ -9927,6 +9963,10 @@ msgstr "为 Bot 分配邮箱地址"
 msgid "Give a friend {weeks} weeks free"
 msgstr "送朋友 {weeks} 周免费"
 
+#: packages/i18n/src/bots/employee.ts
+msgid "Give this agent a goal and it works on it by itself."
+msgstr "给这个智能体一个目标，它会自行完成。"
+
 #: apps/mobile/app/(settings)/theme.tsx
 #: apps/web/src/pages/settings/LookSettings.tsx
 msgid "Glass"
@@ -9949,6 +9989,10 @@ msgstr "返回首页"
 #: apps/web/src/pages/shell/keyboard-shortcuts-dialog.tsx
 msgid "Go to bot"
 msgstr "前往 Bot"
+
+#: packages/i18n/src/bots/employee.ts
+msgid "Goal"
+msgstr "目标"
 
 #: apps/mobile/lib/api/client-update.ts
 msgid "Google Play"
@@ -10368,6 +10412,10 @@ msgstr "https://example.com/mcp"
 msgid "https://example.com/openapi.json"
 msgstr "https://example.com/openapi.json"
 
+#: packages/i18n/src/bots/employee.ts
+msgid "I understand the risks"
+msgstr "我了解这些风险"
+
 #: apps/mobile/app/computer.tsx
 #: apps/mobile/components/cards/ComputerCard.tsx
 #: apps/mobile/components/home/review/ReviewSheet.tsx
@@ -10785,13 +10833,45 @@ msgstr "隔离"
 msgid "Isolated preview: no access to your account"
 msgstr "隔离预览：无法访问你的账户"
 
+#: packages/i18n/src/bots/employee.ts
+msgid "It acts without asking."
+msgstr "它会不经询问就行动。"
+
+#: packages/i18n/src/bots/employee.ts
+msgid "It can be tricked."
+msgstr "它可能被欺骗。"
+
+#: packages/i18n/src/bots/employee.ts
+msgid "It can message, email and post to people as you. Sent messages can't be taken back."
+msgstr "它可以以你的名义发消息、发邮件和发帖。已发送的消息无法撤回。"
+
+#: packages/i18n/src/bots/employee.ts
+msgid "It can use what you've connected."
+msgstr "它可以使用你连接的一切。"
+
+#: packages/i18n/src/bots/employee.ts
+msgid "It can use your server."
+msgstr "它可以使用你的服务器。"
+
 #: apps/web/src/components/pages/PageAppButton.tsx
 msgid "It can:"
 msgstr "它可以："
 
+#: packages/i18n/src/bots/employee.ts
+msgid "It changes itself."
+msgstr "它会改变自己。"
+
+#: packages/i18n/src/bots/employee.ts
+msgid "It costs money."
+msgstr "它会花钱。"
+
 #: apps/mobile/app/new-space.tsx
 msgid "It could not be opened. Try again from the sidebar."
 msgstr "无法打开。请从侧边栏重试。"
+
+#: packages/i18n/src/bots/employee.ts
+msgid "It makes mistakes."
+msgstr "它会犯错。"
 
 #: apps/web/src/components/pages/OpenPage.tsx
 #: apps/web/src/pages/PageAppPage.tsx
@@ -10805,6 +10885,10 @@ msgstr "不会付款。"
 #: apps/web/src/home/review-send.tsx
 msgid "It will not be sent."
 msgstr "不会发送。"
+
+#: packages/i18n/src/bots/employee.ts
+msgid "It works day and night on your AI model. Set a spending limit with your AI provider."
+msgstr "它会日夜使用你的 AI 模型工作。请在你的 AI 提供商处设置支出上限。"
 
 #: apps/mobile/components/swipe/swipe-agents-feed.tsx
 msgid "It's waiting for you"
@@ -11094,6 +11178,10 @@ msgstr "上次使用"
 msgid "Later"
 msgstr "稍后"
 
+#: apps/mobile/components/employee/employee-mode.tsx
+msgid "Latest update"
+msgstr "最新进展"
+
 #: apps/web/src/pages/space/Mail.tsx
 msgid "Layout"
 msgstr "布局"
@@ -11154,6 +11242,10 @@ msgstr "允许 Bot 使用这台电脑"
 #: apps/web/src/pages/shell/sidebar/PointAskOffer.tsx
 msgid "Let privacychad include a picture when you select an area. You can still pick text without this permission."
 msgstr "允许 privacychad 在你选择区域时附带图片。即使没有此权限，你仍可选取文字。"
+
+#: packages/i18n/src/bots/employee.ts
+msgid "Let this agent work on its own?"
+msgstr "让这个智能体自行工作？"
 
 #: apps/mobile/app/(settings)/labs.tsx
 #: apps/web/src/pages/settings/LabsSettingsPanel.tsx
@@ -12765,6 +12857,10 @@ msgstr "下一组商品"
 msgid "Next run"
 msgstr "下次运行"
 
+#: packages/i18n/src/bots/employee.ts
+msgid "Next session at {time}"
+msgstr "下次工作时间：{time}"
+
 #: apps/web/src/pages/settings/SettingsOverlay.tsx
 msgid "Next settings sections"
 msgstr "下一组设置项"
@@ -14193,6 +14289,10 @@ msgstr "服装"
 msgid "Output"
 msgstr "输出"
 
+#: packages/i18n/src/bots/employee.ts
+msgid "Outside Employee mode, this agent acts in your chats and routines without asking too."
+msgstr "在员工模式之外，这个智能体在你的聊天和例行任务中也会不经询问就行动。"
+
 #: apps/mobile/app/bot-settings.tsx
 #: apps/web/src/pages/shell/bots/bot-panel.tsx
 msgid "Own computer"
@@ -14488,7 +14588,9 @@ msgid "Paste your API key"
 msgstr "粘贴你的 API 密钥"
 
 #: apps/mobile/components/calls/voice-player-bar.tsx
+#: apps/mobile/components/employee/employee-mode.tsx
 #: apps/mobile/components/media/audio-attachment.tsx
+#: apps/web/src/components/employee/employee-mode.tsx
 #: apps/web/src/pages/settings/messaging/DeploymentMessagingSection.tsx
 msgid "Pause"
 msgstr "暂停"
@@ -14501,10 +14603,15 @@ msgstr "暂停 {name}"
 #: apps/web/src/pages/routines/RoutineList.tsx
 #: apps/web/src/pages/settings/messaging/DeploymentMessagingSection.tsx
 #: apps/web/src/pages/settings/SpaceBrowserSyncSetting.tsx
+#: packages/i18n/src/bots/employee.ts
 #: packages/i18n/src/import-need.ts
 #: packages/i18n/src/routine-approval.ts
 msgid "Paused"
 msgstr "已暂停"
+
+#: packages/i18n/src/bots/employee.ts
+msgid "Paused because its sessions kept failing"
+msgstr "因多次工作失败而暂停"
 
 #: apps/mobile/app/(settings)/agent-import.tsx
 msgid "Paused until you turn it on"
@@ -14532,6 +14639,10 @@ msgstr "付款失败"
 #: apps/mobile/components/home/review/ReviewSheet.tsx
 msgid "Payment turned down."
 msgstr "已拒绝付款。"
+
+#: packages/i18n/src/bots/employee.ts
+msgid "Payments, deletes and commands on your server still ask you first. You can pause it or turn it off at any time."
+msgstr "付款、删除和在你服务器上运行命令仍会先询问你。你可以随时暂停或关闭它。"
 
 #: apps/mobile/app/(settings)/messaging.tsx
 #: apps/web/src/pages/auth/AdminAccessPage.tsx
@@ -16128,6 +16239,10 @@ msgstr "正在重启以更新…"
 msgid "Restarting…"
 msgstr "正在重启…"
 
+#: packages/i18n/src/bots/employee.ts
+msgid "Resting"
+msgstr "休息中"
+
 #: apps/mobile/app/bot-settings.tsx
 #: apps/mobile/components/computers/computer-home-versions.tsx
 #: apps/mobile/components/computers/computer-maintenance-actions.tsx
@@ -16195,6 +16310,11 @@ msgstr "正在恢复工作区"
 #: apps/web/src/components/computers/ComputerMaintenanceActions.tsx
 msgid "Restoring…"
 msgstr "正在恢复…"
+
+#: apps/mobile/components/employee/employee-mode.tsx
+#: apps/web/src/components/employee/employee-mode.tsx
+msgid "Resume"
+msgstr "继续"
 
 #: apps/mobile/components/inbox/bot-organize-modal.tsx
 #: apps/mobile/components/inbox/chat-menu-items.ios.tsx
@@ -16572,6 +16692,7 @@ msgstr "周六"
 #: apps/mobile/app/server.tsx
 #: apps/mobile/components/bots/profile-edit-dialog.tsx
 #: apps/mobile/components/cards/secret-ask-sheet.tsx
+#: apps/mobile/components/employee/employee-mode.tsx
 #: apps/mobile/components/home/today/TodayNews.tsx
 #: apps/mobile/components/inbox/bot-organize-modal.tsx
 #: apps/mobile/components/models/cli-connection-section.tsx
@@ -16590,6 +16711,7 @@ msgstr "周六"
 #: apps/web/src/components/computers/ComputerProviderSettings.tsx
 #: apps/web/src/components/computers/PhonePairingSettings.tsx
 #: apps/web/src/components/credential-providers/ProviderLogins.tsx
+#: apps/web/src/components/employee/employee-mode.tsx
 #: apps/web/src/components/integrations/McpDefaultClientsSettings.tsx
 #: apps/web/src/components/messages/SecretAskCard.tsx
 #: apps/web/src/components/models/ProviderSettingsForm.tsx
@@ -17347,6 +17469,10 @@ msgstr "会话"
 #: apps/web/src/pages/settings/OrganizationVaultSettings.tsx
 msgid "Session saved"
 msgstr "会话已保存"
+
+#: packages/i18n/src/bots/employee.ts
+msgid "Sessions in the last 24 hours: {sessions}"
+msgstr "过去 24 小时的工作次数：{sessions}"
 
 #: apps/web/src/components/billing/SpendingLimitSettings.tsx
 msgid "Set"
@@ -18375,11 +18501,6 @@ msgstr "开始 {0}"
 msgid "Start {trialDays}-day free trial"
 msgstr "开始 {trialDays} 天免费试用"
 
-#: apps/mobile/components/approvals/allow-all.tsx
-#: apps/web/src/components/approvals/allow-all.tsx
-#~ msgid "Start allowing all for 8 hours"
-#~ msgstr "从现在起 8 小时内全部允许"
-
 #: apps/mobile/app/paywall.tsx
 msgid "Start free trial"
 msgstr "开始免费试用"
@@ -18965,6 +19086,10 @@ msgstr "这看起来不像 URL"
 #: apps/web/src/pages/shell/composer/use-composer-actions.ts
 msgid "That group is busy. Try again in a moment."
 msgstr "该群组正忙。请稍后再试。"
+
+#: packages/i18n/src/bots/employee.ts
+msgid "That includes its apps, saved logins, files and memory. Disconnect anything it doesn't need first."
+msgstr "包括它的应用、已保存的登录信息、文件和记忆。请先断开它不需要的内容。"
 
 #: apps/web/src/home/AddTaskDialog.tsx
 msgid "That is too long for one task. Shorten it a little."
@@ -20252,6 +20377,8 @@ msgid "Turn off"
 msgstr "关闭"
 
 #: apps/mobile/app/(settings)/labs.tsx
+#: apps/mobile/components/employee/employee-mode.tsx
+#: apps/web/src/components/employee/employee-mode.tsx
 #: apps/web/src/pages/settings/LabsSettingsPanel.tsx
 #: apps/web/src/pages/settings/VoiceSettingsOverlay.tsx
 msgid "Turn on"
@@ -21496,6 +21623,10 @@ msgstr "正在使用 {0}"
 msgid "Working instructions"
 msgstr "工作指令"
 
+#: packages/i18n/src/bots/employee.ts
+msgid "Working now"
+msgstr "正在工作"
+
 #: apps/mobile/components/home/calendar/CalendarContent.tsx
 #: apps/mobile/components/home/screens/ScreenTile.tsx
 #: apps/mobile/components/home/today/today-words.ts
@@ -21621,6 +21752,10 @@ msgstr "昨天"
 #: packages/i18n/src/phone-call.ts
 msgid "You"
 msgstr "你"
+
+#: packages/i18n/src/bots/employee.ts
+msgid "You are responsible for what it does. Check its work often."
+msgstr "你要对它的行为负责。请经常检查它的工作。"
 
 #: apps/mobile/components/swipe/swipe-agents-feed.tsx
 msgid "You asked"

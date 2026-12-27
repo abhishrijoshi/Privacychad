@@ -371,3 +371,15 @@ export function callMayDeleteOrPay(call: {
     argumentsAsk(call.args, call.builtin === true)
   );
 }
+
+const REACHING_WORDS = new Set(
+  (
+    "send reply post publish tweet message messages dm email mail forward comment share invite " +
+    "broadcast chat sms whatsapp announce call"
+  ).split(" "),
+);
+
+/** Whether a tool's name says it sends something to people: a message, a post, a comment, an invite. */
+export function reachesPeople(names: readonly string[]): boolean {
+  return names.some((name) => wordsOf(name).some((word) => REACHING_WORDS.has(word)));
+}

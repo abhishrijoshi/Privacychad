@@ -98,6 +98,10 @@ msgstr " (nieprzeczytane)"
 msgid ", computers up to {size}"
 msgstr ", komputery do {size}"
 
+#: packages/i18n/src/bots/employee.ts
+msgid "\"Use my server\" is on. Instructions it rewrites also guide the commands it runs there for you."
+msgstr "Opcja „Używaj mojego serwera” jest włączona. Instrukcje, które agent przepisuje, kierują też poleceniami wykonywanymi tam dla Ciebie."
+
 #: apps/mobile/app/mail/index.tsx
 #: apps/web/src/pages/space/mail/MailThreadList.tsx
 #: apps/web/src/pages/space/mail/MailViewers.tsx
@@ -1499,6 +1503,10 @@ msgstr "Strona internetowa lub e-mail, które czyta twój bot, może kazać mu u
 msgid "A web page or email your bot reads can tell it to put an image in its reply whose address holds your chat, memory or mail. With this on, the image loads as soon as the reply shows, and that data goes to the image's site. privacychad strips what it can from the address, but it can't catch everything."
 msgstr "Strona internetowa lub e-mail, które czyta twój bot, może kazać mu umieścić w odpowiedzi obraz, którego adres zawiera twój czat, pamięć lub pocztę. Gdy to jest włączone, obraz ładuje się od razu po pojawieniu się odpowiedzi, a te dane trafiają do witryny obrazu. privacychad usuwa z adresu, co może, ale nie wyłapie wszystkiego."
 
+#: packages/i18n/src/bots/employee.ts
+msgid "A web page, email or file could mislead it into sharing private information or doing something harmful. The app checks for this, but can't catch everything."
+msgstr "Strona internetowa, e-mail lub plik może go wprowadzić w błąd, tak że udostępni prywatne informacje lub zrobi coś szkodliwego. Aplikacja to sprawdza, ale nie wykryje wszystkiego."
+
 #: packages/i18n/src/bot-template-copy.ts
 msgid "A weekly digest of what changed on topics you follow"
 msgstr "Cotygodniowe podsumowanie zmian w obserwowanych tematach"
@@ -2806,6 +2814,10 @@ msgstr "Ustawienia zatwierdzeń…"
 msgid "Approvals"
 msgstr "Zatwierdzenia"
 
+#: packages/i18n/src/bots/employee.ts
+msgid "Approvals are set to Never ask."
+msgstr "Zgody są ustawione na „Nigdy nie pytaj”."
+
 #: apps/mobile/components/bots/memory-suggestions.tsx
 #: apps/web/src/pages/bot-templates/SharedBotsPanel.tsx
 #: apps/web/src/pages/plugins/PluginSubmissionsPanel.tsx
@@ -3865,6 +3877,7 @@ msgstr "Nie odczytuje obrazów"
 #: apps/mobile/components/computers/computer-home-versions.tsx
 #: apps/mobile/components/computers/computer-maintenance-actions.tsx
 #: apps/mobile/components/computers/computer-size-row.tsx
+#: apps/mobile/components/employee/employee-mode.tsx
 #: apps/mobile/components/home/review/ReviewSheet.tsx
 #: apps/mobile/components/home/today/TodayNews.tsx
 #: apps/mobile/components/inbox/bot-organize-modal.tsx
@@ -3908,6 +3921,7 @@ msgstr "Nie odczytuje obrazów"
 #: apps/web/src/components/ConfirmDialog.tsx
 #: apps/web/src/components/credential-providers/CredentialProvidersSection.tsx
 #: apps/web/src/components/credential-providers/ProviderLogins.tsx
+#: apps/web/src/components/employee/employee-mode.tsx
 #: apps/web/src/components/integrations/McpDefaultClientsSettings.tsx
 #: apps/web/src/components/integrations/McpOAuthClientSetup.tsx
 #: apps/web/src/components/integrations/plugin-marketplace.tsx
@@ -5670,6 +5684,10 @@ msgstr "Nie udało się zmienić przeglądarki"
 msgid "Could not change computer size"
 msgstr "Nie udało się zmienić rozmiaru komputera"
 
+#: packages/i18n/src/bots/employee.ts
+msgid "Could not change Employee mode. Try again."
+msgstr "Nie udało się zmienić trybu pracownika. Spróbuj ponownie."
+
 #: apps/mobile/app/(settings)/language.tsx
 msgid "Could not change language"
 msgstr "Nie udało się zmienić języka"
@@ -6839,6 +6857,7 @@ msgstr "Nie udało się uruchomić rutyny"
 #: apps/mobile/app/(settings)/this-phone.tsx
 #: apps/mobile/app/(settings)/vault.tsx
 #: apps/mobile/components/approvals/allow-all.tsx
+#: apps/mobile/components/employee/employee-mode.tsx
 #: apps/mobile/components/home/calendar/use-home-calendar.ts
 #: apps/mobile/components/thread/thread-pins.ts
 #: apps/mobile/components/vault/credential-provider-sheets.tsx
@@ -8869,6 +8888,11 @@ msgstr "Edytuj wpis"
 msgid "Edit filters"
 msgstr "Edytuj filtry"
 
+#: apps/mobile/components/employee/employee-mode.tsx
+#: apps/web/src/components/employee/employee-mode.tsx
+msgid "Edit goal"
+msgstr "Edytuj cel"
+
 #: apps/mobile/app/(settings)/profile.tsx
 #: apps/mobile/app/bot-settings.tsx
 #: apps/mobile/components/ui/name-dialog-compose.tsx
@@ -8982,6 +9006,10 @@ msgstr "Adresy e-mail oddzielone przecinkami"
 #: apps/mobile/lib/platform/app-version.ts
 msgid "Embedded"
 msgstr "Wbudowane"
+
+#: packages/i18n/src/bots/employee.ts
+msgid "Employee mode"
+msgstr "Tryb pracownika"
 
 #: apps/mobile/app/(settings)/labs.tsx
 #: apps/web/src/pages/settings/LabsSettingsPanel.tsx
@@ -9236,6 +9264,10 @@ msgstr "co {n} {unit}"
 #: packages/i18n/src/cron.ts
 msgid "Every {n} hours at :{minute}"
 msgstr "Co {n} godz. o :{minute}"
+
+#: packages/i18n/src/bots/employee.ts
+msgid "Every 6 hours it can rewrite its instructions, skills and routines. You can restore older instructions."
+msgstr "Co 6 godzin może przepisać swoje instrukcje, umiejętności i rutyny. Możesz przywrócić starsze instrukcje."
 
 #: apps/web/src/pages/settings/SharedNotesSettings.tsx
 msgid "Every bot in a space reads its memory and keeps it up to date."
@@ -9600,6 +9632,10 @@ msgstr "Znajdź stronę"
 msgid "Find in chat"
 msgstr "Znajdź w czacie"
 
+#: packages/i18n/src/bots/employee.ts
+msgid "Find new customers for my shop and keep a list of who replied"
+msgstr "Znajdź nowych klientów dla mojego sklepu i prowadź listę osób, które odpowiedziały"
+
 #: apps/mobile/components/models/compatible-endpoint-form.tsx
 #: apps/web/src/pages/model-settings/compatible-model-fields.tsx
 #: apps/web/src/pages/onboarding/model-step.tsx
@@ -9927,6 +9963,10 @@ msgstr "Nadaj botowi adres e-mail"
 msgid "Give a friend {weeks} weeks free"
 msgstr "Podaruj znajomemu {weeks} tyg. za darmo"
 
+#: packages/i18n/src/bots/employee.ts
+msgid "Give this agent a goal and it works on it by itself."
+msgstr "Daj temu agentowi cel, a będzie nad nim pracować samodzielnie."
+
 #: apps/mobile/app/(settings)/theme.tsx
 #: apps/web/src/pages/settings/LookSettings.tsx
 msgid "Glass"
@@ -9949,6 +9989,10 @@ msgstr "Przejdź do strony głównej"
 #: apps/web/src/pages/shell/keyboard-shortcuts-dialog.tsx
 msgid "Go to bot"
 msgstr "Przejdź do bota"
+
+#: packages/i18n/src/bots/employee.ts
+msgid "Goal"
+msgstr "Cel"
 
 #: apps/mobile/lib/api/client-update.ts
 msgid "Google Play"
@@ -10368,6 +10412,10 @@ msgstr "https://example.com/mcp"
 msgid "https://example.com/openapi.json"
 msgstr "https://example.com/openapi.json"
 
+#: packages/i18n/src/bots/employee.ts
+msgid "I understand the risks"
+msgstr "Rozumiem ryzyko"
+
 #: apps/mobile/app/computer.tsx
 #: apps/mobile/components/cards/ComputerCard.tsx
 #: apps/mobile/components/home/review/ReviewSheet.tsx
@@ -10785,13 +10833,45 @@ msgstr "Odizolowane"
 msgid "Isolated preview: no access to your account"
 msgstr "Odizolowany podgląd: brak dostępu do Twojego konta"
 
+#: packages/i18n/src/bots/employee.ts
+msgid "It acts without asking."
+msgstr "Działa bez pytania."
+
+#: packages/i18n/src/bots/employee.ts
+msgid "It can be tricked."
+msgstr "Można go oszukać."
+
+#: packages/i18n/src/bots/employee.ts
+msgid "It can message, email and post to people as you. Sent messages can't be taken back."
+msgstr "Może wysyłać wiadomości i e-maile oraz publikować w Twoim imieniu. Wysłanych wiadomości nie da się cofnąć."
+
+#: packages/i18n/src/bots/employee.ts
+msgid "It can use what you've connected."
+msgstr "Może używać wszystkiego, co masz połączone."
+
+#: packages/i18n/src/bots/employee.ts
+msgid "It can use your server."
+msgstr "Może używać Twojego serwera."
+
 #: apps/web/src/components/pages/PageAppButton.tsx
 msgid "It can:"
 msgstr "Może:"
 
+#: packages/i18n/src/bots/employee.ts
+msgid "It changes itself."
+msgstr "Zmienia sam siebie."
+
+#: packages/i18n/src/bots/employee.ts
+msgid "It costs money."
+msgstr "Kosztuje pieniądze."
+
 #: apps/mobile/app/new-space.tsx
 msgid "It could not be opened. Try again from the sidebar."
 msgstr "Nie udało się otworzyć. Spróbuj ponownie z paska bocznego."
+
+#: packages/i18n/src/bots/employee.ts
+msgid "It makes mistakes."
+msgstr "Popełnia błędy."
 
 #: apps/web/src/components/pages/OpenPage.tsx
 #: apps/web/src/pages/PageAppPage.tsx
@@ -10805,6 +10885,10 @@ msgstr "Płatności nie będzie."
 #: apps/web/src/home/review-send.tsx
 msgid "It will not be sent."
 msgstr "To nie zostanie wysłane."
+
+#: packages/i18n/src/bots/employee.ts
+msgid "It works day and night on your AI model. Set a spending limit with your AI provider."
+msgstr "Pracuje dzień i noc na Twoim modelu AI. Ustaw limit wydatków u swojego dostawcy AI."
 
 #: apps/mobile/components/swipe/swipe-agents-feed.tsx
 msgid "It's waiting for you"
@@ -11094,6 +11178,10 @@ msgstr "Ostatnio używane"
 msgid "Later"
 msgstr "Później"
 
+#: apps/mobile/components/employee/employee-mode.tsx
+msgid "Latest update"
+msgstr "Najnowsze informacje"
+
 #: apps/web/src/pages/space/Mail.tsx
 msgid "Layout"
 msgstr "Układ"
@@ -11154,6 +11242,10 @@ msgstr "Pozwól botom używać tego komputera"
 #: apps/web/src/pages/shell/sidebar/PointAskOffer.tsx
 msgid "Let privacychad include a picture when you select an area. You can still pick text without this permission."
 msgstr "Pozwól privacychad dołączać obraz, gdy zaznaczasz obszar. Tekst nadal możesz wybierać bez tego uprawnienia."
+
+#: packages/i18n/src/bots/employee.ts
+msgid "Let this agent work on its own?"
+msgstr "Pozwolić temu agentowi pracować samodzielnie?"
 
 #: apps/mobile/app/(settings)/labs.tsx
 #: apps/web/src/pages/settings/LabsSettingsPanel.tsx
@@ -12765,6 +12857,10 @@ msgstr "Następne produkty"
 msgid "Next run"
 msgstr "Następne uruchomienie"
 
+#: packages/i18n/src/bots/employee.ts
+msgid "Next session at {time}"
+msgstr "Następna sesja o {time}"
+
 #: apps/web/src/pages/settings/SettingsOverlay.tsx
 msgid "Next settings sections"
 msgstr "Następne sekcje ustawień"
@@ -14193,6 +14289,10 @@ msgstr "Strój"
 msgid "Output"
 msgstr "Dane wyjściowe"
 
+#: packages/i18n/src/bots/employee.ts
+msgid "Outside Employee mode, this agent acts in your chats and routines without asking too."
+msgstr "Także poza trybem pracownika ten agent działa w Twoich czatach i rutynach bez pytania."
+
 #: apps/mobile/app/bot-settings.tsx
 #: apps/web/src/pages/shell/bots/bot-panel.tsx
 msgid "Own computer"
@@ -14488,7 +14588,9 @@ msgid "Paste your API key"
 msgstr "Wklej swój klucz API"
 
 #: apps/mobile/components/calls/voice-player-bar.tsx
+#: apps/mobile/components/employee/employee-mode.tsx
 #: apps/mobile/components/media/audio-attachment.tsx
+#: apps/web/src/components/employee/employee-mode.tsx
 #: apps/web/src/pages/settings/messaging/DeploymentMessagingSection.tsx
 msgid "Pause"
 msgstr "Wstrzymaj"
@@ -14501,10 +14603,15 @@ msgstr "Wstrzymaj {name}"
 #: apps/web/src/pages/routines/RoutineList.tsx
 #: apps/web/src/pages/settings/messaging/DeploymentMessagingSection.tsx
 #: apps/web/src/pages/settings/SpaceBrowserSyncSetting.tsx
+#: packages/i18n/src/bots/employee.ts
 #: packages/i18n/src/import-need.ts
 #: packages/i18n/src/routine-approval.ts
 msgid "Paused"
 msgstr "Wstrzymano"
+
+#: packages/i18n/src/bots/employee.ts
+msgid "Paused because its sessions kept failing"
+msgstr "Wstrzymano, bo jego sesje ciągle kończyły się błędem"
 
 #: apps/mobile/app/(settings)/agent-import.tsx
 msgid "Paused until you turn it on"
@@ -14532,6 +14639,10 @@ msgstr "Płatność nie powiodła się"
 #: apps/mobile/components/home/review/ReviewSheet.tsx
 msgid "Payment turned down."
 msgstr "Płatność odrzucona."
+
+#: packages/i18n/src/bots/employee.ts
+msgid "Payments, deletes and commands on your server still ask you first. You can pause it or turn it off at any time."
+msgstr "Płatności, usuwanie i polecenia na Twoim serwerze nadal najpierw wymagają Twojej zgody. Możesz go wstrzymać lub wyłączyć w dowolnej chwili."
 
 #: apps/mobile/app/(settings)/messaging.tsx
 #: apps/web/src/pages/auth/AdminAccessPage.tsx
@@ -16128,6 +16239,10 @@ msgstr "Ponowne uruchamianie w celu aktualizacji…"
 msgid "Restarting…"
 msgstr "Ponowne uruchamianie…"
 
+#: packages/i18n/src/bots/employee.ts
+msgid "Resting"
+msgstr "Odpoczywa"
+
 #: apps/mobile/app/bot-settings.tsx
 #: apps/mobile/components/computers/computer-home-versions.tsx
 #: apps/mobile/components/computers/computer-maintenance-actions.tsx
@@ -16195,6 +16310,11 @@ msgstr "Przywracanie obszaru roboczego"
 #: apps/web/src/components/computers/ComputerMaintenanceActions.tsx
 msgid "Restoring…"
 msgstr "Przywracanie…"
+
+#: apps/mobile/components/employee/employee-mode.tsx
+#: apps/web/src/components/employee/employee-mode.tsx
+msgid "Resume"
+msgstr "Wznów"
 
 #: apps/mobile/components/inbox/bot-organize-modal.tsx
 #: apps/mobile/components/inbox/chat-menu-items.ios.tsx
@@ -16572,6 +16692,7 @@ msgstr "sobota"
 #: apps/mobile/app/server.tsx
 #: apps/mobile/components/bots/profile-edit-dialog.tsx
 #: apps/mobile/components/cards/secret-ask-sheet.tsx
+#: apps/mobile/components/employee/employee-mode.tsx
 #: apps/mobile/components/home/today/TodayNews.tsx
 #: apps/mobile/components/inbox/bot-organize-modal.tsx
 #: apps/mobile/components/models/cli-connection-section.tsx
@@ -16590,6 +16711,7 @@ msgstr "sobota"
 #: apps/web/src/components/computers/ComputerProviderSettings.tsx
 #: apps/web/src/components/computers/PhonePairingSettings.tsx
 #: apps/web/src/components/credential-providers/ProviderLogins.tsx
+#: apps/web/src/components/employee/employee-mode.tsx
 #: apps/web/src/components/integrations/McpDefaultClientsSettings.tsx
 #: apps/web/src/components/messages/SecretAskCard.tsx
 #: apps/web/src/components/models/ProviderSettingsForm.tsx
@@ -17347,6 +17469,10 @@ msgstr "Sesja"
 #: apps/web/src/pages/settings/OrganizationVaultSettings.tsx
 msgid "Session saved"
 msgstr "Sesja zapisana"
+
+#: packages/i18n/src/bots/employee.ts
+msgid "Sessions in the last 24 hours: {sessions}"
+msgstr "Sesje w ciągu ostatnich 24 godzin: {sessions}"
 
 #: apps/web/src/components/billing/SpendingLimitSettings.tsx
 msgid "Set"
@@ -18375,11 +18501,6 @@ msgstr "Rozpocznij {0}"
 msgid "Start {trialDays}-day free trial"
 msgstr "Rozpocznij bezpłatny okres próbny na {trialDays} dni"
 
-#: apps/mobile/components/approvals/allow-all.tsx
-#: apps/web/src/components/approvals/allow-all.tsx
-#~ msgid "Start allowing all for 8 hours"
-#~ msgstr "Zacznij zezwalać na wszystko przez 8 godzin"
-
 #: apps/mobile/app/paywall.tsx
 msgid "Start free trial"
 msgstr "Rozpocznij bezpłatny okres próbny"
@@ -18965,6 +19086,10 @@ msgstr "To nie wygląda na adres URL"
 #: apps/web/src/pages/shell/composer/use-composer-actions.ts
 msgid "That group is busy. Try again in a moment."
 msgstr "Ta grupa jest zajęta. Spróbuj ponownie za chwilę."
+
+#: packages/i18n/src/bots/employee.ts
+msgid "That includes its apps, saved logins, files and memory. Disconnect anything it doesn't need first."
+msgstr "Dotyczy to jego aplikacji, zapisanych loginów, plików i pamięci. Najpierw odłącz wszystko, czego nie potrzebuje."
 
 #: apps/web/src/home/AddTaskDialog.tsx
 msgid "That is too long for one task. Shorten it a little."
@@ -20252,6 +20377,8 @@ msgid "Turn off"
 msgstr "Wyłącz"
 
 #: apps/mobile/app/(settings)/labs.tsx
+#: apps/mobile/components/employee/employee-mode.tsx
+#: apps/web/src/components/employee/employee-mode.tsx
 #: apps/web/src/pages/settings/LabsSettingsPanel.tsx
 #: apps/web/src/pages/settings/VoiceSettingsOverlay.tsx
 msgid "Turn on"
@@ -21496,6 +21623,10 @@ msgstr "Pracuje w: {0}"
 msgid "Working instructions"
 msgstr "Instrukcje pracy"
 
+#: packages/i18n/src/bots/employee.ts
+msgid "Working now"
+msgstr "Teraz pracuje"
+
 #: apps/mobile/components/home/calendar/CalendarContent.tsx
 #: apps/mobile/components/home/screens/ScreenTile.tsx
 #: apps/mobile/components/home/today/today-words.ts
@@ -21621,6 +21752,10 @@ msgstr "Wczoraj"
 #: packages/i18n/src/phone-call.ts
 msgid "You"
 msgstr "Ty"
+
+#: packages/i18n/src/bots/employee.ts
+msgid "You are responsible for what it does. Check its work often."
+msgstr "Odpowiadasz za to, co robi. Często sprawdzaj jego pracę."
 
 #: apps/mobile/components/swipe/swipe-agents-feed.tsx
 msgid "You asked"

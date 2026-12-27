@@ -310,6 +310,20 @@ export * from "./providers/web/fake/fake-web.js";
 export * from "./providers/web/keenable/keenable-web.js";
 export * from "./providers/web/keyless-http/keyless-http-web.js";
 export * from "./providers/web/parallel/parallel-web.js";
+export {
+  EMPLOYEE_MADE,
+  EMPLOYEE_REVIEW,
+  EMPLOYEE_REVIEW_EVERY_MS,
+  EMPLOYEE_WORK,
+  employeeActs,
+  employeeEndsQuietly,
+  employeeMessagesSpent,
+  employeeNote,
+  employeeNotes,
+  employeeRoutines,
+  runEmployeeReport,
+  settleEmployeeSession,
+} from "./routines/employee/employee.js";
 export * from "./routines/release-watch.js";
 export { releaseRoutineBackoffs } from "./routines/routine-backoff.js";
 export {

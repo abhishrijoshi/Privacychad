@@ -44,6 +44,7 @@ export * from "./bots/bot-secrets.js";
 export * from "./bots/bot-settings-layout.js";
 export * from "./bots/bot-template.js";
 export * from "./bots/builtin-tools.js";
+export * from "./bots/employment.js";
 export * from "./bots/external-credentials.js";
 export * from "./bots/scratchpad.js";
 export * from "./bots/update-bot.js";

@@ -9,6 +9,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- **Employee mode**: give an agent a goal and it works on it by itself, in short sessions day and night, until you pause it or turn it off. It messages and posts without asking, up to 25 times a day, tells you at once about what matters and sums up the rest each morning, and improves its own instructions, skills and routines every 6 hours. Payments, deletes and commands on your server still ask. You accept a warning each time you turn it on. See [the guide](docs/employee-mode.md).
 - **Allow all for 8 hours** on an approval card stops one agent asking for a while: until it ends, only its payments, deletes and commands on your own server ask first, and your other agents ask as before. You can also start it in that agent's settings. Block rules still refuse, and a page or email that tries to give the bot orders still makes it ask. Stop it at any time in Settings.
 - **Self-hosting:** Pay creators a share of what the customers they bring pay. Admins set each creator's code, percent and months under **Admin → Creators**, see what is owed, and mark it as paid after sending the money.
 - Everything in Rakazo 0.39.0 to 0.41.0 below, except what the next list names.

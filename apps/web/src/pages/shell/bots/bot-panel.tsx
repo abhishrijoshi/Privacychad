@@ -28,6 +28,7 @@ import { BotEmailAddressField, BotEmailRecipients } from "../../../components/Bo
 import { ComputerAwake } from "../../../components/computers/ComputerAwake";
 import { ComputerHomeVersions } from "../../../components/computers/ComputerHomeVersions";
 import { ErrorBoundary, lazyOverlay, SectionLoadFailed } from "../../../components/ErrorBoundary";
+import { EmployeeMode } from "../../../components/employee/employee-mode";
 import { PagesList } from "../../../components/pages/PagesList";
 import { botProfilePatch } from "../../../lib/bots/bot-profile-patch";
 import { offerComposerText } from "../../../lib/composer/composer-draft";
@@ -781,6 +782,7 @@ export function BotSettings({
             <ScratchpadSection botId={bot.id} conversationMode={bot.conversationMode} />
           </Suspense>
         </ErrorBoundary>
+        <EmployeeMode key={`employee-${bot.id}`} bot={bot} me={me} />
         <MemorySuggestionsSection key={bot.id} botId={bot.id} />
         <SavedScriptsSection key={`scripts-${bot.id}`} botId={bot.id} canEdit={canEdit} />
         <div className="mt-6" data-testid="bot-settings-advanced">
@@ -897,9 +899,7 @@ export function BotSettings({
                   void enqueueSave({ fleetManagement: checked });
                 }}
               />
-              {me && bot.ownerId === me.userId ? (
-                <AllowAllSwitch id={`${ids}-allow-all`} botId={bot.id} />
-              ) : null}
+              <AllowAllSwitch id={`${ids}-allow-all`} bot={bot} me={me} />
               {serverAccessLab ? (
                 <>
                   <SwitchRow

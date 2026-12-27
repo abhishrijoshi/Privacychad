@@ -121,6 +121,8 @@ export interface ToolRequest {
   heldForApproval: boolean;
   /** Changes the owner's or this bot's settings: the approval model checks it after outside text. */
   settingsChange: boolean;
+  /** An Employee mode review rewrites its own instructions, which its owner let it do. */
+  employeeReview?: true;
   /** Outside text may have asked for it, so a saved Always allow rule does not skip its approval. */
   ignoresAllowRules: boolean;
   /** This page tool call completes a purchase, which a person approves each time. */

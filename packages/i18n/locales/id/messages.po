@@ -92,6 +92,10 @@ msgstr " (belum dibaca)"
 msgid ", computers up to {size}"
 msgstr ", komputer hingga {size}"
 
+#: packages/i18n/src/bots/employee.ts
+msgid "\"Use my server\" is on. Instructions it rewrites also guide the commands it runs there for you."
+msgstr "\"Gunakan server saya\" aktif. Instruksi yang ditulis ulang juga mengarahkan perintah yang dijalankannya di sana untuk Anda."
+
 #: apps/mobile/app/mail/index.tsx
 #: apps/web/src/pages/space/mail/MailThreadList.tsx
 #: apps/web/src/pages/space/mail/MailViewers.tsx
@@ -1493,6 +1497,10 @@ msgstr "Halaman web atau email yang dibaca bot Anda bisa menyuruhnya memasukkan 
 msgid "A web page or email your bot reads can tell it to put an image in its reply whose address holds your chat, memory or mail. With this on, the image loads as soon as the reply shows, and that data goes to the image's site. privacychad strips what it can from the address, but it can't catch everything."
 msgstr "Halaman web atau email yang dibaca bot Anda bisa menyuruhnya memasukkan gambar ke balasannya yang alamatnya memuat chat, memori, atau email Anda. Jika ini aktif, gambar dimuat begitu balasan muncul, dan data itu dikirim ke situs gambar tersebut. privacychad menghapus apa yang bisa dari alamat, tetapi tidak bisa menangkap semuanya."
 
+#: packages/i18n/src/bots/employee.ts
+msgid "A web page, email or file could mislead it into sharing private information or doing something harmful. The app checks for this, but can't catch everything."
+msgstr "Halaman web, email, atau file dapat menyesatkannya sehingga membagikan informasi pribadi atau melakukan hal yang merugikan. Aplikasi memeriksa ini, tetapi tidak dapat menangkap semuanya."
+
 #: packages/i18n/src/bot-template-copy.ts
 msgid "A weekly digest of what changed on topics you follow"
 msgstr "Ringkasan mingguan tentang perubahan pada topik yang Anda ikuti"
@@ -2800,6 +2808,10 @@ msgstr "Pengaturan persetujuan…"
 msgid "Approvals"
 msgstr "Persetujuan"
 
+#: packages/i18n/src/bots/employee.ts
+msgid "Approvals are set to Never ask."
+msgstr "Persetujuan diatur ke Jangan pernah tanya."
+
 #: apps/mobile/components/bots/memory-suggestions.tsx
 #: apps/web/src/pages/bot-templates/SharedBotsPanel.tsx
 #: apps/web/src/pages/plugins/PluginSubmissionsPanel.tsx
@@ -3859,6 +3871,7 @@ msgstr "Tidak dapat membaca gambar"
 #: apps/mobile/components/computers/computer-home-versions.tsx
 #: apps/mobile/components/computers/computer-maintenance-actions.tsx
 #: apps/mobile/components/computers/computer-size-row.tsx
+#: apps/mobile/components/employee/employee-mode.tsx
 #: apps/mobile/components/home/review/ReviewSheet.tsx
 #: apps/mobile/components/home/today/TodayNews.tsx
 #: apps/mobile/components/inbox/bot-organize-modal.tsx
@@ -3902,6 +3915,7 @@ msgstr "Tidak dapat membaca gambar"
 #: apps/web/src/components/ConfirmDialog.tsx
 #: apps/web/src/components/credential-providers/CredentialProvidersSection.tsx
 #: apps/web/src/components/credential-providers/ProviderLogins.tsx
+#: apps/web/src/components/employee/employee-mode.tsx
 #: apps/web/src/components/integrations/McpDefaultClientsSettings.tsx
 #: apps/web/src/components/integrations/McpOAuthClientSetup.tsx
 #: apps/web/src/components/integrations/plugin-marketplace.tsx
@@ -5664,6 +5678,10 @@ msgstr "Tidak dapat mengubah browser"
 msgid "Could not change computer size"
 msgstr "Tidak dapat mengubah ukuran komputer"
 
+#: packages/i18n/src/bots/employee.ts
+msgid "Could not change Employee mode. Try again."
+msgstr "Tidak dapat mengubah mode karyawan. Coba lagi."
+
 #: apps/mobile/app/(settings)/language.tsx
 msgid "Could not change language"
 msgstr "Tidak dapat mengubah bahasa"
@@ -6833,6 +6851,7 @@ msgstr "Tidak dapat menjalankan rutinitas"
 #: apps/mobile/app/(settings)/this-phone.tsx
 #: apps/mobile/app/(settings)/vault.tsx
 #: apps/mobile/components/approvals/allow-all.tsx
+#: apps/mobile/components/employee/employee-mode.tsx
 #: apps/mobile/components/home/calendar/use-home-calendar.ts
 #: apps/mobile/components/thread/thread-pins.ts
 #: apps/mobile/components/vault/credential-provider-sheets.tsx
@@ -8863,6 +8882,11 @@ msgstr "Edit entri"
 msgid "Edit filters"
 msgstr "Ubah filter"
 
+#: apps/mobile/components/employee/employee-mode.tsx
+#: apps/web/src/components/employee/employee-mode.tsx
+msgid "Edit goal"
+msgstr "Edit tujuan"
+
 #: apps/mobile/app/(settings)/profile.tsx
 #: apps/mobile/app/bot-settings.tsx
 #: apps/mobile/components/ui/name-dialog-compose.tsx
@@ -8976,6 +9000,10 @@ msgstr "Email dipisahkan dengan koma"
 #: apps/mobile/lib/platform/app-version.ts
 msgid "Embedded"
 msgstr "Tertanam"
+
+#: packages/i18n/src/bots/employee.ts
+msgid "Employee mode"
+msgstr "Mode karyawan"
 
 #: apps/mobile/app/(settings)/labs.tsx
 #: apps/web/src/pages/settings/LabsSettingsPanel.tsx
@@ -9230,6 +9258,10 @@ msgstr "setiap {n} {unit}"
 #: packages/i18n/src/cron.ts
 msgid "Every {n} hours at :{minute}"
 msgstr "Setiap {n} jam pada :{minute}"
+
+#: packages/i18n/src/bots/employee.ts
+msgid "Every 6 hours it can rewrite its instructions, skills and routines. You can restore older instructions."
+msgstr "Setiap 6 jam, agen ini dapat menulis ulang instruksi, keahlian, dan rutinitasnya. Anda dapat memulihkan instruksi lama."
 
 #: apps/web/src/pages/settings/SharedNotesSettings.tsx
 msgid "Every bot in a space reads its memory and keeps it up to date."
@@ -9594,6 +9626,10 @@ msgstr "Cari halaman"
 msgid "Find in chat"
 msgstr "Cari di obrolan"
 
+#: packages/i18n/src/bots/employee.ts
+msgid "Find new customers for my shop and keep a list of who replied"
+msgstr "Cari pelanggan baru untuk toko saya dan catat siapa saja yang membalas"
+
 #: apps/mobile/components/models/compatible-endpoint-form.tsx
 #: apps/web/src/pages/model-settings/compatible-model-fields.tsx
 #: apps/web/src/pages/onboarding/model-step.tsx
@@ -9921,6 +9957,10 @@ msgstr "Beri bot alamat email"
 msgid "Give a friend {weeks} weeks free"
 msgstr "Beri teman {weeks} minggu gratis"
 
+#: packages/i18n/src/bots/employee.ts
+msgid "Give this agent a goal and it works on it by itself."
+msgstr "Beri agen ini tujuan dan ia akan mengerjakannya sendiri."
+
 #: apps/mobile/app/(settings)/theme.tsx
 #: apps/web/src/pages/settings/LookSettings.tsx
 msgid "Glass"
@@ -9943,6 +9983,10 @@ msgstr "Ke beranda"
 #: apps/web/src/pages/shell/keyboard-shortcuts-dialog.tsx
 msgid "Go to bot"
 msgstr "Buka bot"
+
+#: packages/i18n/src/bots/employee.ts
+msgid "Goal"
+msgstr "Tujuan"
 
 #: apps/mobile/lib/api/client-update.ts
 msgid "Google Play"
@@ -10362,6 +10406,10 @@ msgstr "https://example.com/mcp"
 msgid "https://example.com/openapi.json"
 msgstr "https://example.com/openapi.json"
 
+#: packages/i18n/src/bots/employee.ts
+msgid "I understand the risks"
+msgstr "Saya memahami risikonya"
+
 #: apps/mobile/app/computer.tsx
 #: apps/mobile/components/cards/ComputerCard.tsx
 #: apps/mobile/components/home/review/ReviewSheet.tsx
@@ -10779,13 +10827,45 @@ msgstr "Terisolasi"
 msgid "Isolated preview: no access to your account"
 msgstr "Pratinjau terisolasi: tidak ada akses ke akun Anda"
 
+#: packages/i18n/src/bots/employee.ts
+msgid "It acts without asking."
+msgstr "Bertindak tanpa bertanya."
+
+#: packages/i18n/src/bots/employee.ts
+msgid "It can be tricked."
+msgstr "Dapat ditipu."
+
+#: packages/i18n/src/bots/employee.ts
+msgid "It can message, email and post to people as you. Sent messages can't be taken back."
+msgstr "Agen ini dapat mengirim pesan dan email serta memposting atas nama Anda. Pesan yang terkirim tidak dapat ditarik kembali."
+
+#: packages/i18n/src/bots/employee.ts
+msgid "It can use what you've connected."
+msgstr "Dapat menggunakan semua yang Anda hubungkan."
+
+#: packages/i18n/src/bots/employee.ts
+msgid "It can use your server."
+msgstr "Dapat menggunakan server Anda."
+
 #: apps/web/src/components/pages/PageAppButton.tsx
 msgid "It can:"
 msgstr "Ini dapat:"
 
+#: packages/i18n/src/bots/employee.ts
+msgid "It changes itself."
+msgstr "Mengubah dirinya sendiri."
+
+#: packages/i18n/src/bots/employee.ts
+msgid "It costs money."
+msgstr "Membutuhkan biaya."
+
 #: apps/mobile/app/new-space.tsx
 msgid "It could not be opened. Try again from the sidebar."
 msgstr "Tidak dapat dibuka. Coba lagi dari bilah samping."
+
+#: packages/i18n/src/bots/employee.ts
+msgid "It makes mistakes."
+msgstr "Bisa membuat kesalahan."
 
 #: apps/web/src/components/pages/OpenPage.tsx
 #: apps/web/src/pages/PageAppPage.tsx
@@ -10799,6 +10879,10 @@ msgstr "Ini tidak akan dibayar."
 #: apps/web/src/home/review-send.tsx
 msgid "It will not be sent."
 msgstr "Ini tidak akan dikirim."
+
+#: packages/i18n/src/bots/employee.ts
+msgid "It works day and night on your AI model. Set a spending limit with your AI provider."
+msgstr "Agen ini bekerja siang dan malam dengan model AI Anda. Tetapkan batas pengeluaran di penyedia AI Anda."
 
 #: apps/mobile/components/swipe/swipe-agents-feed.tsx
 msgid "It's waiting for you"
@@ -11088,6 +11172,10 @@ msgstr "Terakhir digunakan"
 msgid "Later"
 msgstr "Nanti"
 
+#: apps/mobile/components/employee/employee-mode.tsx
+msgid "Latest update"
+msgstr "Kabar terbaru"
+
 #: apps/web/src/pages/space/Mail.tsx
 msgid "Layout"
 msgstr "Tata letak"
@@ -11148,6 +11236,10 @@ msgstr "Izinkan bot menggunakan komputer ini"
 #: apps/web/src/pages/shell/sidebar/PointAskOffer.tsx
 msgid "Let privacychad include a picture when you select an area. You can still pick text without this permission."
 msgstr "Izinkan privacychad menyertakan gambar saat Anda memilih suatu area. Anda tetap dapat memilih teks tanpa izin ini."
+
+#: packages/i18n/src/bots/employee.ts
+msgid "Let this agent work on its own?"
+msgstr "Biarkan agen ini bekerja sendiri?"
 
 #: apps/mobile/app/(settings)/labs.tsx
 #: apps/web/src/pages/settings/LabsSettingsPanel.tsx
@@ -12759,6 +12851,10 @@ msgstr "Produk berikutnya"
 msgid "Next run"
 msgstr "Eksekusi berikutnya"
 
+#: packages/i18n/src/bots/employee.ts
+msgid "Next session at {time}"
+msgstr "Sesi berikutnya pukul {time}"
+
 #: apps/web/src/pages/settings/SettingsOverlay.tsx
 msgid "Next settings sections"
 msgstr "Bagian pengaturan berikutnya"
@@ -14187,6 +14283,10 @@ msgstr "Pakaian"
 msgid "Output"
 msgstr "Output"
 
+#: packages/i18n/src/bots/employee.ts
+msgid "Outside Employee mode, this agent acts in your chats and routines without asking too."
+msgstr "Di luar mode karyawan, agen ini juga bertindak di chat dan rutinitas Anda tanpa bertanya."
+
 #: apps/mobile/app/bot-settings.tsx
 #: apps/web/src/pages/shell/bots/bot-panel.tsx
 msgid "Own computer"
@@ -14482,7 +14582,9 @@ msgid "Paste your API key"
 msgstr "Tempel kunci API Anda"
 
 #: apps/mobile/components/calls/voice-player-bar.tsx
+#: apps/mobile/components/employee/employee-mode.tsx
 #: apps/mobile/components/media/audio-attachment.tsx
+#: apps/web/src/components/employee/employee-mode.tsx
 #: apps/web/src/pages/settings/messaging/DeploymentMessagingSection.tsx
 msgid "Pause"
 msgstr "Jeda"
@@ -14495,10 +14597,15 @@ msgstr "Jeda {name}"
 #: apps/web/src/pages/routines/RoutineList.tsx
 #: apps/web/src/pages/settings/messaging/DeploymentMessagingSection.tsx
 #: apps/web/src/pages/settings/SpaceBrowserSyncSetting.tsx
+#: packages/i18n/src/bots/employee.ts
 #: packages/i18n/src/import-need.ts
 #: packages/i18n/src/routine-approval.ts
 msgid "Paused"
 msgstr "Dijeda"
+
+#: packages/i18n/src/bots/employee.ts
+msgid "Paused because its sessions kept failing"
+msgstr "Dijeda karena sesinya terus gagal"
 
 #: apps/mobile/app/(settings)/agent-import.tsx
 msgid "Paused until you turn it on"
@@ -14526,6 +14633,10 @@ msgstr "Pembayaran gagal"
 #: apps/mobile/components/home/review/ReviewSheet.tsx
 msgid "Payment turned down."
 msgstr "Pembayaran ditolak."
+
+#: packages/i18n/src/bots/employee.ts
+msgid "Payments, deletes and commands on your server still ask you first. You can pause it or turn it off at any time."
+msgstr "Pembayaran, penghapusan, dan perintah di server Anda tetap meminta izin terlebih dahulu. Anda dapat menjeda atau mematikannya kapan saja."
 
 #: apps/mobile/app/(settings)/messaging.tsx
 #: apps/web/src/pages/auth/AdminAccessPage.tsx
@@ -16122,6 +16233,10 @@ msgstr "Memulai ulang untuk memperbarui…"
 msgid "Restarting…"
 msgstr "Memulai ulang…"
 
+#: packages/i18n/src/bots/employee.ts
+msgid "Resting"
+msgstr "Beristirahat"
+
 #: apps/mobile/app/bot-settings.tsx
 #: apps/mobile/components/computers/computer-home-versions.tsx
 #: apps/mobile/components/computers/computer-maintenance-actions.tsx
@@ -16189,6 +16304,11 @@ msgstr "Memulihkan ruang kerja Anda"
 #: apps/web/src/components/computers/ComputerMaintenanceActions.tsx
 msgid "Restoring…"
 msgstr "Memulihkan…"
+
+#: apps/mobile/components/employee/employee-mode.tsx
+#: apps/web/src/components/employee/employee-mode.tsx
+msgid "Resume"
+msgstr "Lanjutkan"
 
 #: apps/mobile/components/inbox/bot-organize-modal.tsx
 #: apps/mobile/components/inbox/chat-menu-items.ios.tsx
@@ -16566,6 +16686,7 @@ msgstr "Sabtu"
 #: apps/mobile/app/server.tsx
 #: apps/mobile/components/bots/profile-edit-dialog.tsx
 #: apps/mobile/components/cards/secret-ask-sheet.tsx
+#: apps/mobile/components/employee/employee-mode.tsx
 #: apps/mobile/components/home/today/TodayNews.tsx
 #: apps/mobile/components/inbox/bot-organize-modal.tsx
 #: apps/mobile/components/models/cli-connection-section.tsx
@@ -16584,6 +16705,7 @@ msgstr "Sabtu"
 #: apps/web/src/components/computers/ComputerProviderSettings.tsx
 #: apps/web/src/components/computers/PhonePairingSettings.tsx
 #: apps/web/src/components/credential-providers/ProviderLogins.tsx
+#: apps/web/src/components/employee/employee-mode.tsx
 #: apps/web/src/components/integrations/McpDefaultClientsSettings.tsx
 #: apps/web/src/components/messages/SecretAskCard.tsx
 #: apps/web/src/components/models/ProviderSettingsForm.tsx
@@ -17341,6 +17463,10 @@ msgstr "Sesi"
 #: apps/web/src/pages/settings/OrganizationVaultSettings.tsx
 msgid "Session saved"
 msgstr "Sesi disimpan"
+
+#: packages/i18n/src/bots/employee.ts
+msgid "Sessions in the last 24 hours: {sessions}"
+msgstr "Sesi dalam 24 jam terakhir: {sessions}"
 
 #: apps/web/src/components/billing/SpendingLimitSettings.tsx
 msgid "Set"
@@ -18369,11 +18495,6 @@ msgstr "Mulai {0}"
 msgid "Start {trialDays}-day free trial"
 msgstr "Mulai uji coba gratis {trialDays} hari"
 
-#: apps/mobile/components/approvals/allow-all.tsx
-#: apps/web/src/components/approvals/allow-all.tsx
-#~ msgid "Start allowing all for 8 hours"
-#~ msgstr "Mulai izinkan semua selama 8 jam"
-
 #: apps/mobile/app/paywall.tsx
 msgid "Start free trial"
 msgstr "Mulai uji coba gratis"
@@ -18959,6 +19080,10 @@ msgstr "Itu tidak terlihat seperti URL"
 #: apps/web/src/pages/shell/composer/use-composer-actions.ts
 msgid "That group is busy. Try again in a moment."
 msgstr "Grup itu sedang sibuk. Coba lagi sebentar lagi."
+
+#: packages/i18n/src/bots/employee.ts
+msgid "That includes its apps, saved logins, files and memory. Disconnect anything it doesn't need first."
+msgstr "Termasuk aplikasi, login tersimpan, file, dan memorinya. Putuskan dulu apa pun yang tidak diperlukan."
 
 #: apps/web/src/home/AddTaskDialog.tsx
 msgid "That is too long for one task. Shorten it a little."
@@ -20246,6 +20371,8 @@ msgid "Turn off"
 msgstr "Nonaktifkan"
 
 #: apps/mobile/app/(settings)/labs.tsx
+#: apps/mobile/components/employee/employee-mode.tsx
+#: apps/web/src/components/employee/employee-mode.tsx
 #: apps/web/src/pages/settings/LabsSettingsPanel.tsx
 #: apps/web/src/pages/settings/VoiceSettingsOverlay.tsx
 msgid "Turn on"
@@ -21490,6 +21617,10 @@ msgstr "Bekerja di {0}"
 msgid "Working instructions"
 msgstr "Instruksi kerja"
 
+#: packages/i18n/src/bots/employee.ts
+msgid "Working now"
+msgstr "Sedang bekerja"
+
 #: apps/mobile/components/home/calendar/CalendarContent.tsx
 #: apps/mobile/components/home/screens/ScreenTile.tsx
 #: apps/mobile/components/home/today/today-words.ts
@@ -21615,6 +21746,10 @@ msgstr "Kemarin"
 #: packages/i18n/src/phone-call.ts
 msgid "You"
 msgstr "Anda"
+
+#: packages/i18n/src/bots/employee.ts
+msgid "You are responsible for what it does. Check its work often."
+msgstr "Anda bertanggung jawab atas tindakannya. Sering-seringlah memeriksa pekerjaannya."
 
 #: apps/mobile/components/swipe/swipe-agents-feed.tsx
 msgid "You asked"
