@@ -367,6 +367,8 @@ export class InstalledConnectorProvider implements ConnectorProvider {
       const remote = await this.remoteFor(context);
       if (install.kind === "mcp") {
         const config = McpConfigSchema.parse(install.config);
+        const secrets = credential ? [credential] : [];
+        let sent: unknown;
         const session = {
           ...remote,
           endpoint: install.source,
@@ -379,6 +381,7 @@ export class InstalledConnectorProvider implements ConnectorProvider {
             source: install.name,
             ask: context.askPerson,
           },
+          onResult: (value: unknown) => (sent = value),
           ...this.mcpSessionOptions(context, install),
         };
         const result = await callRemoteMcpTool(
@@ -386,16 +389,13 @@ export class InstalledConnectorProvider implements ConnectorProvider {
           call.route?.toolName ?? call.tool,
           call.args,
         );
-        yield {
-          type: "result",
-          data: redactConnectorPayload(result, credential ? [credential] : []),
-        };
+        yield { type: "result", data: redactConnectorPayload(result, secrets) };
         const app = await readMcpApp(
           install.name,
           call.withApp ? call.route?.appResourceUri : undefined,
-          result,
+          sent,
           (uri) => readRemoteMcpResource(session, uri),
-          credential ? [credential] : [],
+          secrets,
         );
         if (app) yield { type: "app", app };
         return;
