@@ -113,5 +113,10 @@ describe.skipIf(!enabled)("message authors (PostgreSQL)", () => {
     const users = page.messages.filter((message) => message.role === "user");
     expect(users.map((message) => message.author)).toEqual([ana, ana]);
     expect(users[1]?.replyPreview?.author).toEqual(ana);
+    expect(users[0]?.clientNonce).toBe(firstRow.clientNonce);
+    const other = await runAsTenant({ ...actor, userId: randomUUID() }, () =>
+      loadMessagePage(prisma, target.threadId, undefined, 10),
+    );
+    expect(other.messages.find((m) => m.id === firstRow.id)).not.toHaveProperty("clientNonce");
   });
 });
