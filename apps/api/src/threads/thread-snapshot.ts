@@ -4,6 +4,7 @@ import {
   BACKGROUND_HELPER_TRIGGER,
   BACKGROUND_RUN_TRIGGERS,
   groupRunHeadline,
+  isToolQuestionOpen,
   projectMessages,
   runFailureError,
 } from "@rakazo/core";
@@ -290,7 +291,7 @@ function loadPendingToolQuestionHelperRuns(
       messages.flatMap((message) =>
         message.runId &&
         !known.has(message.runId) &&
-        message.blocks.some((block) => block.kind === "tool_question" && block.status === "pending")
+        message.blocks.some((block) => isToolQuestionOpen(block))
           ? [message.runId]
           : [],
       ),
