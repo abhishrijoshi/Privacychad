@@ -1,6 +1,7 @@
 import { i18n } from "@lingui/core";
 import { ph } from "@lingui/core/macro";
 import { useLingui } from "@lingui/react/macro";
+  runErrorDisplay,
 import { computerHoursOut } from "@rakazo/contracts";
 import { isModelRequiredSendError, normalizeRunError, runErrorOffersRetry } from "@rakazo/core";
 import { translateRunError } from "@rakazo/i18n/run-error";
@@ -195,6 +196,14 @@ export function ComposerError({
     ? { label: t`Sign in again`, onClick: expiring.onSignIn }
     : recoveryAction;
   const warning = Boolean(expiring) || (Boolean(sendError) && imageConfirmation);
+  const displayRunError = !sendError ? runErrorDisplay(normalizedRunError) : null;
+  const showRunErrorDetails = Boolean(
+    !sendError &&
+      runError &&
+      !signInSummary &&
+      !expiringSummary &&
+      displayRunError?.hasMoreDetails,
+  );
   return sendError || runError || expiring ? (
     <div
       ref={runErrorRef}
@@ -218,7 +227,7 @@ export function ComposerError({
           signInSummary ??
           expiringSummary ??
           hoursOutSummary ??
-          normalizedRunError?.summary ??
+          displayRunError?.headline ??
           null)
         )}
         {warning && onSendAsFile ? (
@@ -255,7 +264,7 @@ export function ComposerError({
             </Button>
           </>
         ) : null}
-        {!sendError && runError ? (
+        {showRunErrorDetails ? (
           <Disclosure key={runError} className="mt-1" summary={t`Details`}>
             <pre className="mt-2 whitespace-pre-wrap break-words text-label">
               {normalizedRunError?.details}
