@@ -113,6 +113,7 @@ import { SERVER_SHELL_TOOL, serverShellGate } from "./run-tools-server.js";
 import {
   USER_COMPUTER_TOOLS,
   userComputerCallRefusal,
+  userComputerCardArgs,
   userComputerGate,
 } from "./run-tools-user-computer.js";
 
@@ -1119,6 +1120,9 @@ async function showApprovalCard(ctx: RunContext, call: ToolCall, card: GateCard)
   await ctx.settleRunningHelpers();
   const allowAll =
     card.allowAllKind !== undefined && (await offersAllowAll(ctx, card.allowAllKind));
+  const cardArgs = USER_COMPUTER_TOOLS.has(name)
+    ? await userComputerCardArgs(ctx, name, args)
+    : args;
   const paused = await deps.events.pauseRunForInput({
     spaceId: run.spaceId,
     threadId: run.threadId,
@@ -1139,7 +1143,9 @@ async function showApprovalCard(ctx: RunContext, call: ToolCall, card: GateCard)
       buildApprovalAskBlock(
         applied!.effect.id,
         name,
-        name === "update_bot" && "previousInstructions" in args ? { ...args, botId: bot.id } : args,
+        name === "update_bot" && "previousInstructions" in args
+          ? { ...args, botId: bot.id }
+          : cardArgs,
         ctx.secrets,
         {
           ...card,
