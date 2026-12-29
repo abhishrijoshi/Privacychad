@@ -6029,6 +6029,7 @@ describe("McpOAuthBroker.inspectOAuthRequirements", () => {
     expect(await broker.inspectOAuthRequirements(ENDPOINT)).toEqual({
       oauthClientRequired: true,
       authorizationServer: ISSUER,
+      unsupportedAuthMethods: ["private_key_jwt"],
     });
   });
 
