@@ -512,7 +512,7 @@ describe("thread cards", () => {
     renderBlocks([block]);
     expect(container.children).toHaveLength(1);
     expect(styleOf(container.firstElementChild)).toMatchObject({
-      width: "90%",
+      width: "100%",
       borderRadius: 18,
     });
     if (block.kind === "subagent") {
