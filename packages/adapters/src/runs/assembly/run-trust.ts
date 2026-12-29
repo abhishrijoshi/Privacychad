@@ -20,6 +20,7 @@ import {
   reportJsonColumnOnce,
   storedBatchActions,
   storedMessageBlocks,
+  storedReplyQuotes,
 } from "@rakazo/db";
 import { ALLOW_ALL_DECISION } from "../../approvals/allow-all.js";
 import { approvalRequestRoute } from "../../approvals/approval-effect.js";
@@ -90,7 +91,7 @@ export function createRunTrustLoaders(
     taskPrompt: string;
     ownerStartedRun: boolean;
     messagingChannelRun: boolean;
-    sourceMessage: { id: string; role: string; blocks: unknown } | null;
+    sourceMessage: { id: string; role: string; blocks: unknown; replyQuotes?: unknown } | null;
     /** The owner's own chat-app message that started a messaging run; absent for anyone else. */
     ownerChatMessageBlocks?: MessageBlock[];
     connectedPlugins: readonly { provider: string }[];
@@ -146,6 +147,16 @@ export function createRunTrustLoaders(
     });
     return autoReviewPreferencePromise;
   };
+  // The task leaves out what the owner wrote under each passage they quoted (see pickReplyQuotes).
+  // The passages themselves may be anyone's words, so only the comments count.
+  const quoteComments =
+    ownerStartedRun && !messagingChannelRun && sourceMessage?.role === "user"
+      ? ownerText(
+          storedReplyQuotes(sourceMessage).flatMap(({ comment }) =>
+            comment ? [{ kind: "text" as const, text: comment }] : [],
+          ),
+        )
+      : "";
   const startingOwnerWords = async () => {
     // The executor passes chat-app blocks only for the owner's own message.
     const ownerBlocks =
@@ -374,6 +385,7 @@ export function createRunTrustLoaders(
     forgetApprovalRules,
     loadApprovalModel,
     loadAutoReviewPreference,
+    quoteComments,
     loadOwnerWords,
     loadEarlierOwnerMessages,
     loadTrustedSites,
