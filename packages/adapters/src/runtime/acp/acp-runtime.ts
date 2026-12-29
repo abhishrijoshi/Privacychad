@@ -323,6 +323,9 @@ async function runAcpTurn(
       }
     };
 
+    const isDeniedOwnTool = (name: string | undefined) =>
+      name !== undefined && Boolean(descriptor.deniedOwnTools?.has(name));
+
     const refuse = (reason: string) => {
       violation ??= new OwnToolUseError(
         `${descriptor.label} tried to use its own tools (${reason}), which privacychad keeps off. The turn was stopped.`,
@@ -369,7 +372,10 @@ async function runAcpTurn(
           // Every call the CLI reports must be one of privacychad's; anything else means its own
           // tools were not off after all.
           if (update.sessionUpdate === "tool_call" || name !== undefined) {
-            if (!name || !isOwnServerTool(name)) refuse(name ?? "an unnamed tool");
+            if (!name || !isOwnServerTool(name)) {
+              if (isDeniedOwnTool(name)) return;
+              refuse(name ?? "an unnamed tool");
+            }
           }
           return;
         }
@@ -451,6 +457,9 @@ async function runAcpTurn(
               if (allow) {
                 return { outcome: { outcome: "selected", optionId: allow.optionId } };
               }
+            }
+            if (isDeniedOwnTool(reqName)) {
+              return { outcome: { outcome: "cancelled" } };
             }
             refuse(String(toolCall.name ?? toolCall.title ?? "a permission request"));
             return { outcome: { outcome: "cancelled" } };
