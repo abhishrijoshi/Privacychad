@@ -84,6 +84,8 @@ describe("computer screen url", () => {
       computer: { updateMany, findUnique: vi.fn().mockResolvedValue(null) },
       $executeRaw: endRun,
       computerExecutionLease: { findUnique: vi.fn().mockResolvedValue(null) },
+      $queryRaw: vi.fn(),
+      $transaction: vi.fn(async (callback: (tx: unknown) => unknown) => callback(prisma)),
     } as unknown as PrismaClient;
     const deps = {
       prisma,
@@ -419,6 +421,8 @@ describe("computer terminal and file transfer", () => {
       },
       run: { findFirst: vi.fn().mockResolvedValue(null) },
       taughtSkill: { findFirst: vi.fn().mockResolvedValue(null) },
+      $queryRaw: vi.fn(),
+      $transaction: vi.fn(async (callback: (tx: unknown) => unknown) => callback(prisma)),
     } as unknown as PrismaClient;
     const deps = {
       prisma,
