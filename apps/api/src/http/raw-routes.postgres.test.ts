@@ -58,6 +58,7 @@ describe.skipIf(!databaseUrl)("raw routes", () => {
       }),
       userDevicesEnabled: true,
       emailEmulator: true,
+      turnstile: { siteKey: "raw-routes-site-key", secretKey: "raw-routes-secret-key" },
       nodeEnv: "development",
     });
   });
