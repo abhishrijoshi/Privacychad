@@ -642,6 +642,14 @@ msgstr "{count} ชั่วโมงก่อน"
 msgid "{count}m ago"
 msgstr "{count} นาทีก่อน"
 
+#: packages/i18n/src/billing.ts
+msgid "{days, plural, one {Free for # day} other {Free for # days}}"
+msgstr "{days, plural, other {ฟรี # วัน}}"
+
+#: packages/i18n/src/billing.ts
+msgid "{days, plural, one {Open the link we sent you, then come back here. You get # day free, and no card is needed.} other {Open the link we sent you, then come back here. You get # days free, and no card is needed.}}"
+msgstr "{days, plural, other {เปิดลิงก์ที่เราส่งให้ แล้วกลับมาที่นี่ คุณจะได้ใช้ฟรี # วัน โดยไม่ต้องใช้บัตร}}"
+
 #: apps/mobile/app/paywall.tsx
 msgid "{days} days free"
 msgstr "ฟรี {days} วัน"
@@ -699,6 +707,10 @@ msgstr "ซ่อน {hidden} รายการ"
 #: apps/web/src/pages/model-settings/compatible-model-fields.tsx
 msgid "{hiddenSelectedCount, plural, one {# selected model is hidden by your search.} other {# selected models are hidden by your search.}}"
 msgstr "{hiddenSelectedCount, plural, other {โมเดลที่เลือกไว้ # ตัวถูกซ่อนจากการค้นหาของคุณ}}"
+
+#: packages/i18n/src/billing.ts
+msgid "{hours, plural, one {It starts when your AI is connected and includes # hour of computer work. No card needed.} other {It starts when your AI is connected and includes # hours of computer work. No card needed.}}"
+msgstr "{hours, plural, other {เริ่มเมื่อเชื่อมต่อ AI ของคุณแล้ว และรวมการใช้งานคอมพิวเตอร์ # ชั่วโมง ไม่ต้องใช้บัตร}}"
 
 #: packages/i18n/src/computer-usage.ts
 msgid "{hours} bot computer hours/month"
@@ -4115,7 +4127,7 @@ msgstr "เปลี่ยนรหัสผ่าน"
 msgid "Change plan"
 msgstr "เปลี่ยนแพ็กเกจ"
 
-#: apps/web/src/pages/auth/Auth.tsx
+#: apps/web/src/pages/auth/AuthFrame.tsx
 msgid "Change server"
 msgstr "เปลี่ยนเซิร์ฟเวอร์"
 
@@ -4371,6 +4383,10 @@ msgid "Choose a new password"
 msgstr "ตั้งรหัสผ่านใหม่"
 
 #: apps/mobile/app/(settings)/billing.tsx
+#: apps/mobile/app/paywall.tsx
+#: apps/mobile/lib/cards/run-error-presentation.ts
+#: apps/web/src/components/billing/ConfirmTrialEmail.tsx
+#: apps/web/src/pages/shell/composer/composer-error.tsx
 msgid "Choose a plan"
 msgstr "เลือกแพ็กเกจ"
 
@@ -5025,6 +5041,10 @@ msgstr "ยืนยันรหัสผ่าน"
 #: apps/web/src/pages/space/KnowledgeSection.tsx
 msgid "Confirm removal"
 msgstr "ยืนยันการนำออก"
+
+#: packages/i18n/src/billing.ts
+msgid "Confirm your email to start your free trial"
+msgstr "ยืนยันอีเมลเพื่อเริ่มทดลองใช้ฟรี"
 
 #: apps/mobile/app/(settings)/integrations.tsx
 #: apps/mobile/app/(settings)/mcp-server.tsx
@@ -5760,6 +5780,12 @@ msgstr "ดำเนินการ OAuth ไม่สำเร็จ"
 #: apps/web/src/components/DesktopUpdates.tsx
 msgid "Could not complete the update. Try again."
 msgstr "อัปเดตไม่สำเร็จ ลองอีกครั้ง"
+
+#: apps/mobile/app/sign-in.tsx
+#: apps/web/src/pages/auth/Auth.tsx
+#: packages/i18n/src/user-error.ts
+msgid "Could not confirm you’re human. Try again."
+msgstr "ยืนยันไม่ได้ว่าคุณเป็นมนุษย์ ลองอีกครั้ง"
 
 #: apps/mobile/app/(settings)/plugin.tsx
 #: apps/mobile/app/(settings)/voice.tsx
@@ -6649,6 +6675,7 @@ msgstr "เชื่อมต่อเซิร์ฟเวอร์นั้น
 #: apps/mobile/lib/pages/page-load-failure.tsx
 #: apps/web/src/components/account/PasskeyOffer.tsx
 #: apps/web/src/components/account/PasskeySettings.tsx
+#: apps/web/src/components/billing/ConfirmTrialEmail.tsx
 #: apps/web/src/components/settings/AccountDataSettings.tsx
 #: apps/web/src/lib/computers/computer-sandbox.ts
 #: apps/web/src/pages/auth/Auth.tsx
@@ -7069,6 +7096,11 @@ msgstr "ส่งอีเมลรีเซ็ตรหัสผ่านไม
 #: apps/web/src/lib/calls/call-session.ts
 msgid "Could not send that"
 msgstr "ส่งไม่สำเร็จ"
+
+#: apps/mobile/app/paywall.tsx
+#: apps/web/src/components/billing/ConfirmTrialEmail.tsx
+msgid "Could not send the email"
+msgstr "ส่งอีเมลไม่สำเร็จ"
 
 #: apps/mobile/components/cards/PhoneCallCard.tsx
 #: apps/web/src/components/phone-calls/PhoneCallCard.tsx
@@ -8976,6 +9008,8 @@ msgstr "ส่งรหัสมาทางอีเมล"
 msgid "Email message"
 msgstr "ข้อความอีเมล"
 
+#: apps/mobile/app/paywall.tsx
+#: apps/web/src/components/billing/ConfirmTrialEmail.tsx
 #: apps/web/src/pages/space/mail/MailViewers.tsx
 msgid "Email sent"
 msgstr "ส่งอีเมลแล้ว"
@@ -9786,6 +9820,7 @@ msgid "Free months"
 msgstr "จำนวนเดือนฟรี"
 
 #: apps/mobile/app/(settings)/billing.tsx
+#: packages/i18n/src/billing.ts
 msgid "Free trial"
 msgstr "ทดลองใช้ฟรี"
 
@@ -9796,6 +9831,10 @@ msgstr "ฟรีจนถึง"
 #: apps/mobile/app/paywall.tsx
 msgid "Free until {date}"
 msgstr "ฟรีจนถึง {date}"
+
+#: packages/i18n/src/billing.ts
+msgid "Free until {date}, or until its computer hours are used up."
+msgstr "ฟรีจนถึง {date} หรือจนกว่าชั่วโมงคอมพิวเตอร์จะหมด"
 
 #: packages/i18n/src/cron.ts
 msgid "Friday"
@@ -10415,6 +10454,10 @@ msgstr "https://example.com/mcp"
 msgid "https://example.com/openapi.json"
 msgstr "https://example.com/openapi.json"
 
+#: apps/web/src/lib/auth/human-check.tsx
+msgid "Human check"
+msgstr "การตรวจสอบว่าเป็นมนุษย์"
+
 #: packages/i18n/src/bots/employee.ts
 msgid "I understand the risks"
 msgstr "ฉันเข้าใจความเสี่ยง"
@@ -10426,6 +10469,11 @@ msgstr "ฉันเข้าใจความเสี่ยง"
 #: apps/web/src/pages/shell/computers/computer-release-actions.tsx
 msgid "I’m done"
 msgstr "เสร็จแล้ว"
+
+#: apps/mobile/app/paywall.tsx
+#: apps/web/src/components/billing/ConfirmTrialEmail.tsx
+msgid "I've confirmed it"
+msgstr "ยืนยันแล้ว"
 
 #: apps/mobile/app/bot-settings.tsx
 #: apps/web/src/pages/shell/bots/avatar-studio-popover.tsx
@@ -17325,6 +17373,11 @@ msgstr "ส่งข้อความตอบกลับ"
 msgid "Send reset link"
 msgstr "ส่งลิงก์รีเซ็ต"
 
+#: apps/mobile/app/paywall.tsx
+#: apps/web/src/components/billing/ConfirmTrialEmail.tsx
+msgid "Send the link again"
+msgstr "ส่งลิงก์อีกครั้ง"
+
 #: apps/mobile/components/home/review/SendReview.tsx
 #: apps/web/src/home/review-send.tsx
 msgid "Send this email?"
@@ -19217,6 +19270,10 @@ msgstr "กลุ่ม {names} จะถูกลบไปด้วย รว�
 msgid "The groups {names} will be deleted too, including their messages, files, and pages."
 msgstr "กลุ่ม {names} จะถูกลบไปด้วย รวมถึงข้อความ ไฟล์ และเพจของแต่ละกลุ่ม"
 
+#: packages/i18n/src/user-error.ts
+msgid "The human check is not answering. Try again in a moment."
+msgstr "การตรวจสอบว่าเป็นมนุษย์ไม่ตอบสนอง ลองอีกครั้งในอีกสักครู่"
+
 #. js-lingui-explicit-id
 #: packages/i18n/src/meeting.ts
 msgid "The microphone is in use. End the call or dictation first."
@@ -20685,6 +20742,10 @@ msgstr "ต้องอัปเดต"
 msgid "Update server"
 msgstr "อัปเดตเซิร์ฟเวอร์"
 
+#: packages/i18n/src/user-error.ts
+msgid "Update the app to make an account, or sign up on the website"
+msgstr "อัปเดตแอปเพื่อสร้างบัญชี หรือสมัครบนเว็บไซต์"
+
 #: apps/mobile/app/(settings)/vault.tsx
 #: apps/mobile/lib/api/api.ts
 #: apps/web/src/components/vault/VaultSettings.tsx
@@ -21973,6 +22034,10 @@ msgstr "ยังไม่มีการตัดเงินจากบัต
 msgid "Your changes aren't saved. Check your connection."
 msgstr "การเปลี่ยนแปลงของคุณยังไม่ได้บันทึก ตรวจสอบการเชื่อมต่อ"
 
+#: packages/i18n/src/billing.ts
+msgid "Your chats and files are still here. Pick a plan to keep going."
+msgstr "แชทและไฟล์ของคุณยังอยู่ที่นี่ เลือกแพ็กเกจเพื่อใช้งานต่อ"
+
 #: apps/web/src/components/computers/PhonePairingSettings.tsx
 msgid "Your computer joined a local network. Restart the local server to allow phones."
 msgstr "คอมพิวเตอร์ของคุณเชื่อมต่อเครือข่ายในเครื่องแล้ว รีสตาร์ทเซิร์ฟเวอร์ในเครื่องเพื่อให้โทรศัพท์เชื่อมต่อได้"
@@ -22000,9 +22065,22 @@ msgstr "อุปกรณ์ของคุณ"
 msgid "Your email address"
 msgstr "ที่อยู่อีเมล"
 
+#: packages/i18n/src/billing.ts
+msgid "Your free trial has ended"
+msgstr "การทดลองใช้ฟรีของคุณสิ้นสุดแล้ว"
+
 #: apps/mobile/app/paywall.tsx
 msgid "Your free trial has started"
 msgstr "ช่วงทดลองใช้ฟรีเริ่มแล้ว"
+
+#: packages/i18n/src/billing.ts
+msgid "Your free trial is running."
+msgstr "คุณกำลังทดลองใช้ฟรี"
+
+#: apps/mobile/lib/cards/run-error-presentation.ts
+#: apps/web/src/pages/shell/composer/composer-error.tsx
+msgid "Your free trial's computer hours are used up."
+msgstr "ชั่วโมงคอมพิวเตอร์ของการทดลองใช้ฟรีหมดแล้ว"
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/run-error.ts

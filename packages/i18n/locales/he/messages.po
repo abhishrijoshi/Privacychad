@@ -648,6 +648,14 @@ msgstr "לפני {count} שע׳"
 msgid "{count}m ago"
 msgstr "לפני {count} דק׳"
 
+#: packages/i18n/src/billing.ts
+msgid "{days, plural, one {Free for # day} other {Free for # days}}"
+msgstr "{days, plural, one {חינם למשך יום אחד} two {חינם למשך יומיים} other {חינם למשך # ימים}}"
+
+#: packages/i18n/src/billing.ts
+msgid "{days, plural, one {Open the link we sent you, then come back here. You get # day free, and no card is needed.} other {Open the link we sent you, then come back here. You get # days free, and no card is needed.}}"
+msgstr "{days, plural, one {פתחו את הקישור ששלחנו לכם וחזרו לכאן. תקבלו יום אחד בחינם, בלי צורך בכרטיס.} two {פתחו את הקישור ששלחנו לכם וחזרו לכאן. תקבלו יומיים בחינם, בלי צורך בכרטיס.} other {פתחו את הקישור ששלחנו לכם וחזרו לכאן. תקבלו # ימים בחינם, בלי צורך בכרטיס.}}"
+
 #: apps/mobile/app/paywall.tsx
 msgid "{days} days free"
 msgstr "{days} ימים בחינם"
@@ -705,6 +713,10 @@ msgstr "{hidden} הוסתרו"
 #: apps/web/src/pages/model-settings/compatible-model-fields.tsx
 msgid "{hiddenSelectedCount, plural, one {# selected model is hidden by your search.} other {# selected models are hidden by your search.}}"
 msgstr "{hiddenSelectedCount, plural, one {מודל נבחר אחד מוסתר בגלל החיפוש.} two {# מודלים נבחרים מוסתרים בגלל החיפוש.} other {# מודלים נבחרים מוסתרים בגלל החיפוש.}}"
+
+#: packages/i18n/src/billing.ts
+msgid "{hours, plural, one {It starts when your AI is connected and includes # hour of computer work. No card needed.} other {It starts when your AI is connected and includes # hours of computer work. No card needed.}}"
+msgstr "{hours, plural, one {היא מתחילה כשה-AI שלכם מחובר וכוללת שעת מחשב אחת. אין צורך בכרטיס.} two {היא מתחילה כשה-AI שלכם מחובר וכוללת שעתיים של מחשב. אין צורך בכרטיס.} other {היא מתחילה כשה-AI שלכם מחובר וכוללת # שעות מחשב. אין צורך בכרטיס.}}"
 
 #: packages/i18n/src/computer-usage.ts
 msgid "{hours} bot computer hours/month"
@@ -4121,7 +4133,7 @@ msgstr "שינוי סיסמה"
 msgid "Change plan"
 msgstr "שינוי תוכנית"
 
-#: apps/web/src/pages/auth/Auth.tsx
+#: apps/web/src/pages/auth/AuthFrame.tsx
 msgid "Change server"
 msgstr "החלפת שרת"
 
@@ -4377,6 +4389,10 @@ msgid "Choose a new password"
 msgstr "בחירת סיסמה חדשה"
 
 #: apps/mobile/app/(settings)/billing.tsx
+#: apps/mobile/app/paywall.tsx
+#: apps/mobile/lib/cards/run-error-presentation.ts
+#: apps/web/src/components/billing/ConfirmTrialEmail.tsx
+#: apps/web/src/pages/shell/composer/composer-error.tsx
 msgid "Choose a plan"
 msgstr "בחירת תוכנית"
 
@@ -5031,6 +5047,10 @@ msgstr "אימות סיסמה"
 #: apps/web/src/pages/space/KnowledgeSection.tsx
 msgid "Confirm removal"
 msgstr "אישור ההסרה"
+
+#: packages/i18n/src/billing.ts
+msgid "Confirm your email to start your free trial"
+msgstr "אשרו את האימייל כדי להתחיל את תקופת הניסיון חינם"
 
 #: apps/mobile/app/(settings)/integrations.tsx
 #: apps/mobile/app/(settings)/mcp-server.tsx
@@ -5766,6 +5786,12 @@ msgstr "לא ניתן להשלים את OAuth"
 #: apps/web/src/components/DesktopUpdates.tsx
 msgid "Could not complete the update. Try again."
 msgstr "לא ניתן להשלים את העדכון. אפשר לנסות שוב."
+
+#: apps/mobile/app/sign-in.tsx
+#: apps/web/src/pages/auth/Auth.tsx
+#: packages/i18n/src/user-error.ts
+msgid "Could not confirm you’re human. Try again."
+msgstr "לא ניתן לוודא שאתם אנושיים. נסו שוב."
 
 #: apps/mobile/app/(settings)/plugin.tsx
 #: apps/mobile/app/(settings)/voice.tsx
@@ -6655,6 +6681,7 @@ msgstr "לא ניתן להגיע לשרת הזה"
 #: apps/mobile/lib/pages/page-load-failure.tsx
 #: apps/web/src/components/account/PasskeyOffer.tsx
 #: apps/web/src/components/account/PasskeySettings.tsx
+#: apps/web/src/components/billing/ConfirmTrialEmail.tsx
 #: apps/web/src/components/settings/AccountDataSettings.tsx
 #: apps/web/src/lib/computers/computer-sandbox.ts
 #: apps/web/src/pages/auth/Auth.tsx
@@ -7075,6 +7102,11 @@ msgstr "לא ניתן לשלוח אימייל לאיפוס"
 #: apps/web/src/lib/calls/call-session.ts
 msgid "Could not send that"
 msgstr "לא ניתן לשלוח את זה"
+
+#: apps/mobile/app/paywall.tsx
+#: apps/web/src/components/billing/ConfirmTrialEmail.tsx
+msgid "Could not send the email"
+msgstr "לא ניתן לשלוח את האימייל"
 
 #: apps/mobile/components/cards/PhoneCallCard.tsx
 #: apps/web/src/components/phone-calls/PhoneCallCard.tsx
@@ -8982,6 +9014,8 @@ msgstr "שליחת קוד באימייל"
 msgid "Email message"
 msgstr "הודעת דוא״ל"
 
+#: apps/mobile/app/paywall.tsx
+#: apps/web/src/components/billing/ConfirmTrialEmail.tsx
 #: apps/web/src/pages/space/mail/MailViewers.tsx
 msgid "Email sent"
 msgstr "ההודעה נשלחה"
@@ -9792,6 +9826,7 @@ msgid "Free months"
 msgstr "חודשים חינם"
 
 #: apps/mobile/app/(settings)/billing.tsx
+#: packages/i18n/src/billing.ts
 msgid "Free trial"
 msgstr "תקופת ניסיון חינם"
 
@@ -9802,6 +9837,10 @@ msgstr "חינם עד"
 #: apps/mobile/app/paywall.tsx
 msgid "Free until {date}"
 msgstr "חינם עד {date}"
+
+#: packages/i18n/src/billing.ts
+msgid "Free until {date}, or until its computer hours are used up."
+msgstr "חינם עד {date}, או עד ששעות המחשב ינוצלו."
 
 #: packages/i18n/src/cron.ts
 msgid "Friday"
@@ -10421,6 +10460,10 @@ msgstr "https://example.com/mcp"
 msgid "https://example.com/openapi.json"
 msgstr "https://example.com/openapi.json"
 
+#: apps/web/src/lib/auth/human-check.tsx
+msgid "Human check"
+msgstr "בדיקה אנושית"
+
 #: packages/i18n/src/bots/employee.ts
 msgid "I understand the risks"
 msgstr "הסיכונים מובנים לי"
@@ -10432,6 +10475,11 @@ msgstr "הסיכונים מובנים לי"
 #: apps/web/src/pages/shell/computers/computer-release-actions.tsx
 msgid "I’m done"
 msgstr "סיימתי"
+
+#: apps/mobile/app/paywall.tsx
+#: apps/web/src/components/billing/ConfirmTrialEmail.tsx
+msgid "I've confirmed it"
+msgstr "אישרתי"
 
 #: apps/mobile/app/bot-settings.tsx
 #: apps/web/src/pages/shell/bots/avatar-studio-popover.tsx
@@ -17331,6 +17379,11 @@ msgstr "שליחת תשובה"
 msgid "Send reset link"
 msgstr "שליחת קישור לאיפוס"
 
+#: apps/mobile/app/paywall.tsx
+#: apps/web/src/components/billing/ConfirmTrialEmail.tsx
+msgid "Send the link again"
+msgstr "שליחת הקישור שוב"
+
 #: apps/mobile/components/home/review/SendReview.tsx
 #: apps/web/src/home/review-send.tsx
 msgid "Send this email?"
@@ -19223,6 +19276,10 @@ msgstr "גם הקבוצה {names} תימחק, כולל ההודעות, הקבצ�
 msgid "The groups {names} will be deleted too, including their messages, files, and pages."
 msgstr "גם הקבוצות {names} יימחקו, כולל ההודעות, הקבצים והדפים שלהן."
 
+#: packages/i18n/src/user-error.ts
+msgid "The human check is not answering. Try again in a moment."
+msgstr "הבדיקה האנושית לא מגיבה. נסו שוב בעוד רגע."
+
 #. js-lingui-explicit-id
 #: packages/i18n/src/meeting.ts
 msgid "The microphone is in use. End the call or dictation first."
@@ -20691,6 +20748,10 @@ msgstr "נדרש עדכון"
 msgid "Update server"
 msgstr "עדכון השרת"
 
+#: packages/i18n/src/user-error.ts
+msgid "Update the app to make an account, or sign up on the website"
+msgstr "עדכנו את האפליקציה כדי ליצור חשבון, או הירשמו באתר"
+
 #: apps/mobile/app/(settings)/vault.tsx
 #: apps/mobile/lib/api/api.ts
 #: apps/web/src/components/vault/VaultSettings.tsx
@@ -21979,6 +22040,10 @@ msgstr "הכרטיס שלך לא חויב"
 msgid "Your changes aren't saved. Check your connection."
 msgstr "השינויים לא נשמרו. בדקו את החיבור."
 
+#: packages/i18n/src/billing.ts
+msgid "Your chats and files are still here. Pick a plan to keep going."
+msgstr "הצ׳אטים והקבצים שלכם עדיין כאן. בחרו תוכנית כדי להמשיך."
+
 #: apps/web/src/components/computers/PhonePairingSettings.tsx
 msgid "Your computer joined a local network. Restart the local server to allow phones."
 msgstr "המחשב שלך התחבר לרשת מקומית. יש להפעיל מחדש את השרת המקומי כדי לאפשר חיבור מטלפונים."
@@ -22006,9 +22071,22 @@ msgstr "המכשירים שלך"
 msgid "Your email address"
 msgstr "כתובת האימייל"
 
+#: packages/i18n/src/billing.ts
+msgid "Your free trial has ended"
+msgstr "תקופת הניסיון חינם הסתיימה"
+
 #: apps/mobile/app/paywall.tsx
 msgid "Your free trial has started"
 msgstr "תקופת הניסיון החינמית התחילה"
+
+#: packages/i18n/src/billing.ts
+msgid "Your free trial is running."
+msgstr "תקופת הניסיון חינם פעילה."
+
+#: apps/mobile/lib/cards/run-error-presentation.ts
+#: apps/web/src/pages/shell/composer/composer-error.tsx
+msgid "Your free trial's computer hours are used up."
+msgstr "שעות המחשב של תקופת הניסיון חינם נוצלו במלואן."
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/run-error.ts

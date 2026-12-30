@@ -9,5 +9,6 @@ export function FreeTrialNote({ spaceId }: { spaceId?: string }) {
   const locale = useDateLocale();
   const status = useScreenQuery(rpcQuery("billing/status", undefined, spaceId)).data;
   const trial = status?.freeTrial === "ready" ? freeTrialText(status, locale) : null;
-  return trial ? <SettingsFooter>{`${trial.title}. ${trial.detail}`}</SettingsFooter> : null;
+  const note = trial ? `${trial.title}. ${trial.detail}` : null;
+  return note ? <SettingsFooter>{note}</SettingsFooter> : null;
 }

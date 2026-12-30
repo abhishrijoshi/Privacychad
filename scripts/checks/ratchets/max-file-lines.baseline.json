@@ -1,5 +1,5 @@
 {
-  "apps/api/src/app.ts": 15,
+  "apps/api/src/app.ts": 6,
   "apps/api/src/routes/bots.ts": 3,
   "apps/mobile/app/bot-settings.tsx": 18,
   "apps/mobile/modules/rakazo-notifications/android/src/main/java/com/rakazo/notifications/RakazoNotificationService.kt": 105,
@@ -17,7 +17,7 @@
   "packages/adapters/src/runs/tools/run-tool-gate.ts": 142,
   "packages/adapters/src/runtime/context/runtime-context.ts": 34,
   "packages/adapters/src/runtime/pi/models/pi-oauth.ts": 233,
-  "packages/auth/src/index.ts": 271,
+  "packages/auth/src/index.ts": 267,
   "packages/core/src/node/desktop-runtime.ts": 227,
   "packages/core/src/runs/action-approval.ts": 1,
   "packages/db/src/threads/events.ts": 76,

@@ -10,7 +10,7 @@
   "apps/web/src/pages/auth/AdminAccessPage.tsx": 1,
   "apps/web/src/pages/auth/AdminDefaultsPage.tsx": 1,
   "apps/web/src/pages/auth/AdminPage.tsx": 1,
-  "apps/web/src/pages/auth/Auth.tsx": 1,
+  "apps/web/src/pages/auth/AuthFrame.tsx": 1,
   "apps/web/src/pages/onboarding/model-step.tsx": 1,
   "apps/web/src/pages/plugins/AdminPluginsPage.tsx": 1,
   "apps/web/src/pages/space/Artifacts.tsx": 1,

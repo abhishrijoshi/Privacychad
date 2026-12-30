@@ -1,3 +1,4 @@
+export * from "./accounts/human-check.js";
 export * from "./adapter-context.js";
 export * from "./agent-runtime.js";
 export * from "./analytics.js";
@@ -14,7 +15,6 @@ export * from "./credential-proxy.js";
 export * from "./decisions.js";
 export * from "./dev-sandboxes/jobs.js";
 export * from "./email-errors.js";
-export * from "./human-check.js";
 export * from "./ingress.js";
 export * from "./interfaces.js";
 export * from "./jobs/phone-calls.js";

@@ -22,7 +22,7 @@ const DAY_MS = 24 * 60 * 60 * 1000;
  * - `verify_email`: it needs an owner's confirmed email address first.
  * - `ended`: this organization had it.
  */
-export type FreeTrialState = "ready" | "connected" | "verify_email" | "ended";
+type FreeTrialState = "ready" | "connected" | "verify_email" | "ended";
 
 export type FreeTrialRules = {
   /** Keys the hashes that remember which addresses had a trial. */
@@ -35,7 +35,7 @@ export type FreeTrialRules = {
  * One address however it is written: Gmail ignores dots, and most providers deliver
  * `name+anything` to `name`.
  */
-export function freeTrialAddress(email: string): string {
+function freeTrialAddress(email: string): string {
   const address = email.trim().toLowerCase();
   const at = address.lastIndexOf("@");
   const domain = address.slice(at + 1).replace(/^googlemail\.com$/, "gmail.com");

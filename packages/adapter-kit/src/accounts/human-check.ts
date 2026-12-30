@@ -1,4 +1,4 @@
-import type { AdapterDescriptor } from "./types.js";
+import type { AdapterDescriptor } from "../types.js";
 
 /** What the check's own page loads and runs; the server adds the policy that allows only this. */
 export interface HumanCheckPage {

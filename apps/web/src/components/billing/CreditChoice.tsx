@@ -8,12 +8,7 @@ import {
   offeredCreditAmounts,
   SELF_HOST_URL,
 } from "@rakazo/contracts";
-import {
-  formatBillingAmount,
-  formatPlanAmount,
-  formatPlanPrice,
-  freeTrialText,
-} from "@rakazo/i18n/billing";
+import { formatPlanAmount, formatPlanPrice, freeTrialText } from "@rakazo/i18n/billing";
 import { bestEffort } from "@rakazo/logging/best-effort";
 import {
   Button,

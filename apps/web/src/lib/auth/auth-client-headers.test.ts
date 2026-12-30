@@ -1,4 +1,3 @@
-// @vitest-environment jsdom
 import { HUMAN_CHECK_HEADER, SIGNUP_SURFACE_HEADER } from "@rakazo/contracts";
 import { expect, it, vi } from "vitest";
 import { authClient } from "./auth";

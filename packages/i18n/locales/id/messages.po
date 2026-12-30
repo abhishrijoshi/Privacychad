@@ -642,6 +642,14 @@ msgstr "{count}j lalu"
 msgid "{count}m ago"
 msgstr "{count}m lalu"
 
+#: packages/i18n/src/billing.ts
+msgid "{days, plural, one {Free for # day} other {Free for # days}}"
+msgstr "{days, plural, other {Gratis selama # hari}}"
+
+#: packages/i18n/src/billing.ts
+msgid "{days, plural, one {Open the link we sent you, then come back here. You get # day free, and no card is needed.} other {Open the link we sent you, then come back here. You get # days free, and no card is needed.}}"
+msgstr "{days, plural, other {Buka tautan yang kami kirimkan, lalu kembali ke sini. Anda mendapat # hari gratis tanpa perlu kartu.}}"
+
 #: apps/mobile/app/paywall.tsx
 msgid "{days} days free"
 msgstr "{days} hari gratis"
@@ -699,6 +707,10 @@ msgstr "{hidden} disembunyikan"
 #: apps/web/src/pages/model-settings/compatible-model-fields.tsx
 msgid "{hiddenSelectedCount, plural, one {# selected model is hidden by your search.} other {# selected models are hidden by your search.}}"
 msgstr "{hiddenSelectedCount, plural, other {# model terpilih disembunyikan oleh pencarian Anda.}}"
+
+#: packages/i18n/src/billing.ts
+msgid "{hours, plural, one {It starts when your AI is connected and includes # hour of computer work. No card needed.} other {It starts when your AI is connected and includes # hours of computer work. No card needed.}}"
+msgstr "{hours, plural, other {Dimulai saat AI Anda terhubung dan mencakup # jam kerja komputer. Tidak perlu kartu.}}"
 
 #: packages/i18n/src/computer-usage.ts
 msgid "{hours} bot computer hours/month"
@@ -4115,7 +4127,7 @@ msgstr "Ubah kata sandi"
 msgid "Change plan"
 msgstr "Ubah paket"
 
-#: apps/web/src/pages/auth/Auth.tsx
+#: apps/web/src/pages/auth/AuthFrame.tsx
 msgid "Change server"
 msgstr "Ubah server"
 
@@ -4371,6 +4383,10 @@ msgid "Choose a new password"
 msgstr "Pilih kata sandi baru"
 
 #: apps/mobile/app/(settings)/billing.tsx
+#: apps/mobile/app/paywall.tsx
+#: apps/mobile/lib/cards/run-error-presentation.ts
+#: apps/web/src/components/billing/ConfirmTrialEmail.tsx
+#: apps/web/src/pages/shell/composer/composer-error.tsx
 msgid "Choose a plan"
 msgstr "Pilih paket"
 
@@ -5025,6 +5041,10 @@ msgstr "Konfirmasi kata sandi"
 #: apps/web/src/pages/space/KnowledgeSection.tsx
 msgid "Confirm removal"
 msgstr "Konfirmasi penghapusan"
+
+#: packages/i18n/src/billing.ts
+msgid "Confirm your email to start your free trial"
+msgstr "Konfirmasi email Anda untuk memulai uji coba gratis"
 
 #: apps/mobile/app/(settings)/integrations.tsx
 #: apps/mobile/app/(settings)/mcp-server.tsx
@@ -5760,6 +5780,12 @@ msgstr "Tidak dapat menyelesaikan OAuth"
 #: apps/web/src/components/DesktopUpdates.tsx
 msgid "Could not complete the update. Try again."
 msgstr "Tidak dapat menyelesaikan pembaruan. Coba lagi."
+
+#: apps/mobile/app/sign-in.tsx
+#: apps/web/src/pages/auth/Auth.tsx
+#: packages/i18n/src/user-error.ts
+msgid "Could not confirm you’re human. Try again."
+msgstr "Tidak dapat memastikan bahwa Anda manusia. Coba lagi."
 
 #: apps/mobile/app/(settings)/plugin.tsx
 #: apps/mobile/app/(settings)/voice.tsx
@@ -6649,6 +6675,7 @@ msgstr "Tidak dapat menjangkau server tersebut"
 #: apps/mobile/lib/pages/page-load-failure.tsx
 #: apps/web/src/components/account/PasskeyOffer.tsx
 #: apps/web/src/components/account/PasskeySettings.tsx
+#: apps/web/src/components/billing/ConfirmTrialEmail.tsx
 #: apps/web/src/components/settings/AccountDataSettings.tsx
 #: apps/web/src/lib/computers/computer-sandbox.ts
 #: apps/web/src/pages/auth/Auth.tsx
@@ -7069,6 +7096,11 @@ msgstr "Tidak dapat mengirim email pengaturan ulang"
 #: apps/web/src/lib/calls/call-session.ts
 msgid "Could not send that"
 msgstr "Tidak dapat mengirimkannya"
+
+#: apps/mobile/app/paywall.tsx
+#: apps/web/src/components/billing/ConfirmTrialEmail.tsx
+msgid "Could not send the email"
+msgstr "Tidak dapat mengirim email"
 
 #: apps/mobile/components/cards/PhoneCallCard.tsx
 #: apps/web/src/components/phone-calls/PhoneCallCard.tsx
@@ -8976,6 +9008,8 @@ msgstr "Kirim kode ke email saya"
 msgid "Email message"
 msgstr "Pesan email"
 
+#: apps/mobile/app/paywall.tsx
+#: apps/web/src/components/billing/ConfirmTrialEmail.tsx
 #: apps/web/src/pages/space/mail/MailViewers.tsx
 msgid "Email sent"
 msgstr "Email terkirim"
@@ -9786,6 +9820,7 @@ msgid "Free months"
 msgstr "Bulan gratis"
 
 #: apps/mobile/app/(settings)/billing.tsx
+#: packages/i18n/src/billing.ts
 msgid "Free trial"
 msgstr "Uji coba gratis"
 
@@ -9796,6 +9831,10 @@ msgstr "Gratis hingga"
 #: apps/mobile/app/paywall.tsx
 msgid "Free until {date}"
 msgstr "Gratis hingga {date}"
+
+#: packages/i18n/src/billing.ts
+msgid "Free until {date}, or until its computer hours are used up."
+msgstr "Gratis hingga {date}, atau hingga jam komputernya habis."
 
 #: packages/i18n/src/cron.ts
 msgid "Friday"
@@ -10415,6 +10454,10 @@ msgstr "https://example.com/mcp"
 msgid "https://example.com/openapi.json"
 msgstr "https://example.com/openapi.json"
 
+#: apps/web/src/lib/auth/human-check.tsx
+msgid "Human check"
+msgstr "Pemeriksaan manusia"
+
 #: packages/i18n/src/bots/employee.ts
 msgid "I understand the risks"
 msgstr "Saya memahami risikonya"
@@ -10426,6 +10469,11 @@ msgstr "Saya memahami risikonya"
 #: apps/web/src/pages/shell/computers/computer-release-actions.tsx
 msgid "I’m done"
 msgstr "Saya selesai"
+
+#: apps/mobile/app/paywall.tsx
+#: apps/web/src/components/billing/ConfirmTrialEmail.tsx
+msgid "I've confirmed it"
+msgstr "Sudah saya konfirmasi"
 
 #: apps/mobile/app/bot-settings.tsx
 #: apps/web/src/pages/shell/bots/avatar-studio-popover.tsx
@@ -17325,6 +17373,11 @@ msgstr "Kirim balasan"
 msgid "Send reset link"
 msgstr "Kirim tautan reset"
 
+#: apps/mobile/app/paywall.tsx
+#: apps/web/src/components/billing/ConfirmTrialEmail.tsx
+msgid "Send the link again"
+msgstr "Kirim ulang tautan"
+
 #: apps/mobile/components/home/review/SendReview.tsx
 #: apps/web/src/home/review-send.tsx
 msgid "Send this email?"
@@ -19217,6 +19270,10 @@ msgstr "Grup {names} juga akan dihapus, termasuk pesan, file, dan halamannya."
 msgid "The groups {names} will be deleted too, including their messages, files, and pages."
 msgstr "Grup {names} juga akan dihapus, termasuk pesan, file, dan halamannya."
 
+#: packages/i18n/src/user-error.ts
+msgid "The human check is not answering. Try again in a moment."
+msgstr "Pemeriksaan manusia tidak merespons. Coba lagi sebentar lagi."
+
 #. js-lingui-explicit-id
 #: packages/i18n/src/meeting.ts
 msgid "The microphone is in use. End the call or dictation first."
@@ -20685,6 +20742,10 @@ msgstr "Pembaruan diperlukan"
 msgid "Update server"
 msgstr "Perbarui server"
 
+#: packages/i18n/src/user-error.ts
+msgid "Update the app to make an account, or sign up on the website"
+msgstr "Perbarui aplikasi untuk membuat akun, atau daftar di situs web"
+
 #: apps/mobile/app/(settings)/vault.tsx
 #: apps/mobile/lib/api/api.ts
 #: apps/web/src/components/vault/VaultSettings.tsx
@@ -21973,6 +22034,10 @@ msgstr "Kartu Anda tidak ditagih"
 msgid "Your changes aren't saved. Check your connection."
 msgstr "Perubahan Anda belum disimpan. Periksa koneksi Anda."
 
+#: packages/i18n/src/billing.ts
+msgid "Your chats and files are still here. Pick a plan to keep going."
+msgstr "Obrolan dan file Anda masih ada di sini. Pilih paket untuk melanjutkan."
+
 #: apps/web/src/components/computers/PhonePairingSettings.tsx
 msgid "Your computer joined a local network. Restart the local server to allow phones."
 msgstr "Komputer Anda telah terhubung ke jaringan lokal. Mulai ulang server lokal agar ponsel dapat terhubung."
@@ -22000,9 +22065,22 @@ msgstr "Perangkat Anda"
 msgid "Your email address"
 msgstr "Alamat email Anda"
 
+#: packages/i18n/src/billing.ts
+msgid "Your free trial has ended"
+msgstr "Uji coba gratis Anda telah berakhir"
+
 #: apps/mobile/app/paywall.tsx
 msgid "Your free trial has started"
 msgstr "Uji coba gratis Anda telah dimulai"
+
+#: packages/i18n/src/billing.ts
+msgid "Your free trial is running."
+msgstr "Uji coba gratis Anda sedang berjalan."
+
+#: apps/mobile/lib/cards/run-error-presentation.ts
+#: apps/web/src/pages/shell/composer/composer-error.tsx
+msgid "Your free trial's computer hours are used up."
+msgstr "Jam komputer uji coba gratis Anda sudah habis."
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/run-error.ts

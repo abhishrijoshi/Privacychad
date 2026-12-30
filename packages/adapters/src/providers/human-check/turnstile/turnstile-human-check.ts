@@ -1,6 +1,6 @@
 import type { HumanCheckPage, HumanCheckProvider } from "@rakazo/adapter-kit";
 import { HumanCheckUnavailableError } from "@rakazo/adapter-kit";
-import { readBoundedJsonResponse } from "@rakazo/core";
+import { deadlineSignal, readBoundedJsonResponse } from "@rakazo/core";
 import { z } from "zod";
 
 const ORIGIN = "https://challenges.cloudflare.com";
@@ -18,7 +18,7 @@ const verificationSchema = z.object({
   metadata: z.object({ result_with_testing_key: z.boolean().nullish() }).nullish(),
 });
 
-export interface TurnstileConfig {
+interface TurnstileConfig {
   siteKey: string;
   secretKey: string;
 }
@@ -67,7 +67,6 @@ export class TurnstileHumanCheck implements HumanCheckProvider {
 
   async verify(token: string, signal?: AbortSignal): Promise<boolean> {
     if (!token || token.length > MAX_TOKEN_LENGTH) return false;
-    const timeout = AbortSignal.timeout(this.dependencies.timeoutMs ?? 5_000);
     let result: z.infer<typeof verificationSchema>;
     try {
       const response = await (this.dependencies.fetch ?? fetch)(
@@ -77,7 +76,7 @@ export class TurnstileHumanCheck implements HumanCheckProvider {
           headers: { "content-type": "application/json" },
           body: JSON.stringify({ secret: this.config.secretKey, response: token }),
           redirect: "error",
-          signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
+          signal: deadlineSignal(this.dependencies.timeoutMs ?? 5_000, signal),
         },
       );
       result = verificationSchema.parse(
