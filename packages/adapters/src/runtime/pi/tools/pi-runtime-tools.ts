@@ -49,7 +49,7 @@ import type { RunChecklist } from "./checklist.js";
 import { checklistTool } from "./checklist.tool-definition.js";
 import { codeModeAgentTool, codeModeRuntime } from "./code-mode/code-mode.js";
 import { codeModeTool } from "./code-mode/code-mode.tool-definition.js";
-import { COMPUTER_MODE_TOOLS } from "./pi-runtime-computer-mode.js";
+import { COMPUTER_MODE_TOOLS, computerModeFindTools } from "./pi-runtime-computer-mode.js";
 import { canonicalTools, normalizeAgentToolNames } from "./pi-runtime-tool-names.js";
 import { runsInOrder } from "./pi-runtime-tool-order.js";
 import { parametersFor, prepareFleetArguments } from "./pi-runtime-tool-parameters.js";
@@ -572,15 +572,16 @@ function toAgentTool(
                 };
               }
               if (tool.name === FIND_TOOL) {
-                // Outside computer mode, screen tools are reached by entering it, not by search.
-                const findable =
-                  host.computerModeAllowed && !host.computerModeAllowed()
-                    ? deferred.filter((candidate) => !COMPUTER_MODE_TOOLS.has(candidate.name))
-                    : deferred;
-                const { hits, result } = await findTools(
-                  { deferred: findable, listed, search: host.request.searchTools },
-                  args,
+                const scoped = computerModeFindTools(
+                  deferred,
+                  listed,
                   host.request.unavailableToolReasons,
+                  host.computerModeAllowed,
+                );
+                const { hits, result } = await findTools(
+                  { deferred: scoped.deferred, listed, search: host.request.searchTools },
+                  args,
+                  scoped.unavailableToolReasons,
                 );
                 for (const hit of hits) {
                   if (!hit.connectorId) continue;
