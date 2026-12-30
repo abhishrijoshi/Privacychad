@@ -1,4 +1,4 @@
-import type { TransactionalEmailProvider } from "@rakazo/adapter-kit";
+import type { HumanCheckProvider, TransactionalEmailProvider } from "@rakazo/adapter-kit";
 import type { Auth } from "@rakazo/auth";
 import { MOBILE_PASSKEY_SIGN_IN_PATH, publicSignInProviders } from "@rakazo/auth";
 import type { AuthCapabilities } from "@rakazo/contracts";
@@ -9,6 +9,7 @@ import type { AppEnv } from "../env.js";
 import { nativePasskeys } from "../http/app-association.js";
 import { mountFirstAccount } from "./first-account.js";
 import { cacheFirstAccountAvailability, firstAccountAvailable } from "./first-account-link.js";
+import { mountHumanCheck } from "./human-check.js";
 
 /** `GET /api/auth/capabilities`: the sign-in options this deployment offers. */
 export function mountAuthCapabilities(
@@ -18,12 +19,14 @@ export function mountAuthCapabilities(
     auth,
     email,
     billing,
+    humanCheck,
     prisma,
   }: {
     env: AppEnv;
     auth: Auth;
     email: TransactionalEmailProvider | undefined;
     billing: BillingService | undefined;
+    humanCheck: HumanCheckProvider | undefined;
     prisma: Db;
   },
 ) {
@@ -44,6 +47,7 @@ export function mountAuthCapabilities(
       registrationOpen: env.desktopStackToken || !registrationOpen ? registrationOpen : undefined,
       firstAccountSetup: env.firstAccountSetup ? await setupAvailability.read() : undefined,
       billing: Boolean(billing),
+      humanCheck: humanCheck ? true : undefined,
       passkeyRpId: auth.passkeyRpId,
       nativePasskeys: nativePasskeys(env, auth.passkeyRpId),
       passkeySignInUrl: auth.passkeyRpId
@@ -53,5 +57,6 @@ export function mountAuthCapabilities(
       demoAccount: env.demoAccount ?? null,
     } satisfies AuthCapabilities);
   });
+  mountHumanCheck(app, humanCheck);
   mountFirstAccount(app, { env, auth, prisma, onSetupClosed: setupAvailability.close });
 }

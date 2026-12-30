@@ -282,6 +282,7 @@ export * from "./providers/computer/railway/railway-sandbox.js";
 export * from "./providers/decision/typesafe/jev-auto-review.js";
 export * from "./providers/email/resend/resend-email.js";
 export * from "./providers/email/smtp/smtp-email.js";
+export * from "./providers/human-check/turnstile/turnstile-human-check.js";
 export * from "./providers/integration/composio/composio-catalog-cache.js";
 export * from "./providers/integration/composio/composio-connector.js";
 export * from "./providers/integration/composio/composio-fake.js";

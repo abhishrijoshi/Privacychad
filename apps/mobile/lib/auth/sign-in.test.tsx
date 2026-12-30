@@ -118,7 +118,15 @@ vi.mock("../../components/native/native-action-button", () => ({
     </button>
   ),
 }));
+const webView = vi.hoisted(() => ({ props: undefined as never as WebViewProps | undefined }));
+vi.mock("react-native-webview", () => ({
+  WebView: (props: WebViewProps) => {
+    webView.props = props;
+    return null;
+  },
+}));
 vi.mock("../native/native", () => ({
+  useResolvedAppearance: () => "light",
   useMobileTokens: () => tokensForAppearance("light"),
 }));
 vi.mock("react-native-svg", () => ({
@@ -165,6 +173,11 @@ vi.mock("./passkey", () => ({ passkeySignInAvailable: vi.fn(), signInWithPasskey
 vi.mock("../thread/send/unsent-send-warning", () => ({ confirmUnsentSendLoss: vi.fn() }));
 vi.mock("../api/user-error", () => ({ credentialIssueText: vi.fn(), errorText: vi.fn() }));
 
+type WebViewProps = {
+  source: { uri: string };
+  onMessage: (event: { nativeEvent: { data: string } }) => void;
+  onShouldStartLoadWithRequest: (request: { url: string; isTopFrame?: boolean }) => boolean;
+};
 const capabilities = {
   passwordAuth: true,
   passwordReset: true,
@@ -179,6 +192,7 @@ beforeEach(() => {
   route.mode = "in";
   route.waiting = false;
   server.base = "https://example.invalid";
+  webView.props = undefined;
   vi.clearAllMocks();
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
   vi.mocked(passwordResetCapabilities).mockResolvedValue(capabilities);
@@ -354,7 +368,7 @@ it.each(["in", "up"])("signs in with an emailed code by default in %s mode", asy
   if (mode === "up") await type(input("Name")!, "Ada");
   await type(input("Email")!, " ada@example.test ");
   await press("Continue");
-  expect(sendSignInCode).toHaveBeenCalledWith("ada@example.test");
+  expect(sendSignInCode).toHaveBeenCalledWith("ada@example.test", {});
   expect(host.textContent).toContain("Check your email");
 
   const code = input("Code")!;
@@ -682,4 +696,43 @@ it("shows Forgot password? when email reset is disabled and explains why", async
   server.base = "https://sso-only.invalid";
   await act(async () => server.refocus());
   expect(button("Continue with Example")).toBeDefined();
+});
+
+async function checkSays(message: object) {
+  const data = JSON.stringify({ source: "human-check", ...message });
+  await act(async () => webView.props?.onMessage({ nativeEvent: { data } }));
+}
+
+it("runs the server's human check while signing up and sends its token", async () => {
+  route.mode = "up";
+  vi.mocked(passwordResetCapabilities).mockResolvedValue({ ...capabilities, humanCheck: true });
+  vi.mocked(signUp).mockResolvedValue({ verificationRequired: true });
+  await render();
+  expect(webView.props?.source.uri).toMatch(/^https:\/\/example\.invalid\/api\/human-check\?/);
+  const mayLoad = webView.props!.onShouldStartLoadWithRequest;
+  expect(mayLoad({ url: webView.props!.source.uri })).toBe(true);
+  expect(mayLoad({ url: "https://elsewhere.invalid/" })).toBe(false);
+  await type(input("Email")!, "ada@example.test");
+  await type(input("Password")!, "a long enough password");
+  await press("Sign up");
+  expect(signUp).not.toHaveBeenCalled();
+  await checkSays({ state: "passed", token: "real" });
+  expect(vi.mocked(signUp).mock.calls[0]?.[3]).toEqual({ "x-human-check": "real" });
+});
+
+it("makes no account when the human check fails, and asks nothing for a password sign-in", async () => {
+  route.mode = "up";
+  vi.mocked(passwordResetCapabilities).mockResolvedValue({ ...capabilities, humanCheck: true });
+  vi.mocked(signIn).mockResolvedValue({ verificationRequired: false });
+  await render();
+  await type(input("Email")!, "ada@example.test");
+  await type(input("Password")!, "a long enough password");
+  await press("Sign up");
+  await checkSays({ state: "failed" });
+  expect(signUp).not.toHaveBeenCalled();
+  expect(host.textContent).toContain("human");
+  await press("Sign in");
+  webView.props = undefined;
+  await press("Sign in");
+  expect(signIn).toHaveBeenCalledOnce();
 });

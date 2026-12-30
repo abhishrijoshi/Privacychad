@@ -3,7 +3,7 @@ import { mcpClientLabel } from "@rakazo/contracts/mcp-paths";
 import { Button, FormActions } from "@rakazo/ui-web";
 import { useSearchParams } from "react-router-dom";
 import { useSave } from "../../lib/query/query";
-import { AuthFrame } from "./Auth";
+import { AuthFrame } from "./AuthFrame";
 
 export default function McpConsentPage({ email }: { email: string }) {
   const [params] = useSearchParams();

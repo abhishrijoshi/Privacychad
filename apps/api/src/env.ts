@@ -76,6 +76,8 @@ export interface AppEnv extends MessagingEnvironmentValues {
   oidc?: OidcConfig;
   /** Google and Apple sign-in. Absent when neither provider is configured. */
   social?: SocialAuthConfig;
+  /** Cloudflare Turnstile, asked for on sign-up; present only when both keys are set. */
+  turnstile?: { siteKey: string; secretKey: string };
   /** Bearer token the identity provider presents to provision accounts over SCIM. */
   scimBearerToken?: string;
   enrollmentOrganizationId?: string;
@@ -400,6 +402,7 @@ export function loadEnv(source: NodeJS.ProcessEnv = process.env): AppEnv {
     breachedPasswordCheck: source.AUTH_BREACHED_PASSWORD_CHECK_ENABLED === "true",
     oidc,
     social,
+    turnstile: turnstileKeys(source),
     scimBearerToken,
     enrollmentOrganizationId,
     nodeEnv: source.NODE_ENV ?? "",
@@ -682,4 +685,13 @@ function homeNewsSource(value: string | undefined): "gdelt" | "google" | null {
   const choice = value?.trim().toLowerCase() ?? "";
   if (["off", "false", "0"].includes(choice)) return null;
   return choice === "google" ? "google" : "gdelt";
+}
+
+function turnstileKeys(source: NodeJS.ProcessEnv): AppEnv["turnstile"] {
+  const siteKey = optional(source.TURNSTILE_SITE_KEY);
+  const secretKey = optional(source.TURNSTILE_SECRET_KEY);
+  if (!siteKey && !secretKey) return undefined;
+  if (!siteKey || !secretKey)
+    throw new Error("TURNSTILE_SITE_KEY and TURNSTILE_SECRET_KEY must be configured together");
+  return { siteKey, secretKey };
 }

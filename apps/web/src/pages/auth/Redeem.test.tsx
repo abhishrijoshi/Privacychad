@@ -25,7 +25,7 @@ vi.mock("../../components/account/EmailCodeInput", () => ({
   EMAIL_CODE_LENGTH: 6,
   EmailCodeInput: () => <input aria-label="Code" />,
 }));
-vi.mock("./Auth", () => ({
+vi.mock("./AuthFrame", () => ({
   submitClass: "",
   AuthFrame: ({
     title,

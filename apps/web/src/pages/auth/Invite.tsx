@@ -7,7 +7,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import { SharedSpaceRules } from "../../components/spaces/SharedSpaceRules";
 import { rpc, selectSpace } from "../../lib/query/rpc";
 import { errorText } from "../../lib/query/user-error";
-import { AuthFrame, submitClass } from "./Auth";
+import { AuthFrame, submitClass } from "./AuthFrame";
 
 // An invite names its own space, so a remembered one that is no longer available must not
 // send the request through space recovery and away from the invite.

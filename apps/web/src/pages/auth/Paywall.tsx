@@ -15,7 +15,7 @@ import { useCopyText } from "../../lib/copy-text";
 import { desktopBridge } from "../../lib/platform/desktop";
 import type { RpcClient } from "../../lib/query/rpc";
 import { useEventListener } from "../../lib/use-event-listener";
-import { AuthFrame, submitClass } from "./Auth";
+import { AuthFrame, submitClass } from "./AuthFrame";
 
 export function PaywallPage({
   status,

@@ -667,6 +667,15 @@ describe("social sign-in environment", () => {
     expect(loadEnv(base).social).toBeUndefined();
   });
 
+  it("turns the human check on only with both of its keys", () => {
+    expect(loadEnv(base).turnstile).toBeUndefined();
+    expect(() => loadEnv({ ...base, TURNSTILE_SITE_KEY: "site" })).toThrow(/configured together/);
+    expect(() => loadEnv({ ...base, TURNSTILE_SECRET_KEY: "s" })).toThrow(/configured together/);
+    expect(
+      loadEnv({ ...base, TURNSTILE_SITE_KEY: "site", TURNSTILE_SECRET_KEY: "secret" }).turnstile,
+    ).toEqual({ siteKey: "site", secretKey: "secret" });
+  });
+
   it("enables a provider only when its credentials are complete", () => {
     expect(() => loadEnv({ ...base, GOOGLE_CLIENT_ID: "client" })).toThrow(/configured together/);
     expect(() => loadEnv({ ...base, ...apple, APPLE_KEY_ID: undefined })).toThrow(

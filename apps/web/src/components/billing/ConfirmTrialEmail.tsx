@@ -6,7 +6,7 @@ import { useState } from "react";
 import { authClient } from "../../lib/auth/auth";
 import { useSignOut } from "../../lib/auth/sign-out";
 import { authErrorText } from "../../lib/query/user-error";
-import { AuthFrame, submitClass } from "../../pages/auth/Auth";
+import { AuthFrame, submitClass } from "../../pages/auth/AuthFrame";
 import { AccountMenu } from "../account/AccountMenu";
 
 /**

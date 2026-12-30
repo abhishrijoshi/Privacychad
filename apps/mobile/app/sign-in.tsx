@@ -54,6 +54,7 @@ import {
   signUp,
 } from "../lib/auth/api-auth";
 import { initialAuthMode } from "../lib/auth/auth-routing";
+import { useHumanCheck } from "../lib/auth/human-check";
 import { passkeySignInAvailable, signInWithPasskey } from "../lib/auth/passkey";
 import { continueWithSso } from "../lib/auth/sso";
 import { CallKeyboardContext } from "../lib/calls/call-keyboard-context";
@@ -98,6 +99,9 @@ export default function SignIn() {
   // Adding an account parks the one in use; until another signs in, it is one tap away.
   const parked = useSyncExternalStore(subscribeParkedAccounts, parkedAccounts);
   const returnTo = parked.find((account) => account.apiBase === apiBase);
+
+  // Signing up loads the check with the form; signing in, only once a code is asked for.
+  const human = useHumanCheck(apiBase, reset?.humanCheck === true, mode === "up");
 
   useEffect(() => {
     setPasswordVisible(false);
@@ -216,9 +220,16 @@ export default function SignIn() {
         dispatch({ type: "emailSent" });
         return;
       }
+      const asksForAccount = !codeStep && (usingCode || mode === "up");
+      const checked = asksForAccount ? await human.headers() : {};
+      // Without it a code still reaches people who have an account, but no account is made.
+      if (!checked && mode === "up") {
+        setError(t`Could not confirm you’re human. Try again.`);
+        return;
+      }
       if (usingCode && !codeStep) {
         const sentFrom = apiBase;
-        await sendSignInCode(email.trim());
+        await sendSignInCode(email.trim(), checked ?? undefined);
         if (currentApiBase() !== sentFrom) return;
         setCode("");
         dispatch({ type: "codeSent" });
@@ -241,6 +252,7 @@ export default function SignIn() {
           trimmedEmail,
           password,
           name.trim() || trimmedEmail.split("@")[0] || "User",
+          checked ?? undefined,
         );
         if (result.verificationRequired) {
           dispatch({ type: "emailSent" });
@@ -690,6 +702,7 @@ export default function SignIn() {
                             />
                           </View>
                         ) : null}
+                        {human.view}
                         {error ? (
                           <Text style={{ color: tokens.destructive, marginTop: 12 }}>{error}</Text>
                         ) : null}

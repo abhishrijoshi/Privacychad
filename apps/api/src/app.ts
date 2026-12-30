@@ -106,6 +106,7 @@ import {
   withAuthLibraryFailures,
 } from "./auth/auth-library-failures.js";
 import { organizationEnrollment, scimDirectory } from "./auth/directory-route.js";
+import { configuredHumanCheck } from "./auth/human-check.js";
 import { preventSessionResponseCaching, requestSessions } from "./auth/request-session.js";
 import { createAuthResponseAudit } from "./auth/security-audit.js";
 import { accountLifecycleHooks } from "./auth/session-hooks.js";
@@ -453,6 +454,7 @@ async function buildApp(overrides: CreateAppOverrides): Promise<AppHandles> {
     devices: userDevices ?? new UserDevices({ prisma, forwardSecret: userDeviceSecret }),
     publishSpaceChange: events.publishSpaceChange,
   };
+  const humanCheck = configuredHumanCheck(env);
   const directory = await scimDirectory(prisma, env);
   const mcpAuth = await prepareMcpAuthorization(env, prisma);
   const auth = createAuth(prisma, {
@@ -475,6 +477,7 @@ async function buildApp(overrides: CreateAppOverrides): Promise<AppHandles> {
     admitsSignup: env.desktopStackToken ? localSignupAdmitter(env.desktopStackToken) : undefined,
     phonePairingEnabled: env.desktopPhonePairing === true,
     email,
+    humanCheck,
     logger: authLibraryLogger("auth.request.failed"),
     onEmailError,
     afterSignIn:
@@ -820,7 +823,7 @@ async function buildApp(overrides: CreateAppOverrides): Promise<AppHandles> {
     afterDeparture: (actor, departure) =>
       afterSpaceDeparture({ ...departureDeps, meetingCalendar }, actor, departure),
   });
-  mountAuthCapabilities(app, { env, auth, email, billing, prisma });
+  mountAuthCapabilities(app, { env, auth, email, billing, humanCheck, prisma });
   app.on(["GET", "POST"], "/api/auth/*", async (c) => {
     const path = new URL(c.req.url).pathname.replace("/api/auth", "");
     if (isBlockedAuthPath(path)) {

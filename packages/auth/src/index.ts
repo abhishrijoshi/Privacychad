@@ -1,6 +1,7 @@
 import { expo } from "@better-auth/expo";
 import { passkey } from "@better-auth/passkey";
 import type {
+  HumanCheckProvider,
   PartnerProgram,
   ProductAnalytics,
   TransactionalEmailProvider,
@@ -69,7 +70,9 @@ import type { OidcConfig } from "./oidc.js";
 import { isCurrentOidcAccount, oidcDiscovery } from "./oidc.js";
 import { passkeyRelyingParty } from "./passkey.js";
 import { PHONE_PAIRING_CODE_PREFIX, phonePairing } from "./phone-pairing.js";
+import { isUnusedEmailCodePath, SEND_SIGN_IN_CODE_PATH } from "./sign-in-code.js";
 import { signupAdmission } from "./signup/admission.js";
+import { humanCheck } from "./signup/human-check.js";
 import type { AppleProviderConfig, GoogleProviderConfig, SocialAuthConfig } from "./social.js";
 import {
   appleUserInfo,
@@ -142,6 +145,8 @@ export interface AuthEnv {
   /** SHA-256 signing certificate fingerprints of Android apps allowed to use this server's passkeys. */
   androidAppCertFingerprints?: string[];
   email?: TransactionalEmailProvider;
+  /** Asked for where an email address makes an account; absent asks nobody. */
+  humanCheck?: HumanCheckProvider;
   logger?: BetterAuthOptions["logger"];
   onEmailError?: (error: unknown) => void;
   beforeDeleteUser?: (userId: string) => Promise<void>;
@@ -162,7 +167,6 @@ export interface AuthEnv {
 
 type AuthSession = { id: string; userId: string };
 
-const SEND_SIGN_IN_CODE_PATH = "/email-otp/send-verification-otp";
 const CODE_SIGN_IN_PATH = "/sign-in/email-otp";
 
 const CREDENTIAL_PATHS = [
@@ -175,15 +179,6 @@ const CREDENTIAL_PATHS = [
 
 /** Sign-in codes are short-lived, single use and hashed at rest. */
 export const SIGN_IN_CODE_EXPIRES_IN_SECONDS = 10 * 60;
-
-/**
- * The email OTP plugin also exposes OTP email verification, password reset and
- * email change. privacychad uses links for those, so only sign-in codes stay open.
- */
-function isUnusedEmailCodePath(path: string, body: { type?: unknown } | undefined): boolean {
-  if (path === SEND_SIGN_IN_CODE_PATH) return body?.type !== "sign-in";
-  return path.startsWith("/email-otp/") || path === "/forget-password/email-otp";
-}
 
 /**
  * The only header Better Auth reads a client IP from. The API sets it from the socket peer and its
@@ -557,6 +552,7 @@ export function createAuth(prisma: PrismaClient, env: AuthEnv) {
             }),
           ]
         : []),
+      ...(env.humanCheck ? [humanCheck(env.humanCheck)] : []),
       ...(env.breachedPasswordCheck ? [breachedPasswordCheck()] : []),
       // Registration keeps the plugin default: a fresh session of the signed-in user.
       // Sign-in creates its session through the session hooks below like every other method.
