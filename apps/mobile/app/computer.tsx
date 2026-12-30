@@ -13,7 +13,7 @@ import {
   screenProbeUrl,
   waitForScreenPage,
 } from "@rakazo/core";
-import { backupLimitNotice, computerPreviewPlaceholder } from "@rakazo/i18n/computer-preview";
+import { backupNotice, computerPreviewPlaceholder } from "@rakazo/i18n/computer-preview";
 import { computerLabel } from "@rakazo/i18n/computer-usage";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import type { RefObject } from "react";
@@ -371,7 +371,7 @@ export default function Computer() {
     }
   }
 
-  const backup = computer?.backupLimit && backupLimitNotice(computer.backupLimit);
+  const backup = backupNotice(computer);
 
   function dismissDiskWarning() {
     setComputer((current) => current && { ...current, diskFullPercent: undefined });
