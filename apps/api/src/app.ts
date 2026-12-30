@@ -112,7 +112,7 @@ import { accountLifecycleHooks } from "./auth/session-hooks.js";
 import { createApiCors, isTrustedOrigin, mobileAuthOrigins } from "./auth/trusted-origins.js";
 import { mountUserDeviceRoutes } from "./auth/user-devices.js";
 import { mountWatchCallRoute, watchCallAccess } from "./auth/watch-call-access.js";
-import { createBillingService } from "./billing/billing.js";
+import { appBilling } from "./billing/app-billing.js";
 import { mountBillingRoutes } from "./billing/billing-webhook.js";
 import { assertStripeOff, billingProviders } from "./billing/provider.js";
 import { migratedSeatPool, startSeatWorker } from "./billing/seat-count.js";
@@ -131,7 +131,6 @@ import { mountSharedPages } from "./content/shared-pages.js";
 import { appUserDevices } from "./devices/app-user-devices.js";
 import { apiEmail, emailErrorLogger } from "./email/email.js";
 import { mountEmailInboundRoute } from "./email/email-inbound.js";
-import { lifecycleEmailScheduler } from "./email/lifecycle-email.js";
 import { marketingEmailRoutes, sendWelcomeEmail } from "./email/marketing-email.js";
 import { sendReferralEmails } from "./email/referral-email.js";
 import type { AppEnv } from "./env.js";
@@ -370,33 +369,22 @@ async function buildApp(overrides: CreateAppOverrides): Promise<AppHandles> {
   const onEmailError = emailErrorLogger("transactional email delivery failed");
   // One instance: chat runs submit videos and, in single-process mode, background polls finish them.
   const mediaGeneration = createMediaGenerationProvider();
-  const billing = billingProvider
-    ? createBillingService({
-        prisma,
-        provider: billingProvider,
-        experiments,
-        stores,
-        seatBackups: Boolean(seatPool),
-        sandbox,
-        mediaGeneration,
-        realtime,
-        webOrigin: env.webOrigin,
-        managedModelsAvailable: resolveDeploymentModel().configured,
-        analytics,
-        partnerProgram,
-        scheduleLifecycleEmail:
-          lifecycleEmailKinds.length > 0
-            ? lifecycleEmailScheduler({
-                kinds: lifecycleEmailKinds,
-                prisma,
-                jobs,
-                webOrigin: env.webOrigin,
-                origin: env.authUrl,
-                secret: env.authSecret,
-              })
-            : undefined,
-      })
-    : undefined;
+  const billing = appBilling(env, {
+    prisma,
+    provider: billingProvider,
+    experiments,
+    stores,
+    seatBackups: Boolean(seatPool),
+    sandbox,
+    mediaGeneration,
+    realtime,
+    managedModelsAvailable: resolveDeploymentModel().configured,
+    analytics,
+    partnerProgram,
+    jobs,
+    lifecycleEmailKinds,
+    sendsEmail: Boolean(email),
+  });
   const modelCreditsEnabled = billing?.modelCreditsEnabled ?? false;
   await prisma.deploymentSettings.upsert({
     where: { id: "default" },

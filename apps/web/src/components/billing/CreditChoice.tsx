@@ -8,7 +8,12 @@ import {
   offeredCreditAmounts,
   SELF_HOST_URL,
 } from "@rakazo/contracts";
-import { formatBillingAmount, formatPlanAmount, formatPlanPrice } from "@rakazo/i18n/billing";
+import {
+  formatBillingAmount,
+  formatPlanAmount,
+  formatPlanPrice,
+  freeTrialText,
+} from "@rakazo/i18n/billing";
 import { bestEffort } from "@rakazo/logging/best-effort";
 import {
   Button,
@@ -164,6 +169,7 @@ export function CreditChoice({
     t`Web, desktop and mobile`,
   ];
   const trialDays = status.trialDays;
+  const trial = freeTrialText(status, i18n.locale || "en");
   const [amount, setAmount] = useState<CreditAmount>(DEFAULT_MONTHLY_CREDIT_AMOUNT);
   const [chosenInterval, setByokInterval] = useState(initialInterval);
   const tiers = status.byokTiers ?? [];
@@ -263,7 +269,11 @@ export function CreditChoice({
         <h1 className="text-heading1 font-medium">
           <Trans>Choose how to use privacychad</Trans>
         </h1>
-        {status.freePeriodEnded ? (
+        {status.freeTrial === "ended" && trial ? (
+          <p className="text-body text-muted-foreground">
+            {trial.title}. {trial.detail}
+          </p>
+        ) : status.freePeriodEnded ? (
           <p className="text-body text-muted-foreground">
             <Trans>
               Thanks for being an early user. Running privacychad in the cloud has real costs, so

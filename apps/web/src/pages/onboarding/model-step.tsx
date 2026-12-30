@@ -83,6 +83,7 @@ export function ModelStep({
     setModelId,
     setThinkingLevel,
     subscriptionSignIn,
+    trial,
     updateApiKey,
   } = model;
 
@@ -96,6 +97,11 @@ export function ModelStep({
       <h1 className="text-display font-medium text-foreground">
         <Trans>Connect a model</Trans>
       </h1>
+      {trial ? (
+        <p className="mt-3 text-body text-muted-foreground">
+          {trial.title}. {trial.detail}
+        </p>
+      ) : null}
       {starterCredits ? (
         <p className="mt-3 text-body text-muted-foreground">
           <Trans>

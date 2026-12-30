@@ -7,6 +7,7 @@ import { Button, Input } from "@rakazo/ui-web";
 import { Check } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { AccountMenu } from "../../components/account/AccountMenu";
+import { ConfirmTrialEmail } from "../../components/billing/ConfirmTrialEmail";
 import type { BillingTarget } from "../../components/billing/CreditChoice";
 import { CreditChoice } from "../../components/billing/CreditChoice";
 import { useSignOut } from "../../lib/auth/sign-out";
@@ -34,6 +35,7 @@ export function PaywallPage({
   onDesktopCheckout?: (monthlyAmountCents?: number) => void;
 }) {
   const [checkout, setCheckout] = useState<string>();
+  const [choosingPlan, setChoosingPlan] = useState(false);
   function openBilling(url: string, target: BillingTarget) {
     if (desktopBridge()) {
       onDesktopCheckout?.(typeof target === "object" ? target.monthlyAmountCents : undefined);
@@ -46,6 +48,8 @@ export function PaywallPage({
   }
   if (checkout)
     return <DesktopCheckout url={checkout} client={client} back={() => setCheckout(undefined)} />;
+  if (status.freeTrial === "verify_email" && !choosingPlan && !dismissible)
+    return <ConfirmTrialEmail status={status} onChoosePlan={() => setChoosingPlan(true)} />;
   // A new plan would bill beside the overdue one, so only the billing portal is offered.
   return status.funding !== undefined && !(paymentOverdue(status) && !dismissible) ? (
     <CreditChoice

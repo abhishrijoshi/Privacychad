@@ -41,6 +41,11 @@ function readable(value: string) {
 /** Why computers ran out of hours, and the billing action that gives them more. */
 export function computerHoursOutCopy(reason: ReturnType<typeof computerHoursOut>) {
   switch (reason) {
+    case "free_trial":
+      return {
+        summary: t`Your free trial's computer hours are used up.`,
+        action: t`Choose a plan`,
+      };
     case "trial":
       return {
         summary: t`Your trial's computer hours are used up.`,

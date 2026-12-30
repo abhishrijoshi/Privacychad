@@ -71,6 +71,7 @@ import {
   writeModelRole,
 } from "@rakazo/db";
 import { bestEffort } from "@rakazo/logging";
+import { startFreeTrialAfterConnect } from "../billing/free-trial.js";
 import { assertNoDanglingModelPins } from "../bots/model-pins.js";
 import { mayUsePrivateEndpoint } from "../integrations/mcp-servers.js";
 import type { RouterDeps } from "../router.js";
@@ -408,6 +409,7 @@ export async function persistModelCredential(
       ),
     ),
   );
+  await startFreeTrialAfterConnect(deps.billing, actor);
   return modelCredentialDto(cred, input.plaintext);
 }
 

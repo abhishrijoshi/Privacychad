@@ -379,3 +379,6 @@ export const requestIdentityCode = () => postSignedInAuth("/request-identity-cod
 /** Confirms this session's identity for the next few minutes. */
 export const confirmIdentity = (proof: { password: string } | { code: string }) =>
   postSignedInAuth("/confirm-identity", proof);
+/** Sends the link that confirms this account's own address again. */
+export const resendEmailConfirmation = (email: string) =>
+  postSignedInAuth("/send-verification-email", { email });

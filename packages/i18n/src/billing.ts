@@ -6,7 +6,12 @@ import type {
   SpendingPeriod,
   UsageBreakdown,
 } from "@rakazo/contracts";
-import { PLAN_CURRENCY, planUsageMultiple } from "@rakazo/contracts";
+import {
+  BYOK_TIERS,
+  PLAN_CURRENCY,
+  planUsageMultiple,
+  sandboxAllowanceHours,
+} from "@rakazo/contracts";
 import { billingDate, formatMinorAmount, futureTimeUntilParts } from "@rakazo/core";
 import { usageModelKey } from "@rakazo/core/usage-model-labels";
 
@@ -114,6 +119,49 @@ export function billingDateLabel(status: BillingStatus, locale: string): string 
   return date.kind === "ends"
     ? i18n._({ id: "NHSZCc", message: "Ends {day}", values: { day } })
     : i18n._({ id: "0oKxPe", message: "Renews {day}", values: { day } });
+}
+
+/** What the free trial waits for, how long it lasts, or what to do after it; null without one. */
+export function freeTrialText(
+  status: BillingStatus,
+  locale: string,
+): { title: string; detail: string } | null {
+  const days = status.trialDays;
+  const hours = sandboxAllowanceHours(BYOK_TIERS.trial.computerAllowanceCents);
+  switch (status.freeTrial) {
+    case "ready":
+      return {
+        title: plural(days, { one: "Free for # day", other: "Free for # days" }),
+        detail: plural(hours, {
+          one: "It starts when your AI is connected and includes # hour of computer work. No card needed.",
+          other:
+            "It starts when your AI is connected and includes # hours of computer work. No card needed.",
+        }),
+      };
+    case "verify_email":
+      return {
+        title: t`Confirm your email to start your free trial`,
+        detail: plural(days, {
+          one: "Open the link we sent you, then come back here. You get # day free, and no card is needed.",
+          other:
+            "Open the link we sent you, then come back here. You get # days free, and no card is needed.",
+        }),
+      };
+    case "active":
+      return {
+        title: t`Free trial`,
+        detail: status.byokFreeUntil
+          ? t`Free until ${ph({ date: formatBillingDate(status.byokFreeUntil, locale) })}, or until its computer hours are used up.`
+          : t`Your free trial is running.`,
+      };
+    case "ended":
+      return {
+        title: t`Your free trial has ended`,
+        detail: t`Your chats and files are still here. Pick a plan to keep going.`,
+      };
+    default:
+      return null;
+  }
 }
 
 /** A single-unit wait until a future reset ("6 days", "12 hours", "50 minutes"); empty once past. */

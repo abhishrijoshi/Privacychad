@@ -3997,10 +3997,20 @@ model FreeByokTier {
   organizationId String
   account        ModelCreditAccount @relation(fields: [organizationId], references: [organizationId], onDelete: Cascade)
   tier           String
+  /// Set only on the free trial, whose computer hours count from here instead of each month.
+  startedAt      DateTime?
   expiresAt      DateTime
 
   @@id([organizationId, tier])
   @@map("free_byok_tiers")
+}
+
+/// An email address that had its free trial, as a keyed hash. Outlives the account.
+model FreeTrialClaim {
+  id        String   @id
+  createdAt DateTime @default(now())
+
+  @@map("free_trial_claims")
 }
 
 /// Current purchase, reservation, or expiry projection. Database triggers journal every change.

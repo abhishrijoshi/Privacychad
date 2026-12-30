@@ -3,7 +3,7 @@ import { isModelCredentialRejected } from "@rakazo/adapter-kit";
 import type { ModelRoleChoice, ModelRoleSettings } from "@rakazo/contracts";
 import { creditOfferingFromConnectionId, modelRoleConnectionId } from "@rakazo/contracts";
 import { MISSING_MODEL_RUN_ERROR, MODEL_ACCESS_REQUIRED_RUN_ERROR } from "@rakazo/core";
-import { memberHasModelAccess } from "@rakazo/db";
+import { memberHasModelAccess, spaceHasModelAccess } from "@rakazo/db";
 import { getLogger } from "@rakazo/logging";
 import { HostedModelCreditsRequiredError } from "../../models/credits/model-credit-observer.js";
 import type { SavedDeploymentModel } from "../../models/deployment-model.js";
@@ -109,17 +109,18 @@ export async function startRunModel(
   registerSecrets: (values: string[]) => void,
 ) {
   const pinned = restored?.main;
-  const modelAccessDenied = async () =>
-    (await modelCreditBillingEnabled(deps)) && !(await memberHasModelAccess(deps.prisma, run));
+  const modelAccessDenied = async (organizationKey = false) =>
+    (await modelCreditBillingEnabled(deps)) &&
+    !(organizationKey
+      ? // The Space's organization pays for its own key, whoever the run belongs to.
+        await spaceHasModelAccess(deps.prisma, run.spaceId)
+      : await memberHasModelAccess(deps.prisma, run));
   let start: Awaited<ReturnType<typeof backups.startOnBackup>>;
   let primaryFailure = { message: MISSING_MODEL_RUN_ERROR, accountFailure: true };
   let retryPrimary: unknown;
   if (selected.provider && selected.id) {
     const connectionId = pinned?.connectionId ?? selected.connectionId;
-    if (
-      !connectionId?.startsWith(ORGANIZATION_MODEL_CONNECTION_PREFIX) &&
-      (await modelAccessDenied())
-    ) {
+    if (await modelAccessDenied(connectionId?.startsWith(ORGANIZATION_MODEL_CONNECTION_PREFIX))) {
       return { failure: { message: MODEL_ACCESS_REQUIRED_RUN_ERROR, accountFailure: true } };
     }
     try {

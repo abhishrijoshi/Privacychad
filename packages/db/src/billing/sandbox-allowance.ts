@@ -15,7 +15,14 @@ import type { PrismaClient } from "../database/client.js";
 import { Prisma } from "../database/client.js";
 import { runAsSystem, runAsSystemInTransaction } from "../database/row-security.js";
 import type { FreeByokTiers } from "./billing.js";
-import { activeFreeByokTier, FREE_BYOK_ACCOUNT_SELECT, hasBillingAccess } from "./billing.js";
+import {
+  activeFreeByokTier,
+  byokFreeUntil,
+  FREE_BYOK_ACCOUNT_SELECT,
+  GUEST_ROLE,
+  hasBillingAccess,
+  needsBillingPortal,
+} from "./billing.js";
 
 /**
  * The own-key tier an organization's computers get: a live own-key subscription's tier, whatever
@@ -46,11 +53,19 @@ export async function sandboxAllowancePlan(
   prisma: PrismaClient,
   organizationId: string,
   now = new Date(),
-): Promise<{ limitCents: number; extraCents: number; since: Date; resetsAt: Date | null } | null> {
+): Promise<{
+  limitCents: number;
+  extraCents: number;
+  since: Date;
+  resetsAt: Date | null;
+  /** The free trial's one allowance: once it is spent, the trial is over. */
+  freeTrial?: true;
+} | null> {
   const plan = await allowanceInputs(prisma, organizationId, now);
   if (!plan) return null;
-  const { billing, mode, free, live, periodStart, since } = plan;
-  const tier = free?.tier ?? byokTierOf(mode, billing);
+  const { billing, mode, free, trialOver, live, periodStart, since } = plan;
+  // Without a plan, an ended free trial leaves no computer hours, whatever month it is.
+  const tier = free?.tier ?? (trialOver ? null : byokTierOf(mode, billing));
   const creditShare = (cents: number) =>
     Math.floor((cents * CREDITS_SANDBOX_ALLOWANCE_PERCENT) / 100);
   if (billing?.status !== "trialing" && !tier && !billing?.creditAmountCents) {
@@ -106,13 +121,19 @@ export async function sandboxAllowancePlan(
     (!tier && !live) ||
     billing?.status === "trialing" ||
     reset <= now ||
-    (free && free.expiresAt <= reset) ||
+    (free && (free.trialStartedAt || free.expiresAt <= reset)) ||
     (live && periodEnd != null && periodEnd <= now) ||
     // The cancellation flag can also mean a scheduled date before the billing period ends.
     (live && billing?.cancelAtPeriodEnd)
       ? null
       : reset;
-  return { limitCents, extraCents, since, resetsAt };
+  return {
+    limitCents,
+    extraCents,
+    since,
+    resetsAt,
+    ...(free?.trialStartedAt && { freeTrial: true as const }),
+  };
 }
 
 /** Credit an operator granted the organization, summed, and when the first grant applied. */
@@ -143,7 +164,7 @@ async function allowanceInputs(
     prisma.organization.findUnique({
       where: { id: organizationId },
       select: {
-        modelCredits: { select: FREE_BYOK_ACCOUNT_SELECT },
+        modelCredits: { select: { ...FREE_BYOK_ACCOUNT_SELECT, byokFreeUntil: true } },
         billing: {
           select: {
             creditAmountCents: true,
@@ -163,6 +184,12 @@ async function allowanceInputs(
   const billing = organization?.billing;
   const free = activeFreeByokTier(organization?.modelCredits, billing?.status ?? null, now);
   const live = hasBillingAccess(billing?.status ?? null);
+  const trialOver =
+    !live &&
+    !free &&
+    !needsBillingPortal(billing?.status ?? null) &&
+    !byokFreeUntil(organization?.modelCredits ?? { byokFreeUntil: null }, now) &&
+    Boolean(organization?.modelCredits?.freeByokTiers?.some((tier) => tier.startedAt));
   const periodStart =
     live && billing?.currentPeriodStartsAt && billing.currentPeriodStartsAt <= now
       ? billing.currentPeriodStartsAt
@@ -172,8 +199,17 @@ async function allowanceInputs(
       billing?.byokInterval === "year"
       ? latestMonthlyAnniversary(periodStart, now)
       : periodStart
-    : new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
-  return { billing, mode: organization?.modelCredits?.mode, free, live, periodStart, since };
+    : // The trial's hours are given once, so a new month does not bring them again.
+      (free?.trialStartedAt ?? new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1)));
+  return {
+    billing,
+    mode: organization?.modelCredits?.mode,
+    free,
+    trialOver,
+    live,
+    periodStart,
+    since,
+  };
 }
 
 /**
@@ -230,7 +266,9 @@ export async function mediaAllowancePlan(
   const paid =
     live && !ended && !trial && Boolean(byokTierOf(null, billing) || billing?.creditAmountCents);
   // One cent is 10,000 micros.
-  return { limitMicros: paid || free ? MEDIA_ALLOWANCE_CENTS * 10_000 : 0, since, trial };
+  // The free trial, like a card trial, brings no hosted media.
+  const included = paid || (free && !free.trialStartedAt);
+  return { limitMicros: included ? MEDIA_ALLOWANCE_CENTS * 10_000 : 0, since, trial };
 }
 
 async function grantedAllowanceCents(
@@ -411,12 +449,14 @@ export async function sandboxRunHours(
   organizationId: string,
   since: Date,
   now = new Date(),
+  /** Also counts the members' runs in Spaces deleted since, so deleting one gives no hours back. */
+  deletedSpaces = false,
 ): Promise<SandboxRunHours[]> {
   // The allowance is per organization, so it counts the computers of all its Spaces.
   return runAsSystem("computer allowance across an organization's Spaces", () =>
     prisma.$queryRaw<SandboxRunHours[]>(Prisma.sql`
       SELECT "kind", "size", "ownConnection", SUM("seconds")::float8 / 3600 AS "hours"
-      FROM (${sandboxRunWindow(organizationId, since, now)}) AS runs
+      FROM (${sandboxRunWindow(organizationId, since, now, deletedSpaces)}) AS runs
       GROUP BY "kind", "size", "ownConnection"`),
   );
 }
@@ -435,15 +475,20 @@ export function sandboxRunHoursByComputer(
   );
 }
 
-function sandboxRunWindow(organizationId: string, since: Date, now: Date) {
+function sandboxRunWindow(organizationId: string, since: Date, now: Date, deletedSpaces = false) {
+  const inDeletedSpaces = deletedSpaces
+    ? Prisma.sql`OR (r."spaceId" IS NULL AND r."userId" IN (
+        SELECT m."userId" FROM "member" AS m
+        WHERE m."organizationId" = ${organizationId} AND m."role" <> ${GUEST_ROLE}))`
+    : Prisma.empty;
   return Prisma.sql`
     SELECT r."computerId", r."kind", r."size", r."ownConnection", EXTRACT(EPOCH FROM (
         LEAST(COALESCE(r."endedAt", ${now}::timestamp(3)), ${now}::timestamp(3))
         - GREATEST(r."startedAt", ${since}::timestamp(3))
       )) AS "seconds"
     FROM "computer_runs" AS r
-    JOIN "spaces" AS s ON s."id" = r."spaceId"
-    WHERE s."organizationId" = ${organizationId}
+    LEFT JOIN "spaces" AS s ON s."id" = r."spaceId"
+    WHERE (s."organizationId" = ${organizationId} ${inDeletedSpaces})
       AND r."startedAt" < ${now}::timestamp(3)
       AND (r."endedAt" IS NULL OR r."endedAt" > ${since}::timestamp(3))`;
 }

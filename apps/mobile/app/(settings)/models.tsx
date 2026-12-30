@@ -22,6 +22,7 @@ import { useFocusEffect, useIsFocused, useLocalSearchParams, useRouter } from "e
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ActivityIndicator, ScrollView, StyleSheet, Text } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { FreeTrialNote } from "../../components/models/free-trial-note";
 import { MediaModelSettings } from "../../components/models/media-model-settings";
 import { ModelMarkIcon } from "../../components/models/model-mark";
 import { ModelProviders } from "../../components/models/model-providers";
@@ -411,6 +412,7 @@ export default function Models() {
         ) : null}
         {me ? (
           <>
+            {firstConnection && me.billingEnabled ? <FreeTrialNote spaceId={spaceId} /> : null}
             {firstConnection &&
             !me.classicModelPicker &&
             !hasOrganizationModels &&

@@ -1,20 +1,20 @@
+import { MODEL_ACCESS_REQUIRED_RUN_ERROR } from "@rakazo/core";
 import { expect, it, vi } from "vitest";
 import { aiRecipient } from "../../models/ai-consent.js";
 import type { ExecutorDeps } from "../executor/executor-deps.js";
 import { runModelBackups, startRunModel } from "./run-model-start.js";
 
-it("starts on the authorized organization key without hosted model access", async () => {
+it.each([
+  ["a plan", { status: "active" }],
+  ["no plan", null],
+])("bills an organization key to the Space's organization with %s", async (_label, billing) => {
   const load = vi.fn(async () => "fixture-organization-key");
   const deps = {
     prisma: {
       organizationModelConnection: {
         findFirst: async () => ({ secretId: "fixture", ciphertext: "sealed" }),
       },
-      spaceMember: {
-        findUnique: async () => ({
-          member: { role: "member", organization: { modelCredits: null, billing: null } },
-        }),
-      },
+      space: { findUnique: async () => ({ organization: { modelCredits: null, billing } }) },
     },
     secretStore: { load },
     billingEnabled: true,
@@ -35,6 +35,11 @@ it("starts on the authorized organization key without hosted model access", asyn
     backups,
     vi.fn(),
   );
+  if (!billing) {
+    expect(result.failure?.message).toBe(MODEL_ACCESS_REQUIRED_RUN_ERROR);
+    expect(load).not.toHaveBeenCalled();
+    return;
+  }
   expect(result.start?.resolved).toMatchObject({
     apiKey: "fixture-organization-key",
     billing: "organization",

@@ -18,6 +18,7 @@ import {
   pickCatalogModelId,
   popularModelProvidersFirst,
 } from "@rakazo/core";
+import { freeTrialText } from "@rakazo/i18n/billing";
 import { localizeModelEntry } from "@rakazo/i18n/model-provider";
 import { useMemo, useState } from "react";
 import { useBilling } from "../../components/billing/SubscriptionGate";
@@ -59,7 +60,7 @@ export function useOnboardingModel({
   starterCredits: boolean;
   onConnected: () => void;
 }) {
-  const { t } = useLingui();
+  const { t, i18n } = useLingui();
   const { status, spaceId } = useBilling();
   const [refreshed, setRefreshed] = useState<{
     previous: BillingStatus | null;
@@ -352,6 +353,7 @@ export function useOnboardingModel({
     saveModel,
     funding,
     needsPlan,
+    trial: status?.freeTrial === "ready" ? freeTrialText(status, i18n.locale || "en") : null,
     creditAmounts: offeredCreditAmounts(billing),
     amount,
     setAmount,

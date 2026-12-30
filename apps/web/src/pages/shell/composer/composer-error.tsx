@@ -154,13 +154,15 @@ export function ComposerError({
       : null;
   const hoursOut = recovery === "plan" && billing ? computerHoursOut(billing) : null;
   const hoursOutSummary =
-    hoursOut === "trial"
-      ? t`Your trial's computer hours are used up.`
-      : hoursOut === "cancelled_trial"
-        ? t`Cancelled trials have no computer hours.`
-        : hoursOut === "plan"
-          ? t`This month's computer hours are used up.`
-          : null;
+    hoursOut === "free_trial"
+      ? t`Your free trial's computer hours are used up.`
+      : hoursOut === "trial"
+        ? t`Your trial's computer hours are used up.`
+        : hoursOut === "cancelled_trial"
+          ? t`Cancelled trials have no computer hours.`
+          : hoursOut === "plan"
+            ? t`This month's computer hours are used up.`
+            : null;
   const recoveryAction =
     recovery === "model"
       ? { label: t`Choose a model`, onClick: onOpenModels }
@@ -176,11 +178,13 @@ export function ComposerError({
           : hoursOut && billing?.canManage
             ? {
                 label:
-                  hoursOut === "trial"
-                    ? t`Start plan now`
-                    : hoursOut === "cancelled_trial"
-                      ? t`Renew plan`
-                      : t`Upgrade`,
+                  hoursOut === "free_trial"
+                    ? t`Choose a plan`
+                    : hoursOut === "trial"
+                      ? t`Start plan now`
+                      : hoursOut === "cancelled_trial"
+                        ? t`Renew plan`
+                        : t`Upgrade`,
                 onClick: onOpenBilling,
               }
             : null;

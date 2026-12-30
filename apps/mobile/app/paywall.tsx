@@ -12,7 +12,12 @@ import {
 } from "@rakazo/contracts";
 import { canDeleteOrganization } from "@rakazo/core";
 import { writeSaved } from "@rakazo/core/query";
-import { formatBillingAmount, formatPlanAmount, planUsageLabel } from "@rakazo/i18n/billing";
+import {
+  formatBillingAmount,
+  formatPlanAmount,
+  freeTrialText,
+  planUsageLabel,
+} from "@rakazo/i18n/billing";
 import { botColors, botEyeColor, typeScale } from "@rakazo/ui-tokens";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import type { ComponentProps, ReactNode } from "react";
@@ -39,7 +44,7 @@ import { LoadFailure } from "../components/ui/load-failure";
 import { LoadingIndicator } from "../components/ui/loading-indicator";
 import { errorText } from "../lib/api/user-error";
 import { translucentColor } from "../lib/appearance/color";
-import { signOut } from "../lib/auth/api-auth";
+import { resendEmailConfirmation, signOut } from "../lib/auth/api-auth";
 import { replaceWithSignIn } from "../lib/auth/auth-routing";
 import type { Plan } from "../lib/billing/billing";
 import {
@@ -113,6 +118,7 @@ export default function Paywall() {
     if (deletion.error) Alert.alert(deletion.error);
   }, [deletion.error]);
   const [started, setStarted] = useState<Plan | null>(null);
+  const [choosingPlan, setChoosingPlan] = useState(false);
   const planPicked = useRef(false);
 
   useEffect(() => {
@@ -217,6 +223,12 @@ export default function Paywall() {
       return next;
     },
     onFailed: (err) => Alert.alert(errorText(err, t`Could not open billing`)),
+  });
+
+  const resend = useSave({
+    save: async (_, send) => resendEmailConfirmation((await send("me", undefined)).email),
+    onSaved: () => Alert.alert(t`Email sent`),
+    onFailed: (err) => Alert.alert(errorText(err, t`Could not send the email`)),
   });
 
   function choose(via: "web" | "store" | "restore") {
@@ -335,6 +347,7 @@ export default function Paywall() {
     );
   }
 
+  const trial = freeTrialText(status, dateLocale);
   if (started) {
     const canTryCredits =
       started === "byok" &&
@@ -365,8 +378,15 @@ export default function Paywall() {
             color={tokens.success}
           />
           <Text accessibilityRole="header" style={[styles.title, { color: tokens.foreground }]}>
-            {status.state === "trialing" ? t`Your free trial has started` : t`You're all set`}
+            {trial
+              ? trial.title
+              : status.state === "trialing"
+                ? t`Your free trial has started`
+                : t`You're all set`}
           </Text>
+          {trial ? (
+            <Text style={[styles.lead, { color: tokens.mutedForeground }]}>{trial.detail}</Text>
+          ) : null}
           {status.state === "trialing" && freeUntil ? (
             <Text style={[styles.lead, { color: tokens.mutedForeground }]}>
               {t`Free until ${ph({ date: freeUntil })}`}
@@ -418,6 +438,33 @@ export default function Paywall() {
       {action}
     </View>
   );
+
+  if (trial && status.freeTrial === "verify_email" && !dismissible && !choosingPlan) {
+    return notice(
+      trial.title,
+      trial.detail,
+      <View style={styles.footer}>
+        <NativeActionButton
+          label={t`I've confirmed it`}
+          busy={statusQuery.isFetching}
+          onPress={load}
+        />
+        <NativeActionButton
+          label={t`Send the link again`}
+          prominence="plain"
+          busy={resend.pending}
+          onPress={() => resend.run()}
+        />
+        {status.canManage ? (
+          <NativeActionButton
+            label={t`Choose a plan`}
+            prominence="plain"
+            onPress={() => setChoosingPlan(true)}
+          />
+        ) : null}
+      </View>,
+    );
+  }
 
   // A new plan would bill beside the overdue one, so only the billing portal is offered.
   if (status.storeManaged || paymentOverdue(status)) {
@@ -523,9 +570,11 @@ export default function Paywall() {
             ))}
           </View>
           <Text accessibilityRole="header" style={[styles.title, { color: tokens.foreground }]}>
-            {t`Put your bots to work`}
+            {trial && status.freeTrial === "ended" ? trial.title : t`Put your bots to work`}
           </Text>
-          {status.freePeriodEnded ? (
+          {trial && status.freeTrial === "ended" ? (
+            <Text style={[styles.lead, { color: tokens.mutedForeground }]}>{trial.detail}</Text>
+          ) : status.freePeriodEnded ? (
             <>
               <Text style={[styles.lead, { color: tokens.mutedForeground }]}>
                 {t`Thanks for being an early user. Running privacychad in the cloud has real costs, so it's now paid. It's still free if you self-host.`}
