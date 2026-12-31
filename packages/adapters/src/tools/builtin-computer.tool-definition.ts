@@ -244,6 +244,16 @@ export const computerTools: ConnectorTool[] = [
     },
   },
   {
+    name: "browser_run",
+    description:
+      'Read many pages or a long list in one call with a short Python script in the style of Playwright, on the site browser_navigate opened. It only reads: page.goto (same site), page.locator(css) with count, nth, first, all, filter(has_text=), inner_text, all_inner_texts, get_attribute and wait_for, page.get_by_text, page.inner_text, page.mouse.wheel(0, 2000), page.wait_for_timeout, and json, re, math, time. No clicks, typing, page JavaScript, field values or imports beyond those: use browser_act for them. Print only what you need, at most 10000 characters, within 18 seconds. Example: for n in range(1, 6): page.goto(f"/jobs?page={n}"); print(page.locator(".job h2").all_inner_texts())',
+    inputSchema: {
+      type: "object",
+      properties: { code: { type: "string", maxLength: 20_000 } },
+      required: ["code"],
+    },
+  },
+  {
     name: "list_files",
     description:
       "List files and directories in this bot's home. On a Team Computer, relative paths use the bot folder; use shared/... for shared work or bots/... to inspect the Team root.",

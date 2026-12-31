@@ -263,7 +263,11 @@ function pageWorkClause(
   const signIn = builtinOffered(disabled, "request_takeover")
     ? " If a site needs the user to sign in, open its sign-in form and let them sign in without first asking whether to."
     : "";
-  return `Use ${names} for page work. If an action fails, inspect the current state before continuing; do not replay completed or uncertain actions. When page tools cannot operate, use desktop tools if available${takeover}.${signIn}${purchase}`;
+  const scripts =
+    builtinOffered(disabled, "browser_run") && builtinOffered(disabled, "browser_navigate")
+      ? " To read several pages of a site or a long list, use one browser_run script instead of opening each page."
+      : "";
+  return `Use ${names} for page work.${scripts} If an action fails, inspect the current state before continuing; do not replay completed or uncertain actions. When page tools cannot operate, use desktop tools if available${takeover}.${signIn}${purchase}`;
 }
 
 function secretGuidance(disabled?: ReadonlySet<string>): string[] {

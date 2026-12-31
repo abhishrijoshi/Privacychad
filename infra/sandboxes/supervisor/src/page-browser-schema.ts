@@ -29,6 +29,7 @@ export const pageBrowserRequestSchema = z.discriminatedUnion("command", [
       .min(1)
       .max(1000),
   }),
+  z.object({ command: z.literal("run"), code: z.string().min(1).max(20_000) }),
   // Labs "Disposable browser": close the screen's browser and empty its profile after a task.
   z.object({ command: z.literal("forget") }),
   // The All browsers page: look at the bots' tabs, or bring one to the front.

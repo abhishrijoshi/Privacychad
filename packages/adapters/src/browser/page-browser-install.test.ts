@@ -42,6 +42,9 @@ it("writes this release's page-browser files once, and again when they differ", 
   expect(readFileSync(`${root}/usr/local/lib/rakazo/page_cover.py`, "utf8")).toBe(
     readFileSync(path.join(computer, "page_cover.py"), "utf8"),
   );
+  expect(readFileSync(`${root}/usr/local/lib/rakazo/page_script.py`, "utf8")).toBe(
+    readFileSync(path.join(computer, "page_script.py"), "utf8"),
+  );
   expect(readFileSync(hydrate, "utf8")).toBe(
     readFileSync(path.join(computer, "session_hydrate.py"), "utf8"),
   );

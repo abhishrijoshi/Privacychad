@@ -207,7 +207,12 @@ export async function gateToolCall(
   const attachesScreenshot = name === "attach_file" && args.screenshot === true;
   const approvalToolNames = batch?.actions.length
     ? batch.actions
-    : [approvalName, ...(attachesScreenshot ? ["computer_observe"] : [])];
+    : [
+        approvalName,
+        ...(attachesScreenshot ? ["computer_observe"] : []),
+        // A script opens pages too, so a rule about opening pages holds for it.
+        ...(name === "browser_run" ? ["browser_navigate"] : []),
+      ];
   const explicitApproval =
     toolRequiresExplicitApproval(name) || connectorTool?.explicitApproval === true;
   const { toolDiscoveryRead, declaredReadOnlyFor, vettedReadFor } = await connectorReads(
@@ -331,7 +336,8 @@ export async function gateToolCall(
       ? args.path
       : name === "browser_navigate"
         ? args.url
-        : name === "browser_act" && !ctx.state.pageUrlUncertain && !clicksBeforeTyping(args)
+        : ((name === "browser_act" && !clicksBeforeTyping(args)) || name === "browser_run") &&
+            !ctx.state.pageUrlUncertain
           ? ctx.state.pageUrl
           : undefined;
   const pageUrl = typeof pageTarget === "string" ? normalizedHttpUrl(pageTarget) : undefined;

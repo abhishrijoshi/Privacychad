@@ -8,6 +8,8 @@ import type {
   BrowserPurchaseCheckRequest,
   BrowserPurchaseCheckResult,
   BrowserPurchaseItem,
+  BrowserRunRequest,
+  BrowserRunResult,
   BrowserSnapshotNode,
   BrowserSnapshotRequest,
   BrowserSnapshotResult,
@@ -32,6 +34,8 @@ import {
 } from "./page-browser-logging.js";
 
 const DETACHED_MESSAGE = "Page browser is not attached to this computer's Chrome.";
+const NO_SCRIPTS_MESSAGE =
+  "This computer cannot run page scripts. Use browser_navigate and browser_snapshot instead.";
 /** What a routed sandbox answers when the computer's provider has no page browser. */
 const UNAVAILABLE_MESSAGE = "Page browser is unavailable on this computer.";
 /** What the helper reports, in place of a purchase, when it could not read the page at all. */
@@ -242,6 +246,31 @@ export class ComputerBrowserProvider implements BrowserProvider {
       ...(live.loading === true ? { loading: true } : {}),
       ...downloadsOf(live),
       ...pageNotice(live),
+    };
+  }
+
+  async run(
+    computer: ComputerRef,
+    request: BrowserRunRequest,
+    context: AdapterContext,
+  ): Promise<BrowserRunResult> {
+    if (this.canUseInProcess(computer))
+      return { ok: false, url: "", title: "", error: NO_SCRIPTS_MESSAGE };
+    const live = await this.runLive(computer, { command: "run", code: request.code }, context);
+    // A computer or supervisor from before scripts.
+    if (
+      live.error === "unknown command: run" ||
+      /^page browser failed: (400|404|422)$/.test(live.error ?? "")
+    )
+      return { ok: false, url: "", title: "", error: NO_SCRIPTS_MESSAGE };
+    return {
+      ok: live.ok === true,
+      url: typeof live.url === "string" ? live.url : "",
+      title: typeof live.title === "string" ? live.title : "",
+      ...(typeof live.output === "string" ? { output: live.output } : {}),
+      ...(live.ok === true ? {} : { error: live.error || DETACHED_MESSAGE }),
+      ...(live.fallback ? { fallback: live.fallback } : {}),
+      ...(typeof live.note === "string" ? { note: live.note } : {}),
     };
   }
 

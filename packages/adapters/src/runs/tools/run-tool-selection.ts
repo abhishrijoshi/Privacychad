@@ -387,6 +387,8 @@ export function selectBuiltinToolsForRun(options: {
   ).filter(
     (tool) =>
       !disabled.has(tool.name) &&
+      // A script opens pages, so it goes with the tool that does.
+      (tool.name !== "browser_run" || !disabled.has("browser_navigate")) &&
       (options.computerAvailable !== false || !COMPUTER_TOOL_NAMES.has(tool.name)) &&
       ((ownerStartedRun && options.devSandboxesAvailable === true) ||
         tool.name !== DEV_SANDBOX_TOOL) &&
@@ -562,6 +564,7 @@ export const PAGE_BROWSER_TOOL_NAMES = new Set([
   "browser_navigate",
   "browser_snapshot",
   "browser_act",
+  "browser_run",
 ]);
 
 /** Built-in tools that run on, read from, or write to the bot's own computer. */

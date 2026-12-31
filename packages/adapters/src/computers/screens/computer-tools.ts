@@ -201,7 +201,7 @@ export function unchangedVisualActionBlocked(
   );
 }
 
-const MUTATING_PAGE_BROWSER_TOOLS = new Set(["browser_navigate", "browser_act"]);
+const MUTATING_PAGE_BROWSER_TOOLS = new Set(["browser_navigate", "browser_act", "browser_run"]);
 
 function pageBrowserMutationSucceeded(result: unknown): boolean {
   if (!result || typeof result !== "object") return false;

@@ -32,6 +32,7 @@ from urllib.parse import unquote, urljoin, urlsplit
 
 sys.path[:0] = [os.path.dirname(os.path.realpath(__file__)), "/usr/local/lib/rakazo"]
 import page_cover  # noqa: E402
+import page_script  # noqa: E402
 import page_secrets  # noqa: E402
 from page_secrets import CardFieldUncertain, Refused, payment_frame_origin  # noqa: E402
 import session_hydrate  # noqa: E402
@@ -3213,7 +3214,7 @@ def run(argv: list[str]) -> int:
                           "fallback": "computer_act"}))
         return 2
     command = argv[1]
-    if command not in ("navigate", "snapshot", "act", "finish", "purchase_check", "hydrate_session",
+    if command not in ("navigate", "snapshot", "act", "run", "finish", "purchase_check", "hydrate_session",
                        "cover", "uncover", "forget", *LOOK_COMMANDS):
         print(json.dumps({"ok": False, "error": f"unknown command: {command}", "fallback": "computer_act"}))
         return 2
@@ -3283,6 +3284,12 @@ def run(argv: list[str]) -> int:
             profile_dir = os.environ.get("RAKAZO_BROWSER_PROFILE") or None
             outcome = session_hydrate.hydrate_session(port, args, profile_dir=profile_dir)
             print(json.dumps(outcome))
+            return 0
+        if command == "run":
+            target, address = front_tab(port)
+            if internal(address):
+                raise RuntimeError(INTERNAL_PAGE)
+            print(json.dumps({**page_script.run_script(port, target, args.get("code")), **diagnostics()}))
             return 0
         browser = AgentBrowser(port)
         tabs: Tabs | None = None

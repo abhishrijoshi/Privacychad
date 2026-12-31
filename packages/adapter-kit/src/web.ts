@@ -212,6 +212,24 @@ export interface BrowserActResult {
   dialog?: string;
 }
 
+export interface BrowserRunRequest {
+  /** A Python script that reads pages of the site the tab is on (see page_script.py). */
+  code: string;
+  signal?: AbortSignal;
+}
+
+export interface BrowserRunResult {
+  ok: boolean;
+  /** Where the tab is after the script. */
+  url: string;
+  title: string;
+  /** What the script printed. */
+  output?: string;
+  fallback?: "computer_act";
+  error?: string;
+  note?: string;
+}
+
 /** A purchase step as the page shows it: the label and amount are page text. */
 export interface BrowserPurchase {
   /** The page's host. An approval holds for this site only. */
@@ -266,6 +284,8 @@ export type PageBrowserCommand =
   | { command: "navigate"; url: string; downloads?: string }
   | { command: "snapshot"; query?: string; downloads?: string }
   | { command: "act"; actions: BrowserActStep[]; downloads?: string }
+  /** Reads pages with the bot's script; the computer refuses one that could do anything else. */
+  | { command: "run"; code: string }
   | {
       command: "purchase_check";
       actions?: BrowserPurchaseCheckRequest["actions"];
@@ -314,6 +334,8 @@ export interface ScreenCoverPattern {
 
 export type PageBrowserResult = Partial<BrowserSnapshotResult & BrowserActResult> & {
   ok: boolean;
+  /** What a script printed. */
+  output?: string;
   /** Internal browser helper diagnostics, validated before logging. */
   browserHealth?: unknown;
   browserCrash?: unknown;

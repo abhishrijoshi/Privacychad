@@ -385,7 +385,10 @@ async function dispatchTimedTool(
       ),
     );
   }
-  if (ctx.tools.disabled.has(name)) {
+  if (
+    ctx.tools.disabled.has(name) ||
+    (name === "browser_run" && ctx.tools.disabled.has("browser_navigate"))
+  ) {
     return refuse(refusal("tool_disabled", "This tool is disabled for this bot."));
   }
   // A routine with its owner's computer may run only what it was offered, whatever name the
