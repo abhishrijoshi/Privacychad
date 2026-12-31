@@ -144,6 +144,9 @@ function fixture({
     member: { findMany: vi.fn(async () => []) },
     messagingIdentity: { deleteMany: vi.fn(async () => ({ count: 0 })) },
     messagingLinkCode: { deleteMany: vi.fn(async () => ({ count: 0 })) },
+    oauthConsent: { deleteMany: vi.fn(async () => ({ count: 0 })) },
+    oauthRefreshToken: { deleteMany: vi.fn(async () => ({ count: 0 })) },
+    oauthAccessToken: { deleteMany: vi.fn(async () => ({ count: 0 })) },
     pageApp: {
       deleteMany: vi.fn(async () => ({ count: 0 })),
       updateMany: vi.fn(async () => ({ count: 0 })),

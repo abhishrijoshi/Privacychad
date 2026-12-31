@@ -46,6 +46,7 @@ import {
   readAccountExportToken,
   spendAccountExportToken,
 } from "./account-export-token.js";
+import { allThenThrow, revokeAccountWideGrants, revokeMcpOAuthGrants } from "./account-grants.js";
 import {
   accountSecurity,
   oidcProofKey,
@@ -85,6 +86,7 @@ import type { TokenKey } from "./token-storage.js";
 import { encryptStoredOAuthTokens, openIdToken, sealIdToken } from "./token-storage.js";
 
 export { hashPassword, verifyPassword } from "better-auth/crypto";
+export { revokeAccountWideGrants, revokeMcpOAuthGrants } from "./account-grants.js";
 export { agentImportEmail } from "./agent-import-email.js";
 export type { VerifiedApiKey } from "./api-keys.js";
 export { API_KEY_PREFIX, API_KEY_RATE_LIMIT } from "./api-keys.js";
@@ -191,18 +193,6 @@ const REVOCATION_PATHS = new Set([
 function signsOutEverywhere(path: string, body: unknown): boolean {
   if (path === "/revoke-sessions" || path === "/revoke-other-sessions") return true;
   return path === "/change-password" && isRecord(body) && body.revokeOtherSessions === true;
-}
-
-/** Runs every cleanup even when one fails, then reports the first failure. */
-async function allThenThrow(work: readonly (Promise<unknown> | undefined)[]) {
-  const failed = (await Promise.allSettled(work)).find((outcome) => outcome.status === "rejected");
-  if (failed) throw failed.reason;
-}
-
-function revokePageApps(prisma: PrismaClient, userId: string) {
-  return runAsSystem("revoke page apps with every sign-in", () =>
-    prisma.pageApp.deleteMany({ where: { userId } }),
-  );
 }
 
 /** Successful account changes worth an audit row. Sign-in, sign-up, sign-out and deletion use hooks. */
@@ -331,7 +321,7 @@ export function createAuth(prisma: PrismaClient, env: AuthEnv) {
       maxPasswordLength: MAX_PASSWORD_LENGTH,
       revokeSessionsOnPasswordReset: true,
       onPasswordReset: async ({ user }) => {
-        await revokePageApps(prisma, user.id);
+        await revokeAccountWideGrants(prisma, user.id);
         await recordSecurityEvent({
           type: "auth.password.changed",
           userId: user.id,
@@ -738,7 +728,7 @@ export function createAuth(prisma: PrismaClient, env: AuthEnv) {
           signsOutEverywhere(ctx.path, ctx.body) &&
           !(ctx.context.returned instanceof APIError)
         )
-          await revokePageApps(prisma, signedIn);
+          await revokeAccountWideGrants(prisma, signedIn);
         const returned = ctx.context.returned;
         // These routes fall back to the stored ID token, which is sealed at rest.
         if (
@@ -1040,6 +1030,7 @@ async function revokeUnprovenCredentials(prisma: PrismaClient, userId: string) {
     await tx.messagingIdentity.deleteMany({ where: { userId } });
     await tx.messagingLinkCode.deleteMany({ where: { userId } });
     await tx.pageApp.deleteMany({ where: { userId } });
+    await revokeMcpOAuthGrants(tx, userId);
     await tx.userDevice.updateMany({
       where: { userId, revokedAt: null },
       data: { revokedAt: new Date() },

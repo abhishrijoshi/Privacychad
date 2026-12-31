@@ -1,9 +1,13 @@
 import { i18n } from "@lingui/core";
 import { ph } from "@lingui/core/macro";
 import { useLingui } from "@lingui/react/macro";
-  runErrorDisplay,
 import { computerHoursOut } from "@rakazo/contracts";
-import { isModelRequiredSendError, normalizeRunError, runErrorOffersRetry } from "@rakazo/core";
+import {
+  isModelRequiredSendError,
+  normalizeRunError,
+  runErrorDisplay,
+  runErrorOffersRetry,
+} from "@rakazo/core";
 import { translateRunError } from "@rakazo/i18n/run-error";
 import { Button, Disclosure } from "@rakazo/ui-web";
 import { FileIcon, RotateCw, X } from "lucide-react";
