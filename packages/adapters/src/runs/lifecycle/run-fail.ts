@@ -77,7 +77,16 @@ export async function requeueRunAfterDatabaseOutage(ctx: RunContext): Promise<vo
   const wakeAt = new Date(Date.now() + computerRetryDelay(fence));
   try {
     ctx.state.lease.handedBack = await retryWhileDatabaseUnavailable(
-      () => requeueInterruptedRun(deps, runId, workerId, fence, wakeAt),
+      () =>
+        requeueInterruptedRun(
+          deps,
+          runId,
+          workerId,
+          fence,
+          wakeAt,
+          undefined,
+          ctx.computer.heldForTakeover,
+        ),
       { source: "run requeue", signal: deps.shutdownSignal },
     );
   } catch (error) {
@@ -236,7 +245,7 @@ export async function failRun(
       { id: bot.id, name: bot.name },
       `Could not complete the delegated request: ${message}`,
       "status",
-      { forceUnread: true, failed: true },
+      { failed: true },
     ).catch((returnError) => getLogger().error("bot message failure return", returnError));
   }
   if (run.trigger === BACKGROUND_HELPER_TRIGGER) {

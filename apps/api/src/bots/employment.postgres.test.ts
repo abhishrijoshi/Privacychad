@@ -74,8 +74,8 @@ describe.skipIf(!enabled)("Employee mode (PostgreSQL)", () => {
         sessionId,
       },
     }).employment;
-  const start = () =>
-    client().start({ botId: me.botId, goal: "Grow the shop", acceptedRisks: true });
+  const start = (nonstop = true) =>
+    client().start({ botId: me.botId, goal: "Grow the shop", nonstop, acceptedRisks: true });
   const session = (role: string) =>
     prisma.routine.findFirstOrThrow({ where: { botId: me.botId, role } });
   const employment = () => prisma.botEmployment.findUniqueOrThrow({ where: { botId: me.botId } });
@@ -198,14 +198,13 @@ describe.skipIf(!enabled)("Employee mode (PostgreSQL)", () => {
     });
   });
 
-  it("is sent back up to three times when it stops early with work left", async () => {
+  it("is sent back once when it stops early with work left", async () => {
     await start();
     await planned([{ title: "Write to partners" }]);
     const work = await session("employee_work");
     const idle = { progress: false, done: "Checked for replies", note: "None" };
     const run = await runOf(work.id);
-    for (let time = 0; time < 3; time++)
-      expect((await call(run, runEmployeeReport, idle)).error).toContain("Write to partners");
+    expect((await call(run, runEmployeeReport, idle)).error).toContain("Write to partners");
     expect(await call(run, runEmployeeReport, idle)).toEqual({ ok: true });
     const short = await runOf(work.id);
     const good = { ...idle, progress: true };
@@ -217,8 +216,7 @@ describe.skipIf(!enabled)("Employee mode (PostgreSQL)", () => {
     });
     // Everything waiting is no reason to stop either: it looks for new work once.
     const waiting = await runOf(work.id);
-    for (let time = 0; time < 3; time++)
-      expect((await call(waiting, runEmployeeReport, idle)).error).toContain("no open work left");
+    expect((await call(waiting, runEmployeeReport, idle)).error).toContain("no open work left");
     expect(await call(waiting, runEmployeeReport, idle)).toEqual({ ok: true });
   });
 
@@ -324,6 +322,23 @@ describe.skipIf(!enabled)("Employee mode (PostgreSQL)", () => {
     expect(await end()).toBe(60);
     expect(await end({ progress: true })).toBe(5);
     expect(await client().get({ botId: me.botId })).toMatchObject({ lastNote: "Did a step" });
+  });
+
+  it("rests an hour and stays quiet at night unless its owner chose nonstop", async () => {
+    await start(false);
+    const work = await session("employee_work");
+    await prisma.routine.updateMany({ where: { botId: me.botId }, data: { timezone: "UTC" } });
+    const end = async (at: string) => {
+      await settle(await runOf(work.id), new Date(at));
+      return (await session("employee_work")).nextRunAt!.toISOString();
+    };
+    await planned([{ title: "One" }]);
+    expect(await end("2027-03-01T10:20:00.000Z")).toBe("2027-03-01T11:20:00.000Z");
+    expect(await end("2027-03-01T22:20:00.000Z")).toBe("2027-03-02T07:00:00.000Z");
+    await client().setNonstop({ botId: me.botId, nonstop: true });
+    expect((await session("employee_work")).crons[0]).toMatch(/^\d+,\d+,\d+ \* /);
+    // Nonstop works through the night; the third session without progress rests 15 minutes.
+    expect(await end("2027-03-01T22:20:00.000Z")).toBe("2027-03-01T22:35:00.000Z");
   });
 
   it("changes the owner's routines for its goal and puts them back when it is turned off", async () => {

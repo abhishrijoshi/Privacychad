@@ -354,7 +354,7 @@ export function ownComputerReviewArgs(
   args: Record<string, unknown>,
   pageUrl: string | undefined,
 ): Record<string, unknown> {
-  if (toolName === "browser_act") {
+  if (toolName === "browser_act" || toolName === "browser_run") {
     // Only the browser says which page this is: a page the model wrote into its call is dropped.
     const { page: _claimed, ...rest } = args;
     const page = pageUrl && URL.canParse(pageUrl) ? new URL(pageUrl).origin : undefined;
@@ -536,6 +536,7 @@ export async function runAutoReviewJudge(
             contextWindow: input.contextWindow,
             maxTokens: input.maxTokens,
             reasoning: input.reasoning,
+            thinkingLevels: input.thinkingLevels,
             thinkingLevel: input.checker.thinkingLevel ?? null,
             oauth: input.oauth,
             callObserver: input.callObserver,
@@ -627,6 +628,7 @@ export type LlmAutoReviewOptions = {
   contextWindow?: number;
   maxTokens?: number;
   reasoning?: boolean;
+  thinkingLevels?: AgentRunModel["thinkingLevels"];
   oauth?: AgentRunModel["oauth"];
   callObserver?: AgentRunModel["callObserver"];
   billing?: AgentRunModel["billing"];

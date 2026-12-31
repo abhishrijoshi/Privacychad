@@ -84,6 +84,8 @@ describe("computer screen url", () => {
       computer: { updateMany, findUnique: vi.fn().mockResolvedValue(null) },
       $executeRaw: endRun,
       computerExecutionLease: { findUnique: vi.fn().mockResolvedValue(null) },
+      $queryRaw: vi.fn(),
+      $transaction: vi.fn(async (callback: (tx: unknown) => unknown) => callback(prisma)),
     } as unknown as PrismaClient;
     const deps = {
       prisma,
@@ -283,7 +285,14 @@ describe("computer screen url", () => {
     expect(response.status).toBe(200);
     await expect(response.json()).resolves.toEqual({ json: { url: null } });
     expect(updateMany).toHaveBeenCalledWith({
-      where: { id: "computer-1", providerRef: "sandbox-ref-1" },
+      where: {
+        id: "computer-1",
+        providerRef: "sandbox-ref-1",
+        kind: "e2b",
+        state: "running",
+        screenGeneration: 3,
+        maintenanceId: null,
+      },
       data: {
         state: "stopped",
         runningSince: null,
@@ -412,6 +421,8 @@ describe("computer terminal and file transfer", () => {
       },
       run: { findFirst: vi.fn().mockResolvedValue(null) },
       taughtSkill: { findFirst: vi.fn().mockResolvedValue(null) },
+      $queryRaw: vi.fn(),
+      $transaction: vi.fn(async (callback: (tx: unknown) => unknown) => callback(prisma)),
     } as unknown as PrismaClient;
     const deps = {
       prisma,
@@ -732,7 +743,14 @@ describe("computer terminal and file transfer", () => {
 
     await expect(call("boot", {})).resolves.toMatchObject({ status: 409 });
     expect(prisma.computer.updateMany).toHaveBeenCalledWith({
-      where: { id: "computer-1", providerRef: "sandbox-ref-1" },
+      where: {
+        id: "computer-1",
+        providerRef: "sandbox-ref-1",
+        kind: "docker",
+        state: "running",
+        screenGeneration: 3,
+        maintenanceId: null,
+      },
       data: {
         state: "stopped",
         runningSince: null,
@@ -786,7 +804,14 @@ describe("computer terminal and file transfer", () => {
       body: { json: { url: null } },
     });
     expect(gone.prisma.computer.updateMany).toHaveBeenCalledWith({
-      where: { id: "computer-1", providerRef: "sandbox-ref-1" },
+      where: {
+        id: "computer-1",
+        providerRef: "sandbox-ref-1",
+        kind: "docker",
+        state: "running",
+        screenGeneration: 3,
+        maintenanceId: null,
+      },
       data: {
         state: "stopped",
         runningSince: null,

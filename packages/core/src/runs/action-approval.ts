@@ -20,6 +20,7 @@ const APPROVAL_EXEMPT_TOOLS = new Set([
   "browser_navigate",
   "browser_snapshot",
   "browser_act",
+  "browser_run",
   "list_files",
   "user_computer_list",
   "read_file",
@@ -495,6 +496,9 @@ function whatCouldSend(
     case "open_path":
       // Only an http(s) link opens as a page; anything else is a workspace file.
       return HTTP_LINK.test(String(args.path ?? "").trim()) ? "page" : undefined;
+    case "browser_run":
+      // Its script can open addresses the bot made up, on the site the page is on.
+      return "page";
     case "browser_act":
       return actionsOf(args).some((action) => PAGE_TYPING_KINDS.has(String(action.kind)))
         ? "page"

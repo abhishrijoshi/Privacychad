@@ -38,12 +38,12 @@ export function byokFreeUntil(credits: { byokFreeUntil: Date | null }, now = new
 
 export type FreeByokTiers = {
   mode: string | null;
-  freeByokTiers: readonly { tier: string; expiresAt: Date }[];
+  freeByokTiers: readonly { tier: string; startedAt?: Date | null; expiresAt: Date }[];
 };
 
 export const FREE_BYOK_ACCOUNT_SELECT = {
   mode: true,
-  freeByokTiers: { select: { tier: true, expiresAt: true } },
+  freeByokTiers: { select: { tier: true, startedAt: true, expiresAt: true } },
 } as const;
 
 /** The highest unexpired named grant applies in own-key mode without an ongoing subscription. */
@@ -62,7 +62,7 @@ export function activeFreeByokTier(
     const grant = account.freeByokTiers?.find(
       (grant) => grant.tier === tier && grant.expiresAt > now,
     );
-    if (grant) return { tier, expiresAt: grant.expiresAt };
+    if (grant) return { tier, expiresAt: grant.expiresAt, trialStartedAt: grant.startedAt ?? null };
   }
   return null;
 }

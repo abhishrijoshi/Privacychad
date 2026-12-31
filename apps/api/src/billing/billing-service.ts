@@ -21,6 +21,8 @@ export interface BillingService extends ComputerSizes {
   /** Absent when the provider cannot list what a customer paid. */
   readonly creators?: CreatorCodes;
   status(actor: Actor): Promise<BillingStatus>;
+  /** Starts the free trial once the actor's AI is connected; absent where there is none. */
+  startFreeTrial?(actor: Actor): Promise<void>;
   /** Lightweight credit-access check for `me` / `bootstrap`, avoiding full billing status queries. */
   modelFundingAccess?(actor: Actor): Promise<{
     creditsAvailable: boolean;

@@ -20,7 +20,7 @@ vi.mock("../../lib/query/rpc", () => ({
   clearSpaceSelection: () => undefined,
 }));
 vi.mock("../../components/account/AccountMenu", () => ({ AccountMenu: () => null }));
-vi.mock("./Auth", () => ({
+vi.mock("./AuthFrame", () => ({
   submitClass: "",
   AuthFrame: ({
     children,

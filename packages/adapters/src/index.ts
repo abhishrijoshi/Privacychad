@@ -68,7 +68,7 @@ export type {
   SettingsComputerProvider,
 } from "./computers/computer-provider-descriptor.js";
 export * from "./computers/computer-provider-registry.js";
-export { needsOriginalDisk } from "./computers/computer-recovery.js";
+export { lostComputerDiskUpdate } from "./computers/computer-recovery.js";
 export * from "./computers/computer-shutdown.js";
 export * from "./computers/computer-update.js";
 export * from "./computers/computer-wake.js";
@@ -282,6 +282,7 @@ export * from "./providers/computer/railway/railway-sandbox.js";
 export * from "./providers/decision/typesafe/jev-auto-review.js";
 export * from "./providers/email/resend/resend-email.js";
 export * from "./providers/email/smtp/smtp-email.js";
+export * from "./providers/human-check/turnstile/turnstile-human-check.js";
 export * from "./providers/integration/composio/composio-catalog-cache.js";
 export * from "./providers/integration/composio/composio-connector.js";
 export * from "./providers/integration/composio/composio-fake.js";
@@ -329,6 +330,8 @@ export {
   runEmployeeReport,
   settleEmployeeSession,
 } from "./routines/employee/employee.js";
+export { EMPLOYEE_REST_MINUTES } from "./routines/employee/employee.tool-definition.js";
+export { employeeStartTime } from "./routines/employee/employee-pace.js";
 export { employeePlan } from "./routines/employee/employee-plan.js";
 export * from "./routines/release-watch.js";
 export { releaseRoutineBackoffs } from "./routines/routine-backoff.js";
@@ -426,6 +429,7 @@ export {
 } from "./secrets/bot-secrets.js";
 export * from "./secrets/key-provider-factory.js";
 export * from "./secrets/run-secret.js";
+export { matchesSecretRef, secretRefDigest } from "./secrets/secret-changes.js";
 export * from "./secrets/secret-cleanup.js";
 export * from "./secrets/secret-migration.js";
 export * from "./secrets/secret-persistence.js";

@@ -178,8 +178,28 @@ RAZORPAY_WEBHOOK_SECRET=replace-me
 Razorpay has no hosted checkout redirect or billing portal, so the API serves both under
 `/api/v1/billing/pages/`. Cancelling ends the subscription in Razorpay at once, so nothing more
 is charged, and the plan keeps access until the end of the period its paid invoices cover. Plans
-bill monthly with no free trial; to move to another tier, cancel and subscribe again once the
-period ends.
+bill monthly; to move to another tier, cancel and subscribe again once the period ends.
+
+### Free trial
+
+New owners get a free trial with no card or UPI: seven days, or three hours of computer work,
+whichever ends first. It starts when they connect their first AI account or key, not at sign-up.
+Someone invited by a friend gets 14 days. When it ends, every way of starting work stops, routines
+and Employee mode included; chats, files and connections stay, and picking a paid plan carries on
+from there.
+
+- **One per person.** The trial is recorded against the person and against their email address, in
+  a form that survives deleting the account and cannot be read back into the address. Another
+  organization, a new sign-up with the same address, a `+tag` or extra dots in a Gmail address, and
+  Google after email with the same address do not start another. Someone with a second mailbox can
+  still get one; the [human check](self-host-accounts.md#human-check-for-new-accounts) and disposable
+  address list slow that down.
+- **Confirmed address.** On a server that sends email, the trial waits until the owner's address is
+  confirmed. Google accounts and emailed codes already do that.
+- **Computer hours on Docker.** Hours are counted only with `SANDBOX_METERED=true`. Without it the
+  trial ends by days alone. Metering also applies the paid plans' own hours.
+- The earlier paid trial plan is no longer sold. A subscription already on it keeps working.
+- Creators earn nothing from a free trial, and keep their credit when that person later pays.
 
 ## Creators
 

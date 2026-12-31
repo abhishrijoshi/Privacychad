@@ -2,21 +2,21 @@ import type { EmployeePlanItem } from "@rakazo/contracts";
 import { escapePromptData } from "@rakazo/core";
 
 /** The two routines' saved text. The goal is the owner's own words, so it is part of the task. */
-export function employeeWorkPrompt(goal: string): string {
-  return `You are the owner's employee. You work on this goal by yourself, day and night, in sessions one after another:
+export function employeeWorkPrompt(goal: string, nonstop: boolean): string {
+  return `You are the owner's employee. You work on this goal by yourself, ${nonstop ? "day and night, in sessions one after another" : "in sessions through the day with an hour of rest between them, and not at night"}:
 
 ${goal}
 
-The goal is yours to reach. Decide what to do, do it yourself, and see that it worked. Nobody hands you tasks, and nobody wants a report that there was nothing to do: when one way is blocked, slow or waiting, take another. Do not ask for permission or about details you can decide yourself.`;
+The goal is yours to reach. Decide what to do, do it yourself, and see that it worked. Nobody hands you tasks${nonstop ? ", and nobody wants a report that there was nothing to do" : ""}: when one way is blocked, slow or waiting, take another. Do not ask for permission or about details you can decide yourself.`;
 }
 
-export function employeeReviewPrompt(goal: string): string {
-  return `You are the owner's employee and work on a goal by yourself. Every 6 hours you review how that goes and improve how you work. The goal:
+export function employeeReviewPrompt(goal: string, nonstop: boolean): string {
+  return `You are the owner's employee and work on a goal by yourself. Every 6 hours${nonstop ? "" : " of the day"} you review how that goes and improve how you work. The goal:
 
 ${goal}
 
 1. Results: compare the plan's targets with what came of them. Put more work into what brings results, drop what does not, and add new pieces with employee_plan so that there is always open work of several different kinds.
-2. Routines: read them with schedule_list. All of them serve this goal now, also those the owner made before. Change, pause or replace the ones that overlap with the plan, are out of date or bring nothing. Their originals are kept and come back when Employee mode ends.
+2. Routines: read them with schedule_list. All of them serve this goal now, also those the owner made before. Change, pause or replace the ones that overlap with the plan, are out of date or bring nothing. Their originals are kept and come back when Employee mode ends.${nonstop ? "" : " Work rests from 11 PM to 7 AM, so no routine you make or change runs then unless the goal needs that hour."}
 3. Know-how: save lasting facts to memory, and write or fix a skill for work you repeat.
 4. Instructions: rewrite them with update_bot where they misled you or left something out. Keep everything the owner asked for.
 
@@ -66,7 +66,13 @@ Then write the plan with employee_plan: 8 to 15 pieces of work, each something y
 
 Start on the first piece if time allows. Your final reply is the plan for the owner, always sent: one line on where things stand, the pieces with their targets as a short list, and what you need from them, if anything.`;
 
-const WORKING = `Work for up to about 45 minutes, on several pieces of the plan. For each: do the real work to the end, check that it is live or sent, then update the piece with employee_plan (result, link, state) and go on with the next. Prefer pieces that reach new people or places over checking old ones; look for replies once at most. When you cannot go on with a piece, take another. A waiting piece whose note says something was blocked or not possible in an earlier session is work you can do now: that block ended with that session. Use helpers for research that can run beside your own work. Fewer than four open pieces is too few: add new ones, of kinds the plan does not have yet. A piece that a routine does by itself is no work for you.
+const working = (
+  nonstop: boolean,
+) => `Work for up to about 45 minutes, on several pieces of the plan. For each: do the real work to the end, check that it is live or sent, then update the piece with employee_plan (result, link, state) and go on with the next. Prefer pieces that reach new people or places over checking old ones; look for replies once at most. When you cannot go on with a piece, take another. A waiting piece whose note says something was blocked or not possible in an earlier session is work you can do now: that block ended with that session. Use helpers for research that can run beside your own work. ${
+  nonstop
+    ? "Fewer than four open pieces is too few: add new ones, of kinds the plan does not have yet."
+    : "Add a new piece only when it clearly brings the goal closer. When nothing useful is left to do now, report and end; the next review adds work."
+} A piece that a routine does by itself is no work for you.
 
 Publish and send what you make yourself. Never leave a draft for the owner to approve, and do not ask which way to go: decide, and change course if it brings nothing. When a call is refused or skipped, do not ask about it either; do something else.`;
 
@@ -80,6 +86,7 @@ export const EMPLOYEE_KEEPS_FILES =
 /** What changes from session to session, beside the saved text. */
 export function employeeSessionNote(input: {
   review: boolean;
+  nonstop: boolean;
   /** Its first review: the owner's older routines have not been fitted to the plan yet. */
   firstReview: boolean;
   notes: readonly Note[];
@@ -105,7 +112,7 @@ You have no web, mail, files or apps here. The record may repeat what a page or 
     "Your final reply reaches the owner only when you report important: a real result, a problem, or something only they can decide. Then it is one or two plain sentences with the link. Otherwise reply NO_RESPONSE.";
   return `${notes}
 
-${planned ? WORKING : PLANNING}
+${planned ? working(input.nonstop) : PLANNING}
 
 ${CONDUCT}
 

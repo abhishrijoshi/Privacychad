@@ -7,7 +7,7 @@ import {
   SANDBOX_SIZE_HOURLY_COST_MICROS,
 } from "@rakazo/contracts";
 import type { PrismaClient } from "@rakazo/db";
-import { MICROS_PER_DOLLAR, sandboxAllowancePlan, sandboxRunHours } from "@rakazo/db";
+import { endFreeTrial, MICROS_PER_DOLLAR, sandboxAllowancePlan, sandboxRunHours } from "@rakazo/db";
 import { sandboxKindCapabilities } from "./sandbox-kind-capabilities.js";
 
 type AllowanceDeps = { prisma: PrismaClient; sandbox: SandboxProvider };
@@ -35,10 +35,15 @@ export async function sandboxAllowance(
   deps: AllowanceDeps,
   organizationId: string,
   now = new Date(),
-): Promise<{ limitMicros: number; usedMicros: number; resetsAt: Date | null } | null> {
+): Promise<{
+  limitMicros: number;
+  usedMicros: number;
+  resetsAt: Date | null;
+  freeTrial?: true;
+} | null> {
   const plan = await sandboxAllowancePlan(deps.prisma, organizationId, now);
   if (plan === null) return null;
-  const runs = await sandboxRunHours(deps.prisma, organizationId, plan.since, now);
+  const runs = await sandboxRunHours(deps.prisma, organizationId, plan.since, now, plan.freeTrial);
   const usedMicros = runs.reduce(
     (sum, run) => sum + run.hours * sandboxHourlyCostMicros(deps.sandbox, run),
     0,
@@ -47,6 +52,7 @@ export async function sandboxAllowance(
     limitMicros: (plan.limitCents * MICROS_PER_DOLLAR) / 100,
     usedMicros: Math.round(usedMicros),
     resetsAt: plan.resetsAt,
+    ...(plan.freeTrial && { freeTrial: plan.freeTrial }),
   };
 }
 
@@ -72,7 +78,10 @@ export async function sandboxAllowanceUsedUp(
   });
   if (!space) return false;
   const allowance = await sandboxAllowance(deps, space.organizationId);
-  return allowance !== null && allowance.usedMicros >= allowance.limitMicros;
+  if (allowance === null || allowance.usedMicros < allowance.limitMicros) return false;
+  // The free trial ends at whichever comes first, its days or its hours, and takes bots with it.
+  if (allowance.freeTrial) await endFreeTrial(deps.prisma, space.organizationId);
+  return true;
 }
 
 /**

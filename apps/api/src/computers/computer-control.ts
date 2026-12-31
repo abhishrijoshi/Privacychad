@@ -17,9 +17,10 @@ import {
   holdsUserControl,
   isSandboxGoneError,
   isSandboxPausedError,
+  lostComputerDiskUpdate,
   memberComputerFor,
-  needsOriginalDisk,
   RemoteDiskAgentHomeStore,
+  recoverAbandonedBoot,
   releaseComputerControlLease,
   releaseComputerExecutionLease,
   replaceComputer,
@@ -42,7 +43,6 @@ import {
   controlAfterPause,
   pollUntil,
   RELEASED_CONTROL,
-  stoppedComputer,
   WakeLatch,
 } from "@rakazo/core";
 import type { PrismaClient } from "@rakazo/db";
@@ -199,6 +199,9 @@ export async function computerStatus(
     return { ...linked, computer: null };
   });
   if (await expireStaleComputerControl(deps, bot.computer)) {
+    bot = await getComputerBot(deps, actor, botId);
+  }
+  if (await recoverAbandonedBoot(deps, bot.computer)) {
     bot = await getComputerBot(deps, actor, botId);
   }
   // A member's computer that their first use has not made yet starts like the bot's own.
@@ -522,9 +525,11 @@ export async function computerScreenContext(
 /** A paused guest retains its disk and spent lease until resume can finish teardown. */
 export async function recordUnavailableSandbox(
   deps: RouterDeps,
-  computer: Parameters<typeof needsOriginalDisk>[0] & {
+  computer: Parameters<typeof lostComputerDiskUpdate>[1] & {
     id: string;
     homeKey: string;
+    state: string;
+    screenGeneration: number;
     runningSince?: Date | null;
     spaceId: string;
     controlLeaseId: string | null;
@@ -533,6 +538,7 @@ export async function recordUnavailableSandbox(
   error: unknown,
 ): Promise<"recorded" | "stale"> {
   if (isSandboxPausedError(error)) {
+    if (computer.state !== "running") return "stale";
     // A mounted guest must keep its credentials until it can flush.
     const token =
       deps.home instanceof RemoteDiskAgentHomeStore
@@ -542,7 +548,9 @@ export async function recordUnavailableSandbox(
       where: {
         id: computer.id,
         providerRef: computer.providerRef,
+        kind: computer.kind,
         state: "running",
+        screenGeneration: computer.screenGeneration,
         maintenanceId: null,
         // Mount registration preserves the lifecycle stamp.
         homeDiskMountTokenId: token ?? null,
@@ -562,14 +570,23 @@ export async function recordUnavailableSandbox(
     return "recorded";
   }
   if (!isSandboxGoneError(error)) throw error;
+  if (computer.state !== "running") return "stale";
   getLogger().warn(`computer ${computer.id} sandbox ${computer.providerRef} is gone`, { error });
-  const cleared = await deps.prisma.computer.updateMany({
-    where: { id: computer.id, providerRef: computer.providerRef },
-    data: stoppedComputer({
-      machine: await lostMachine(deps.prisma, computer),
-      control: "keep",
+  // Fence on state and screenGeneration so a stale answer cannot cancel a booting start
+  // or clear a running replacement that reused the same providerRef.
+  const cleared = await deps.prisma.$transaction(async (tx) =>
+    tx.computer.updateMany({
+      where: {
+        id: computer.id,
+        providerRef: computer.providerRef,
+        kind: computer.kind,
+        state: "running",
+        screenGeneration: computer.screenGeneration,
+        maintenanceId: null,
+      },
+      data: await lostComputerDiskUpdate(tx, computer, { control: "keep" }),
     }),
-  });
+  );
   if (!cleared.count) return "stale";
   await recordComputerRunEnd(deps.prisma, computer, "gone");
   return "recorded";
@@ -581,18 +598,6 @@ export async function keepComputerAwake(deps: RouterDeps, computerId: string) {
     data: { updatedAt: new Date() },
   });
   scheduleComputerSleep(deps.jobs, computerId);
-}
-
-/**
- * What to record for a machine its provider lost: the reference stays when its disk held the
- * only current copy. Reads the row again, because a save can be refused after `computer` was read.
- */
-export async function lostMachine(
-  prisma: PrismaClient,
-  computer: Parameters<typeof needsOriginalDisk>[0] & { id: string },
-): Promise<"kept" | "gone"> {
-  const current = await prisma.computer.findUnique({ where: { id: computer.id } });
-  return needsOriginalDisk(current ?? computer) ? "kept" : "gone";
 }
 
 export function withViewOnly(url: string, viewOnly: boolean) {

@@ -34,7 +34,7 @@ export function OutgoingDraftCard({
   block: Extract<MessageBlock, { kind: "ask" }>;
   messageId: string;
   runId?: string | null;
-  target: MobileArtifactTarget;
+  target: MobileArtifactTarget & { sideThreadId?: string };
   canAnswer: boolean;
 }) {
   const draft = block.outgoingDraft!;

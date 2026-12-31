@@ -360,6 +360,7 @@ export const TABLE_PLANS: Readonly<Record<string, TablePlan>> = {
   referrals: { skip: BILLING },
   partner_sales: { skip: BILLING },
   creator_codes: { skip: BILLING },
+  free_trial_claims: { skip: BILLING },
   creator_customers: { skip: BILLING },
   creator_earnings: { skip: BILLING },
   creator_payouts: { skip: BILLING },

@@ -113,6 +113,7 @@ import { SERVER_SHELL_TOOL, serverShellGate } from "./run-tools-server.js";
 import {
   USER_COMPUTER_TOOLS,
   userComputerCallRefusal,
+  userComputerCardArgs,
   userComputerGate,
 } from "./run-tools-user-computer.js";
 
@@ -206,7 +207,12 @@ export async function gateToolCall(
   const attachesScreenshot = name === "attach_file" && args.screenshot === true;
   const approvalToolNames = batch?.actions.length
     ? batch.actions
-    : [approvalName, ...(attachesScreenshot ? ["computer_observe"] : [])];
+    : [
+        approvalName,
+        ...(attachesScreenshot ? ["computer_observe"] : []),
+        // A script opens pages too, so a rule about opening pages holds for it.
+        ...(name === "browser_run" ? ["browser_navigate"] : []),
+      ];
   const explicitApproval =
     toolRequiresExplicitApproval(name) || connectorTool?.explicitApproval === true;
   const { toolDiscoveryRead, declaredReadOnlyFor, vettedReadFor } = await connectorReads(
@@ -330,7 +336,8 @@ export async function gateToolCall(
       ? args.path
       : name === "browser_navigate"
         ? args.url
-        : name === "browser_act" && !ctx.state.pageUrlUncertain && !clicksBeforeTyping(args)
+        : ((name === "browser_act" && !clicksBeforeTyping(args)) || name === "browser_run") &&
+            !ctx.state.pageUrlUncertain
           ? ctx.state.pageUrl
           : undefined;
   const pageUrl = typeof pageTarget === "string" ? normalizedHttpUrl(pageTarget) : undefined;
@@ -1117,8 +1124,13 @@ function requestApproval(ctx: RunContext, call: ToolCall, card: GateCard) {
   // its card; the others wait for that pause. Otherwise a later call's save could make
   // the turn resume a call other than the one the user approved.
   if (approval.request) return approval.request.then(() => pauseForApproval(ctx));
-  approval.request = showApprovalCard(ctx, call, card);
-  return approval.request;
+  // A card that failed to show paused nothing, so a later call may ask again.
+  const request = showApprovalCard(ctx, call, card).catch((error: unknown) => {
+    approval.request = undefined;
+    throw error;
+  });
+  approval.request = request;
+  return request;
 }
 
 async function showApprovalCard(ctx: RunContext, call: ToolCall, card: GateCard) {
@@ -1137,6 +1149,9 @@ async function showApprovalCard(ctx: RunContext, call: ToolCall, card: GateCard)
   await ctx.settleRunningHelpers();
   const allowAll =
     card.allowAllKind !== undefined && (await offersAllowAll(ctx, card.allowAllKind));
+  const cardArgs = USER_COMPUTER_TOOLS.has(name)
+    ? await userComputerCardArgs(ctx, name, args)
+    : args;
   const paused = await deps.events.pauseRunForInput({
     spaceId: run.spaceId,
     threadId: run.threadId,
@@ -1157,7 +1172,9 @@ async function showApprovalCard(ctx: RunContext, call: ToolCall, card: GateCard)
       buildApprovalAskBlock(
         applied!.effect.id,
         name,
-        name === "update_bot" && "previousInstructions" in args ? { ...args, botId: bot.id } : args,
+        name === "update_bot" && "previousInstructions" in args
+          ? { ...args, botId: bot.id }
+          : cardArgs,
         ctx.secrets,
         {
           ...card,

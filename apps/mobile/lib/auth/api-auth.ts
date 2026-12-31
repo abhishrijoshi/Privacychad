@@ -21,7 +21,12 @@ import {
   savePendingSignOut,
   selectedSpaceId,
 } from "../api/api";
-import { clearSpace, revokeParkedSessions, revokeServerSession } from "../api/api-server";
+import {
+  clearSpace,
+  hangUpBeforeSessionEnd,
+  revokeParkedSessions,
+  revokeServerSession,
+} from "../api/api-server";
 import { serverHeaders } from "../api/server-headers";
 import { currentSessionAccount, forgetServerSession, parkedAccounts } from "../api/server-sessions";
 import {
@@ -39,7 +44,12 @@ import { authResponseErrorText, sessionSaveErrorText } from "../api/user-error";
 import { getActiveUiLocale } from "../i18n/i18n";
 import { resumeLiveNotifications } from "../notifications/live-notifications";
 
-async function postAuth(path: string, input: object, apiBase = currentApiBase()) {
+async function postAuth(
+  path: string,
+  input: object,
+  apiBase = currentApiBase(),
+  humanCheck: Record<string, string> = {},
+) {
   return fetchMobileJson<unknown>(
     `${apiBase}/api/auth/${path}`,
     {
@@ -52,6 +62,7 @@ async function postAuth(path: string, input: object, apiBase = currentApiBase())
         origin: "rakazo://",
         "accept-language": getActiveUiLocale(),
         [SIGNUP_SURFACE_HEADER]: Platform.OS,
+        ...humanCheck,
       },
       body: JSON.stringify(input),
     },
@@ -62,12 +73,13 @@ async function authenticate(
   path: string,
   input: object,
   missingSession: string,
+  humanCheck?: Record<string, string>,
 ): Promise<{ verificationRequired: boolean }> {
   const apiBase = currentApiBase();
   const generation = currentSessionGeneration();
   // A switch replaces the stored headers, and the cleanup below may still need them for this server.
   const headers = serverHeaders(apiBase);
-  const { response, body, invalidJson } = await postAuth(path, input, apiBase);
+  const { response, body, invalidJson } = await postAuth(path, input, apiBase, humanCheck);
   if (!response.ok || invalidJson) {
     throw new Error(authResponseErrorText(response.status, body, invalidJson));
   }
@@ -108,19 +120,31 @@ async function authenticate(
 export function signIn(email: string, password: string) {
   return authenticate("sign-in/email", { email, password }, t`Sign-in did not return a session`);
 }
-export function signUp(email: string, password: string, name: string) {
+/** `humanCheck` is what the sign-up check answered with, on a server that asks for one. */
+export function signUp(
+  email: string,
+  password: string,
+  name: string,
+  humanCheck?: Record<string, string>,
+) {
   return authenticate(
     "sign-up/email",
     { email, password, name },
     t`Sign-up did not return a session`,
+    humanCheck,
   );
 }
 /** Always succeeds when the server accepts the request, whether or not an email was sent. */
-export async function sendSignInCode(email: string): Promise<void> {
-  const { response, body, invalidJson } = await postAuth("email-otp/send-verification-otp", {
-    email,
-    type: "sign-in",
-  });
+export async function sendSignInCode(
+  email: string,
+  humanCheck?: Record<string, string>,
+): Promise<void> {
+  const { response, body, invalidJson } = await postAuth(
+    "email-otp/send-verification-otp",
+    { email, type: "sign-in" },
+    currentApiBase(),
+    humanCheck,
+  );
   if (!response.ok) throw new Error(authResponseErrorText(response.status, body, invalidJson));
 }
 /** Signs in with an emailed code, creating the account (with `name`) when none exists. */
@@ -189,6 +213,7 @@ function submissionHash(currentPassword: string, newPassword: string) {
   return textHash(JSON.stringify([currentPassword, newPassword])).toString(36);
 }
 export async function changePassword(currentPassword: string, newPassword: string): Promise<void> {
+  await hangUpBeforeSessionEnd();
   beginPasswordChange();
   const submission = submissionHash(currentPassword, newPassword);
   try {
@@ -258,6 +283,7 @@ async function replaceSessionAfterPasswordChange(
 }
 /** `allAccounts` also signs out of every account parked on this device, on every server. */
 export async function signOut(options: { allAccounts?: boolean } = {}) {
+  await hangUpBeforeSessionEnd();
   const apiBase = currentApiBase();
   // A save still running reads as no session, and the clear would delete its token once it lands
   // with no record to revoke it: as in a server switch, the sign-out stops and the user retries.
@@ -310,6 +336,7 @@ export async function signOut(options: { allAccounts?: boolean } = {}) {
     throw new Error(t`Could not clear the local session`);
 }
 export async function deleteAccount(password?: string, token?: string) {
+  await hangUpBeforeSessionEnd();
   // No push unregistration: deleting the user removes the registrations on the server,
   // and unregistering first would silently end this device's notifications and calls
   // whenever the deletion is refused (wrong password, throttling, server error).
@@ -379,3 +406,6 @@ export const requestIdentityCode = () => postSignedInAuth("/request-identity-cod
 /** Confirms this session's identity for the next few minutes. */
 export const confirmIdentity = (proof: { password: string } | { code: string }) =>
   postSignedInAuth("/confirm-identity", proof);
+/** Sends the link that confirms this account's own address again. */
+export const resendEmailConfirmation = (email: string) =>
+  postSignedInAuth("/send-verification-email", { email });

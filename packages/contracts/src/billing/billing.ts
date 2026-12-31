@@ -79,6 +79,8 @@ export interface ByokTierTerms {
   computerSize: ComputerSize;
   /** Bought once per organization, and never moved to from another tier. */
   once?: true;
+  /** No longer sold; the price stays for the people who still have it. */
+  retired?: true;
 }
 
 /** The allowance, in US cents, that buys this many hours at the default computer rate. */
@@ -87,8 +89,9 @@ function computerHours(hours: number): number {
 }
 
 /**
- * The own-model plan's tiers, in order. Trial is a small paid first month; Standard is the plan
- * new organizations start on; the others add computer hours and may offer bigger computers.
+ * The own-model plan's tiers, in order. Trial is what the free trial runs at, and a small paid
+ * first month that is no longer sold; Standard is the plan new organizations start on; the others
+ * add computer hours and may offer bigger computers.
  */
 export const BYOK_TIERS: Record<ByokTier, ByokTierTerms> = {
   trial: {
@@ -98,6 +101,7 @@ export const BYOK_TIERS: Record<ByokTier, ByokTierTerms> = {
     computerAllowanceCents: computerHours(3),
     computerSize: "standard",
     once: true,
+    retired: true,
   },
   standard: {
     name: "Standard",
@@ -133,7 +137,7 @@ export const BYOK_TIERS: Record<ByokTier, ByokTierTerms> = {
 export function byokTierPriceCents(tier: ByokTier, interval: ByokInterval): number | null {
   if (BYOK_TIERS.standard.monthlyPriceCents === null) return null;
   const terms = BYOK_TIERS[tier];
-  if (terms.monthlyPriceCents === null) return null;
+  if (terms.monthlyPriceCents === null || terms.retired) return null;
   return interval === "year" ? terms.annualPriceCents : terms.monthlyPriceCents;
 }
 /**
@@ -256,6 +260,12 @@ export const BillingStatusSchema = z.object({
   byokFreeUntil: z.string().nullable().optional(),
   /** The organization's free period has run out and it has never subscribed. */
   freePeriodEnded: z.literal(true).optional(),
+  /**
+   * The free trial that needs no card: waiting for an AI to be connected, waiting for a confirmed
+   * email address, running until `byokFreeUntil` or until its computer hours are spent, or over.
+   * Absent where there is none, and while a paid plan is live.
+   */
+  freeTrial: z.enum(["ready", "verify_email", "active", "ended"]).optional(),
   access: z.boolean(),
   /** Only organization owners start checkout or open the billing portal. */
   canManage: z.boolean(),
@@ -372,8 +382,14 @@ export function byokTrialRenewalOffered(status: BillingStatus): boolean {
   );
 }
 
-/** Why computers ran out of hours: a trial's smaller allowance, a cancelled trial, or the plan's. */
-export function computerHoursOut(status: BillingStatus): "trial" | "cancelled_trial" | "plan" {
+/**
+ * Why computers ran out of hours: the free trial's or a trial's smaller allowance, a cancelled
+ * trial, or the plan's.
+ */
+export function computerHoursOut(
+  status: BillingStatus,
+): "free_trial" | "trial" | "cancelled_trial" | "plan" {
+  if (status.freeTrial) return "free_trial";
   if (status.state !== "trialing") return "plan";
   return status.cancelAtPeriodEnd ? "cancelled_trial" : "trial";
 }

@@ -517,6 +517,7 @@ export function createRunReconciler(
     | "reconcileHomeCache"
     | "reconcileHomeStorage"
     | "reconcileDeadJobs"
+    | "reconcileAbandonedWorkers"
   > = {},
   chat: { messagingDelivery?: MessagingDelivery; teamChat?: TeamChat } = {},
 ) {
@@ -576,7 +577,7 @@ export function createRunReconciler(
     reconcilePrivacyActivityRetention: createRetentionPruner("privacy_activity", (now) =>
       prunePrivacyActivity(prisma, now),
     ),
-    reconcileIdleComputers: createIdleComputerSweeper({ prisma, jobs }),
+    reconcileIdleComputers: createIdleComputerSweeper({ prisma, jobs, events: deps.events }),
     reconcileEndedRoutines: () => deleteStrandedEndedRoutines({ prisma, events: deps.events }),
     reconcileEndedTicketRuns: () =>
       sweepEndedTicketRuns({ prisma, onTicketChange: deps.onTicketChange }),

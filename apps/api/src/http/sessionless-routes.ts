@@ -42,6 +42,7 @@ export const SESSIONLESS_ROUTES: Readonly<Record<string, string>> = {
   "PUT /api/auth/scim/v2/*": "the directory's bearer token",
   "PATCH /api/auth/scim/v2/*": "the directory's bearer token",
   "DELETE /api/auth/scim/v2/*": "the directory's bearer token",
+  "GET /api/human-check": "public: the sign-up check's static page, with only its public site key",
   "GET /api/v1/email/unsubscribe": "a signed token in the link, bound to one user",
   "POST /api/v1/email/unsubscribe": "a signed token in the link, bound to one user",
   "GET /api/meetings/media": "public: static meeting camera page, no session data",

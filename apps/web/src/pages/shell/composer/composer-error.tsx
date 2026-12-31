@@ -2,7 +2,12 @@ import { i18n } from "@lingui/core";
 import { ph } from "@lingui/core/macro";
 import { useLingui } from "@lingui/react/macro";
 import { computerHoursOut } from "@rakazo/contracts";
-import { isModelRequiredSendError, normalizeRunError, runErrorOffersRetry } from "@rakazo/core";
+import {
+  isModelRequiredSendError,
+  normalizeRunError,
+  runErrorDisplay,
+  runErrorOffersRetry,
+} from "@rakazo/core";
 import { translateRunError } from "@rakazo/i18n/run-error";
 import { Button, Disclosure } from "@rakazo/ui-web";
 import { FileIcon, RotateCw, X } from "lucide-react";
@@ -154,13 +159,15 @@ export function ComposerError({
       : null;
   const hoursOut = recovery === "plan" && billing ? computerHoursOut(billing) : null;
   const hoursOutSummary =
-    hoursOut === "trial"
-      ? t`Your trial's computer hours are used up.`
-      : hoursOut === "cancelled_trial"
-        ? t`Cancelled trials have no computer hours.`
-        : hoursOut === "plan"
-          ? t`This month's computer hours are used up.`
-          : null;
+    hoursOut === "free_trial"
+      ? t`Your free trial's computer hours are used up.`
+      : hoursOut === "trial"
+        ? t`Your trial's computer hours are used up.`
+        : hoursOut === "cancelled_trial"
+          ? t`Cancelled trials have no computer hours.`
+          : hoursOut === "plan"
+            ? t`This month's computer hours are used up.`
+            : null;
   const recoveryAction =
     recovery === "model"
       ? { label: t`Choose a model`, onClick: onOpenModels }
@@ -176,11 +183,13 @@ export function ComposerError({
           : hoursOut && billing?.canManage
             ? {
                 label:
-                  hoursOut === "trial"
-                    ? t`Start plan now`
-                    : hoursOut === "cancelled_trial"
-                      ? t`Renew plan`
-                      : t`Upgrade`,
+                  hoursOut === "free_trial"
+                    ? t`Choose a plan`
+                    : hoursOut === "trial"
+                      ? t`Start plan now`
+                      : hoursOut === "cancelled_trial"
+                        ? t`Renew plan`
+                        : t`Upgrade`,
                 onClick: onOpenBilling,
               }
             : null;
@@ -191,6 +200,14 @@ export function ComposerError({
     ? { label: t`Sign in again`, onClick: expiring.onSignIn }
     : recoveryAction;
   const warning = Boolean(expiring) || (Boolean(sendError) && imageConfirmation);
+  const displayRunError = !sendError ? runErrorDisplay(normalizedRunError) : null;
+  const showRunErrorDetails = Boolean(
+    !sendError &&
+      runError &&
+      !signInSummary &&
+      !expiringSummary &&
+      displayRunError?.hasMoreDetails,
+  );
   return sendError || runError || expiring ? (
     <div
       ref={runErrorRef}
@@ -214,7 +231,7 @@ export function ComposerError({
           signInSummary ??
           expiringSummary ??
           hoursOutSummary ??
-          normalizedRunError?.summary ??
+          displayRunError?.headline ??
           null)
         )}
         {warning && onSendAsFile ? (
@@ -251,7 +268,7 @@ export function ComposerError({
             </Button>
           </>
         ) : null}
-        {!sendError && runError ? (
+        {showRunErrorDetails ? (
           <Disclosure key={runError} className="mt-1" summary={t`Details`}>
             <pre className="mt-2 whitespace-pre-wrap break-words text-label">
               {normalizedRunError?.details}

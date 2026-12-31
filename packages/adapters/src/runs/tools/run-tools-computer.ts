@@ -23,6 +23,7 @@ import {
   browserActFromTool,
   browserNavigateFromTool,
   browserResultForModel,
+  browserRunFromTool,
   browserSnapshotFromTool,
   redactBrowserResult,
 } from "../../browser/browser-tools.js";
@@ -273,7 +274,9 @@ export async function pageBrowserTool(ctx: RunContext, call: ToolCall) {
       ? browserNavigateFromTool
       : name === "browser_snapshot"
         ? browserSnapshotFromTool
-        : null;
+        : name === "browser_run"
+          ? browserRunFromTool
+          : null;
   // Where the page is, from the browser's own result: page text the run hides is never a URL to match.
   // A refused step reports no address, which leaves the last one the run saw.
   const previous = ctx.state.pageUrlUncertain ? undefined : URL.parse(ctx.state.pageUrl ?? "");
@@ -294,6 +297,7 @@ export async function pageBrowserTool(ctx: RunContext, call: ToolCall) {
     navigate: async (...args) => seen(await raw.navigate(...args)),
     snapshot: async (...args) => seen(await raw.snapshot(...args)),
     act: async (...args) => seen(await raw.act(...args)),
+    ...(raw.run && { run: async (...args) => seen(await raw.run!(...args)) }),
     ...(raw.purchaseCheck && { purchaseCheck: (...args) => raw.purchaseCheck!(...args) }),
   };
   return computerScreenToolResult(async () => {
@@ -517,6 +521,8 @@ export async function pageBrowserTool(ctx: RunContext, call: ToolCall) {
     // the page, so it neither uses nor replaces the last whole look.
     ctx.state.screen.page ??= {};
     const pageMemory = ctx.state.screen.page;
+    // A script may have moved the tab, so the next look at it is a whole one.
+    if (name === "browser_run") pageMemory.last = undefined;
     const pageResultForModel = (value: unknown) => {
       const shown = name === "browser_act" ? actResultForModel(value, args) : value;
       if (name === "browser_snapshot" && typeof args.query === "string" && args.query.trim())

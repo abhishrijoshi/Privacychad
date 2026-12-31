@@ -6,6 +6,8 @@ import {
   employeeGoalLabel,
   employeeModeLabel,
   employeeModeNote,
+  employeeNonstopLabel,
+  employeeNonstopNote,
   employeeRisks,
   employeeSaveFailed,
   employeeStatus,
@@ -61,6 +63,11 @@ function OwnEmployeeMode({ botId, serverAccess }: { botId: string; serverAccess:
     stale,
     failed,
   });
+  const pace = useSave({
+    save: (nonstop: boolean, rpc) => rpc.employment.setNonstop({ botId, nonstop }),
+    stale,
+    failed,
+  });
   // A server from before Employee mode, or a read that failed: nothing to turn on.
   if (read.isError && !read.data) return null;
   const on = read.data ?? null;
@@ -95,6 +102,12 @@ function OwnEmployeeMode({ botId, serverAccess }: { botId: string; serverAccess:
                 <Trans>Edit goal</Trans>
               </Button>
             </div>
+            <NonstopRow
+              id={`${id}-nonstop`}
+              checked={on.nonstop}
+              disabled={pace.pending}
+              onChange={(nonstop) => pace.run(nonstop)}
+            />
             <EmployeeWork on={on} />
           </>
         ) : (
@@ -111,6 +124,20 @@ function OwnEmployeeMode({ botId, serverAccess }: { botId: string; serverAccess:
         />
       ) : null}
     </>
+  );
+}
+
+function NonstopRow(props: {
+  id: string;
+  checked: boolean;
+  disabled: boolean;
+  onChange: (nonstop: boolean) => void;
+}) {
+  return (
+    <div>
+      <SwitchRow {...props} label={employeeNonstopLabel()} />
+      <p className="text-caption text-muted-foreground">{employeeNonstopNote()}</p>
+    </div>
   );
 }
 
@@ -136,11 +163,12 @@ function GoalDialog({
     enabled: starting,
   });
   const [goal, setGoal] = useState(saved ?? "");
+  const [nonstop, setNonstop] = useState(false);
   const [accepted, setAccepted] = useState(false);
   const save = useSave({
     save: (next: string, rpc) =>
       starting
-        ? rpc.employment.start({ botId, goal: next, acceptedRisks: true })
+        ? rpc.employment.start({ botId, goal: next, nonstop, acceptedRisks: true })
         : rpc.employment.setGoal({ botId, goal: next }),
     stale,
     failed: employeeSaveFailed(),
@@ -177,6 +205,12 @@ function GoalDialog({
             </Field>
             {starting ? (
               <>
+                <NonstopRow
+                  id={`${ids}-nonstop`}
+                  checked={nonstop}
+                  disabled={save.pending}
+                  onChange={setNonstop}
+                />
                 <ul className="flex list-disc flex-col gap-2 ps-5 text-body-sm">
                   {employeeRisks({
                     serverAccess,

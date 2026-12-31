@@ -1,3 +1,4 @@
+export * from "./accounts/human-check.js";
 export * from "./adapter-context.js";
 export * from "./agent-runtime.js";
 export * from "./analytics.js";

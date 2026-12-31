@@ -64,6 +64,7 @@ vi.mock("../../lib/auth/auth", () => ({
       emailOtp: vi.fn(),
       passkey: vi.fn(async () => ({ data: {}, error: null })),
     },
+    signUp: { email: vi.fn() },
     emailOtp: { sendVerificationOtp: vi.fn() },
   },
 }));
@@ -407,6 +408,7 @@ it("signs in with an emailed code when the password is blank", async () => {
   expect(authClient.emailOtp.sendVerificationOtp).toHaveBeenCalledWith({
     email: "person@example.com",
     type: "sign-in",
+    fetchOptions: { headers: {} },
   });
   expect(host.querySelector("h1")!.textContent).toBe("Check your email");
   const code = host.querySelector('input[aria-label="Code"]')!;
@@ -563,4 +565,69 @@ it("shows Forgot password? even when email reset is disabled and explains why on
   expect(
     [...host.querySelectorAll("a")].find((node) => node.textContent?.trim() === "Back to sign in"),
   ).toBeDefined();
+});
+
+const checkedCapabilities: AuthCapabilities = { ...codeCapabilities, humanCheck: true };
+/** What the check's page posts, from its own frame. */
+async function checkSays(message: object, source = host.querySelector("iframe")?.contentWindow) {
+  await act(async () => {
+    window.dispatchEvent(
+      new MessageEvent("message", {
+        origin: window.location.origin,
+        source,
+        data: { source: "human-check", ...message },
+      }),
+    );
+  });
+}
+
+it("runs the human check while signing up and sends its token", async () => {
+  vi.mocked(fetchAuthCapabilities).mockResolvedValue({ ...checkedCapabilities, emailCode: false });
+  vi.mocked(authClient.signUp.email).mockResolvedValue({ data: {}, error: null } as never);
+  await render("up");
+  expect(host.querySelector("iframe")?.getAttribute("src")).toMatch(/^\/api\/human-check\?/);
+  await enter(host.querySelector("input[type=email]"), "ada@example.test");
+  await enter(host.querySelector("input[type=password]"), "a long enough password");
+  // Another window's message is not the check's.
+  await checkSays({ state: "passed", token: "forged" }, window);
+  await submit();
+  expect(authClient.signUp.email).not.toHaveBeenCalled();
+  await checkSays({ state: "passed", token: "real" });
+  expect(vi.mocked(authClient.signUp.email).mock.calls[0]?.[0]).toMatchObject({
+    fetchOptions: { headers: { "x-human-check": "real" } },
+  });
+});
+
+it("makes no account when the human check fails", async () => {
+  vi.mocked(fetchAuthCapabilities).mockResolvedValue(checkedCapabilities);
+  await render("up");
+  await enter(host.querySelector("input[type=email]"), "ada@example.test");
+  await submit();
+  await checkSays({ state: "failed" });
+  expect(authClient.emailOtp.sendVerificationOtp).not.toHaveBeenCalled();
+  expect(host.querySelector("[role=alert]")?.textContent).toContain("human");
+});
+
+it("leaves password sign-in unchecked, and still asks for a code when the check fails", async () => {
+  vi.mocked(fetchAuthCapabilities).mockResolvedValue(checkedCapabilities);
+  vi.mocked(authClient.signIn.email).mockResolvedValue({
+    data: null,
+    error: { code: "INVALID_EMAIL_OR_PASSWORD" },
+  } as never);
+  vi.mocked(authClient.emailOtp.sendVerificationOtp).mockResolvedValue({
+    data: { success: true },
+    error: null,
+  } as never);
+  await render("in");
+  await enter(host.querySelector("input[type=email]"), "ada@example.test");
+  await enter(host.querySelector("input[type=password]"), "wrong");
+  await submit();
+  expect(authClient.signIn.email).toHaveBeenCalledOnce();
+  expect(host.querySelector("iframe")).toBeNull();
+  await enter(host.querySelector("input[type=password]"), "");
+  await submit();
+  await checkSays({ state: "failed" });
+  expect(vi.mocked(authClient.emailOtp.sendVerificationOtp).mock.calls[0]?.[0]).toMatchObject({
+    fetchOptions: { headers: {} },
+  });
 });

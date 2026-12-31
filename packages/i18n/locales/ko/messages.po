@@ -648,6 +648,14 @@ msgstr "{count}시간 전"
 msgid "{count}m ago"
 msgstr "{count}분 전"
 
+#: packages/i18n/src/billing.ts
+msgid "{days, plural, one {Free for # day} other {Free for # days}}"
+msgstr "{days, plural, other {#일 무료}}"
+
+#: packages/i18n/src/billing.ts
+msgid "{days, plural, one {Open the link we sent you, then come back here. You get # day free, and no card is needed.} other {Open the link we sent you, then come back here. You get # days free, and no card is needed.}}"
+msgstr "{days, plural, other {보내 드린 링크를 연 다음 여기로 돌아오세요. #일 동안 무료이며 카드는 필요 없습니다.}}"
+
 #: apps/mobile/app/paywall.tsx
 msgid "{days} days free"
 msgstr "{days}일 무료"
@@ -705,6 +713,10 @@ msgstr "{hidden}개 숨김"
 #: apps/web/src/pages/model-settings/compatible-model-fields.tsx
 msgid "{hiddenSelectedCount, plural, one {# selected model is hidden by your search.} other {# selected models are hidden by your search.}}"
 msgstr "{hiddenSelectedCount, plural, other {선택한 모델 #개가 검색 결과에서 숨겨져 있습니다.}}"
+
+#: packages/i18n/src/billing.ts
+msgid "{hours, plural, one {It starts when your AI is connected and includes # hour of computer work. No card needed.} other {It starts when your AI is connected and includes # hours of computer work. No card needed.}}"
+msgstr "{hours, plural, other {AI를 연결하면 시작되며 컴퓨터 #시간이 포함됩니다. 카드는 필요 없습니다.}}"
 
 #: packages/i18n/src/computer-usage.ts
 msgid "{hours} bot computer hours/month"
@@ -4121,7 +4133,7 @@ msgstr "비밀번호 변경"
 msgid "Change plan"
 msgstr "요금제 변경"
 
-#: apps/web/src/pages/auth/Auth.tsx
+#: apps/web/src/pages/auth/AuthFrame.tsx
 msgid "Change server"
 msgstr "서버 변경"
 
@@ -4377,6 +4389,10 @@ msgid "Choose a new password"
 msgstr "새 비밀번호 선택"
 
 #: apps/mobile/app/(settings)/billing.tsx
+#: apps/mobile/app/paywall.tsx
+#: apps/mobile/lib/cards/run-error-presentation.ts
+#: apps/web/src/components/billing/ConfirmTrialEmail.tsx
+#: apps/web/src/pages/shell/composer/composer-error.tsx
 msgid "Choose a plan"
 msgstr "요금제 선택"
 
@@ -5031,6 +5047,10 @@ msgstr "비밀번호 확인"
 #: apps/web/src/pages/space/KnowledgeSection.tsx
 msgid "Confirm removal"
 msgstr "삭제 확인"
+
+#: packages/i18n/src/billing.ts
+msgid "Confirm your email to start your free trial"
+msgstr "이메일을 확인하고 무료 체험을 시작하세요"
 
 #: apps/mobile/app/(settings)/integrations.tsx
 #: apps/mobile/app/(settings)/mcp-server.tsx
@@ -5766,6 +5786,12 @@ msgstr "OAuth 인증을 완료하지 못했습니다."
 #: apps/web/src/components/DesktopUpdates.tsx
 msgid "Could not complete the update. Try again."
 msgstr "업데이트를 완료하지 못했습니다. 다시 시도하세요."
+
+#: apps/mobile/app/sign-in.tsx
+#: apps/web/src/pages/auth/Auth.tsx
+#: packages/i18n/src/user-error.ts
+msgid "Could not confirm you’re human. Try again."
+msgstr "사람인지 확인하지 못했습니다. 다시 시도하세요."
 
 #: apps/mobile/app/(settings)/plugin.tsx
 #: apps/mobile/app/(settings)/voice.tsx
@@ -6655,6 +6681,7 @@ msgstr "해당 서버에 연결할 수 없습니다"
 #: apps/mobile/lib/pages/page-load-failure.tsx
 #: apps/web/src/components/account/PasskeyOffer.tsx
 #: apps/web/src/components/account/PasskeySettings.tsx
+#: apps/web/src/components/billing/ConfirmTrialEmail.tsx
 #: apps/web/src/components/settings/AccountDataSettings.tsx
 #: apps/web/src/lib/computers/computer-sandbox.ts
 #: apps/web/src/pages/auth/Auth.tsx
@@ -7075,6 +7102,11 @@ msgstr "재설정 이메일을 보낼 수 없습니다"
 #: apps/web/src/lib/calls/call-session.ts
 msgid "Could not send that"
 msgstr "메시지를 보내지 못했습니다."
+
+#: apps/mobile/app/paywall.tsx
+#: apps/web/src/components/billing/ConfirmTrialEmail.tsx
+msgid "Could not send the email"
+msgstr "이메일을 보내지 못했습니다"
 
 #: apps/mobile/components/cards/PhoneCallCard.tsx
 #: apps/web/src/components/phone-calls/PhoneCallCard.tsx
@@ -8982,6 +9014,8 @@ msgstr "이메일로 코드 받기"
 msgid "Email message"
 msgstr "이메일 메시지"
 
+#: apps/mobile/app/paywall.tsx
+#: apps/web/src/components/billing/ConfirmTrialEmail.tsx
 #: apps/web/src/pages/space/mail/MailViewers.tsx
 msgid "Email sent"
 msgstr "메일을 보냈습니다"
@@ -9792,6 +9826,7 @@ msgid "Free months"
 msgstr "무료 개월 수"
 
 #: apps/mobile/app/(settings)/billing.tsx
+#: packages/i18n/src/billing.ts
 msgid "Free trial"
 msgstr "무료 체험"
 
@@ -9802,6 +9837,10 @@ msgstr "무료 기간 종료"
 #: apps/mobile/app/paywall.tsx
 msgid "Free until {date}"
 msgstr "{date}까지 무료"
+
+#: packages/i18n/src/billing.ts
+msgid "Free until {date}, or until its computer hours are used up."
+msgstr "{date}까지 또는 컴퓨터 시간을 모두 사용할 때까지 무료입니다."
 
 #: packages/i18n/src/cron.ts
 msgid "Friday"
@@ -10421,6 +10460,10 @@ msgstr "https://example.com/mcp"
 msgid "https://example.com/openapi.json"
 msgstr "https://example.com/openapi.json"
 
+#: apps/web/src/lib/auth/human-check.tsx
+msgid "Human check"
+msgstr "사람 확인"
+
 #: packages/i18n/src/bots/employee.ts
 msgid "I understand the risks"
 msgstr "위험을 이해했습니다"
@@ -10432,6 +10475,11 @@ msgstr "위험을 이해했습니다"
 #: apps/web/src/pages/shell/computers/computer-release-actions.tsx
 msgid "I’m done"
 msgstr "조작 끝내기"
+
+#: apps/mobile/app/paywall.tsx
+#: apps/web/src/components/billing/ConfirmTrialEmail.tsx
+msgid "I've confirmed it"
+msgstr "확인했습니다"
 
 #: apps/mobile/app/bot-settings.tsx
 #: apps/web/src/pages/shell/bots/avatar-studio-popover.tsx
@@ -10900,8 +10948,16 @@ msgid "It will not be sent."
 msgstr "보내지 않습니다."
 
 #: packages/i18n/src/bots/employee.ts
-msgid "It works day and night on your AI model. Set a spending limit with your AI provider."
-msgstr "내 AI 모델로 밤낮없이 일합니다. AI 제공업체에서 지출 한도를 설정하세요."
+msgid "It works all day on your AI model, and at night too when set to nonstop. Set a spending limit with your AI provider."
+msgstr "하루 종일 내 AI 모델로 일하고, 쉬지 않고 일하기로 설정하면 밤에도 일합니다. AI 제공업체에서 지출 한도를 설정하세요."
+
+#: packages/i18n/src/bots/employee.ts
+msgid "Work nonstop"
+msgstr "쉬지 않고 일하기"
+
+#: packages/i18n/src/bots/employee.ts
+msgid "Day and night with 5 minutes of rest, which uses much more AI. When off, it rests an hour between sessions and doesn't start any from 11 PM to 7 AM."
+msgstr "5분씩 쉬며 밤낮으로 일하고, AI를 훨씬 많이 사용합니다. 끄면 세션 사이에 한 시간 쉬고 오후 11시부터 오전 7시까지는 시작하지 않습니다."
 
 #: apps/mobile/components/swipe/swipe-agents-feed.tsx
 msgid "It's waiting for you"
@@ -17331,6 +17387,11 @@ msgstr "답장 보내기"
 msgid "Send reset link"
 msgstr "재설정 링크 보내기"
 
+#: apps/mobile/app/paywall.tsx
+#: apps/web/src/components/billing/ConfirmTrialEmail.tsx
+msgid "Send the link again"
+msgstr "링크 다시 보내기"
+
 #: apps/mobile/components/home/review/SendReview.tsx
 #: apps/web/src/home/review-send.tsx
 msgid "Send this email?"
@@ -19223,6 +19284,10 @@ msgstr "{names} 그룹도 메시지, 파일, 페이지와 함께 삭제됩니다
 msgid "The groups {names} will be deleted too, including their messages, files, and pages."
 msgstr "{names} 그룹도 각 그룹의 메시지, 파일, 페이지와 함께 삭제됩니다."
 
+#: packages/i18n/src/user-error.ts
+msgid "The human check is not answering. Try again in a moment."
+msgstr "사람 확인이 응답하지 않습니다. 잠시 후 다시 시도하세요."
+
 #. js-lingui-explicit-id
 #: packages/i18n/src/meeting.ts
 msgid "The microphone is in use. End the call or dictation first."
@@ -20691,6 +20756,10 @@ msgstr "업데이트가 필요합니다"
 msgid "Update server"
 msgstr "서버 업데이트"
 
+#: packages/i18n/src/user-error.ts
+msgid "Update the app to make an account, or sign up on the website"
+msgstr "계정을 만들려면 앱을 업데이트하거나 웹사이트에서 가입하세요"
+
 #: apps/mobile/app/(settings)/vault.tsx
 #: apps/mobile/lib/api/api.ts
 #: apps/web/src/components/vault/VaultSettings.tsx
@@ -21979,6 +22048,10 @@ msgstr "카드로 결제되지 않았습니다"
 msgid "Your changes aren't saved. Check your connection."
 msgstr "변경 사항이 저장되지 않았습니다. 연결을 확인하세요."
 
+#: packages/i18n/src/billing.ts
+msgid "Your chats and files are still here. Pick a plan to keep going."
+msgstr "채팅과 파일은 그대로 있습니다. 계속하려면 요금제를 선택하세요."
+
 #: apps/web/src/components/computers/PhonePairingSettings.tsx
 msgid "Your computer joined a local network. Restart the local server to allow phones."
 msgstr "컴퓨터가 로컬 네트워크에 연결되었습니다. 휴대전화 연결을 허용하려면 로컬 서버를 다시 시작하세요."
@@ -22006,9 +22079,22 @@ msgstr "내 기기"
 msgid "Your email address"
 msgstr "이메일 주소"
 
+#: packages/i18n/src/billing.ts
+msgid "Your free trial has ended"
+msgstr "무료 체험이 종료되었습니다"
+
 #: apps/mobile/app/paywall.tsx
 msgid "Your free trial has started"
 msgstr "무료 체험이 시작되었습니다"
+
+#: packages/i18n/src/billing.ts
+msgid "Your free trial is running."
+msgstr "무료 체험을 이용 중입니다."
+
+#: apps/mobile/lib/cards/run-error-presentation.ts
+#: apps/web/src/pages/shell/composer/composer-error.tsx
+msgid "Your free trial's computer hours are used up."
+msgstr "무료 체험의 컴퓨터 시간을 모두 사용했습니다."
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/run-error.ts

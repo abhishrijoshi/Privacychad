@@ -7,7 +7,7 @@ import { EMAIL_CODE_LENGTH, EmailCodeInput } from "../../components/account/Emai
 import { authClient } from "../../lib/auth/auth";
 import { useSave, useSpaceQueries } from "../../lib/query/query";
 import { authErrorText, errorCode, errorText } from "../../lib/query/user-error";
-import { AuthFrame, submitClass } from "./Auth";
+import { AuthFrame, submitClass } from "./AuthFrame";
 
 const UNVERIFIED = "CREDIT_CODE_EMAIL_UNVERIFIED";
 

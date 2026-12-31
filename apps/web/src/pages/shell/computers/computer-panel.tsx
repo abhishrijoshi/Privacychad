@@ -1,7 +1,7 @@
 import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
 import type { Bot, ComputerStatus } from "@rakazo/contracts";
-import { backupLimitNotice, computerPreviewPlaceholder } from "@rakazo/i18n/computer-preview";
+import { backupNotice, computerPreviewPlaceholder } from "@rakazo/i18n/computer-preview";
 import { BotAvatar, Button, Disclosure } from "@rakazo/ui-web";
 import { HardDrive, Maximize2, X } from "lucide-react";
 import type { ReactNode } from "react";
@@ -42,7 +42,7 @@ export function ComputerPanel({
   onDismissDiskWarning,
   ...props
 }: ComputerPanelProps) {
-  const backup = props.computer?.backupLimit && backupLimitNotice(props.computer.backupLimit);
+  const backup = backupNotice(props.computer);
   const percent = props.computer?.diskFullPercent;
   const warn = percent !== undefined && onCleanUpDisk && onDismissDiskWarning;
   // The preview keeps its place either way, so the warning never remounts the live screen.

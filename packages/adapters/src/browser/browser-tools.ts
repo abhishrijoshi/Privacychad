@@ -30,6 +30,7 @@ export const BROWSER_ACT_KINDS = [
   "fill_details",
 ] as const;
 const MAX_QUERY = 200;
+const MAX_SCRIPT_CHARS = 20_000;
 const NAVIGATE_URL_REQUIRED = "An HTTP(S) URL without embedded credentials is required";
 
 /** Fills a saved website login's field by its label; the model never supplies or sees the value. */
@@ -171,6 +172,29 @@ export async function browserSnapshotFromTool(
       { error: error instanceof Error ? error.message : String(error), fallback: "computer_act" },
       options,
     );
+  }
+}
+
+export async function browserRunFromTool(
+  browser: BrowserProvider,
+  computer: ComputerRef,
+  context: AdapterContext,
+  args: Record<string, unknown>,
+  options: PageToolOptions = {},
+) {
+  const code = typeof args.code === "string" ? args.code : "";
+  if (!code.trim()) return refusedInput("browser_run requires code");
+  if (code.length > MAX_SCRIPT_CHARS)
+    return refusedInput(`browser_run code can have at most ${MAX_SCRIPT_CHARS} characters`);
+  if (!browser.run) return refusedInput("browser_run is unavailable on this computer.");
+  try {
+    return formatBrowserResult(
+      await browser.run(computer, { code, signal: context.signal }, context),
+      options,
+    );
+  } catch (error) {
+    context.signal.throwIfAborted();
+    return refusedInput(error instanceof Error ? error.message : String(error));
   }
 }
 

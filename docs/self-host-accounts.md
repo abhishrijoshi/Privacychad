@@ -130,6 +130,33 @@ also removes its SSO links, passkeys and paired devices.
 Allowlisted signup requires mailbox verification and email delivery, including the first account.
 Without email delivery, use the server-side account bootstrap described below; public signup never marks an address verified or assigns server permissions.
 
+## Human check for new accounts
+
+[Cloudflare Turnstile](https://developers.cloudflare.com/turnstile/) can check that a person, not a
+script, is making an account. Add a widget in Cloudflare's Turnstile dashboard with the hostnames of
+`APP_WEB_URL` and `BETTER_AUTH_URL`, then set both of its keys and restart the API:
+
+```env
+TURNSTILE_SITE_KEY=replace-with-site-key
+TURNSTILE_SECRET_KEY=replace-with-secret-key
+```
+
+Leave both empty to ask nobody; the API refuses to start with only one.
+
+- The check runs where an email address makes an account: signing up with a password, and the
+  emailed code that creates an account on first use. Most people never see it.
+- Signing in with a password, a passkey, SSO, Google or Apple asks for nothing. Google and Apple do
+  their own checks when an account is made there.
+- The server verifies every check with Cloudflare. It refuses a missing, failed, reused or expired
+  one, and one made on another site or form.
+- If Cloudflare cannot be reached, new accounts by email wait until it answers. People who have an
+  account can still sign in, with an emailed code too.
+- Mobile apps built before this check cannot make an account by email while it is on. Signing in
+  there still works, and so does signing up with Google or Apple.
+
+Cloudflare sees the visitor's browser and IP address when the check loads, as it does on any page
+that uses Turnstile. The API sends it only the check's token.
+
 ## First-account setup link
 
 For a fresh browser-accessible installation, configure its HTTPS address (or a local loopback
@@ -605,6 +632,9 @@ stays on the same domain. They are off when password sign-in is disabled for SSO
 deployments. On web, a browser offers them where it has a platform authenticator. The macOS
 desktop app uses the system passkey sheet, which only serves the domain the release is
 associated with (`app.rakazo.com`), so it hides passkeys for other servers.
+
+Adding a passkey and signing in with one both need a fingerprint, face or PIN check. A security
+key without a PIN is refused until you set one on it.
 
 Native apps can use a domain's passkeys only when the domain vouches for them and the app was
 built for that domain. The iOS app's associated domain comes from `EXPO_PUBLIC_API_URL` at build

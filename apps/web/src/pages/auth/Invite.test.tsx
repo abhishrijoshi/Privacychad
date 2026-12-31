@@ -19,7 +19,7 @@ vi.mock("@rakazo/ui-web", () => ({
   ),
   cn: (...classes: unknown[]) => classes.filter(Boolean).join(" "),
 }));
-vi.mock("./Auth", () => ({
+vi.mock("./AuthFrame", () => ({
   submitClass: "",
   AuthFrame: ({
     title,

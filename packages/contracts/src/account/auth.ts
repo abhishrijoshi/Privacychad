@@ -64,6 +64,8 @@ export const authCapabilitiesSchema = z.object({
   registrationOpen: z.boolean().optional(),
   firstAccountSetup: z.boolean().optional(),
   billing: z.boolean().optional(),
+  /** New accounts by email need the check at `HUMAN_CHECK_PATH`; omitted means none is asked. */
+  humanCheck: z.literal(true).optional(),
   /** WebAuthn relying party ID; null or omitted when this server does not offer passkeys. */
   passkeyRpId: z.string().min(1).nullable().optional(),
   /** Native apps this domain vouches for; omitted by older servers, which means none. */

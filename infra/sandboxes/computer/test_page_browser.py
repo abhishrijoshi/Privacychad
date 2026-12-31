@@ -3204,5 +3204,51 @@ class LookTest(unittest.TestCase):
             self.assertEqual(helper.look("tabs", {"profiles": [self.profile]}), {"ok": False, "reason": "failed"})
 
 
+class ScriptTest(unittest.TestCase):
+    """What a browser_run script may be made of. Nothing here needs a browser."""
+
+    def test_reading_scripts_pass(self):
+        for code in (
+            'import json\nfor n in range(1, 4):\n    page.goto(f"/jobs?page={n}")\n'
+            '    print(json.dumps(page.locator(".job h2").all_inner_texts()))',
+            'rows = [r.inner_text().strip() for r in page.locator("tr").all()]\nprint(sorted(rows)[:5])',
+            'try:\n    page.get_by_text("More").wait_for(timeout=500)\nexcept TimeoutError as e:\n    print(e)',
+        ):
+            helper.page_script.compiled(code)
+
+    def test_everything_else_is_refused_before_it_runs(self):
+        for code in (
+            "import os", "import json as j", "from json import loads", "__import__('os')", "page._tab",
+            "page._tab.client.call('Page.navigate')", "page.evaluate('1')", "page.locator('a').click()",
+            "page.fill('#a', 'x')", "page.keyboard", "page.mouse.click(1, 2)", "page.context", "page.reload()",
+            "json.decoder", "().__class__", "'{0.x}'.format(page)", "print.__self__", "page.goto = 1",
+            "def f():\n    yield 1", "class A: pass", "with page: pass", "try:\n    pass\nexcept:\n    pass",
+            "@print\ndef f(): pass", "async def f(): pass", "del page", "(x for x in []).gi_frame",
+        ):
+            with self.assertRaises(helper.page_script.ScriptRefused, msg=code):
+                helper.page_script.compiled(code)
+
+    def test_field_values_stay_unread(self):
+        for selector in ('input[value^="a"]', "[VALUE]", r"[\76 alue]", "option:checked"):
+            with self.assertRaises(ValueError, msg=selector):
+                helper.page_script.css(selector)
+        for name in ("value", "data-value", "aria-valuetext", "onclick"):
+            self.assertIsNone(helper.page_script.SAFE_ATTRIBUTE.fullmatch(name), name)
+
+    def test_goto_stays_on_the_site(self):
+        here = "https://www.shop.test/list"
+        self.assertEqual(helper.page_script.next_address(here, "?page=2"), here + "?page=2")
+        self.assertEqual(helper.page_script.next_address(here, "https://shop.test/a"), "https://shop.test/a")
+        for asked in ("https://evil.test/", "//evil.test/", "http://shop.test/", "https://shop.test:8443/",
+                      "https://a:b@shop.test/", "file:///etc/passwd", "javascript:alert(1)", "/\\evil.test"):
+            with self.assertRaises(ValueError, msg=asked):
+                helper.page_script.next_address(here, asked)
+        for changes in ("/item/1/delete", "/deleteItem?id=1", "/?action=remove", "/logout", "/cart%2Fcheckout"):
+            with self.assertRaises(ValueError, msg=changes):
+                helper.page_script.reading_address("https://shop.test" + changes)
+        for reads in ("/orders/12", "/payments", "/cancellation-policy"):
+            helper.page_script.reading_address("https://shop.test" + reads)
+
+
 if __name__ == "__main__":
     unittest.main()

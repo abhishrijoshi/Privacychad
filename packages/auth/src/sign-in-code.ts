@@ -2,6 +2,18 @@ import { createHash, timingSafeEqual } from "node:crypto";
 import type { GenericEndpointContext } from "@better-auth/core";
 import { APIError } from "better-auth/api";
 
+export const SEND_SIGN_IN_CODE_PATH = "/email-otp/send-verification-otp";
+export const CODE_SIGN_IN_PATH = "/sign-in/email-otp";
+
+/**
+ * The email OTP plugin also exposes OTP email verification, password reset and
+ * email change. privacychad uses links for those, so only sign-in codes stay open.
+ */
+export function isUnusedEmailCodePath(path: string, body: { type?: unknown } | undefined) {
+  if (path === SEND_SIGN_IN_CODE_PATH) return body?.type !== "sign-in";
+  return path.startsWith("/email-otp/") || path === "/forget-password/email-otp";
+}
+
 export const CODE_EXPIRES_MS = 5 * 60_000;
 
 export const challengeOf = (verifier: string) =>

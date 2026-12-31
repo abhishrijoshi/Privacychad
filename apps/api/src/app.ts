@@ -106,13 +106,14 @@ import {
   withAuthLibraryFailures,
 } from "./auth/auth-library-failures.js";
 import { organizationEnrollment, scimDirectory } from "./auth/directory-route.js";
+import { configuredHumanCheck } from "./auth/human-check.js";
 import { preventSessionResponseCaching, requestSessions } from "./auth/request-session.js";
 import { createAuthResponseAudit } from "./auth/security-audit.js";
 import { accountLifecycleHooks } from "./auth/session-hooks.js";
 import { createApiCors, isTrustedOrigin, mobileAuthOrigins } from "./auth/trusted-origins.js";
 import { mountUserDeviceRoutes } from "./auth/user-devices.js";
 import { mountWatchCallRoute, watchCallAccess } from "./auth/watch-call-access.js";
-import { createBillingService } from "./billing/billing.js";
+import { appBilling } from "./billing/app-billing.js";
 import { mountBillingRoutes } from "./billing/billing-webhook.js";
 import { assertStripeOff, billingProviders } from "./billing/provider.js";
 import { migratedSeatPool, startSeatWorker } from "./billing/seat-count.js";
@@ -131,7 +132,6 @@ import { mountSharedPages } from "./content/shared-pages.js";
 import { appUserDevices } from "./devices/app-user-devices.js";
 import { apiEmail, emailErrorLogger } from "./email/email.js";
 import { mountEmailInboundRoute } from "./email/email-inbound.js";
-import { lifecycleEmailScheduler } from "./email/lifecycle-email.js";
 import { marketingEmailRoutes, sendWelcomeEmail } from "./email/marketing-email.js";
 import { sendReferralEmails } from "./email/referral-email.js";
 import type { AppEnv } from "./env.js";
@@ -176,6 +176,8 @@ import { mountWebhookHttpRoutes } from "./webhooks/webhook.js";
 
 // A stop that hands runs back is allowed 30 seconds before the process is killed.
 const REQUEST_DRAIN_MS = 20_000;
+// Leave a margin before trackConnections' hard socket destroy so 1001 close frames land.
+const DEVICE_DRAIN_MS = 15_000;
 
 export interface AppHandles extends AppLifecycle {
   app: Hono;
@@ -370,33 +372,22 @@ async function buildApp(overrides: CreateAppOverrides): Promise<AppHandles> {
   const onEmailError = emailErrorLogger("transactional email delivery failed");
   // One instance: chat runs submit videos and, in single-process mode, background polls finish them.
   const mediaGeneration = createMediaGenerationProvider();
-  const billing = billingProvider
-    ? createBillingService({
-        prisma,
-        provider: billingProvider,
-        experiments,
-        stores,
-        seatBackups: Boolean(seatPool),
-        sandbox,
-        mediaGeneration,
-        realtime,
-        webOrigin: env.webOrigin,
-        managedModelsAvailable: resolveDeploymentModel().configured,
-        analytics,
-        partnerProgram,
-        scheduleLifecycleEmail:
-          lifecycleEmailKinds.length > 0
-            ? lifecycleEmailScheduler({
-                kinds: lifecycleEmailKinds,
-                prisma,
-                jobs,
-                webOrigin: env.webOrigin,
-                origin: env.authUrl,
-                secret: env.authSecret,
-              })
-            : undefined,
-      })
-    : undefined;
+  const billing = appBilling(env, {
+    prisma,
+    provider: billingProvider,
+    experiments,
+    stores,
+    seatBackups: Boolean(seatPool),
+    sandbox,
+    mediaGeneration,
+    realtime,
+    managedModelsAvailable: resolveDeploymentModel().configured,
+    analytics,
+    partnerProgram,
+    jobs,
+    lifecycleEmailKinds,
+    sendsEmail: Boolean(email),
+  });
   const modelCreditsEnabled = billing?.modelCreditsEnabled ?? false;
   await prisma.deploymentSettings.upsert({
     where: { id: "default" },
@@ -465,6 +456,7 @@ async function buildApp(overrides: CreateAppOverrides): Promise<AppHandles> {
     devices: userDevices ?? new UserDevices({ prisma, forwardSecret: userDeviceSecret }),
     publishSpaceChange: events.publishSpaceChange,
   };
+  const humanCheck = configuredHumanCheck(env);
   const directory = await scimDirectory(prisma, env);
   const mcpAuth = await prepareMcpAuthorization(env, prisma);
   const auth = createAuth(prisma, {
@@ -487,6 +479,7 @@ async function buildApp(overrides: CreateAppOverrides): Promise<AppHandles> {
     admitsSignup: env.desktopStackToken ? localSignupAdmitter(env.desktopStackToken) : undefined,
     phonePairingEnabled: env.desktopPhonePairing === true,
     email,
+    humanCheck,
     logger: authLibraryLogger("auth.request.failed"),
     onEmailError,
     afterSignIn:
@@ -832,7 +825,7 @@ async function buildApp(overrides: CreateAppOverrides): Promise<AppHandles> {
     afterDeparture: (actor, departure) =>
       afterSpaceDeparture({ ...departureDeps, meetingCalendar }, actor, departure),
   });
-  mountAuthCapabilities(app, { env, auth, email, billing, prisma });
+  mountAuthCapabilities(app, { env, auth, email, billing, humanCheck, prisma });
   app.on(["GET", "POST"], "/api/auth/*", async (c) => {
     const path = new URL(c.req.url).pathname.replace("/api/auth", "");
     if (isBlockedAuthPath(path)) {
@@ -979,13 +972,18 @@ async function buildApp(overrides: CreateAppOverrides): Promise<AppHandles> {
         const stoppingSeats = bestEffort("stop seat worker", seatWorker?.stop());
         // Aborted runs and live phone calls hand themselves back while realtime is still open.
         const runsStopped = Promise.all([runs?.stop(), phoneCalls.drain()]);
+        const devicesClosed = userDeviceHub?.close(
+          options.letRunsFinish
+            ? { graceMs: DEVICE_DRAIN_MS, signal: runDrain.signals.shutdownSignal }
+            : undefined,
+        );
         // The next release polls for chat messages now; replies from turns still running send.
         await messagingRuntime?.stopReceiving();
         await options.connectionsClosed;
         // Handlers still running would otherwise query the pool after it ends.
         const requestsSettled = settleWithTimeout(inFlight.settled(), REQUEST_DRAIN_MS);
         auth.disposeOidcDiscovery();
-        await userDeviceHub?.close();
+        await devicesClosed;
         await oauthLogins.abortAll();
         await stopReferralEmails?.();
         const cacheCleanup = await stoppingHomeCleanup;

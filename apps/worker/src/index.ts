@@ -3,11 +3,13 @@ import type { JobPublisher, JobQueueOrder, JobWorkerHost } from "@rakazo/adapter
 import { liveModelCatalogEnabled, unwrapEnvFromKeyManager } from "@rakazo/adapters";
 import { loadRootEnv } from "@rakazo/core/node/load-root-env";
 import {
+  exitOnShutdownSignalsDuringStartup,
   STOP_WITH_COMPUTERS_SIGNAL,
   stopOnShutdownSignals,
 } from "@rakazo/core/node/shutdown-signals";
 import { startWorkerHealth, watchWorkerMemory } from "./health.js";
 
+exitOnShutdownSignalsDuringStartup();
 loadRootEnv();
 await unwrapEnvFromKeyManager();
 
@@ -20,6 +22,7 @@ import {
   configuredMessaging,
   configuredPhoneCalls,
   contentKeyProviderFromEnv,
+  createAbandonedWorkerSweeper,
   createAgentHomeStore,
   createArtifactStore,
   createCloudAgentConnection,
@@ -313,6 +316,7 @@ async function main() {
       reconcileHomeCache: homeCacheSweeper(home, { pool, sandbox, signal: shutdown.signal }),
       reconcileHomeStorage: homeStorageSweeper(home, shutdown.signal),
       reconcileDeadJobs: inMemoryJobs ? undefined : createDeadJobPruner(pool),
+      reconcileAbandonedWorkers: inMemoryJobs ? undefined : createAbandonedWorkerSweeper(pool),
     },
     { messagingDelivery, teamChat },
   );

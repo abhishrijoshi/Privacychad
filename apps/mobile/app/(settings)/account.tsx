@@ -55,7 +55,6 @@ import {
   selfHostedSupportOffered,
   showSelfHostedSupport,
 } from "../../lib/billing/self-hosted-support";
-import { endCallBeforeSessionEnd } from "../../lib/calls/call-session";
 import { useSideInsets } from "../../lib/layout/side-insets";
 import { native, useThemedStyles } from "../../lib/native/native";
 import { WORKSPACE_APP_META } from "../../lib/navigation/workspace-apps";
@@ -137,8 +136,6 @@ export default function Account() {
     setSigningOut(true);
     setSignOutError(null);
     try {
-      // Hang up while the session still exists, so the server records the call's end.
-      await endCallBeforeSessionEnd();
       await signOut({ allAccounts: severalAccounts });
       replaceWithSignIn();
     } catch (err) {

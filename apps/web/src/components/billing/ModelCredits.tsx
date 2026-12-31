@@ -24,6 +24,7 @@ import {
   formatBillingDate,
   formatBillingPrice,
   formatPlanAmount,
+  freeTrialText,
 } from "@rakazo/i18n/billing";
 import { tierComputerDescription } from "@rakazo/i18n/computer-usage";
 import {
@@ -159,6 +160,7 @@ export function ModelCreditsSettings({
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   }).format(status.balanceUsd ?? 0);
+  const trial = freeTrialText(status, i18n.locale || "en");
   const freeUntil = status.byokFreeUntil
     ? formatBillingDate(status.byokFreeUntil, i18n.locale || "en")
     : null;
@@ -257,7 +259,13 @@ export function ModelCreditsSettings({
       <SettingsCard>
         <div className="flex items-center justify-between">
           <SectionHeading variant="label">
-            {status.planUsage ? <Trans>AI usage</Trans> : <Trans>Available credits</Trans>}
+            {trial ? (
+              trial.title
+            ) : status.planUsage ? (
+              <Trans>AI usage</Trans>
+            ) : (
+              <Trans>Available credits</Trans>
+            )}
           </SectionHeading>
           <Button
             size="icon"
@@ -273,12 +281,14 @@ export function ModelCreditsSettings({
           <div className="mt-3">
             <IncludedUsageMeter usage={status.planUsage} ending={status.cancelAtPeriodEnd} />
           </div>
-        ) : (
+        ) : trial ? null : (
           <p className="mt-2 text-display font-medium tabular-nums">{balance}</p>
         )}
         {status.planUsage ? null : (
           <p className="mt-2 text-body text-muted-foreground">
-            {status.funding === "byok" && freeUntil ? (
+            {trial ? (
+              trial.detail
+            ) : status.funding === "byok" && freeUntil ? (
               <Trans>Using your API key. Free plan ends {freeUntil}.</Trans>
             ) : status.funding === "byok" ? (
               <Trans>Using your API key</Trans>

@@ -41,6 +41,7 @@ import {
   preparePendingAppearance,
   registerDesktopAppearance,
   systemUsesDarkColors,
+  withDeferredThemeSync,
 } from "../system/appearance.js";
 import { DESKTOP_PUSH_BUILD } from "../system/desktop-push.js";
 import { reportDesktopError } from "../system/monitoring.js";
@@ -384,10 +385,9 @@ async function defaultSessionHasOriginData(
     return deadline.signal.aborted || probe.isDestroyed() ? "unknown" : "refused";
   } finally {
     deadline.dispose();
-    if (!probe.isDestroyed()) {
-      probe.webContents.stop();
-      probe.destroy();
-    }
+    // Destroying the window cancels pending loads. Calling stop() first can crash
+    // Electron on macOS while a redirected navigation is failing.
+    if (!probe.isDestroyed()) probe.destroy();
     desktop.liveProbeWindows--;
   }
 }
@@ -698,10 +698,12 @@ export function createWindow(
     }
   });
   win.once("closed", () => {
-    clearTimeout(desktop.warmWindowTimer);
-    windowThemeColors.delete(win);
-    if (desktop.mainWindow === win) desktop.mainWindow = null;
-    clearAppearanceForSender(contents, nativeTheme);
+    withDeferredThemeSync(() => {
+      clearTimeout(desktop.warmWindowTimer);
+      windowThemeColors.delete(win);
+      if (desktop.mainWindow === win) desktop.mainWindow = null;
+      clearAppearanceForSender(contents, nativeTheme);
+    });
   });
   markOnce("rk:main:window-created");
   if (win.isVisible()) markOnce("rk:main:window-shown");

@@ -7,7 +7,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import { useSave } from "../../lib/query/query";
 import { clearSpaceSelection, rpc, selectSpace } from "../../lib/query/rpc";
 import { errorText } from "../../lib/query/user-error";
-import { AuthFrame, submitClass } from "./Auth";
+import { AuthFrame, submitClass } from "./AuthFrame";
 
 // The invitation names its own organization, so a remembered Space that is no longer available
 // must not send the request through space recovery and away from it.

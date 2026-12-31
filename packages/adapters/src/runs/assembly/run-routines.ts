@@ -28,7 +28,11 @@ import {
 import { getLogger } from "@rakazo/logging";
 import { routineRunModelPin } from "../../models/model-selection.js";
 import { protectedComputerLifecycleRefusal } from "../../providers/computer/desktop/desktop-command-guard.js";
-import { employeeSessionEnded, employeeWaitsAside } from "../../routines/employee/employee.js";
+import {
+  employeeRestsNow,
+  employeeSessionHeld,
+  employeeWaitsAside,
+} from "../../routines/employee/employee.js";
 import { findPendingRoutineTick, routineTimerNonce } from "../../routines/routine-coalescing.js";
 import {
   deleteEndedRoutine,
@@ -175,7 +179,7 @@ export async function wakeRoutine(deps: ExecutorDeps, routineId: string, schedul
   )
     return;
   if (await deferFutureRoutine(deps.jobs, routineId, scheduledAt)) return;
-  if (await employeeSessionEnded(deps.prisma, routine)) return;
+  if (await employeeSessionHeld(deps, routine)) return;
   if (routine.endsAt && scheduledAt.getTime() > routine.endsAt.getTime()) {
     await endRoutinePastItsEnd(deps, routine, scheduledAt);
     return;
@@ -480,6 +484,9 @@ export async function retryRoutineRun(deps: ExecutorDeps, runId: string) {
     where: { id: failed.routineId },
     select: {
       active: true,
+      role: true,
+      botId: true,
+      timezone: true,
       crons: true,
       nextRunAt: true,
       userId: true,
@@ -489,6 +496,7 @@ export async function retryRoutineRun(deps: ExecutorDeps, runId: string) {
   });
   // As in wakeRoutine: a Space being deleted or paused runs nothing.
   if (routine?.space?.deletingAt || routine?.space?.pausedAt) return;
+  if (routine && (await employeeRestsNow(deps.prisma, routine))) return;
   const laterRun = await deps.prisma.run.findFirst({
     where: { routineId: failed.routineId, createdAt: { gt: failed.createdAt } },
     select: { id: true },

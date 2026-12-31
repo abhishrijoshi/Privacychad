@@ -5,6 +5,7 @@ import {
   BACKGROUND_HELPER_TRIGGER,
   BOT_MESSAGE_MAX_HOPS,
   botMessageHopExhausted,
+  hasMentionToken,
   chatAppAskText,
   chatAppCardText,
   chatAppTakeoverText,
@@ -496,7 +497,7 @@ export class MessagingDelivery extends MessagingOutboundQueue {
           hop,
         };
         const clientNonce = `messaging-peer:${message.id}:${peerIdentity.botId}`;
-        const mentioned = new RegExp(`@${escapeRegExp(peerBot.name)}\\b`, "i").test(text);
+        const mentioned = hasMentionToken(text, peerBot.name);
         const stillLinked = async (tx: Prisma.TransactionClient, threadId: string) => {
           if (!(await isLinkedChat(tx, { ...linked, threadId }))) throw new OwnerChatMovedError();
         };
@@ -878,10 +879,6 @@ async function claimPreviousReleaseRelay(
   if (run.relayed) return false;
   await tx.$executeRaw`UPDATE runs SET "teamChatMirroredAt" = now() AT TIME ZONE 'UTC' WHERE id = ${runId}`;
   return true;
-}
-
-function escapeRegExp(value: string): string {
-  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
 /** Artifacts of the message's image and file blocks, in block order. */

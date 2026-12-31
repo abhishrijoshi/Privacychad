@@ -192,7 +192,6 @@ export async function failRunBeforeTurn(
       { id: run.botId, name: botName },
       `Could not complete the delegated request: ${message}`,
       "status",
-      { forceUnread: true },
     ).catch((error) => getLogger().error("bot message failure return", error));
   }
   if (run.trigger === BACKGROUND_HELPER_TRIGGER) {
@@ -309,11 +308,14 @@ export async function startNextWaitingRun(
   botId: string,
   releasedBy: string,
 ): Promise<void> {
-  const due = {
+  const now = new Date();
+  const due: Prisma.RunWhereInput = {
     botId,
-    status: "queued" as const,
     id: { not: releasedBy },
-    OR: [{ wakeAt: null }, { wakeAt: { lte: new Date() } }],
+    OR: [
+      { status: "queued", OR: [{ wakeAt: null }, { wakeAt: { lte: now } }] },
+      { status: "waiting_takeover", wakeAt: { lte: now } },
+    ],
   };
   const oldest = (where: Prisma.RunWhereInput) =>
     deps.prisma.run.findFirst({
@@ -369,11 +371,12 @@ export async function writeComputerRunRequeue(
     leaseOwner: workerId,
     leaseFence: fence,
   };
-  // With no retry timer a queued run is due now.
-  const queuedWakeAt = retryAt ?? new Date();
+  // With no retry timer a parked run (including a due waiting_takeover steering turn)
+  // stays due for the release instead of dropping its wake.
+  const wakeAt = retryAt ?? new Date();
   const releasedHold = {
     status: "queued" as const,
-    wakeAt: queuedWakeAt,
+    wakeAt,
     error,
     leaseOwner: null,
     leaseExpiresAt: null,
@@ -389,7 +392,7 @@ export async function writeComputerRunRequeue(
   const requeue = computerRunRequeueData(resumeCheckpoint, error, heldForTakeover);
   const planned = await deps.prisma.run.updateMany({
     where: { ...whereLease, checkpoint: null },
-    data: { ...requeue, wakeAt: requeue.status === "queued" ? queuedWakeAt : retryAt },
+    data: { ...requeue, wakeAt },
   });
   if (planned.count === 1) return true;
   const retried = await deps.prisma.run.updateMany({
@@ -417,24 +420,48 @@ export async function requeueInterruptedRun(
     threadId: string;
     bot: Pick<Bot, "id" | "spaceId" | "modelProvider" | "modelId" | "modelCredentialId">;
   },
+  heldForTakeover = false,
 ): Promise<boolean> {
-  const release = (db: Prisma.TransactionClient, at: Date, waiting = false) =>
-    db.run.updateMany({
+  const leaseMatch = { id: runId, leaseOwner: workerId, leaseFence: fence };
+  const release = async (db: Prisma.TransactionClient, at: Date, waiting = false) => {
+    const baseData = { error: null, leaseOwner: null, leaseExpiresAt: null, wakeAt: at };
+    const releaseAnswered = () =>
+      db.run.updateMany({
+        where: {
+          ...leaseMatch,
+          status: "running",
+          checkpoint: { in: [...TAKEOVER_RESUME_CHECKPOINTS] },
+        },
+        data: { status: "queued", ...baseData },
+      });
+    // Preserve a takeover answer stamped while this turn ran instead of returning to
+    // waiting_takeover or overwriting the resume checkpoint with a quota marker.
+    if (heldForTakeover || waiting) {
+      const answered = await releaseAnswered();
+      if (answered.count === 1) return answered;
+    }
+    const released = await db.run.updateMany({
       where: {
-        id: runId,
+        ...leaseMatch,
         status: "running",
-        leaseOwner: workerId,
-        leaseFence: fence,
+        ...(heldForTakeover || waiting
+          ? {
+              OR: [
+                { checkpoint: null },
+                { checkpoint: { notIn: [...TAKEOVER_RESUME_CHECKPOINTS] } },
+              ],
+            }
+          : {}),
       },
       data: {
-        status: "queued",
-        error: null,
-        leaseOwner: null,
-        leaseExpiresAt: null,
-        wakeAt: at,
+        status: heldForTakeover ? "waiting_takeover" : "queued",
+        ...baseData,
         ...(waiting && { checkpoint: "quota" }),
       },
     });
+    if (released.count === 1 || (!heldForTakeover && !waiting)) return released;
+    return releaseAnswered();
+  };
 
   if (quotaWait) {
     const result = await deps.prisma.$transaction(async (tx) => {
@@ -761,6 +788,7 @@ export async function finishRunAttempt(
     lease: RunLeaseState;
     computerUse: RunComputerUseState;
     computerLease: ComputerExecutionLease | null;
+    heldForTakeover?: boolean;
   },
   cleanup: { endRunConnectorState: (runId: string) => void; settleHelpers: () => Promise<void> },
 ): Promise<void> {
@@ -837,9 +865,15 @@ export async function finishRunAttempt(
   if (deps.shutdownSignal?.aborted) {
     // A renewal still in flight must not treat this release as a lost lease.
     lease.completed = true;
-    await requeueInterruptedRun(deps, runId, workerId, fence).catch((error) =>
-      getLogger().error("shutdown run requeue", error),
-    );
+    await requeueInterruptedRun(
+      deps,
+      runId,
+      workerId,
+      fence,
+      undefined,
+      undefined,
+      state.heldForTakeover,
+    ).catch((error) => getLogger().error("shutdown run requeue", error));
   }
   await deps.prisma.attempt
     .updateMany({

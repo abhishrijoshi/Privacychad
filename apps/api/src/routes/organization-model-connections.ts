@@ -10,6 +10,7 @@ import {
   runAsSystem,
   withTransactionRetry,
 } from "@rakazo/db";
+import { startFreeTrialAfterConnect } from "../billing/free-trial.js";
 import { createModelConnector } from "../models/model-credentials.js";
 import type { RouterContext } from "./context.js";
 
@@ -154,6 +155,7 @@ export function organizationModelConnectionRoutes({ deps, authed, codexCatalog }
             { isolationLevel: "ReadCommitted" },
           ),
       );
+      await startFreeTrialAfterConnect(deps.billing, actor);
       await deps.events?.publishOrganizationChange?.(organizationId);
       return connection;
     }),

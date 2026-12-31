@@ -26,6 +26,7 @@ import {
   formatBillingDate,
   formatMonthlyPrice,
   formatPlanAmount,
+  freeTrialText,
   planUsageLabel,
 } from "@rakazo/i18n/billing";
 import { computerUsageDetails, tierComputerDescription } from "@rakazo/i18n/computer-usage";
@@ -201,7 +202,7 @@ export default function BillingScreen() {
       contentContainerStyle={[styles.content, stacked && styles.compactContent]}
       contentInsetAdjustmentBehavior="automatic"
     >
-      <SettingsGroup>
+      <SettingsGroup footer={freeTrialText(status, locale)?.detail}>
         <SettingsRow
           title={t`Plan`}
           detail={
@@ -212,7 +213,7 @@ export default function BillingScreen() {
               : undefined
           }
           value={
-            status.state === "trialing" || status.byokFreeUntil
+            status.state === "trialing" || status.byokFreeUntil || status.freeTrial === "ready"
               ? t`Free trial`
               : plan === "byok"
                 ? t`Own key or subscription`

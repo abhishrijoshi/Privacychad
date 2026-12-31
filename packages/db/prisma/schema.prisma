@@ -1701,6 +1701,8 @@ model Thread {
   historyCompactionGeneration Int        @default(0)
   /// After a summary came back over the size limit, compaction waits until nextMessageSeq reaches this.
   historyCompactionRetryAfterSeq Int?
+  /// Verified prefix hint (digests and counts only; no text or tool output) for visible-only runs.
+  visibleTurnCacheJson        String?    @db.Text
   reads                       ThreadRead[]
   messages                    Message[]
   prunedMessageNonces         PrunedMessageNonce[]
@@ -2272,6 +2274,8 @@ model BotEmployment {
   spaceId    String
   userId     String
   goal       String
+  /// Works day and night with short rests; otherwise an hour apart, and not at night.
+  nonstop    Boolean   @default(false)
   /// When its person last accepted the warning, which each turning on asks for.
   acceptedAt DateTime
   pausedAt   DateTime?
@@ -3637,8 +3641,12 @@ model MessagingLinkCode {
   botId     String
   expiresAt DateTime
   createdAt DateTime @default(now())
+  /// The chat a fresh address sent the code from, waiting for the person there to reply YES.
+  pendingProvider String?
+  pendingAddress  String?
 
   @@index([userId])
+  @@index([pendingProvider, pendingAddress])
   @@map("messaging_link_codes")
 }
 
@@ -3997,10 +4005,20 @@ model FreeByokTier {
   organizationId String
   account        ModelCreditAccount @relation(fields: [organizationId], references: [organizationId], onDelete: Cascade)
   tier           String
+  /// Set only on the free trial, whose computer hours count from here instead of each month.
+  startedAt      DateTime?
   expiresAt      DateTime
 
   @@id([organizationId, tier])
   @@map("free_byok_tiers")
+}
+
+/// An email address that had its free trial, as a keyed hash. Outlives the account.
+model FreeTrialClaim {
+  id        String   @id
+  createdAt DateTime @default(now())
+
+  @@map("free_trial_claims")
 }
 
 /// Current purchase, reservation, or expiry projection. Database triggers journal every change.

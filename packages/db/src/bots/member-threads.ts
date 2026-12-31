@@ -1,5 +1,10 @@
 import type { Actor, ConversationMode } from "@rakazo/contracts";
-import { ClientError, WAITING_ON_USER_RUN_STATUSES, WORKING_RUN_STATUSES } from "@rakazo/core";
+import {
+  ACTIVE_RUN_STATUSES,
+  ClientError,
+  WAITING_ON_USER_RUN_STATUSES,
+  WORKING_RUN_STATUSES,
+} from "@rakazo/core";
 import type { Prisma, PrismaClient } from "../database/client.js";
 import { runAsSystemInTransaction } from "../database/row-security.js";
 import { IsolationError } from "../database/scope.js";
@@ -293,6 +298,15 @@ export async function assertCanChangeLockedBot(
   return bot;
 }
 
+/** What restoring an archived bot takes: its owner or a Space owner, as `bots.restore` checks. */
+export function assertCanRestoreLockedBot(
+  tx: Prisma.TransactionClient,
+  actor: Pick<Actor, "spaceId" | "userId">,
+  botId: string,
+) {
+  return assertCanChangeLockedBot(tx, actor, botId, false, true);
+}
+
 /**
  * Holds the bot row and refuses a switch while a lesson is recording, since teaching needs the
  * shared computer, or while a run is going in one of its own chats: a run
@@ -324,19 +338,30 @@ export async function assertBotIdleForModeSwitch(
   );
   if (teaching)
     throw new ClientError("CONFLICT", "Stop teaching this bot before changing who sees its chats.");
-  const [active] = await tx.$queryRaw<Array<{ count: number }>>`
-    SELECT count(*)::int AS count FROM runs r
-    WHERE r."botId" = ${botId}
-      AND ((r.status = ANY(${[...WORKING_RUN_STATUSES]})
+  const [active] = await tx.$queryRaw<Array<{ working: number; waiting: number }>>`
+    SELECT
+      count(*) FILTER (
+        WHERE r.status = ANY(${[...WORKING_RUN_STATUSES]})
           AND NOT EXISTS (
             SELECT 1 FROM threads t WHERE t.id = r."threadId" AND t."groupId" IS NOT NULL
-          ))
-        OR (r.status = ANY(${[...WAITING_ON_USER_RUN_STATUSES]})
-          AND EXISTS (SELECT 1 FROM threads t WHERE t.id = r."threadId" AND t."botId" = ${botId})))`;
-  if (active?.count)
+          )
+      )::int AS working,
+      count(*) FILTER (
+        WHERE r.status = ANY(${[...WAITING_ON_USER_RUN_STATUSES]})
+          AND EXISTS (SELECT 1 FROM threads t WHERE t.id = r."threadId" AND t."botId" = ${botId})
+      )::int AS waiting
+    FROM runs r
+    WHERE r."botId" = ${botId}
+      AND r.status = ANY(${[...ACTIVE_RUN_STATUSES]})`;
+  if (active?.working)
     throw new ClientError(
       "CONFLICT",
       "Wait for this bot to finish before changing who sees its chats.",
+    );
+  if (active?.waiting)
+    throw new ClientError(
+      "CONFLICT",
+      "Answer or cancel this bot's pending request before changing who sees its chats.",
     );
 }
 

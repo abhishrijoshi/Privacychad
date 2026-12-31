@@ -177,7 +177,7 @@ function MessageBubbleBody(props: ComponentProps<typeof MessageBubbleContent>) {
           key={`question-${index}`}
           block={first}
           messageId={message.id}
-          target={target}
+          target={{ ...target, sideThreadId: props.sideThreadId }}
           canAnswer={props.canAnswer}
         />
       );
@@ -244,6 +244,7 @@ const MessageBubbleContent = memo(function MessageBubbleContent({
   showBotSenderName,
   bots,
   groupId,
+  sideThreadId,
   message,
   members,
   canAnswer,
@@ -410,10 +411,12 @@ const MessageBubbleContent = memo(function MessageBubbleContent({
     const peerBot = bots.find((bot) => bot.id === peerBotId);
     const peerMember = members?.find((member) => member.botId === peerBotId);
     const peerColor = peerBot?.color ?? peerMember?.color ?? tokens.mutedForeground;
+    const peerName =
+      botDisplayName(members, bots, peerBotId) ?? peerExchange?.peerBotName ?? peer ?? t`Bot`;
     return (
       <PeerReceiptLine
         peerBotId={peerBotId}
-        peerBotName={peerExchange?.peerBotName ?? peer ?? t`Bot`}
+        peerBotName={peerName}
         color={peerColor}
         avatarSet={peerBot?.avatarSet ?? peerMember?.avatarSet}
         count={peerExchange?.count ?? 1}
@@ -421,7 +424,7 @@ const MessageBubbleContent = memo(function MessageBubbleContent({
         actionProps={actionProps}
         onPress={
           !groupId && botId && peerBotId !== botId
-            ? () => onOpenPeerChat({ peerBotId, peerBotName: peer ?? t`Bot` })
+            ? () => onOpenPeerChat({ peerBotId, peerBotName: peerName })
             : undefined
         }
       />
@@ -520,7 +523,7 @@ const MessageBubbleContent = memo(function MessageBubbleContent({
                 block={askBlock}
                 messageId={message.id}
                 runId={message.runId}
-                target={artifactTarget}
+                target={{ ...artifactTarget, sideThreadId }}
                 canAnswer={canAnswer}
               />
             ) : isUndoableChange(askBlock) ? (

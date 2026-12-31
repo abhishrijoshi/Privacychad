@@ -23,6 +23,7 @@ const show = (on: Partial<BotEmployment>) =>
           state: "resting",
           sessions: 1,
           nextSessionAt: null,
+          nonstop: false,
           lastNote: null,
           plan: [],
           activity: [],

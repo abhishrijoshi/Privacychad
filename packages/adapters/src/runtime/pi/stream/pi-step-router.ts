@@ -12,6 +12,7 @@ const PAGE_TOOLS = new Set([
   "browser_navigate",
   "browser_snapshot",
   "browser_act",
+  "browser_run",
   "computer_observe",
   "computer_act",
 ]);

@@ -46,6 +46,7 @@ export const COMPUTER_IMAGE_CONTEXT_FILES = [
   "rakazo-code-net",
   "rakazo-code-proxy",
   "page_cover.py",
+  "page_script.py",
   "page_secrets.py",
   "session_hydrate.py",
   "install-agent-browser.sh",

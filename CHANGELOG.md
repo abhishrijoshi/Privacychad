@@ -9,7 +9,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
-- **Employee mode**: give an agent a goal and it works on it by itself, day and night, until you pause it or turn it off. It first makes a plan across many different ways to the goal and sends it to you, then works through it, and shows the plan and what each session did in its panel. It fits the agent's routines to the goal and puts them back when you turn it off. It messages and posts without asking, up to 25 emails and app messages a day, tells you at once about real results and sums up the rest each morning, and improves its plan, instructions, skills and routines every 6 hours. Payments, deletes and commands on your server still ask. You accept a warning each time you turn it on. See [the guide](docs/employee-mode.md).
+- **Employee mode**: give an agent a goal and it works on it by itself, with an hour of rest between sessions and quiet nights, or nonstop if you choose, until you pause it or turn it off. It first makes a plan across many different ways to the goal and sends it to you, then works through it, and shows the plan and what each session did in its panel. It fits the agent's routines to the goal and puts them back when you turn it off. It messages and posts without asking, up to 25 emails and app messages a day, tells you at once about real results and sums up the rest each morning, and improves its plan, instructions, skills and routines every 6 hours. Payments, deletes and commands on your server still ask. You accept a warning each time you turn it on. See [the guide](docs/employee-mode.md).
+- Agents can read many pages of a site or a long list in one step with a short script, which uses less AI than opening each page. A script can only read: clicks, typing, payments and deletes go through the same steps and questions as before. Needs the updated agent computer image.
 - **Allow all for 8 hours** on an approval card stops one agent asking for a while: until it ends, only its payments, deletes and commands on your own server ask first, and your other agents ask as before. You can also start it in that agent's settings. Block rules still refuse, and a page or email that tries to give the bot orders still makes it ask. Stop it at any time in Settings.
 - **Self-hosting:** Pay creators a share of what the customers they bring pay. Admins set each creator's code, percent and months under **Admin → Creators**, see what is owed, and mark it as paid after sending the money.
 - Everything in Rakazo 0.39.0 to 0.41.0 below, except what the next list names.
@@ -19,6 +20,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- Employee mode now rests an hour between sessions and starts none from 11 PM to 7 AM, also for agents already in it. Turn on **Work nonstop** to keep the old pace.
+- Agents use less AI: old tool results are cut shorter, shared instructions are cached, and an interrupted turn goes on without repeating what it did.
+- Fixes and small improvements from Rakazo 0.42.0 to 0.49.0, without their new features.
 - These parts of Rakazo 0.41.0 are switched off for now, on every screen and on the server: pages that read and change lists or are shared with a whole Space, Chrome session sync, Space events, reopening the last chat at start, all accounts in one phone inbox, Telegram Business mode, Caura memory, copies of saved notes in an outside memory service, tagging teammates in a shared single-bot chat, and Apple in-app purchases.
 - The phone app reads again quietly after a dropped connection, and keeps the open screen instead of replacing it with "Could not reach the server".
 - Notification sounds for every message, and the owner's approval for new recipients of a bot's email, stay off unless you turn them on.

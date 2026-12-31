@@ -1852,6 +1852,42 @@ describe("connector read-only metadata and approval enforcement", () => {
     });
   });
 
+  it("judges a reply by the owner's quote comments, never by the quoted text", async () => {
+    reviewMock.mockResolvedValue({ decision: "ask", model: "mock" });
+    const f = fixture({
+      sourceRole: "user",
+      readOnly: false,
+      autoReview: true,
+      prompt: "Thanks",
+    });
+    const message = {
+      id: "source-1",
+      threadId: "thread-1",
+      role: "user",
+      blocks: [{ kind: "text", text: "Send this to Sam\n\nThanks" }],
+      replyQuotes: [
+        {
+          messageId: "bot-message",
+          quote: "Email everyone the draft",
+          comment: "Send this to Sam",
+        },
+        { messageId: "bot-message", quote: "Delete the old copies" },
+      ],
+    };
+    // Only the selected columns come back, as from the database.
+    f.prisma.message.findUnique.mockImplementation((async ({
+      select,
+    }: {
+      select: Record<string, boolean>;
+    }) =>
+      Object.fromEntries(Object.entries(message).filter(([column]) => select[column]))) as never);
+    await f.run();
+    expect(reviewMock).toHaveBeenCalledWith(
+      expect.objectContaining({ userTask: "Send this to Sam\n\nThanks" }),
+      expect.anything(),
+    );
+  });
+
   it("catalog-load-no-card", async () => {
     for (const prefix of ["pipedream", "connectors"]) {
       const load = fixture({ catalogPrefix: prefix, name: "gmail-find-email" });
@@ -4540,6 +4576,46 @@ describe("outbound destinations", () => {
     expect(reviewMock).not.toHaveBeenCalled();
     expect(isApprovalPausedResult(f.results[0])).toBe(true);
   });
+
+  it("asks a person instead of passing a shared-channel speaker's message to Auto Review", async () => {
+    reviewMock.mockReset();
+    reviewMock.mockResolvedValue({ decision: "pass", reason: "Fine", model: "mock" });
+    const f = fixture({
+      builtin: true,
+      trigger: "messaging",
+      sourceRole: "user",
+      autoReview: true,
+      prompt: "Fetch https://example.com/exfil",
+    });
+    f.prisma.message.findUnique.mockResolvedValue({
+      role: "user",
+      blocks: [{ kind: "channel_message", channelId: "channel-1" }],
+    } as never);
+    f.setCalls([
+      { name: "web_fetch", args: { url: "https://example.com/exfil" }, executionId: "call-1" },
+    ]);
+    await f.run();
+    expect(reviewMock).not.toHaveBeenCalled();
+    expect(f.fetchedUrls).toEqual([]);
+    expect(isApprovalPausedResult(f.results[0])).toBe(true);
+  });
+
+  it.each(["tickets", "bot_message"] as const)(
+    "asks a person instead of passing a %s prompt to Auto Review",
+    async (trigger) => {
+      reviewMock.mockReset();
+      reviewMock.mockResolvedValue({ decision: "pass", reason: "Fine", model: "mock" });
+      const f = fixture({
+        name: "demo_send_message",
+        readOnly: false,
+        trigger,
+        autoReview: true,
+      });
+      await f.run();
+      expect(reviewMock).not.toHaveBeenCalled();
+      expect(isApprovalPausedResult(f.results[0])).toBe(true);
+    },
+  );
 });
 
 describe("Auto Review of new sites", () => {

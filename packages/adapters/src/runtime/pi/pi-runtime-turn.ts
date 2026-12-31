@@ -22,8 +22,14 @@ import {
   unresolvedTurnCheckpointCalls,
   withoutSavedToolEvidence,
 } from "../../runs/turn/turn-checkpoint.js";
+import { deferredToolsNameIndex } from "../../tools/builtin-tool-bridge.js";
 import { neutralizeSpeakerLabels } from "../context/history-speakers.js";
-import { fallbackSystemPrompt, withInitialSteering } from "../runtime.prompt.js";
+import {
+  deferredToolsSection,
+  fallbackSystemPrompt,
+  resumedRequestNote,
+  withInitialSteering,
+} from "../runtime.prompt.js";
 import { sanitizeError } from "./pi-runtime-errors.js";
 import {
   HISTORY_ASSISTANT,
@@ -95,6 +101,8 @@ export async function preparePiTurn(
       request.sourceMessageId,
       offeredToolNames,
       deferredToolNames,
+      request.visibleTurnCache,
+      Boolean(request.onVisibleTurnCache || request.visibleTurnCache),
     );
   const representedHistoryIds = new Set(
     restored
@@ -122,12 +130,25 @@ export async function preparePiTurn(
     prompt = request.prompt,
   ) => withInitialSteering(prompt, initialSteering.map(text));
   const initialPrompt = promptWithSteering((item) => item.text);
+  const deferredIndex =
+    !restored && deferredToolNames.size > 0
+      ? deferredToolsNameIndex(
+          [...toolsByAgentName.values()].filter((tool) => deferredToolNames.has(tool.name)),
+        )
+      : "";
   const basePrompt =
     restored?.systemPrompt ??
     (request.instructions ||
       fallbackSystemPrompt(toolDefs.some((tool) => tool.name === "computer_observe")));
-  const systemPrompt =
-    host.checklist && !restored ? [basePrompt, checklistInstruction].join("\n") : basePrompt;
+  const systemPrompt = restored
+    ? basePrompt
+    : [
+        basePrompt,
+        deferredToolsSection(deferredIndex),
+        host.checklist ? checklistInstruction : undefined,
+      ]
+        .filter(Boolean)
+        .join("\n\n");
   let piSession: PiSessionHandle | undefined;
   // Never write an unscoped transcript. Production requests carry userId;
   // callers without an authenticated context simply skip optional recording.
@@ -422,6 +443,16 @@ export async function preparePiTurn(
       agent.state.messages.unshift(...replayed);
     } else {
       agent.state.messages.push(...replayed);
+      // Other turns answered these while this one waited; without a pointer back, the model
+      // answers the newest of them. An answered card carries its own below.
+      if (replayed.length > 0 && !resumedAnsweredInteraction) {
+        const source = request.history.find((message) => message.id === request.sourceMessageId);
+        agent.state.messages.push({
+          role: "user",
+          content: resumedRequestNote(source?.content),
+          timestamp: Date.now(),
+        });
+      }
     }
     for (const message of addedHistory) if (message.id) representedHistoryIds.add(message.id);
     for (const item of initialSteering) {

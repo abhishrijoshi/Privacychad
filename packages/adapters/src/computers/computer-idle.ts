@@ -18,7 +18,7 @@ import {
   WorkspaceTooLargeError,
 } from "@rakazo/adapter-kit";
 import { COMPUTER_ALLOWANCE_USED_ERROR } from "@rakazo/contracts";
-import { controlAfterPause, RELEASED_CONTROL, stoppedComputer, withAbort } from "@rakazo/core";
+import { controlAfterPause, RELEASED_CONTROL, withAbort } from "@rakazo/core";
 import type { PrismaClient, ThreadEvents } from "@rakazo/db";
 import {
   createGroupRepos,
@@ -49,10 +49,13 @@ import {
 } from "./computer-idle-schedule.js";
 import { rollbackSuspension, screenLeaseIdForRun, toComputerRef } from "./computer-lifecycle.js";
 import { announceUnsavedHome, postComputerNote, reportStuckComputer } from "./computer-notes.js";
-import { needsOriginalDisk } from "./computer-recovery.js";
+import { lostComputerDiskUpdate } from "./computer-recovery.js";
 import { announceComputerStatus } from "./computer-status-events.js";
 import { checkpointComputerWorkspace, sleepDeferReason } from "./computer-workspace.js";
-import { LINUX_BACKGROUND_HOLDERS } from "./linux-background-holders.js";
+import {
+  LINUX_BACKGROUND_HOLDERS,
+  REAP_STALE_LINUX_BACKGROUND_HOLDERS,
+} from "./linux-background-holders.js";
 import { sandboxAllowanceUsedUp } from "./sandbox/sandbox-allowance.js";
 import {
   isSandboxDamagedError,
@@ -105,7 +108,7 @@ type SleepHold =
   | "coding_agent"
   | "suspension_claim_unavailable"
   | "suspension_claim_changed";
-const BACKGROUND_WORK_MARKER_PREFIX = "/tmp/rakazo-background-";
+export const BACKGROUND_WORK_MARKER_PREFIX = "/tmp/rakazo-background-";
 const BACKGROUND_WORK_IDLE_SENTINEL = "rakazo-background-idle";
 
 export const BACKGROUND_WORK_LAUNCH = [
@@ -291,6 +294,7 @@ export const BACKGROUND_WORK_PROBE = [
   LINUX_BACKGROUND_HOLDERS,
   'markers=("$prefix"*)',
   "if [ -d /proc ]; then",
+  REAP_STALE_LINUX_BACKGROUND_HOLDERS,
   `  holders="$(linux_background_holders --sweep "\${markers[@]}")" || exit 2`,
   '  [ -n "$holders" ] && exit 0',
   "  idle",
@@ -510,15 +514,16 @@ export async function sleepComputerIfIdle(
   };
   const ownClaim = { ...suspensionClaim, updatedAt: suspensionWindow(checkpointedAt) };
 
-  const clearGone = async (keepDisk = needsOriginalDisk(computer)) => {
-    // Without a backup, forgetting the disk would make the next wake look like a first boot.
-    const cleared = await deps.prisma.computer.updateMany({
-      where: ownClaim,
-      data: stoppedComputer({
-        machine: keepDisk ? "kept" : "gone",
-        control: "release",
+  const clearGone = async (ignoreOwnPending = false) => {
+    const cleared = await deps.prisma.$transaction(async (tx) =>
+      tx.computer.updateMany({
+        where: ownClaim,
+        data: await lostComputerDiskUpdate(tx, computer, {
+          control: "release",
+          ignorePendingAt: ignoreOwnPending ? checkpointedAt : undefined,
+        }),
       }),
-    });
+    );
     if (cleared.count === 1) {
       await recordComputerRunEnd(deps.prisma, computer, "gone");
       await endTeachingWithLease(deps, computer.spaceId, computer.controlLeaseId);
@@ -571,7 +576,7 @@ export async function sleepComputerIfIdle(
       return;
     }
   } catch (error) {
-    if (isSandboxGoneError(error)) return clearGone();
+    if (isSandboxGoneError(error)) return clearGone(true);
     if (shuttingDown) return failed(error);
     if (isSandboxPausedError(error)) {
       checkpoint = "paused";
@@ -615,7 +620,7 @@ export async function sleepComputerIfIdle(
     await Promise.all([
       deps.prisma.computer.findUnique({
         where: { id: computerId },
-        select: { state: true, providerRef: true, updatedAt: true, homeBackupPendingAt: true },
+        select: { state: true, providerRef: true, updatedAt: true },
       }),
       runHold(),
       graceEndsAt(),
@@ -650,7 +655,7 @@ export async function sleepComputerIfIdle(
       deps.sandbox.stop(ref, ctx, discardUnsaved ? { discardUnsaved } : undefined),
     );
   } catch (error) {
-    if (isSandboxGoneError(error)) return clearGone(needsOriginalDisk({ ...computer, ...current }));
+    if (isSandboxGoneError(error)) return clearGone();
     return failed(error);
   }
   const stopMs = Math.round(performance.now() - stopStarted);

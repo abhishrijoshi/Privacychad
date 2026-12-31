@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import type { RealtimeFanout } from "@rakazo/adapter-kit";
-import { DATABASE_KEEPALIVE } from "@rakazo/db";
+import { settleWithTimeout } from "@rakazo/core";
+import { DATABASE_KEEPALIVE, setServerKeepalive } from "@rakazo/db";
 import { bestEffort } from "@rakazo/logging";
 import type { Notification } from "pg";
 import { Client } from "pg";
@@ -9,6 +10,8 @@ const POSTGRES_CHANNEL = "rakazo_events";
 const isChange = (topic: string) =>
   topic.startsWith("space-changes:") || topic.startsWith("organization-changes:");
 const MAX_NOTIFY_PAYLOAD_BYTES = 7_900;
+/** A database that vanished never confirms the close, and TCP gives up only after many minutes. */
+const CLOSE_TIMEOUT_MS = 5_000;
 
 type Subscriber = (payload: string) => void;
 
@@ -29,6 +32,7 @@ export interface RealtimeListenerClient {
   on(event: "notification", listener: (notification: Notification) => void): this;
   on(event: "error" | "end", listener: () => void): this;
   removeAllListeners(): this;
+  readonly connection: { readonly stream: { destroy(): unknown } };
 }
 
 export interface PostgresRealtimeOptions {
@@ -172,6 +176,7 @@ export class PostgresRealtimeFanout implements RealtimeFanout {
     candidate.on("end", disconnected);
     try {
       await candidate.connect();
+      await setServerKeepalive(candidate);
       await candidate.query(`LISTEN ${POSTGRES_CHANNEL}`);
       if (this.closed || this.subscribers.size === 0 || this.connectingClient !== candidate) {
         await this.disposeClient(candidate);
@@ -249,7 +254,9 @@ export class PostgresRealtimeFanout implements RealtimeFanout {
 
   private async disposeClient(client: RealtimeListenerClient): Promise<void> {
     client.removeAllListeners();
-    await bestEffort("close realtime listener connection", client.end());
+    const ending = bestEffort("close realtime listener connection", client.end());
+    if ((await settleWithTimeout(ending, CLOSE_TIMEOUT_MS)) === "timeout")
+      client.connection.stream.destroy();
   }
 }
 

@@ -34,6 +34,7 @@ export function errorText(error: unknown, fallback = t`Something went wrong. Try
     return t`This app needs its own sign-in setup to connect.`;
   if (errorCode(error) === MCP_OAUTH_CLIENT_REQUIRED) return t`Needs an OAuth client ID`;
   if (errorCode(error) === COMPUTER_RUNNING_ERROR) return t`Stop the computer first.`;
+  if (errorCode(error) === "INVALID_EMAIL") return credentialIssueText("email");
   return (
     voiceAccountErrorText(error) ??
     userErrorMessage(error, { fallback, offline: t`Could not reach the server` })
@@ -74,6 +75,11 @@ export function authErrorText(body: unknown, fallback: string): string {
   if (code === "PASSWORD_TOO_LONG")
     return t`Password must be ${ph({ max: MAX_PASSWORD_LENGTH })} characters or fewer`;
   if (code === "EMAIL_DELETION_UNAVAILABLE") return t`Could not continue`;
+  if (code === "HUMAN_CHECK_REQUIRED")
+    return t`Update the app to make an account, or sign up on the website`;
+  if (code === "HUMAN_CHECK_FAILED") return t`Could not confirm you’re human. Try again.`;
+  if (code === "HUMAN_CHECK_UNAVAILABLE")
+    return t`The human check is not answering. Try again in a moment.`;
   if (code === "INVALID_OTP") return t`Invalid code`;
   if (code === "OTP_EXPIRED" || code === "TOO_MANY_ATTEMPTS") return t`Request a new code`;
   return authErrorMessage(body, {
