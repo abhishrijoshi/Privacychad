@@ -193,7 +193,7 @@ describe("probeApiBase", () => {
       probeApiBase("https://app.example.com", fetchImpl as typeof fetch),
     ).resolves.toEqual({
       ok: false,
-      error: "That URL did not look like a Rakazo server",
+      error: "That URL did not look like a privacychad server",
     });
   });
 });

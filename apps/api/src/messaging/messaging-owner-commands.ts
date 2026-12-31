@@ -94,7 +94,7 @@ export async function tryRedeemLinkCode(
             idempotencyKey: held.promptKey,
             kind: "link",
             threadId: event.threadId,
-            body: `This connects this chat to the Rakazo account ${maskEmail(user.email)} and the agent "${bot?.name ?? "your agent"}". Reply YES to connect.`,
+            body: `This connects this chat to the privacychad account ${maskEmail(user.email)} and the agent "${bot?.name ?? "your agent"}". Reply YES to connect.`,
           },
         ],
         { replace: true },

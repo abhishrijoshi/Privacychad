@@ -59,7 +59,7 @@ name: Auth
 - inputText: "::::"
 - tapOn: "Save"
 - extendedWaitUntil:
-    visible: "That doesn.*look like a URL|Could not reach that server|That URL did not look like a Rakazo server|Enter a server URL"
+    visible: "That doesn.*look like a URL|Could not reach that server|That URL did not look like a privacychad server|Enter a server URL"
     timeout: 15000
 - waitForAnimationToEnd:
     timeout: 3000

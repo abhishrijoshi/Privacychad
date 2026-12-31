@@ -4571,7 +4571,7 @@ describe("createMessagingInboundHandler linking", () => {
     idempotencyKey: "link-ask:code-1",
     kind: "link",
     threadId: "sendblue:dm-1",
-    body: 'This connects this chat to the Rakazo account el•r@example.com and the agent "Chief". Reply YES to connect.',
+    body: 'This connects this chat to the privacychad account el•r@example.com and the agent "Chief". Reply YES to connect.',
   });
 
   /** The provider took every recorded message, a moment before the person's next reply. */

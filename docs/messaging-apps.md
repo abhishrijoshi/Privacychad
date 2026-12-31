@@ -20,7 +20,7 @@ set them up using the [messaging setup guide](./self-host-integrations.md#messag
 1. Open **Settings → Apps and logins → Messaging**.
 2. Choose **Connect** next to the app. With more than one bot, pick the bot it should talk to.
 3. Send the code shown from that app within 10 minutes.
-4. The first time, the bot replies with the Rakazo account the code belongs to. Check it is yours
+4. The first time, the bot replies with the privacychad account the code belongs to. Check it is yours
    and reply **YES**.
 
 From then on, messages you send there go to that bot's chat, and its replies come back to you there.
