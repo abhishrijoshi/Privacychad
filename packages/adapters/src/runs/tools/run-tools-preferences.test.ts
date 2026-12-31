@@ -256,7 +256,7 @@ describe("update_preferences", () => {
   });
 
   it("applies a change the owner approved after outside content", async () => {
-    const { users, call } = fakeAccount(true, true, "update_preferences");
+    const { users, call, publishSpaceChange } = fakeAccount(true, true, "update_preferences");
     await expect(call({ timezone: "Asia/Tokyo" })).resolves.toMatchObject({
       timezone: "Asia/Tokyo",
     });

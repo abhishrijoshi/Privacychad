@@ -32,8 +32,11 @@ import {
   signalPageUsers,
 } from "@rakazo/db";
 import { bestEffort } from "@rakazo/logging";
+import {
   authoredViewerCode,
-import { pageCollectionBindings, pageLiveBindings } from "@rakazo/page-kit/compile";
+  pageCollectionBindings,
+  pageLiveBindings,
+} from "@rakazo/page-kit/compile";
 import { isPageIcon } from "@rakazo/page-kit/icon-names";
 import { checkPageSource, PAGE_KIT_GUIDE, PAGE_LISTS_GUIDE } from "@rakazo/page-kit/validate";
 import { z } from "zod";

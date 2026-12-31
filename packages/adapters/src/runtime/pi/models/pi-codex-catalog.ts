@@ -4,6 +4,7 @@ import type { ThinkingLevel } from "@rakazo/contracts";
 import { canonicalPiProviderId, ThinkingLevelSchema } from "@rakazo/contracts";
 import { ClientError, deadlineSignal, isTimeoutError, readResponseWithin } from "@rakazo/core";
 import type { PrismaClient } from "@rakazo/db";
+import { bestEffort } from "@rakazo/logging";
 import {
   CODEX_CLIENT_VERSION,
   INVALID,

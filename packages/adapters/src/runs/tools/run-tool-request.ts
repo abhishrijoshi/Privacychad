@@ -28,7 +28,6 @@ import { externalLoginUseRefusal } from "../../credential-providers/external-log
 import { preparePhoneUsage } from "../../devices/tools/phone-app-usage.js";
 import { PHONE_APP_USAGE_TOOL } from "../../devices/tools/phone-app-usage.tool-definition.js";
 import { sanitizeConnectorError } from "../../integrations/connector-safety.js";
-import { McpServerUnavailableError } from "../../mcp/sessions/mcp-connection-errors.js";
 import { paidRequestEffect, restorePaidRequest } from "../../payments/paid-request.js";
 import type {
   DeletePress,
@@ -78,7 +77,6 @@ import { assertConnectorToolArgs, CATALOG_EXECUTE } from "../../tools/lazy-tool-
 import { SCHEDULE_TOOL_NAMES } from "../../tools/schedule-tools.js";
 import { listAgentSkillRecords, SKILL_TOOL_NAMES } from "../../tools/skill-tools.js";
 import type { RunContext } from "../assembly/run-context.js";
-import { recordOutsideText } from "../assembly/run-context.js";
 import { isRunTainted, markReadOutsideContent } from "../assembly/run-context.js";
 import {
   approvalReplayEffectToolName,
