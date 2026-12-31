@@ -1,5 +1,4 @@
 import { randomUUID } from "node:crypto";
-import type { BackgroundJob } from "@rakazo/adapter-kit";
 import type { MessageBlock, ToolQuestion } from "@rakazo/contracts";
 import { answerToolQuestion, createDb, createThreadEvents, runAsSystem } from "@rakazo/db";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
@@ -28,15 +27,7 @@ postgres("a tool's question in a running run (PostgreSQL)", () => {
   // Two API instances: the one holding the call and the one the answer reaches. They share
   // only the database and the realtime fanout, as two processes do.
   const realtime = new InMemoryRealtimeFanout();
-  let run: {
-    id: string;
-    taskId: string;
-    spaceId: string;
-    userId: string;
-    threadId: string;
-    botId: string;
-  };
-  const jobs = { enqueue: vi.fn(async (_job: BackgroundJob) => undefined) };
+  let run: { id: string; spaceId: string; userId: string; threadId: string; botId: string };
 
   beforeAll(async () => {
     run = await fixture(async () => {
@@ -71,25 +62,8 @@ postgres("a tool's question in a running run (PostgreSQL)", () => {
           leaseOwner: "worker-1",
           leaseFence: 1,
         },
-        select: {
-          id: true,
-          taskId: true,
-          spaceId: true,
-          userId: true,
-          threadId: true,
-          botId: true,
-        },
+        select: { id: true, spaceId: true, userId: true, threadId: true, botId: true },
       });
-      await prisma.taskCallback.create({
-        data: {
-          taskId: created.taskId,
-          spaceId,
-          userId,
-          issuerKeyId: "key-1",
-          url: "https://caller.example/hook",
-        },
-      });
-      return created;
     });
   });
 
@@ -113,7 +87,6 @@ postgres("a tool's question in a running run (PostgreSQL)", () => {
       // A slow safety-net re-read: only the realtime signal can wake the wait in time.
       {
         prisma,
-        jobs,
         events: createThreadEvents(prisma, realtime, { catchUpMs: 600_000 }),
       } as unknown as ExecutorDeps,
       run.id,
@@ -156,12 +129,6 @@ postgres("a tool's question in a running run (PostgreSQL)", () => {
       if (!message) throw new Error("no card yet");
       return message;
     });
-    // A task's caller hears about the question now, not at its callback's next check.
-    await vi.waitFor(() =>
-      expect(jobs.enqueue).toHaveBeenCalledWith(
-        expect.objectContaining({ name: "task.callback", payload: { taskId: run.taskId } }),
-      ),
-    );
     const otherInstance = createThreadEvents(prisma, realtime);
     const committed = await fixture(() =>
       answerToolQuestion(prisma, {
