@@ -10949,8 +10949,16 @@ msgid "It will not be sent."
 msgstr "不會傳送。"
 
 #: packages/i18n/src/bots/employee.ts
-msgid "It works day and night on your AI model. Set a spending limit with your AI provider."
-msgstr "它會日夜使用你的 AI 模型工作。請在你的 AI 供應商設定支出上限。"
+msgid "It works all day on your AI model, and at night too when set to nonstop. Set a spending limit with your AI provider."
+msgstr "它整天使用你的 AI 模型工作，設為不間斷時夜間也會工作。請在你的 AI 供應商處設定支出上限。"
+
+#: packages/i18n/src/bots/employee.ts
+msgid "Work nonstop"
+msgstr "不間斷工作"
+
+#: packages/i18n/src/bots/employee.ts
+msgid "Day and night with 5 minutes of rest, which uses much more AI. When off, it rests an hour between sessions and doesn't start any from 11 PM to 7 AM."
+msgstr "日夜工作，每次只休息 5 分鐘，會使用多得多的 AI。關閉時，每次工作之間休息一小時，晚上 11 點到早上 7 點不會開始工作。"
 
 #: apps/mobile/components/swipe/swipe-agents-feed.tsx
 msgid "It's waiting for you"

@@ -6,6 +6,8 @@ import {
   employeeGoalLabel,
   employeeModeLabel,
   employeeModeNote,
+  employeeNonstopLabel,
+  employeeNonstopNote,
   employeeRisks,
   employeeSaveFailed,
   employeeStatus,
@@ -75,6 +77,11 @@ function EmployeeMode({ botId, serverAccess }: { botId: string; serverAccess: bo
     stale,
     onFailed,
   });
+  const pace = useSave({
+    save: (nonstop: boolean, send) => send("employment/setNonstop", { botId, nonstop }),
+    stale,
+    onFailed,
+  });
   // A server from before Employee mode, or a read that failed: nothing to turn on.
   if (read.isError && !read.data) return null;
   const on = read.data ?? null;
@@ -101,6 +108,13 @@ function EmployeeMode({ botId, serverAccess }: { botId: string; serverAccess: bo
             tinted
             disabled={pause.pending}
             onPress={() => pause.run(!paused)}
+          />
+          <SettingsSwitch
+            label={employeeNonstopLabel()}
+            detail={employeeNonstopNote()}
+            value={on.nonstop}
+            disabled={pace.pending}
+            onChange={(nonstop) => pace.run(nonstop)}
           />
           <EmployeeWork on={on} />
         </>
@@ -135,11 +149,12 @@ function GoalSheet({
   const starting = saved === null;
   const approvals = useScreenQuery(rpcQuery("autoReview/get", {}), { enabled: starting });
   const [goal, setGoal] = useState(saved ?? "");
+  const [nonstop, setNonstop] = useState(false);
   const [accepted, setAccepted] = useState(false);
   const save = useSave({
     save: (next: string, send) =>
       starting
-        ? send("employment/start", { botId, goal: next, acceptedRisks: true })
+        ? send("employment/start", { botId, goal: next, nonstop, acceptedRisks: true })
         : send("employment/setGoal", { botId, goal: next }),
     stale: [rpcQuery("employment/get", { botId }).queryKey],
     onSaved: onClose,
@@ -178,6 +193,15 @@ function GoalSheet({
           />
           {starting ? (
             <>
+              <View style={styles.accept}>
+                <SettingsSwitch
+                  label={employeeNonstopLabel()}
+                  detail={employeeNonstopNote()}
+                  value={nonstop}
+                  disabled={save.pending}
+                  onChange={setNonstop}
+                />
+              </View>
               {employeeRisks({ serverAccess, neverAsk: approvals.data?.mode === "never" }).map(
                 (risk) => (
                   <Text key={risk.id} style={styles.text}>

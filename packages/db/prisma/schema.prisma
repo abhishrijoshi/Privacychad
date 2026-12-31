@@ -2274,6 +2274,8 @@ model BotEmployment {
   spaceId    String
   userId     String
   goal       String
+  /// Works day and night with short rests; otherwise an hour apart, and not at night.
+  nonstop    Boolean   @default(false)
   /// When its person last accepted the warning, which each turning on asks for.
   acceptedAt DateTime
   pausedAt   DateTime?

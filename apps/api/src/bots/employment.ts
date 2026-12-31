@@ -1,6 +1,7 @@
 import { routineJobKey, routineWakeupJob } from "@rakazo/adapter-kit";
 import {
   EMPLOYEE_MADE,
+  EMPLOYEE_REST_MINUTES,
   EMPLOYEE_REVIEW,
   EMPLOYEE_REVIEW_EVERY_MS,
   EMPLOYEE_TAKEN,
@@ -8,6 +9,7 @@ import {
   employeeNotes,
   employeePlan,
   employeeRoutines,
+  employeeStartTime,
   othersWroteToBot,
   restoreTakenRoutines,
   stopThreadRuns,
@@ -80,6 +82,7 @@ export async function readEmployment(
   const notes = employeeNotes(employment.log);
   return {
     goal: employment.goal,
+    nonstop: employment.nonstop,
     state,
     sessions,
     nextSessionAt: state === "resting" ? (work?.nextRunAt?.toISOString() ?? null) : null,
@@ -122,7 +125,7 @@ async function showInLists(deps: RouterDeps, actor: Actor, botId: string) {
 export async function startEmployment(
   deps: RouterDeps,
   actor: Actor,
-  { botId, goal }: { botId: string; goal: string },
+  { botId, goal, nonstop = false }: { botId: string; goal: string; nonstop?: boolean },
 ): Promise<BotEmployment> {
   const bot = await ownBot(deps, actor, botId);
   const refused = await allowAllRefusal(deps.prisma, actor, "Employee mode");
@@ -144,12 +147,13 @@ export async function startEmployment(
           spaceId: actor.spaceId,
           userId: actor.userId,
           goal,
+          nonstop,
           acceptedAt: now,
           summaryAt: now,
         },
       });
       await tx.routine.deleteMany({ where: { botId, role: { in: SESSIONS } } });
-      for (const routine of employeeRoutines(goal, now)) {
+      for (const routine of employeeRoutines(goal, now, nonstop)) {
         const { id } = await tx.routine.create({
           data: {
             ...routine,
@@ -181,9 +185,49 @@ export async function setEmploymentGoal(
 ): Promise<BotEmployment> {
   await ownEmployment(deps, actor, botId);
   await deps.prisma.$transaction(async (tx) => {
-    await tx.botEmployment.update({ where: { botId }, data: { goal, stalled: 0 } });
-    for (const { role, prompt } of employeeRoutines(goal, new Date()))
+    const { nonstop } = await tx.botEmployment.update({
+      where: { botId },
+      data: { goal, stalled: 0 },
+      select: { nonstop: true },
+    });
+    for (const { role, prompt } of employeeRoutines(goal, new Date(), nonstop))
       await tx.routine.updateMany({ where: { botId, role }, data: { prompt } });
+  });
+  return saved(deps, actor, botId);
+}
+
+/** Day and night, or with an hour of rest and quiet nights; its next session follows at once. */
+export async function setEmploymentPace(
+  deps: RouterDeps,
+  actor: Actor,
+  { botId, nonstop }: { botId: string; nonstop: boolean },
+): Promise<BotEmployment> {
+  await ownEmployment(deps, actor, botId);
+  const now = new Date();
+  await deps.prisma.$transaction(async (tx) => {
+    const { goal } = await tx.botEmployment.update({
+      where: { botId },
+      data: { nonstop },
+      select: { goal: true },
+    });
+    for (const { role, prompt, crons } of employeeRoutines(goal, now, nonstop)) {
+      const routine = await tx.routine.findFirst({
+        where: { botId, role },
+        select: { id: true, active: true, nextRunAt: true, timezone: true },
+      });
+      if (!routine) continue;
+      const soon = new Date(now.getTime() + EMPLOYEE_REST_MINUTES.min * 60_000);
+      const due = routine.nextRunAt;
+      const nextRunAt =
+        !routine.active || !due
+          ? due
+          : nonstop && role === EMPLOYEE_WORK && due > soon
+            ? soon
+            : employeeStartTime(due, routine.timezone, { nonstop });
+      await tx.routine.update({ where: { id: routine.id }, data: { prompt, crons, nextRunAt } });
+      if (nextRunAt && nextRunAt.getTime() !== due?.getTime())
+        await deps.jobs.enqueueIn(tx, routineWakeupJob(routine.id, nextRunAt));
+    }
   });
   return saved(deps, actor, botId);
 }
@@ -226,14 +270,21 @@ export async function pauseEmployment(
     return saved(deps, actor, botId);
   }
   await deps.prisma.$transaction(async (tx) => {
-    await tx.botEmployment.update({ where: { botId }, data: { pausedAt: null, stalled: 0 } });
+    const { nonstop } = await tx.botEmployment.update({
+      where: { botId },
+      data: { pausedAt: null, stalled: 0 },
+      select: { nonstop: true },
+    });
     const sessions = await tx.routine.findMany({
       where: { botId, role: { in: SESSIONS }, active: false },
-      select: { id: true, role: true },
+      select: { id: true, role: true, timezone: true },
     });
-    for (const { id, role } of sessions) {
-      const nextRunAt =
-        role === EMPLOYEE_WORK ? now : new Date(now.getTime() + EMPLOYEE_REVIEW_EVERY_MS);
+    for (const { id, role, timezone } of sessions) {
+      const nextRunAt = employeeStartTime(
+        role === EMPLOYEE_WORK ? now : new Date(now.getTime() + EMPLOYEE_REVIEW_EVERY_MS),
+        timezone,
+        { nonstop },
+      );
       await tx.routine.update({ where: { id }, data: { active: true, nextRunAt } });
       await deps.jobs.enqueueIn(tx, routineWakeupJob(id, nextRunAt));
     }

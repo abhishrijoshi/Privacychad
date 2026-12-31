@@ -74,8 +74,8 @@ describe.skipIf(!enabled)("Employee mode (PostgreSQL)", () => {
         sessionId,
       },
     }).employment;
-  const start = () =>
-    client().start({ botId: me.botId, goal: "Grow the shop", acceptedRisks: true });
+  const start = (nonstop = true) =>
+    client().start({ botId: me.botId, goal: "Grow the shop", nonstop, acceptedRisks: true });
   const session = (role: string) =>
     prisma.routine.findFirstOrThrow({ where: { botId: me.botId, role } });
   const employment = () => prisma.botEmployment.findUniqueOrThrow({ where: { botId: me.botId } });
@@ -282,6 +282,22 @@ describe.skipIf(!enabled)("Employee mode (PostgreSQL)", () => {
     expect(await end()).toBe(60);
     expect(await end({ progress: true })).toBe(5);
     expect(await client().get({ botId: me.botId })).toMatchObject({ lastNote: "Did a step" });
+  });
+
+  it("rests an hour and stays quiet at night unless its owner chose nonstop", async () => {
+    await start(false);
+    const work = await session("employee_work");
+    await prisma.routine.updateMany({ where: { botId: me.botId }, data: { timezone: "UTC" } });
+    const end = async (at: string) => {
+      await settle(await runOf(work.id), new Date(at));
+      return (await session("employee_work")).nextRunAt!.toISOString();
+    };
+    await planned([{ title: "One" }]);
+    expect(await end("2027-03-01T10:20:00.000Z")).toBe("2027-03-01T11:20:00.000Z");
+    expect(await end("2027-03-01T22:20:00.000Z")).toBe("2027-03-02T07:00:00.000Z");
+    await client().setNonstop({ botId: me.botId, nonstop: true });
+    expect((await session("employee_work")).crons[0]).toMatch(/^\d+,\d+,\d+ \* /);
+    expect(await end("2027-03-01T22:20:00.000Z")).toBe("2027-03-01T22:25:00.000Z");
   });
 
   it("changes the owner's routines for its goal and puts them back when it is turned off", async () => {

@@ -5,10 +5,11 @@ Employee mode gives one agent a goal that it works on by itself. Only the agent'
 ## What it does
 
 - **A plan first.** The first session looks at the product, the accounts it is signed in to, its routines and files, and past results. Then it writes 8 to 15 pieces of work with targets, across clearly different ways to the goal, and sends you the plan in its chat.
-- **Work sessions.** Each one works through several pieces for up to about 45 minutes and leaves a note for the next, which starts 5 minutes later. A session that wants to stop early while the plan has open work is sent back once. It rests longer, up to an hour, only when every piece waits for a time or for you, or after 3 sessions without progress.
+- **Work sessions.** Each one works through several pieces for up to about 45 minutes and leaves a note for the next, which starts an hour later. None starts between 11 PM and 7 AM in your time zone, except the very first one when you turn it on at night. A session that wants to stop early while the plan has open work is sent back once; one with nothing useful left to do ends.
+- **Nonstop.** Turn on **Work nonstop**, when you turn Employee mode on or later, to have it work day and night with 5 minutes between sessions. It then rests longer, up to an hour, only when every piece waits for a time or for you, or after 3 sessions without progress, and always looks for more work. This uses much more of your AI account.
 - **Your routines.** Right after the plan, and at each later review, it may change, pause or replace the agent's existing routines so that they serve the goal. The originals are kept.
 - **Updates.** The agent's panel shows the plan, what came of each piece, and what each session did. A real result, a problem or a decision for you is posted in its chat at once. Everything else waits for one summary, due from 8:00 in your time zone. When it needs your answer, the question appears like any other and its next sessions go on without it, until 3 questions wait.
-- **A review every 6 hours.** It compares results with targets and may change its plan, memory, skills, routines and instructions, then tells you what it changed. A review has no web, email, files, apps or computer. If you edit the instructions while one runs, your text stays. Older instructions can be restored in the agent's settings.
+- **A review every 6 hours**, by day only unless it works nonstop. It compares results with targets and may change its plan, memory, skills, routines and instructions, then tells you what it changed. A review has no web, email, files, apps or computer. If you edit the instructions while one runs, your text stays. Older instructions can be restored in the agent's settings.
 
 ## Limits per site
 
@@ -35,4 +36,4 @@ It is refused to guests, where the organization asks for approvals, and on an ag
 
 ## Cost
 
-Sessions run day and night, all on your own model account. Start with one agent, look at **Usage** after the first day, and set a spending limit with your AI provider.
+Sessions run through the day, or day and night when set to nonstop, all on your own model account. Routines the agent makes for itself run at the times it gave them, so look at those too. Start with one agent, look at **Usage** after the first day, and set a spending limit with your AI provider.

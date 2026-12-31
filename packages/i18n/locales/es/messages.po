@@ -10948,8 +10948,16 @@ msgid "It will not be sent."
 msgstr "No se enviará."
 
 #: packages/i18n/src/bots/employee.ts
-msgid "It works day and night on your AI model. Set a spending limit with your AI provider."
-msgstr "Trabaja día y noche con tu modelo de IA. Fija un límite de gasto con tu proveedor de IA."
+msgid "It works all day on your AI model, and at night too when set to nonstop. Set a spending limit with your AI provider."
+msgstr "Trabaja todo el día con tu modelo de IA, y también de noche si eliges sin parar. Pon un límite de gasto en tu proveedor de IA."
+
+#: packages/i18n/src/bots/employee.ts
+msgid "Work nonstop"
+msgstr "Trabajar sin parar"
+
+#: packages/i18n/src/bots/employee.ts
+msgid "Day and night with 5 minutes of rest, which uses much more AI. When off, it rests an hour between sessions and doesn't start any from 11 PM to 7 AM."
+msgstr "Día y noche con 5 minutos de descanso, lo que usa mucha más IA. Si está desactivado, descansa una hora entre sesiones y no empieza ninguna de 23:00 a 7:00."
 
 #: apps/mobile/components/swipe/swipe-agents-feed.tsx
 msgid "It's waiting for you"

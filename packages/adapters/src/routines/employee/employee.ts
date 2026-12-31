@@ -1,4 +1,3 @@
-import { randomInt } from "node:crypto";
 import type { JobPublisher } from "@rakazo/adapter-kit";
 import { routineJobKey, routineWakeupJob } from "@rakazo/adapter-kit";
 import { EMPLOYEE_MESSAGES_PER_DAY } from "@rakazo/contracts";
@@ -17,6 +16,14 @@ import type { RunContext } from "../../runs/assembly/run-context.js";
 import { isSubagentToolExecution } from "../../runs/lifecycle/run-effects.js";
 import { isDelegatedRun, loadRunOrigin } from "../../runs/lifecycle/run-origin.js";
 import type { ToolCall } from "../../runs/tools/run-tool-gate.js";
+import {
+  EMPLOYEE_CALM_REST_MINUTES,
+  employeeHeldUntil,
+  employeeMinute,
+  employeeReviewCrons,
+  employeeStartTime,
+  employeeWorkCrons,
+} from "./employee-pace.js";
 import {
   EMPLOYEE_NEEDS_PLAN,
   employeeKeepWorking,
@@ -90,42 +97,48 @@ const employedBy = (userId: string) =>
     employment: { is: { userId, pausedAt: null } },
   }) satisfies Prisma.BotWhereInput;
 
-/** Every 20 minutes, from this minute of the hour. */
-const workCron = (minute: number) =>
-  `${[0, 20, 40]
-    .map((offset) => (minute + offset) % 60)
-    .sort((a, b) => a - b)
-    .join(",")} * * * *`;
-
 /**
  * The two routines behind Employee mode. A session that ends sets the next (see
  * `settleEmployeeSession`); their schedules only follow one that did not, such as one that waits
  * for the owner's answer.
  */
-export function employeeRoutines(goal: string, now: Date) {
-  const minute = randomInt(60);
+export function employeeRoutines(goal: string, now: Date, nonstop: boolean) {
+  const minute = employeeMinute([]);
+  const pace = { nonstop };
   return [
     {
       role: EMPLOYEE_WORK,
       name: "Employee mode",
-      prompt: employeeWorkPrompt(goal),
-      crons: [workCron(minute)],
+      prompt: employeeWorkPrompt(goal, nonstop),
+      crons: employeeWorkCrons(minute, pace),
       nextRunAt: now,
     },
     {
       role: EMPLOYEE_REVIEW,
       name: "Employee mode review",
-      prompt: employeeReviewPrompt(goal),
-      crons: [`${minute} */6 * * *`],
+      prompt: employeeReviewPrompt(goal, nonstop),
+      crons: employeeReviewCrons(minute, pace),
       nextRunAt: new Date(now.getTime() + EMPLOYEE_REVIEW_EVERY_MS),
     },
   ];
 }
 
-/** Why this session may not start, if it may not: Employee mode is off, paused or someone else's. */
-export async function employeeSessionEnded(
-  prisma: PrismaClient,
-  routine: { id: string; role: string | null; botId: string; userId: string },
+/**
+ * Whether this session may not start: Employee mode is off, paused or someone else's, or it is
+ * night or too soon at the calm pace, and then the session is set for later.
+ */
+export async function employeeSessionHeld(
+  { prisma, jobs }: { prisma: PrismaClient; jobs: JobPublisher },
+  routine: {
+    id: string;
+    role: string | null;
+    botId: string;
+    userId: string;
+    timezone: string;
+    crons: string[];
+    nextRunAt: Date | null;
+  },
+  now = new Date(),
 ): Promise<boolean> {
   if (routine.role !== EMPLOYEE_WORK && routine.role !== EMPLOYEE_REVIEW) return false;
   const employed = await prisma.bot.count({
@@ -135,29 +148,71 @@ export async function employeeSessionEnded(
     // The saved text follows the app's version, so an update reaches agents already employed.
     const employment = await prisma.botEmployment.findUnique({
       where: { botId: routine.botId },
-      select: { goal: true },
+      select: { goal: true, nonstop: true, plan: true },
     });
-    const { crons } = await prisma.routine.findUniqueOrThrow({
+    if (!employment) return false;
+    const work = routine.role === EMPLOYEE_WORK;
+    const text = work ? employeeWorkPrompt : employeeReviewPrompt;
+    const crons = (work ? employeeWorkCrons : employeeReviewCrons)(
+      employeeMinute(routine.crons),
+      employment,
+    );
+    await prisma.routine.updateMany({
       where: { id: routine.id },
-      select: { crons: true },
+      data: { prompt: text(employment.goal, employment.nonstop), crons },
     });
-    const hourly = /^(\d+) \* \* \* \*$/.exec(crons[0] ?? "")?.[1];
-    const text = routine.role === EMPLOYEE_WORK ? employeeWorkPrompt : employeeReviewPrompt;
-    if (employment)
-      await prisma.routine.updateMany({
-        where: { id: routine.id },
-        data: {
-          prompt: text(employment.goal),
-          ...(hourly ? { crons: [workCron(Number(hourly))] } : {}),
-        },
-      });
-    return false;
+    // Its owner just turned it on: the first session makes the plan at once, whatever the time.
+    if (work && !employeePlan(employment.plan) && !(await sessionsBefore(prisma, routine.id)))
+      return false;
+    const until = employeeHeldUntil({
+      pace: employment,
+      timezone: routine.timezone,
+      now,
+      lastEndedAt: work ? await lastSessionEnd(prisma, routine.id) : null,
+    });
+    if (!until) return false;
+    // A review moves to its own next time, so the morning does not bring two.
+    const nextRunAt = work ? until : (nextCronDateAcross(crons, now, routine.timezone) ?? until);
+    const { count } = await prisma.routine.updateMany({
+      where: { id: routine.id, active: true, nextRunAt: routine.nextRunAt },
+      data: { nextRunAt },
+    });
+    if (count) await jobs.enqueue(routineWakeupJob(routine.id, nextRunAt));
+    return true;
   }
   await prisma.routine.updateMany({
     where: { id: routine.id },
     data: { active: false, nextRunAt: null },
   });
   return true;
+}
+
+const sessionsBefore = (prisma: PrismaClient, routineId: string) =>
+  prisma.run.count({ where: { routineId } });
+
+/** When the latest work session ended or began to wait for its owner; null while one works. */
+async function lastSessionEnd(prisma: PrismaClient, routineId: string): Promise<Date | null> {
+  const last = await prisma.run.findFirst({
+    where: { routineId, status: { not: "cancelled" } },
+    orderBy: { createdAt: "desc" },
+    select: { status: true, completedAt: true, updatedAt: true },
+  });
+  if (last?.status === "waiting_input") return last.updatedAt;
+  return last?.completedAt ?? null;
+}
+
+/** Whether a failed session is tried again only in the morning. */
+export async function employeeRestsNow(
+  prisma: PrismaClient,
+  routine: { role: string | null; botId: string; timezone: string },
+  now = new Date(),
+): Promise<boolean> {
+  if (routine.role !== EMPLOYEE_WORK && routine.role !== EMPLOYEE_REVIEW) return false;
+  const employment = await prisma.botEmployment.findUnique({
+    where: { botId: routine.botId },
+    select: { nonstop: true },
+  });
+  return !!employment && employeeStartTime(now, routine.timezone, employment) > now;
 }
 
 /**
@@ -197,6 +252,7 @@ export async function employeeNote(
   const review = employeeReviewSession(run);
   return employeeSessionNote({
     review,
+    nonstop: employment.nonstop,
     firstReview:
       review &&
       plan !== null &&
@@ -244,12 +300,17 @@ export async function runEmployeePlan(
     });
     // The next session was set when there was less to do.
     if (review && openWork(changed.plan, now).length) {
-      const soon = new Date(now.getTime() + EMPLOYEE_REST_MINUTES.min * MINUTE_MS);
       const work = await tx.routine.findFirst({
-        where: { botId: run.botId, role: EMPLOYEE_WORK, active: true, nextRunAt: { gt: soon } },
-        select: { id: true },
+        where: { botId: run.botId, role: EMPLOYEE_WORK, active: true },
+        select: { id: true, nextRunAt: true, timezone: true },
       });
-      if (work) {
+      const rest = employment.nonstop ? EMPLOYEE_REST_MINUTES.min : EMPLOYEE_CALM_REST_MINUTES;
+      const soon = employeeStartTime(
+        new Date(now.getTime() + rest * MINUTE_MS),
+        work?.timezone ?? "UTC",
+        employment,
+      );
+      if (work?.nextRunAt && work.nextRunAt > soon) {
         await tx.routine.update({ where: { id: work.id }, data: { nextRunAt: soon } });
         await ctx.deps.jobs.enqueueIn(tx, routineWakeupJob(work.id, soon));
       }
@@ -279,7 +340,7 @@ export async function runEmployeeReport(
     return call.finish({ error: "Write the report without secrets." });
   const employment = await ctx.deps.prisma.botEmployment.findUnique({
     where: { botId: ctx.run.botId },
-    select: { plan: true, report: true },
+    select: { plan: true, report: true, nonstop: true },
   });
   const plan = employeePlan(employment?.plan);
   const now = new Date();
@@ -290,8 +351,8 @@ export async function runEmployeeReport(
     (plan.runId !== ctx.runId &&
       open.length > 0 &&
       (!parsed.data.progress || worked < SHORT_SESSION_MS)) ||
-    // An employee without open work finds some; that everything waits is no reason to stop.
-    (plan.runId !== ctx.runId && open.length === 0);
+    // Nonstop, an employee without open work finds some; that everything waits is no reason to stop.
+    (employment?.nonstop === true && plan.runId !== ctx.runId && open.length === 0);
   const own = (report: { runId: string } | null) => report?.runId === ctx.runId;
   // Once: a session that has nothing it can do after all still ends.
   if (
@@ -382,8 +443,14 @@ export async function settleEmployeeSession(
         },
       });
       const plan = employeePlan(employment.plan);
-      const rest = employeeRestMinutes({ stalled, asked: report?.restMinutes, plan, now });
-      const nextRunAt = new Date(now.getTime() + rest * MINUTE_MS);
+      const rest = employment.nonstop
+        ? employeeRestMinutes({ stalled, asked: report?.restMinutes, plan, now })
+        : EMPLOYEE_CALM_REST_MINUTES;
+      const nextRunAt = employeeStartTime(
+        new Date(now.getTime() + rest * MINUTE_MS),
+        routine.timezone,
+        employment,
+      );
       const { count } = await tx.routine.updateMany({
         where: { id: routineId, active: true },
         data: { nextRunAt },
@@ -403,7 +470,7 @@ export async function settleEmployeeSession(
     });
     await deps.events.publishSpaceChange?.(run.spaceId, "routines");
   } catch (error) {
-    // The hourly schedule starts the next session.
+    // Its schedule starts the next session.
     getLogger().error("employee session end", error);
   }
 }

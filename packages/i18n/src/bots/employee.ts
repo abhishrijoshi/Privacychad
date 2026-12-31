@@ -18,6 +18,14 @@ export function employeeGoalExample(): string {
   return t`Find new customers for my shop and keep a list of who replied`;
 }
 
+export function employeeNonstopLabel(): string {
+  return t`Work nonstop`;
+}
+
+export function employeeNonstopNote(): string {
+  return t`Day and night with 5 minutes of rest, which uses much more AI. When off, it rests an hour between sessions and doesn't start any from 11 PM to 7 AM.`;
+}
+
 export function employeeWarningTitle(): string {
   return t`Let this agent work on its own?`;
 }
@@ -54,7 +62,7 @@ export function employeeRisks(on: {
     {
       id: "cost",
       title: t`It costs money.`,
-      text: t`It works day and night on your AI model. Set a spending limit with your AI provider.`,
+      text: t`It works all day on your AI model, and at night too when set to nonstop. Set a spending limit with your AI provider.`,
     },
     {
       id: "changes",

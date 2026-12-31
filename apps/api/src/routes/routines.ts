@@ -69,6 +69,7 @@ import {
   pauseEmployment,
   readEmployment,
   setEmploymentGoal,
+  setEmploymentPace,
   startEmployment,
   stopEmployment,
 } from "../bots/employment.js";
@@ -286,6 +287,9 @@ export function routinesRoutes(ctx: RouterContext) {
       ),
       setGoal: ownSession.employment.setGoal.handler(({ context, input }) =>
         setEmploymentGoal(deps, context.actor, input),
+      ),
+      setNonstop: ownSession.employment.setNonstop.handler(({ context, input }) =>
+        setEmploymentPace(deps, context.actor, input),
       ),
       setPaused: ownSession.employment.setPaused.handler(({ context, input }) =>
         pauseEmployment(deps, context.actor, input),

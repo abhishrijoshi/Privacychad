@@ -65,7 +65,7 @@ export function changedPlan(
   };
 }
 
-/** Longer than the shortest rest only when nothing in the plan can be done now, or it is stuck. */
+/** At the nonstop pace. Longer than the shortest rest only when nothing in the plan can be done now, or it is stuck. */
 export function employeeRestMinutes(input: {
   stalled: number;
   asked: number | undefined;

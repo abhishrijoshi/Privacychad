@@ -330,6 +330,8 @@ export {
   runEmployeeReport,
   settleEmployeeSession,
 } from "./routines/employee/employee.js";
+export { EMPLOYEE_REST_MINUTES } from "./routines/employee/employee.tool-definition.js";
+export { employeeStartTime } from "./routines/employee/employee-pace.js";
 export { employeePlan } from "./routines/employee/employee-plan.js";
 export * from "./routines/release-watch.js";
 export { releaseRoutineBackoffs } from "./routines/routine-backoff.js";
